@@ -90,14 +90,12 @@ export class MailBoxUserScreen extends AbstractScreen {
 				MessagelistUserStore.listSearch(mailRoute.search());
 				MessagelistUserStore.threadUid(mailRoute.threadUid());
 				MessagelistUserStore.reload(false, false, setRouteMessage);
-			} else if (messageUid) {
-				// A message in the current mailbox is selected
+			} else {
+				// A message in the current mailbox might be selected
 				const current = MessageUserStore.message();
-				if (!current || current.uid != messageUid || current.folder !== folder.fullName) {
+				if (!messageUid || !current || current.uid != messageUid || current.folder !== folder.fullName) {
 					setRouteMessage();
 				}
-			} else {
-				MessageUserStore.message(null);
 			}
 		} else {
 			console.warn('FolderUserStore not yet loaded');

@@ -437,6 +437,9 @@ class PGP extends Base implements \SnappyMail\PGP\PGPInterface
 			$private ? '--list-secret-keys' : '--list-public-keys'
 		];
 		if ($pattern) {
+			if (\preg_match('[^0-9A-Za-z]', $pattern)) {
+				throw new \Exception('Invalid fingerprint pattern: ' . $fingerprint);
+			}
 			$arguments[] = '--utf8-strings';
 			$arguments[] = \escapeshellarg($pattern);
 		}

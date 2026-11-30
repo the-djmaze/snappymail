@@ -10,7 +10,7 @@ import { SettingsUserStore } from 'Stores/User/Settings';
 import * as Local from 'Storage/Client';
 import { ThemeStore } from 'Stores/Theme';
 import Remote from 'Remote/User/Fetch';
-import { attachmentDownload } from 'Common/Links';
+import { attachmentDownload, mailBox } from 'Common/Links';
 
 import { AccountModel } from 'Model/Account';
 import { IdentityModel } from 'Model/Identity';
@@ -347,6 +347,21 @@ setRouteMessage = () => {
 	} else {
 		MessageUserStore.message(null);
 	}
+},
+
+unrouteMessage = () => {
+	MessageUserStore.message(null);
+	// The address bar still named the message that just closed, so a reload
+	// or a shared link would have reopened it. Replace rather than push: the
+	// entry this is undoing was pushed when the message opened, so Back still
+	// goes back to wherever the reader came from.
+	const folder = FolderUserStore.currentFolder();
+	folder && hasher.replaceHash(mailBox(
+		folder.fullNameHash,
+		mailRoute.page(),
+		mailRoute.search(),
+		mailRoute.threadUid()
+	));
 },
 
 populateMessageBody = (oMessage, popup) => {
