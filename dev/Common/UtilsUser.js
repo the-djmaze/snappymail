@@ -10,7 +10,7 @@ import { SettingsUserStore } from 'Stores/User/Settings';
 import * as Local from 'Storage/Client';
 import { ThemeStore } from 'Stores/Theme';
 import Remote from 'Remote/User/Fetch';
-import { attachmentDownload } from 'Common/Links';
+import { attachmentDownload, mailBox } from 'Common/Links';
 
 import { AccountModel } from 'Model/Account';
 import { IdentityModel } from 'Model/Identity';
