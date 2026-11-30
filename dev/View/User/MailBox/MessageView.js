@@ -45,7 +45,6 @@ import * as Local from 'Storage/Client';
 
 import Remote from 'Remote/User/Fetch';
 
-import { decorateKoCommands } from 'Knoin/Knoin';
 import { AbstractViewRight } from 'Knoin/AbstractViews';
 
 import { PgpUserStore } from 'Stores/User/Pgp';
@@ -111,24 +110,9 @@ export class MailMessageView extends AbstractViewRight {
 						rl.app.moveMessagesToFolderType(folderType, message.folder, new Set([message.uid]), bDelete);
 					}
 				}, this.messageVisible),
+
 			createCommandSetHelper = action =>
-				createCommand(() => setAction(action), this.messageVisible),
-			createCommandDeleteHelper = () =>
-				createCommand(() => {
-					/**
-					 * When FolderUserStore.trashFolder is set to "Do not use",
-					 * flag as \Deleted for removal by later EXPUNGE
-					 */
-					if (UNUSED_OPTION_VALUE === FolderUserStore.trashFolder()) {
-						setAction(MessageSetAction.SetDeleted);
-					} else {
-						const message = currentMessage();
-						if (message) {
-							currentMessage(null);
-							rl.app.moveMessagesToFolderType(FolderType.Trash, message.folder, new Set([message.uid]));
-						}
-					}
-				}, this.messageVisible);
+				createCommand(() => setAction(action), this.messageVisible);
 
 		this.msgDefaultAction = SettingsUserStore.msgDefaultAction;
 		this.simpleAttachmentsList = SettingsUserStore.simpleAttachmentsList;
@@ -259,10 +243,7 @@ export class MailMessageView extends AbstractViewRight {
 
 			pgpSupported: () => currentMessage() && PgpUserStore.isSupported(),
 
-			canBeUndeleted: () => currentMessage()?.isDeleted(),
-
-			messageListOrViewLoading:
-				() => MessagelistUserStore.isLoading() | MessageUserStore.loading()
+			canBeUndeleted: () => currentMessage()?.isDeleted()
 		});
 
 		addSubscribablesTo(this, {
@@ -298,21 +279,27 @@ export class MailMessageView extends AbstractViewRight {
 
 //		this.deleteCommand = createCommandActionHelper(FolderType.Trash);
 		// User setting hideDeleted || immediatelyMoveToTrash ??
-		this.deleteCommand = createCommandDeleteHelper();
+		this.deleteCommand = createCommand(() => {
+				/**
+				 * When FolderUserStore.trashFolder is set to "Do not use",
+				 * flag as \Deleted for removal by later EXPUNGE
+				 */
+				if (UNUSED_OPTION_VALUE === FolderUserStore.trashFolder()) {
+					setAction(MessageSetAction.SetDeleted);
+				} else {
+					const message = currentMessage();
+					if (message) {
+						currentMessage(null);
+						rl.app.moveMessagesToFolderType(FolderType.Trash, message.folder, new Set([message.uid]));
+					}
+				}
+			}, this.messageVisible);
 		// User setting !hideDeleted && !immediatelyMoveToTrash ??
 		this.undeleteCommand = createCommandSetHelper(MessageSetAction.UnsetDeleted);
 		this.deleteWithoutMoveCommand = createCommandActionHelper(FolderType.Trash, true);
 		this.archiveCommand = createCommandActionHelper(FolderType.Archive);
 		this.spamCommand = createCommandActionHelper(FolderType.Junk);
 		this.notSpamCommand = createCommandActionHelper(FolderType.Inbox);
-
-		decorateKoCommands(this, {
-			editCommand: self => self.messageVisible(),
-			moveCommand: self => self.messageVisible(),
-			copyCommand: self => self.messageVisible(),
-			goUpCommand: self => !self.messageListOrViewLoading(),
-			goDownCommand: self => !self.messageListOrViewLoading()
-		});
 	}
 
 	toggleFullInfo() {
@@ -365,15 +352,11 @@ export class MailMessageView extends AbstractViewRight {
 	}
 
 	goUpCommand() {
-		fireEvent('mailbox.message-list.selector.go-up',
-			!!currentMessage() // bForceSelect
-		);
+		fireEvent('mailbox.message-list.selector.go-up', true);
 	}
 
 	goDownCommand() {
-		fireEvent('mailbox.message-list.selector.go-down',
-			!!currentMessage() // bForceSelect
-		);
+		fireEvent('mailbox.message-list.selector.go-down', true);
 	}
 
 	/**

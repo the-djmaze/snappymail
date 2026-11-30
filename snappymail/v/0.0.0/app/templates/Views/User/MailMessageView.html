@@ -3,7 +3,7 @@
 		<a class="btn buttonClose fontastic" data-bind="click: closeMessage">✖</a>
 	</div>
 	<div class="btn-group" data-bind="visible: isDraftFolder()" data-i18n="[title]MESSAGE/BUTTON_EDIT">
-		<a class="btn btn-success buttonEdit fontastic" data-bind="command: editCommand">🖉</a>
+		<a class="btn btn-success buttonEdit fontastic" data-bind="click: editCommand">🖉</a>
 	</div>
 	<div class="btn-group">
 		<a class="btn fontastic" data-bind="visible: archiveAllowed, command: archiveCommand" data-i18n="[title]GLOBAL/TO_ARCHIVE">🗄</a>
@@ -15,8 +15,8 @@
 		<a class="btn fontastic" data-bind="visible: canBeUndeleted, command: undeleteCommand" data-i18n="[title]GLOBAL/UNDELETE"><div class=btn-rotate>🗑</div></a>
 	</div>
 	<div class="btn-group">
-		<a class="btn btn-thin buttonUp fontastic" data-bind="command: goUpCommand">❮</a>
-		<a class="btn btn-thin buttonDown fontastic" data-bind="command: goDownCommand">❯</a>
+		<a class="btn btn-thin buttonUp fontastic" data-bind="click: goUpCommand">❮</a>
+		<a class="btn btn-thin buttonDown fontastic" data-bind="click: goDownCommand">❯</a>
 	</div>
 </div>
 <div class="messageView">
@@ -33,7 +33,7 @@
 
 	<div class="b-message" data-bind="visible: message, i18nUpdate: message, css: message()?.lineAsCss(0)">
 		<div class="message-fixed-button-toolbar">
-			<a class="btn btn-success buttonEdit fontastic hide-mobile" data-bind="visible: isDraftFolder(), command: editCommand">🖉</a>
+			<a class="btn btn-success buttonEdit fontastic hide-mobile" data-bind="visible: isDraftFolder(), click: editCommand">🖉</a>
 			<div class="btn-group" style="margin-right: -8px; display: inline;">
 				<span data-bind="visible: canBeRepliedOrForwarded">
 					<a class="btn btn-thin btn-transparent buttonReply fontastic"
@@ -82,10 +82,10 @@
 								</a>
 							</li>
 							<li role="presentation">
-								<a href="#" tabindex="-1" data-bind="command: moveCommand" data-icon="📁" data-i18n="GLOBAL/MOVE_TO"></a>
+								<a href="#" tabindex="-1" data-bind="click: moveCommand" data-icon="📁" data-i18n="GLOBAL/MOVE_TO"></a>
 							</li>
 							<li role="presentation">
-								<a href="#" tabindex="-1" data-bind="command: copyCommand" data-icon="&#xE068;" data-i18n="GLOBAL/COPY_TO"></a>
+								<a href="#" tabindex="-1" data-bind="click: copyCommand" data-icon="&#xE068;" data-i18n="GLOBAL/COPY_TO"></a>
 							</li>
 							<li role="presentation" data-bind="visible: !canBeUndeleted()">
 								<a href="#" tabindex="-1" data-bind="command: deleteCommand" data-icon="🗑" data-i18n="GLOBAL/DELETE"></a>
