@@ -224,6 +224,11 @@ Still TODO:
 
 CKEditor including the 7 asset requests (css,language,plugins,icons) is 633.46 KB / 180.47 KB (gzip).
 
+## Integrations
+
+Integrations with Cloudron, cPanel, FreeBSD, HestiaCP, Nextcloud, NixOS, YunoHost. QNAP, etc. can be read at
+https://github.com/the-djmaze/snappymail/wiki/Installation-instructions#integrations
+
 ### Developer
 To create a distribution, you must built a release.
 You can do that with: `cli/release.php`
