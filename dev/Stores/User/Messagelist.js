@@ -532,6 +532,7 @@ MessagelistUserStore.moveMessages = (
 			messages.forEach(item => {
 				if (currentMessage && currentMessage.hash === item.hash) {
 					currentMessage = null;
+//					history.back();
 					MessageUserStore.message(null);
 				}
 				MessagelistUserStore.remove(item);

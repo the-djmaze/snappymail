@@ -38,6 +38,7 @@ export class FolderClearPopupView extends AbstractViewPopup {
 			Remote.request('FolderClear', iError => {
 				folder.totalEmails(0);
 				folder.unreadEmails(0);
+//				unrouteMessage()
 				MessageUserStore.message(null);
 				MessagelistUserStore.reload(true, true);
 				this.clearing(false);
