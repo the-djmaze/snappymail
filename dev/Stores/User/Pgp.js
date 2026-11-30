@@ -113,8 +113,7 @@ export const
 			let result;
 			if (signed) {
 				try {
-					// OpenPGP only when inline, else we must download the whole message
-					if (!signed.sigPartId && OpenPGPUserStore.hasPublicKeyForEmails([sender])) {
+					if (OpenPGPUserStore.hasPublicKeyForEmails([sender])) {
 						result = await OpenPGPUserStore.verify(message);
 					} else if (GnuPGUserStore.hasPublicKeyForEmails([sender])) {
 						result = await GnuPGUserStore.verify(message);
