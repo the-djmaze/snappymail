@@ -519,11 +519,13 @@ MessagelistUserStore.moveMessages = (
 			MessagelistUserStore.isIncomplete(true);
 
 			// Select next email https://github.com/the-djmaze/snappymail/issues/968
-			if (currentMessage && 1 == messages.length && SettingsUserStore.showNextMessage()) {
-				let next = MessagelistUserStore.indexOf(currentMessage) + 1;
-				if (0 < next && (next = MessagelistUserStore()[next])) {
+			if (currentMessage && SettingsUserStore.showNextMessage()) {
+				let i = MessagelistUserStore.indexOf(currentMessage),
+				  max = MessagelistUserStore().length;
+				while (++i < max && messages.find(item => MessagelistUserStore()[i].hash === item.hash));
+				if (i < max) {
 					currentMessage = null;
-					hasher.setHash(next.urlHash);
+					hasher.setHash(MessagelistUserStore()[next].urlHash);
 				}
 			}
 
