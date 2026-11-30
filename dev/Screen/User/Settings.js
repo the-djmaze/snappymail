@@ -50,11 +50,11 @@ export class SettingsUserScreen extends AbstractSettingsScreen {
 			views.push(UserSettingsThemes);
 		}
 
-		views.forEach((item, index) =>
+		views.forEach(item =>
 			settingsAddViewModel(item, item.name.replace('User', ''),
 				(item === UserSettingsAccounts && !SettingsCapa('AdditionalAccounts'))
 					? 'SETTINGS_ACCOUNTS/LEGEND_IDENTITIES' : 0,
-				0, 0 === index)
+			)
 		);
 
 		runSettingsViewModelHooks(false);

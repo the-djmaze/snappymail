@@ -110,21 +110,12 @@ export class AbstractSettingsScreen extends AbstractScreen {
 	}
 
 	routes() {
-		const DefaultViewModel = VIEW_MODELS.find(
-				SettingsViewModel => SettingsViewModel.isDefault
-			),
-			defaultRoute = DefaultViewModel?.route || 'general',
-			rules = {
-				subname: /^(.*)$/,
-				normalize_: (rquest, vals) => {
-					vals.subname = pString(vals.subname ?? defaultRoute);
-					return [vals.subname];
-				}
+		const rules = {
+				normalize_: (rquest, vals) => [pString(vals[0] ?? VIEW_MODELS[0].route)]
 			};
 
 		return [
-			['{subname}/', rules],
-			['{subname}', rules],
+			[/^([^/]*)\/?$/, rules],
 			['', rules]
 		];
 	}
@@ -135,17 +126,15 @@ export class AbstractSettingsScreen extends AbstractScreen {
  * @param {string} template
  * @param {string} labelName
  * @param {string} route
- * @param {boolean=} isDefault = false
  * @returns {void}
  */
-export function settingsAddViewModel(SettingsViewModelClass, template, labelName, route, isDefault = false) {
+export function settingsAddViewModel(SettingsViewModelClass, template, labelName, route) {
 	let name = SettingsViewModelClass.name.replace(/(User|Admin)Settings/, '');
 	VIEW_MODELS.push({
 		vmc: SettingsViewModelClass,
 		label: labelName || 'SETTINGS_LABELS/' + name.toUpperCase(),
 		route: route || name.toLowerCase(),
 		selected: ko.observable(false),
-		template: template || SettingsViewModelClass.name,
-		isDefault: !!isDefault
+		template: template || SettingsViewModelClass.name
 	});
 }
