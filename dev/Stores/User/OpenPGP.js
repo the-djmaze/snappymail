@@ -218,14 +218,14 @@ export const OpenPGPUserStore = new class {
 		keyPair.publicKey
 		keyPair.revocationCertificate
 	 */
-	storeKeyPair(keyPair) {
+	storeKeyPair({publicKey, privateKey}) {
 		if (loaded()) {
-			openpgp.readKey({armoredKey:keyPair.publicKey}).then(key => {
-				this.publicKeys.push(new OpenPgpKeyModel(keyPair.publicKey, key));
+			openpgp.readKey({armoredKey:publicKey}).then(key => {
+				this.publicKeys.push(new OpenPgpKeyModel(publicKey, key));
 				storeOpenPgpKeys(this.publicKeys, publicKeysItem);
 			});
-			openpgp.readKey({armoredKey:keyPair.privateKey}).then(key => {
-				this.privateKeys.push(new OpenPgpKeyModel(keyPair.privateKey, key));
+			openpgp.readKey({armoredKey:privateKey}).then(key => {
+				this.privateKeys.push(new OpenPgpKeyModel(privateKey, key));
 				storeOpenPgpKeys(this.privateKeys, privateKeysItem);
 			});
 		}
