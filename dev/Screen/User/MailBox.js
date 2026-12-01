@@ -147,7 +147,7 @@ export class MailBoxUserScreen extends AbstractScreen {
 			}],
 			// Message: {folder}/m{uid}(/p{int})?(/{search})?
 			[/^([^/]+)\/m([1-9][0-9]*)(?:\/p([1-9][0-9]*))?(?:\/(.+))?$/, { normalize_: (request, vals) =>
-				[folder(request, vals), pInt(vals[2]), pString(vals[3]), pInt(vals[1])]
+				[folder(request, vals), pInt(vals[2]), decodeURI(pString(vals[3])), pInt(vals[1])]
 			}],
 			// Page: {folder}/p{int}(/{search})?
 			[/^([^/]+)\/p([1-9][0-9]*)(?:\/(.+))?$/, { normalize_: fNormS }]
