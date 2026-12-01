@@ -330,9 +330,14 @@ export const OpenPGPUserStore = new class {
 //					expectSigned: true, // !!detachedSignature
 					signature: signature
 				});
+				const verified = await Promise.allSettled(
+					result.signatures.map(signature => signature.verified)
+				);
 				return {
 					fingerprint: publicKey.fingerprint,
-					success: result && !!result.signatures.length
+					success: verified.length > 0 && verified.every(
+						entry => entry.status === 'fulfilled' && entry.value === true
+					)
 				};
 			}
 		}
