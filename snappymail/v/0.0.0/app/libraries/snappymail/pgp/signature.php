@@ -19,7 +19,6 @@ class Signature extends Armored
 	{
 		$sBin = $this->dearmor();
 
-		$iLen = \strlen($sBin);
 		$c = \ord($sBin[0]);
 		if (!($c & 0x80)) {
 			throw new \Exception('Package signature is not an OpenPGP packet');
@@ -55,12 +54,16 @@ class Signature extends Armored
 		if ("\x04\x00\x16" !== \substr($p, 0, 3) || !isset($aHash[\ord($p[3])])) {
 			throw new \Exception('Package signature is of an unsupported kind');
 		}
-		$iHashed = \unpack('n', \substr($p, 4, 2))[1];
-		$sHashed = \substr($p, 0, 6 + $iHashed);
-		$o = 6 + $iHashed;
-		$iUnhashed = \unpack('n', \str_pad(\substr($p, $o, 2), 2, "\0"))[1];
-		$sUnhashed = \substr($p, $o + 2, $iUnhashed);
-		$o += 2 + $iUnhashed;
+		$o = 4;
+
+		$iLength = \unpack('n', \substr($p, $o, 2))[1];
+		$sHashed = \substr($p, $o + 2, $iLength);
+		$o += 2 + $iLength;
+
+		$iLength = \unpack('n', \substr($p, $o, 2))[1];
+		$sUnhashed = \substr($p, $o + 2, $iLength);
+		$o += 2 + $iLength;
+
 		$sLeft16 = \substr($p, $o, 2);
 		$o += 2;
 
@@ -68,18 +71,19 @@ class Signature extends Armored
 		$sRS = '';
 		for ($k = 0; 2 > $k; ++$k) {
 			$iBits = \unpack('n', \str_pad(\substr($p, $o, 2), 2, "\0"))[1];
+			$o += 2;
 			$iBytes = ($iBits + 7) >> 3;
-			if (32 < $iBytes || $o + 2 + $iBytes > $l) {
+			if (32 < $iBytes || $o + $iBytes > $l) {
 				throw new \Exception('Package signature is malformed');
 			}
-			$sRS .= \str_pad(\substr($p, $o + 2, $iBytes), 32, "\0", STR_PAD_LEFT);
-			$o += 2 + $iBytes;
+			$sRS .= \str_pad(\substr($p, $o, $iBytes), 32, "\0", STR_PAD_LEFT);
+			$o += $iBytes;
 		}
 
 		// The issuer may be in either area; only the hashed one is signed, but
 		// it only picks which trusted key to try, so either is fine
 		$sFpr = $sKeyId = '';
-		foreach ([\substr($sHashed, 6), $sUnhashed] as $sArea) {
+		foreach ([$sHashed, $sUnhashed] as $sArea) {
 			for ($j = 0, $n = \strlen($sArea); $j < $n;) {
 				$sl = \ord($sArea[$j++]);
 				if (192 <= $sl && 255 > $sl) {
@@ -100,9 +104,12 @@ class Signature extends Armored
 		}
 
 		return [
-			'hash' => $aHash[\ord($p[3])],
-			'hashed' => $sHashed,
-			'left16' => $sLeft16,
+			'version'        => \ord($p[0]),
+			'signature_type' => \ord($p[1]),
+			'key_algorithm'  => 'EdDSA', // 22 = \ord($p[2])
+			'hash_algorithm' => $aHash[\ord($p[3])],
+			'hashed' => \substr($p, 0, 6) . $sHashed,
+			'hash_head' => $sLeft16,
 			'rs' => $sRS,
 			'fingerprint' => $sFpr,
 			'keyid' => $sKeyId ?: \substr($sFpr, -16)

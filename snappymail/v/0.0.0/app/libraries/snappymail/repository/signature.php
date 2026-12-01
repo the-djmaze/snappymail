@@ -143,14 +143,14 @@ abstract class Signature
 			throw new \RuntimeException("Package PGP signature wrong key: {$info['fingerprint']}");
 		}
 
-		$rHash = \hash_init($info['hash']);
+		$rHash = \hash_init($info['hash_algorithm']);
 		if (!\hash_update_file($rHash, $data)) {
 			throw new \RuntimeException('Failed reading package for verification');
 		}
 		\hash_update($rHash, $info['hashed'] . "\x04\xFF" . \pack('N', \strlen($info['hashed'])));
 		$digest = \hash_final($rHash, true);
 
-		if (\substr($digest, 0, 2) !== $info['left16']
+		if (\substr($digest, 0, 2) !== $info['hash_head']
 		 || !\sodium_crypto_sign_verify_detached($info['rs'], $digest, \base64_decode(static::KEY_ED25519))
 		) {
 			throw new \RuntimeException('Package signature does not match');

@@ -5,7 +5,7 @@ namespace SnappyMail\PGP;
 abstract class Armored
 {
 	protected string $value;
-	protected string $dearmored = '';
+	protected string $unarmored = '';
 
 	function __construct(string $value)
 	{
@@ -25,6 +25,9 @@ abstract class Armored
 
 	public function dearmor(): string
 	{
+		if ($this->unarmored) {
+			return $this->unarmored;
+		}
 		$value = \trim(\preg_replace('/-----[A-Z ]+-----/', '', $this->value));
 		$result = '';
 		$crc24 = '';
@@ -51,6 +54,7 @@ abstract class Armored
 				throw new \Exception('PGP CRC failed');
 			}
 		}
+		$this->unarmored = $result;
 		return $result;
 	}
 
