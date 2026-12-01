@@ -525,7 +525,7 @@ MessagelistUserStore.moveMessages = (
 				while (++i < max && messages.find(item => MessagelistUserStore()[i].hash === item.hash));
 				if (i < max) {
 					currentMessage = null;
-					hasher.setHash(MessagelistUserStore()[next].urlHash);
+					hasher.setHash(MessagelistUserStore()[i].urlHash);
 				}
 			}
 
