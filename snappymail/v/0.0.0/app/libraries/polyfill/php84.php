@@ -1,41 +1,52 @@
 <?php
 
-function array_any(array $array, callable $callback): bool
-{
-	foreach ($array as $key => $value) {
-		if ($callback($value, $key)) {
-			return true;
+if (!function_exists('array_any')) {
+	function array_any(array $array, callable $callback): bool
+	{
+		foreach ($array as $key => $value) {
+			if ($callback($value, $key)) {
+				return true;
+			}
 		}
+		return false;
 	}
-	return false;
+
 }
 
-function array_all(array $array, callable $callback): bool
-{
-	foreach ($array as $key => $value) {
-		if (!$callback($value, $key)) {
-			return false;
+if (!function_exists('array_all')) {
+	function array_all(array $array, callable $callback): bool
+	{
+		foreach ($array as $key => $value) {
+			if (!$callback($value, $key)) {
+				return false;
+			}
 		}
+		return true;
 	}
-	return true;
+
 }
 
-function array_find(array $array, callable $callback): mixed
-{
-	foreach ($array as $key => $value) {
-		if ($callback($value, $key)) {
-			return $value;
+if (!function_exists('array_find')) {
+	function array_find(array $array, callable $callback): mixed
+	{
+		foreach ($array as $key => $value) {
+			if ($callback($value, $key)) {
+				return $value;
+			}
 		}
+		return null;
 	}
-	return null;
+
 }
 
-function array_find_key(array $array, callable $callback): mixed
-{
-	foreach ($array as $key => $value) {
-		if ($callback($value, $key)) {
-			return $key;
+if (!function_exists('array_find_key')) {
+	function array_find_key(array $array, callable $callback): mixed
+	{
+		foreach ($array as $key => $value) {
+			if ($callback($value, $key)) {
+				return $key;
+			}
 		}
+		return null;
 	}
-	return null;
 }
