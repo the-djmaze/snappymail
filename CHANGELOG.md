@@ -1,3 +1,22 @@
+## 3.2.1 – 2026-12-02
+
+### Fixed
+- IMAP connection errors incorrectly reported as authentication failures - by @stefansieg
+  [#2164](https://github.com/the-djmaze/snappymail/issues/2164)
+- OpenPGP.js private key persistence - by @stefansieg
+  [#2169](https://github.com/the-djmaze/snappymail/issues/2169)
+- OpenPGP message decryption error caused by missing Content-Type header - by @stefansieg
+  [#2170](https://github.com/the-djmaze/snappymail/issues/2170)
+- OpenPGP signature verification and enable PGP/MIME verification with OpenPGP.js - by @stefansieg
+  [#2172](https://github.com/the-djmaze/snappymail/issues/2172)
+- Can't delete an e-mail in inbox selected but not checked - by @stefansieg
+  [#2173](https://github.com/the-djmaze/snappymail/issues/2173)
+- Cannot redeclare array_any() previously declared in Nextcloud
+  [#2176](https://github.com/the-djmaze/snappymail/issues/2176)
+- Unicode search broken when opening a message - by @lavrentious
+  [Tachyon #229](https://github.com/kimusan/Tachyon/pull/229)
+
+
 ## 3.2.0 – 2026-11-30
 
 ### Security

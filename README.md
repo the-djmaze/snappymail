@@ -140,25 +140,25 @@ RainLoop 1.17 vs SnappyMail
 
 |js/*           	|RainLoop 	|Snappy   	|
 |---------------	|--------:	|--------:	|
-|admin.js        	|2.170.153	|   88.901	|
-|app.js          	|4.207.787	|  470.096	|
+|admin.js        	|2.170.153	|   88.847	|
+|app.js          	|4.207.787	|  471.473	|
 |boot.js         	|  868.735	|    4.510	|
-|libs.js         	|  658.812	|  240.739	|
+|libs.js         	|  658.812	|  241.104	|
 |sieve.js         	|         	|   91.424	|
 |polyfills.js    	|  334.608	|         	|
-|TOTAL           	|8.240.095	|  895.955	|
+|TOTAL           	|8.240.095	|  897.643	|
 
 |js/min/*       	|RainLoop 	|Tachyon	|Snappy   	|SM gzip	|SM brotli	|
 |---------------	|--------:	|--------:	|--------:	|------:	|--------:	|
-|admin.min.js    	|  256.831	|   47.567	|   43.296	| 14.569	| 13.084	|
-|app.min.js      	|  515.367	|  234.162	|  208.977	| 70.785	| 60.362	|
+|admin.min.js    	|  256.831	|   47.567	|   43.262	| 14.547	| 13.045	|
+|app.min.js      	|  515.367	|  234.162	|  209.564	| 70.975	| 60.561	|
 |boot.min.js     	|   84.659	|    2.273	|    2.269	|       	|       	|
-|libs.min.js     	|  584.772	|  113.032	|  113.689	| 40.366	| 35.936	|
+|libs.min.js     	|  584.772	|  113.032	|  113.697	| 40.376	| 35.986	|
 |sieve.min.js     	|         	|   45.377	|   45.380	| 11.095	|  9.909	|
 |polyfills.min.js	|   32.837	|         	|         	|       	|       	|
-|TOTAL user      	|1.217.635	|  349.467	|  322.666	|111.151	| 96.298	|
-|TOTAL user+sieve	|1.217.635	|  394.844	|  368.046	|122.246	|106.207	|
-|TOTAL admin     	|  959.099	|  182.872	|  156.985	| 54.935	| 49.020	|
+|TOTAL user      	|1.217.635	|  349.467	|  323.261	|111.351	| 96.547	|
+|TOTAL user+sieve	|1.217.635	|  394.844	|  368.641	|122.446	|106.456	|
+|TOTAL admin     	|  959.099	|  182.872	|  156.959	| 54.923	| 49.031	|
 
 For a user it is much smaller and faster than traditional RainLoop.
 
@@ -187,12 +187,12 @@ For a user it is much smaller and faster than traditional RainLoop.
 
 |css/*       	|RainLoop	|Snappy   	|SM gzip	|SM brotli	|
 |------------	|-------:	|------:	|------:	|--------:	|
-|app.css     	| 340.331	| 88.878	| 18.674	| 15.878	|
-|app.min.css 	| 274.947	| 69.338	| 15.787	| 13.747	|
+|app.css     	| 340.331	| 92.953	| 19.328	| 16.410	|
+|app.min.css 	| 274.947	| 72.986	| 16.365	| 14.243	|
 |boot.css    	|       	|  2.386	|       	|       	|
 |boot.min.css	|       	|  2.107	|       	|       	|
-|admin.css    	|       	| 33.554	|  7.548	|  6.537	|
-|admin.min.css	|       	| 25.340	|  6.390	|  5.644	|
+|admin.css    	|       	| 34.442	|  7.716	|  6.691	|
+|admin.min.css	|       	| 26.151	|  6.574	|  5.791	|
 
 ### PGP
 RainLoop uses the old OpenPGP.js v2

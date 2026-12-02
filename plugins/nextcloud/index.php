@@ -6,8 +6,8 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME = 'Nextcloud',
-		VERSION = '3.0.3',
-		RELEASE  = '2026-11-23',
+		VERSION = '3.1.0',
+		RELEASE  = '2026-12-02',
 		CATEGORY = 'Integrations',
 		DESCRIPTION = 'Integrate with Nextcloud v25+',
 		REQUIRED = '3.0.0';
