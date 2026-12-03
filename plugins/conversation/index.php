@@ -17,16 +17,14 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/Conversation.php';
-
 class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME        = 'Conversation',
 		AUTHOR      = 'Convergent Cloud Computing',
 		URL         = 'https://www.convergent.tn',
-		VERSION     = '0.2.0',
-		RELEASE     = '2026-11-15',
+		VERSION     = '0.2.1',
+		RELEASE     = '2026-12-03',
 		REQUIRED    = '2.36.0',
 		CATEGORY    = 'Messages',
 		LICENSE     = 'AGPL-3.0-or-later',
@@ -106,7 +104,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * the server, while the browser guesses the folder from that same role.
 	 * Without this fallback, the thread would miss every sent reply.
 	 */
-	public static function byRole(iterable $aFolders) : array
+	private static function byRole(iterable $aFolders) : array
 	{
 		$a = array('sent' => '', 'drafts' => '');
 		foreach ($aFolders as $oFolder) {
@@ -144,7 +142,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * The current folder, the inbox, Sent — without duplicates and without
 	 * Drafts: a draft is not part of an exchange.
 	 */
-	public static function folders(string $sCurrent, string $sSent, string $sDrafts) : array
+	private static function folders(string $sCurrent, string $sSent, string $sDrafts) : array
 	{
 		$aFolders = array();
 		foreach (array($sCurrent, 'INBOX', $sSent) as $s) {
@@ -263,6 +261,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	public function DoConversationList() : array
 	{
 		try {
+			require_once __DIR__ . '/Conversation.php';
 			$sFolder = ConversationThread::normalize($this->jsonParam('Folder', ''), 1000);
 			$mUid    = $this->jsonParam('Uid', 0);
 			$iUid    = (\is_int($mUid) || (\is_string($mUid) && \preg_match('/^[1-9][0-9]{0,9}$/D', $mUid)))
