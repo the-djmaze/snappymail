@@ -4,7 +4,8 @@ namespace RainLoop\Providers\AddressBook;
 
 use
 	RainLoop\Providers\AddressBook\Enumerations\PropertyType,
-	RainLoop\Providers\AddressBook\Classes\Property
+	RainLoop\Providers\AddressBook\Classes\Property,
+	Sabre\VObject\Component\VCard
 ;
 
 class Legacy
@@ -42,7 +43,7 @@ class Legacy
 		return \MailSo\Base\Utils::Utf8Clear($sValue);
 	}
 
-	public static function VCardToProperties(\Sabre\VObject\Component\VCard $oVCard): iterable
+	public static function VCardToProperties(VCard $oVCard): iterable
 	{
 		yield new Property(PropertyType::JCARD, \json_encode($oVCard));
 
