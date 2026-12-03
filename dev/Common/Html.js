@@ -19,7 +19,9 @@ const
 	},
 
 	getSize = (oElement, property) => {
-		let unit, size = (oElement.style[property] || '').toLowerCase().match(/([0-9\.])([a-z%]+)?/);
+		let unit,
+			value = (oElement.style[property] || '').toLowerCase(),
+			size = value.match(/([0-9\.])([a-z%]+)?/);
 		if (size) {
 			unit = size[2];
 			size = parseFloat(size[1]);
@@ -48,6 +50,8 @@ const
 				return size * 320; // the most common minimum CSS viewport
 			}
 		}
+//		if ('auto' === value) {
+		return 14;
 /*
 		let size = getComputedStyle(oElement)[property];
 		console.log('CSS ' + property + ': ' + size);
@@ -687,7 +691,6 @@ export const
 				}
 
 				// https://github.com/the-djmaze/snappymail/issues/1082
-				// Use getComputedStyle?
 				if (oStyle.fontSize && minFontSize > getSize(oElement, 'fontSize')) {
 					oStyle.fontSize = minFontSize + "px";
 //					oStyle.setProperty('font-size', minFontSize + "px");
