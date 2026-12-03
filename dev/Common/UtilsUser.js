@@ -250,7 +250,7 @@ setLayoutResizer = (source, sClientSideKeyName, mode) =>
 					(value == SettingsGet('Resizer' + prop)) || save({['Resizer' + prop]: value});
 				},
 				cssint = s => {
-					let value = getComputedStyle(source, null)[s].replace('px', '');
+					let value = getComputedStyle(source)[s].replace('px', '');
 					if (value.includes('%')) {
 						value = source.parentElement['offset'+resizer.mode]
 							* value.replace('%', '') / 100;
