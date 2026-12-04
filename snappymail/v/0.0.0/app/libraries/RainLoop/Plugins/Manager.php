@@ -69,7 +69,7 @@ class Manager
 		return null;
 	}
 
-	public function CreatePluginByName(string $sName): ?\RainLoop\Plugins\AbstractPlugin
+	public function CreatePluginByName(string $sName): ?AbstractPlugin
 	{
 		$oPlugin = null;
 
