@@ -70,6 +70,15 @@
 			</p>
 			<br />
 			<?php } ?>
+			<?php if ($_['can-import-tachyon']) { ?>
+			<p>
+				<input id="import-tachyon" name="import-tachyon" type="checkbox" class="checkbox">
+				<label for="import-tachyon">
+					<?php echo($l->t('Import Tachyon data')); ?>
+				</label>
+			</p>
+			<br />
+			<?php } ?>
 
 			<p>
 				<input id="snappymail-nc-lang" name="snappymail-nc-lang" type="checkbox" class="checkbox" <?php if ($_['snappymail-nc-lang']) echo 'checked="checked"'; ?>>
