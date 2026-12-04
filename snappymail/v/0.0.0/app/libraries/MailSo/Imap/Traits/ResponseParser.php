@@ -276,6 +276,8 @@ trait ResponseParser
 							case ' ' === $sCharDef:
 							case ')' === $sCharDef && '(' === $sOpenBracket:
 							case ']' === $sCharDef && '[' === $sOpenBracket:
+							// "BODY[1]<0>{80}": some servers (GreenMail) leave out the space before the literal
+							case '{' === $sCharDef && $iPos > $iCharBlockStartPos && '>' === $this->sResponseBuffer[$iPos - 1]:
 								break 2;
 							default:
 								++$iPos;
