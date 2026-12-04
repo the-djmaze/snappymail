@@ -99,10 +99,6 @@
 	background-color: #111;
 }
 
-#V-Settings-About .rl-logo {
-	filter: invert(1);
-}
-
 .tabs [id^="tab"]:checked + label {
 	background: linear-gradient(#555 0%, #000 100%);
 }

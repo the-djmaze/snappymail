@@ -88,15 +88,6 @@
 	color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-	#rl-app:not([data-color-scheme="light"]) #V-Settings-About .rl-logo {
-		filter: invert(1);
-	}
-}
-#rl-app[data-color-scheme="dark"] #V-Settings-About .rl-logo {
-	filter: invert(1);
-}
-
 /*
 :root[data-color-scheme="dark"]
 :root[data-color-scheme="dark"] :root[data-color-scheme="dark"] .dropdown-menu {

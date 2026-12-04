@@ -159,15 +159,6 @@
 	background-repeat: repeat-x !important;
 }
 
-@media (prefers-color-scheme: dark) {
-	#rl-app:not([data-color-scheme="light"]) #V-Settings-About .rl-logo {
-		filter: invert(1);
-	}
-}
-#rl-app[data-color-scheme="dark"] #V-Settings-About .rl-logo {
-	filter: invert(1);
-}
-
 .btn:not(.btn-success):not(.btn-warning):not(.btn-danger) {
 	box-shadow: inset 0 1px 0 var(--thm-light-btn-box-shadow-inset-clr), 0 1px 2px var(--thm-btn-box-shadow-outset-clr);
 	text-shadow: 0 -1px 0 var(--thm-btn-text-shadow-clr);
