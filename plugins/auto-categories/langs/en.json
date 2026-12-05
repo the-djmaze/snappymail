@@ -1,0 +1,22 @@
+{
+	"AUTO_CATEGORIES": {
+		"TAB": "Categories",
+		"TITLE": "Categories",
+		"CATEGORY": "Category",
+		"NONE": "None",
+		"INTRO": "Incoming emails are sorted into these categories. Choose which to see: the ones turned off disappear from the column, the filters and the rows. The emails stay where they are, and turning a category back on shows them again.",
+		"RULE_CATEGORY": "Category",
+		"RULE_NONE": "— as the automatic sorting decides —",
+		"SAVED": "Saved",
+		"NOT_SAVED": "Not saved"
+	},
+	"MESSAGE_TAGS": {
+		"bills": "Bills",
+		"school": "School",
+		"bank": "Bank",
+		"shipping": "Shipping",
+		"account": "Accounts",
+		"social": "Social",
+		"promotions": "Promotions"
+	}
+}

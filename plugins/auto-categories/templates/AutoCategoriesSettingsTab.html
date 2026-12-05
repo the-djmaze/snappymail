@@ -1,0 +1,15 @@
+<div class="form-horizontal auto-categories-settings">
+	<div class="legend" data-i18n="AUTO_CATEGORIES/TAB"></div>
+	<p class="auto-categories-intro" data-i18n="AUTO_CATEGORIES/INTRO"></p>
+	<ul class="auto-categories-list" data-bind="foreach: categories">
+		<li data-bind="attr: {'data-category': key}">
+			<label>
+				<span class="dot"></span>
+				<span class="name" data-bind="text: label"></span>
+				<input type="checkbox" data-bind="checked: on">
+				<span class="switch" aria-hidden="true"></span>
+			</label>
+		</li>
+	</ul>
+	<div class="auto-categories-save"><span data-bind="text: message, css: {'auto-categories-error': error}"></span></div>
+</div>

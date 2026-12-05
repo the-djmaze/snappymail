@@ -1,0 +1,22 @@
+{
+	"AUTO_CATEGORIES": {
+		"TAB": "Categorie",
+		"TITLE": "Categorie",
+		"CATEGORY": "Categoria",
+		"NONE": "Nessuna",
+		"INTRO": "Le email in arrivo vengono smistate in queste categorie. Scegli quali vedere: quelle spente spariscono dalla colonna, dai filtri e dalle righe. Le email restano dove sono, e se riaccendi una categoria tornano a comparire.",
+		"RULE_CATEGORY": "Categoria",
+		"RULE_NONE": "— come decide lo smistamento automatico —",
+		"SAVED": "Salvato",
+		"NOT_SAVED": "Non salvato"
+	},
+	"MESSAGE_TAGS": {
+		"bills": "Bollette e fatture",
+		"school": "Scuola",
+		"bank": "Banca",
+		"shipping": "Spedizioni",
+		"account": "Account",
+		"social": "Social",
+		"promotions": "Promozioni"
+	}
+}
