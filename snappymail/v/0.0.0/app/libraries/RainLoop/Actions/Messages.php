@@ -460,6 +460,53 @@ trait Messages
 	}
 
 	/**
+	 * One-click unsubscribe (RFC 8058): the server sends the POST the sender asks for.
+	 * The headers are read again from the mailbox, never taken from the request.
+	 * Result false: the message does not allow it, or the sender did not answer 2xx.
+	 */
+	public function DoMessageUnsubscribe() : array
+	{
+		$this->initMailClientConnection();
+
+		try {
+			$oHeaders = $this->MailClient()->Message(
+				(string) $this->GetActionParam('folder', ''),
+				(int) $this->GetActionParam('uid', 0)
+			)?->Headers;
+		} catch (\Throwable $oException) {
+			throw new ClientException(Notifications::MailServerError, $oException);
+		}
+
+		$sUrl = '';
+		if ($oHeaders && \preg_match('/List-Unsubscribe\s*=\s*One-Click/i',
+			$oHeaders->ValueByName(\MailSo\Mime\Enumerations\Header::LIST_UNSUBSCRIBE_POST))
+		) {
+			\preg_match_all('/<\s*(https:[^>\s]+)\s*>/i',
+				$oHeaders->ValueByName(\MailSo\Mime\Enumerations\Header::LIST_UNSUBSCRIBE), $aMatches);
+			$sUrl = $aMatches[1][0] ?? '';
+		}
+		if (!$sUrl) {
+			return $this->FalseResponse();
+		}
+
+		try {
+			$oHTTP = \SnappyMail\HTTP\Request::factory();
+			$oHTTP->timeout = 20;
+			// the address is written by whoever sent the message
+			$oHTTP->block_private_ips = true;
+			$oHTTP->verify_peer = true;
+			$oResponse = $oHTTP->doRequest('POST', $sUrl, 'List-Unsubscribe=One-Click',
+				array('Content-Type: application/x-www-form-urlencoded'));
+			$iStatus = $oResponse ? (int) $oResponse->status : 0;
+		} catch (\Throwable $oException) {
+			$this->logException($oException);
+			$iStatus = 0;
+		}
+
+		return $this->DefaultResponse(200 <= $iStatus && 300 > $iStatus);
+	}
+
+	/**
 	 * @throws \MailSo\RuntimeException
 	 */
 	public function DoMessage() : array

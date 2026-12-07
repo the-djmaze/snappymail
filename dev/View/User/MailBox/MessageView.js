@@ -639,6 +639,31 @@ export class MailMessageView extends AbstractViewRight {
 		}
 	}
 
+	/**
+	 * One-click unsubscribe (RFC 8058) is done by the server; otherwise the link opens as before
+	 */
+	unsubscribe() {
+		const message = currentMessage();
+		if (!message?.unsubscribeOneClick) {
+			return true;
+		}
+		Remote.request('MessageUnsubscribe',
+			(iError, oData) => {
+				if (!iError && oData?.Result) {
+					alert(i18n('MESSAGE/UNSUBSCRIBED'));
+				} else {
+					// it did not work: the sender's page, to do it by hand
+					const link = message.unsubsribeLinks().find(link => /^https:/i.test(link));
+					link && window.open(link, '_blank', 'noopener');
+				}
+			},
+			{
+				folder: message.folder,
+				uid: message.uid
+			}
+		);
+	}
+
 	newTag() {
 		let message = currentMessage();
 		if (message) {

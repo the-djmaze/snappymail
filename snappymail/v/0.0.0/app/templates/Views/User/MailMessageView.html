@@ -99,7 +99,7 @@
 								<a href="#" tabindex="-1" data-bind="command: deleteWithoutMoveCommand" data-icon="🗑" data-i18n="MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE"></a>
 							</li>
 							<li class="dividerbar" role="presentation" data-bind="visible: firstUnsubsribeLink">
-								<a target="_blank" href="#" tabindex="-1" data-bind="attr: { href: firstUnsubsribeLink }" data-icon="✖" data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></a>
+								<a target="_blank" href="#" tabindex="-1" data-bind="attr: { href: firstUnsubsribeLink }, click: unsubscribe" data-icon="✖" data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></a>
 							</li>
 						</div>
 						<div data-bind="with: message" class="dividerbar">

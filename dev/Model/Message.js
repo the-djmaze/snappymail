@@ -149,6 +149,7 @@ export class MessageModel extends AbstractModel {
 			size: 0,
 			readReceipt: '',
 			preview: null,
+			unsubscribeOneClick: false,
 
 			attachments: ko.observableArray(new AttachmentCollectionModel),
 			threads: ko.observableArray(),
@@ -345,6 +346,9 @@ export class MessageModel extends AbstractModel {
 				this.unsubsribeLinks(value.split(',').map(
 					link => link.replace(/^[ <>]+|[ <>]+$/g, '')
 				));
+				// RFC 8058
+				this.unsubscribeOneClick = /List-Unsubscribe\s*=\s*One-Click/i.test(headers.valueByName('List-Unsubscribe-Post'))
+					&& this.unsubsribeLinks().some(link => link.toLowerCase().startsWith('https:'));
 			}
 
 			if (headers.valueByName('X-Virus')) {
