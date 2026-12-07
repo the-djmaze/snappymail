@@ -138,6 +138,9 @@ export class MailBoxUserScreen extends AbstractScreen {
 			folder = (request, vals) => request ? pString(vals[0]) : getFolderInboxName(),
 			fNormS = (request, vals) => [folder(request, vals), request ? pInt(vals[1]) : 1, decodeURI(pString(vals[2]))];
 
+		// {folder} is a fullNameHash: only # ~ / are encoded in it (FolderCollection.js), and hasher
+		// decodes the hash before routing, so it can hold spaces, accents, & ( ) ' etc. Anything
+		// but "/" is accepted, as in the Folder route, or such folders had no message/page/search link.
 		return [
 			// Folder: INBOX | INBOX.sub | Sent | fullNameHash
 			[/^([^/]*)$/, { normalize_: fNormS }],
