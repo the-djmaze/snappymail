@@ -85,6 +85,7 @@ $released = [
 	'login-gmail',
 	'login-http',
 	'login-o365',
+	'login-oidc',
 	'login-override',
 	'login-register',
 	'login-remote',
