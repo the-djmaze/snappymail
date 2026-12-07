@@ -589,7 +589,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		foreach ($aParams as $mParamItem) {
 			if (\is_array($mParamItem) && \count($mParamItem)) {
 				$sReturn .= ' ('.\trim($this->prepareParamLine($mParamItem)).')';
-			} else if (\is_string($mParamItem)) {
+			} else if (\is_string($mParamItem) || $mParamItem instanceof Atom) {
 				$sReturn .= ' '.$mParamItem;
 			}
 		}
@@ -611,6 +611,9 @@ class ImapClient extends \MailSo\Net\NetClient
 	{
 		if (null === $sStringForEscape) {
 			return 'NIL';
+		}
+		if (\preg_match('/[\r\n\x00]/', $sStringForEscape)) {
+			throw new \ValueError('Disallowed CR, LF or NUL in a string');
 		}
 /*
 		// literal-string

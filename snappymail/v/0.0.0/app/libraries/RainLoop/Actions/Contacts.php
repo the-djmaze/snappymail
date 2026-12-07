@@ -4,6 +4,7 @@ namespace RainLoop\Actions;
 
 use RainLoop\Enumerations\Capa;
 use RainLoop\Exceptions\ClientException;
+use RainLoop\Providers\Storage\Enumerations\StorageType;
 
 trait Contacts
 {
@@ -72,15 +73,6 @@ trait Contacts
 			$mData = $this->getContactsSyncData($oAccount);
 			$sPassword = isset($mData['Password']) ? $mData['Password'] : '';
 		}
-		$sPasswordHMAC = null;
-		if ($sPassword) {
-			$oMainAccount = $this->getMainAccountFromToken();
-			$sPassword = \SnappyMail\Crypt::EncryptToJSON($sPassword, $oMainAccount->CryptKey());
-			if ($sPassword) {
-				$sPasswordHMAC = \hash_hmac('sha1', $sPassword, $oMainAccount->CryptKey());
-			}
-		}
-
 		$oDriver = $this->fabrica('address-book', $oAccount);
 		if (!$oDriver) {
 			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'No driver');
@@ -90,8 +82,7 @@ trait Contacts
 			'Mode' => 2, // readonly
 			'User' => $this->GetActionParam('User', ''),
 			'Password' => $sPassword,
-			'Url' => $this->GetActionParam('Url', ''),
-			'PasswordHMAC' => $sPasswordHMAC
+			'Url' => $this->GetActionParam('Url', '')
 		]);
 
 		$oClient = $oDriver->getDavClient();
@@ -265,7 +256,7 @@ trait Contacts
 		$aData['PasswordHMAC'] = $aData['Password'] ? \hash_hmac('sha1', $aData['Password'], $oMainAccount->CryptKey()) : null;
 		return $this->StorageProvider()->Put(
 			$oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'contacts_sync',
 			\json_encode($aData)
 		);
@@ -275,7 +266,7 @@ trait Contacts
 	{
 //		$oAccount = $this->getAccountFromToken();
 		$sData = $this->StorageProvider()->Get($oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'contacts_sync'
 		);
 		if (!empty($sData)) {

@@ -88,7 +88,7 @@ abstract class MimeType
 
 	protected static function getFromData(string $str) : ?string
 	{
-		if (\str_contains($str, '-----BEGIN PGP SIGNATURE-----')) {
+		if (\SnappyMail\PGP\Signature::validate($str)) {
 			return 'application/pgp-signature';
 		}
 		if (\preg_match('/-----BEGIN PGP (PUBLIC|PRIVATE) KEY BLOCK-----/', $str)) {

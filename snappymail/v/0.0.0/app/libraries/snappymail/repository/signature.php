@@ -11,6 +11,8 @@ abstract class Signature
 	const KEY_SUM = 'bfa5df5ab2e782940f6b2eede9e62b5b7a44415b';
 	// Long Key ID is the last 16 bytes of the fingerprint
 	const KEY_FINGERPRINT = '1016E47079145542F8BA133548208BA13290F3EB';
+	// Key is base64_encode(substr(base64_decode(`gpg --export-ssh-key 48208BA13290F3EB!`), -32))
+	const KEY_ED25519 = '2S2tvGavChACjtBastsKRThD3rsBW1LUZLmNZbs4uaE=';
 
 	const SSL_URL = 'https://snappymail.eu/repository/releases.pub';
 	const SSL_SUM = 'e5ecc30b52fa64012b15f7cec3c04f7bd083193e';
@@ -20,8 +22,11 @@ abstract class Signature
 		if (!\is_readable($data)) {
 			throw new \ValueError('$data is not a file');
 		}
-		if (!$signature) {
-			throw new \ValueError('Plugin PGP signature is missing');
+
+		$signature = new \SnappyMail\PGP\Signature($signature);
+		$info = $signature->info();
+		if (static::KEY_FINGERPRINT !== $info['fingerprint']) {
+			throw new \RuntimeException("Package PGP signature wrong key: {$info['fingerprint']}");
 		}
 
 		// Keep the repository verification keyring in SnappyMail's data directory,
@@ -48,12 +53,12 @@ abstract class Signature
 		if (!empty($result[0]['keyid'])) {
 			// Long Key ID is the last 16 bytes of the fingerprint
 			if (\substr(static::KEY_FINGERPRINT, -16) !== $result[0]['keyid']) {
-				throw new \RuntimeException("Plugin PGP signature wrong key: {$result[0]['keyid']}");
+				throw new \RuntimeException("Package PGP signature wrong key: {$result[0]['keyid']}");
 			}
 		} else if (empty($result[0]['fingerprint'])) {
-			throw new \RuntimeException('Plugin PGP signature invalid');
+			throw new \RuntimeException('Package PGP signature invalid');
 		} else if (static::KEY_FINGERPRINT !== $result[0]['fingerprint']) {
-			throw new \RuntimeException("Plugin PGP signature wrong key: {$result[0]['fingerprint']}");
+			throw new \RuntimeException("Package PGP signature wrong key: {$result[0]['fingerprint']}");
 		}
 	}
 
@@ -98,7 +103,7 @@ abstract class Signature
 			throw new \ValueError('$data is not a file');
 		}
 		if (512 !== \strlen($signature)) {
-			throw new \ValueError('Plugin SSL signature is missing');
+			throw new \ValueError('Package SSL signature is missing');
 		}
 
 		$pkey = __DIR__ . '/releases.pub';
@@ -116,9 +121,40 @@ abstract class Signature
 			return;
 		}
 		if (0 === $result) {
-			throw new \RuntimeException('Plugin SSL signature bad');
+			throw new \RuntimeException('Package SSL signature bad');
 		}
-		throw new \RuntimeException('Plugin SSL signature check failed');
+		throw new \RuntimeException('Package SSL signature check failed');
+	}
+
+	public static function verifySodium(string $data, string $signature): void
+	{
+		if (!\is_callable('sodium_crypto_sign_verify_detached')) {
+			throw new \RuntimeException('sodium_crypto_sign_verify_detached not callable');
+		}
+
+		if (!\is_readable($data)) {
+			throw new \ValueError('$data is not a file');
+		}
+
+		$signature = new \SnappyMail\PGP\Signature($signature);
+		$info = $signature->info();
+
+		if ($info['fingerprint'] !== static::KEY_FINGERPRINT) {
+			throw new \RuntimeException("Package PGP signature wrong key: {$info['fingerprint']}");
+		}
+
+		$rHash = \hash_init($info['hash_algorithm']);
+		if (!\hash_update_file($rHash, $data)) {
+			throw new \RuntimeException('Failed reading package for verification');
+		}
+		\hash_update($rHash, $info['hashed'] . "\x04\xFF" . \pack('N', \strlen($info['hashed'])));
+		$digest = \hash_final($rHash, true);
+
+		if (\substr($digest, 0, 2) !== $info['hash_head']
+		 || !\sodium_crypto_sign_verify_detached($info['rs'], $digest, \base64_decode(static::KEY_ED25519))
+		) {
+			throw new \RuntimeException('Package signature does not match');
+		}
 	}
 
 }

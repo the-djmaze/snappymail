@@ -433,7 +433,7 @@ export class MailMessageList extends AbstractViewRight {
 	}
 
 	cancelThreadUid() {
-		// history.go(-1) better?
+		// history.back() better?
 		hasher.setHash(
 			mailBox(
 				FolderUserStore.currentFolderFullNameHash(),

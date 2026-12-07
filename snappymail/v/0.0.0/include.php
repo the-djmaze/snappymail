@@ -3,10 +3,20 @@ if (defined('APP_VERSION_ROOT_PATH')) {
 	return;
 }
 
-// PHP 8.4
 /*
+// PHP 8.3
+if (PHP_VERSION_ID < 80300) {
+	require __DIR__ . '/app/libraries/polyfill/php83.php';
+}
+*/
+// PHP 8.4
 if (PHP_VERSION_ID < 80400) {
 	require __DIR__ . '/app/libraries/polyfill/php84.php';
+}
+/*
+// PHP 8.5
+if (PHP_VERSION_ID < 80500) {
+	require __DIR__ . '/app/libraries/polyfill/php85.php';
 }
 */
 
@@ -105,6 +115,15 @@ if (!defined('SNAPPYMAIL_LIBRARIES_PATH')) {
 			include_once $file;
 		}
 	});
+/*
+	spl_autoload_register(function($sClassName){
+		if (str_starts_with($sClassName, 'Tachyon\Util')) {
+			class_alias(str_replace('Tachyon\Util', 'SnappyMail', $sClassName), $sClassName);
+		} else if (str_starts_with($sClassName, 'Tachyon')) {
+			class_alias(str_replace('Tachyon', 'RainLoop', $sClassName), $sClassName);
+		}
+	});
+*/
 }
 
 // installation checking data folder

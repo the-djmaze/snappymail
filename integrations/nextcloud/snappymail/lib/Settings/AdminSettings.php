@@ -73,6 +73,12 @@ class AdminSettings implements ISettings
 			. '/rainloop-storage'
 		);
 
+		$parameters['can-import-tachyon'] = $sPassword && \is_dir(
+//			SnappyMailHelper::getAppDataFolder()
+			\rtrim(\trim($this->config->getSystemValue('datadirectory', '')), '\\/')
+			. '/appdata_tachyon'
+		);
+
 		$parameters['snappymail-debug'] = $oConfig->Get('debug', 'enable', false);
 
 		// Check for nextcloud plugin update, if so then update

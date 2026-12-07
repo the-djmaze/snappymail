@@ -16,10 +16,7 @@ abstract class AbstractPlugin
 		LICENSE  = 'AGPL v3',
 		DESCRIPTION = '';
 
-	/**
-	 * @var \RainLoop\Plugins\Manager
-	 */
-	private $oPluginManager = null;
+	private ?Manager $oPluginManager = null;
 
 	/**
 	 * @var \RainLoop\Config\Plugin
@@ -89,7 +86,7 @@ abstract class AbstractPlugin
 		return $this->oPluginConfig;
 	}
 
-	final public function Manager(): \RainLoop\Plugins\Manager
+	final public function Manager(): Manager
 	{
 		return $this->oPluginManager;
 	}
@@ -114,11 +111,11 @@ abstract class AbstractPlugin
 	final public function ConfigProperties(): iterable
 	{
 		foreach ($this->ConfigMap() as $oItem) {
-			if ($oItem instanceof \RainLoop\Plugins\Property) {
+			if ($oItem instanceof Property) {
 				yield $oItem;
-			} else if ($oItem instanceof \RainLoop\Plugins\PropertyCollection) {
+			} else if ($oItem instanceof PropertyCollection) {
 				foreach ($oItem as $oSubItem) {
-					if ($oSubItem && $oSubItem instanceof \RainLoop\Plugins\Property) {
+					if ($oSubItem && $oSubItem instanceof Property) {
 						yield $oSubItem;
 					}
 				}
@@ -140,7 +137,7 @@ abstract class AbstractPlugin
 		return $this;
 	}
 
-	final public function SetPluginManager(\RainLoop\Plugins\Manager $oPluginManager): self
+	final public function SetPluginManager(Manager $oPluginManager): self
 	{
 		$this->oPluginManager = $oPluginManager;
 

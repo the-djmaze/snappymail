@@ -6,11 +6,31 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME = 'Nextcloud',
-		VERSION = '3.0.1',
-		RELEASE  = '2026-11-06',
+		VERSION = '3.1.0',
+		RELEASE  = '2026-12-02',
 		CATEGORY = 'Integrations',
 		DESCRIPTION = 'Integrate with Nextcloud v25+',
 		REQUIRED = '3.0.0';
+
+	private const IGNORE_SYSTEM_ADDRESSBOOK_KEY = 'ignoreSystemAddressbook';
+	private const IGNORE_SYSTEM_ADDRESSBOOK_DEFAULT_VALUE = true;
+
+	private const ENABLE_NC_ADDRESSBOOK_KEY = 'enableNcAddressbook';
+	private const ENABLE_NC_ADDRESSBOOK_DEFAULT_VALUE = false;
+
+	private const DISABLE_INHOUSE_ADDRESSBOOK_KEY = 'disableSnappymailContactsUI';
+	private const DISABLE_INHOUSE_ADDRESSBOOK_DEFAULT_VALUE = false;
+
+	private const DEFAULT_ADDRESSBOOK_URI_KEY = 'defaultNCAddressbookUri';
+	private const DEFAULT_ADDRESSBOOK_URI = 'webmail';
+
+	private const DEFAULT_ADDRESSBOOK_NAME_KEY = 'defaultNCAddressbookName';
+	private const DEFAULT_ADDRESSBOOK_NAME = 'WebMail';
+
+	private const DEFAULT_ADDRESSBOOK_DESCRIPTION_KEY = 'defaultNCAddressbookDescription';
+	private const DEFAULT_ADDRESSBOOK_DESCRIPTION = 'Recipients from snappymail';
+
+	private const ADDRESSBOOK_SETTINGS_KEY = 'nextcloudAddressBookUri';
 
 	public function Init() : void
 	{
@@ -43,12 +63,66 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 			$this->addHook('imap.before-login', 'beforeLogin');
 			$this->addHook('smtp.before-login', 'beforeLogin');
 			$this->addHook('sieve.before-login', 'beforeLogin');
+
+			if ($this->Config()->Get('plugin', self::ENABLE_NC_ADDRESSBOOK_KEY, self::ENABLE_NC_ADDRESSBOOK_DEFAULT_VALUE)) {
+				$this->addJs('js/nextcloudAddressbook.js');
+				$this->addJsonHook('NextcloudGetAddressBooks', 'GetAddressBooks');
+				$this->addJsonHook('NextcloudUpdateAddressBook', 'UpdateAddressBook');
+			}
+
+			if ($this->Config()->Get('plugin', self::DISABLE_INHOUSE_ADDRESSBOOK_KEY, self::DISABLE_INHOUSE_ADDRESSBOOK_DEFAULT_VALUE)) {
+				$this->addJs('js/hideInhouseAddressbook.js');
+			}
 		} else {
 			\SnappyMail\Log::debug('Nextcloud', 'NOT integrated');
 			// SnappyMailHelper::getConfig()->getAppValue('snappymail', 'snappymail-no-embed');
 			$this->addHook('main.content-security-policy', 'ContentSecurityPolicy');
 		}
 	}
+
+	public function GetAddressBooks()
+	{
+		$addressBooks = [];
+
+		$contactsManager = \OC::$server->getContactsManager();
+
+		$defaultUri = $this->Config()->Get('plugin', self::DEFAULT_ADDRESSBOOK_URI_KEY, self::DEFAULT_ADDRESSBOOK_URI);
+		$selectedUri = $this->UserSettings()->GetConf(self::ADDRESSBOOK_SETTINGS_KEY, $defaultUri);
+		$ignoreSystemAddressbook = $this->Config()->Get('plugin', self::IGNORE_SYSTEM_ADDRESSBOOK_KEY, self::IGNORE_SYSTEM_ADDRESSBOOK_DEFAULT_VALUE);
+
+		foreach ($contactsManager->getUserAddressBooks() as $addressBook) {
+			if ($ignoreSystemAddressbook && $addressBook->isSystemAddressBook()) {
+				$contactsManager->unregisterAddressBook($addressBook);
+				continue;
+			}
+
+			$book = new AddressBook();
+			$book->uri = $addressBook->getUri();
+			$book->name = $addressBook->getDisplayName();
+			if (strcmp($selectedUri, $book->uri) === 0) {
+				$book->selected = true;
+			}
+
+			$addressBooks[] = $book;
+		}
+
+
+		return $this->jsonResponse(__FUNCTION__, array(
+			'addressbooks' => json_encode($addressBooks)
+		));
+	}
+
+	public function UpdateAddressBook() : array
+	{
+		$uri = $this->jsonParam('uri');
+		$oSettings = $this->UserSettings();
+		if (\is_string($uri)) {
+			$oSettings->SetConf(self::ADDRESSBOOK_SETTINGS_KEY, $uri);
+			$this->SettingsProvider()->Save($this->Account(), $oSettings);
+		}
+		return $this->jsonResponse(__FUNCTION__, true);
+	}
+
 
 	public function ContentSecurityPolicy(\SnappyMail\HTTP\CSP $CSP)
 	{
@@ -117,7 +191,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 			'tempName' => ''
 		];
 		$sFile = $this->jsonParam('file', '');
-		$oFiles = static::userFiles();
+		$oFiles = static::FilesStorage();
 		if ($oFiles && $oFiles->is_file($sFile) && $fp = $oFiles->fopen($sFile, 'rb')) {
 			$oActions = \RainLoop\Api::Actions();
 			$oAccount = $oActions->getAccountFromToken();
@@ -154,7 +228,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 			}
 
 			$sSaveFolder = $sSaveFolder ?: 'Emails';
-			$oFiles = static::userFiles();
+			$oFiles = static::FilesStorage();
 			if ($oFiles) {
 				$oFiles->is_dir($sSaveFolder) || $oFiles->mkdir($sSaveFolder);
 			}
@@ -182,7 +256,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 	public function DoAttachmentsActions(\SnappyMail\AttachmentsAction $data)
 	{
 		if (static::isLoggedIn() && 'nextcloud' === $data->action) {
-			$oFiles = static::userFiles();
+			$oFiles = static::FilesStorage();
 			if ($oFiles && \method_exists($oFiles, 'file_put_contents')) {
 				$sSaveFolder = \ltrim($this->jsonParam('NcFolder', ''), '/');
 				$sSaveFolder = $sSaveFolder ?: 'Attachments';
@@ -355,7 +429,26 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 				}
 				include_once __DIR__ . '/NextcloudContactsSuggestions.php';
 				$mResult[] = new NextcloudContactsSuggestions(
-					$this->Config()->Get('plugin', 'ignoreSystemAddressbook', true)
+					$this->Config()->Get('plugin', self::IGNORE_SYSTEM_ADDRESSBOOK_KEY, self::IGNORE_SYSTEM_ADDRESSBOOK_DEFAULT_VALUE)
+				);
+			}
+
+			if ('address-book' === $sName && $this->Config()->Get('plugin', self::ENABLE_NC_ADDRESSBOOK_KEY, self::ENABLE_NC_ADDRESSBOOK_DEFAULT_VALUE)) {
+				if (!\is_array($mResult)) {
+					$mResult = array();
+				}
+				include_once __DIR__ . '/NextcloudAddressBook.php';
+
+				$ignoreSystemAddressbook = $this->Config()->Get('plugin', self::IGNORE_SYSTEM_ADDRESSBOOK_KEY, self::IGNORE_SYSTEM_ADDRESSBOOK_DEFAULT_VALUE);
+				$defaultName = $this->Config()->Get('plugin', self::DEFAULT_ADDRESSBOOK_NAME_KEY, self::DEFAULT_ADDRESSBOOK_NAME);
+				$defaultDescription = $this->Config()->Get('plugin', self::DEFAULT_ADDRESSBOOK_DESCRIPTION_KEY, self::DEFAULT_ADDRESSBOOK_DESCRIPTION);
+				$defaultUri = $this->Config()->Get('plugin', self::DEFAULT_ADDRESSBOOK_URI_KEY, self::DEFAULT_ADDRESSBOOK_URI);
+
+				$mResult = new NextcloudAddressBook(
+					$defaultUri,
+					$defaultName,
+					$defaultDescription,
+					$ignoreSystemAddressbook
 				);
 			}
 /*
@@ -373,9 +466,9 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 			\RainLoop\Plugins\Property::NewInstance('suggestions')->SetLabel('Suggestions')
 				->SetType(\RainLoop\Enumerations\PluginPropertyType::BOOL)
 				->SetDefaultValue(true),
-			\RainLoop\Plugins\Property::NewInstance('ignoreSystemAddressbook')->SetLabel('Ignore system addressbook')
+			\RainLoop\Plugins\Property::NewInstance(self::IGNORE_SYSTEM_ADDRESSBOOK_KEY)->SetLabel('Ignore system addressbook')
 				->SetType(\RainLoop\Enumerations\PluginPropertyType::BOOL)
-				->SetDefaultValue(true),
+				->SetDefaultValue(self::IGNORE_SYSTEM_ADDRESSBOOK_DEFAULT_VALUE),
 /*
 			\RainLoop\Plugins\Property::NewInstance('storage')->SetLabel('Use Nextcloud user ID in config storage path')
 				->SetType(\RainLoop\Enumerations\PluginPropertyType::BOOL)
@@ -383,71 +476,57 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 */
 			\RainLoop\Plugins\Property::NewInstance('calendar')->SetLabel('Enable "Put ICS in calendar"')
 				->SetType(\RainLoop\Enumerations\PluginPropertyType::BOOL)
-				->SetDefaultValue(false)
+				->SetDefaultValue(false),
+
+			\RainLoop\Plugins\Property::NewInstance(self::ENABLE_NC_ADDRESSBOOK_KEY)->SetLabel('Enable User to choose Nextcloud addressbook for recipients')
+				->SetType(\RainLoop\Enumerations\PluginPropertyType::BOOL)
+				->SetDefaultValue(self::ENABLE_NC_ADDRESSBOOK_DEFAULT_VALUE),
+
+			\RainLoop\Plugins\Property::NewInstance(self::DEFAULT_ADDRESSBOOK_URI_KEY)->SetLabel('Default nextcloud addressbook URI for recipients')
+				->SetType(\RainLoop\Enumerations\PluginPropertyType::STRING)
+				->SetDefaultValue(self::DEFAULT_ADDRESSBOOK_URI),
+
+			\RainLoop\Plugins\Property::NewInstance(self::DEFAULT_ADDRESSBOOK_NAME_KEY)->SetLabel('Default nextcloud addressbook Name for recipients')
+				->SetType(\RainLoop\Enumerations\PluginPropertyType::STRING)
+				->SetDefaultValue(self::DEFAULT_ADDRESSBOOK_NAME),
+
+			\RainLoop\Plugins\Property::NewInstance(self::DEFAULT_ADDRESSBOOK_DESCRIPTION_KEY)->SetLabel('Default nextcloud addressbook description for recipients')
+				->SetType(\RainLoop\Enumerations\PluginPropertyType::STRING)
+				->SetDefaultValue(self::DEFAULT_ADDRESSBOOK_DESCRIPTION),
+
+			\RainLoop\Plugins\Property::NewInstance(self::DISABLE_INHOUSE_ADDRESSBOOK_KEY)->SetLabel('Disable SnappyMail internal addressbook. This is recomended if nextcloud addressbook is being used.')
+				->SetType(\RainLoop\Enumerations\PluginPropertyType::BOOL)
+				->SetDefaultValue(self::DISABLE_INHOUSE_ADDRESSBOOK_DEFAULT_VALUE)
 		);
 	}
 
-	/**
-	 * The user's Nextcloud files, with the old storage methods this plugin uses.
-	 * \OCP\Files::getStorage() was removed from Nextcloud (34 only has rmdirr()), which broke
-	 * "Attach from Nextcloud", "Save .eml to Nextcloud" and "Save attachments to Nextcloud".
-	 * Newer Nextcloud: the same calls on the user folder (IRootFolder::getUserFolder()).
-	 */
-	private static function userFiles() : ?object
+	private static function FilesStorage(): mixed/*\OC\Files\View | false*/
 	{
-		if (\method_exists(\OCP\Files::class, 'getStorage')) {
-			return \OCP\Files::getStorage('files');
+		// \OC\Files\View::(is_file|fopen|is_dir|mkdir|file_put_contents|file_exists)(...)
+		$appId = 'files';
+		if (\method_exists('OC_App', 'getStorage')) {
+			return \OC_App::getStorage($appId);
 		}
-		$sUID = SnappyMailHelper::getUID();
-		if (!$sUID) {
-			return null;
-		}
-		$oFolder = \OCP\Server::get(\OCP\Files\IRootFolder::class)->getUserFolder($sUID);
-		return new class($oFolder) {
-			public function __construct(private \OCP\Files\Folder $folder) {}
-			private function node(string $path) : ?\OCP\Files\Node
-			{
-				$path = \ltrim($path, '/');
-				return $this->folder->nodeExists($path) ? $this->folder->get($path) : null;
-			}
-			public function file_exists(string $path) : bool
-			{
-				return null !== $this->node($path);
-			}
-			public function is_file(string $path) : bool
-			{
-				return $this->node($path) instanceof \OCP\Files\File;
-			}
-			public function is_dir(string $path) : bool
-			{
-				return $this->node($path) instanceof \OCP\Files\Folder;
-			}
-			public function mkdir(string $path) : bool
-			{
-				$this->folder->newFolder(\ltrim($path, '/'));
-				return true;
-			}
-			/** @return resource|false */
-			public function fopen(string $path, string $mode)
-			{
-				$node = $this->node($path);
-				return $node instanceof \OCP\Files\File ? $node->fopen($mode) : false;
-			}
-			/** @param string|resource $data */
-			public function file_put_contents(string $path, $data) : bool
-			{
-				try {
-					$node = $this->node($path);
-					$node instanceof \OCP\Files\File
-						? $node->putContent($data)
-						: $this->folder->newFile(\ltrim($path, '/'), $data);
-					return true;
-				} catch (\Throwable $e) {
-					\SnappyMail\Log::warning('Nextcloud', $e->getMessage());
-					return false;
+		// Nextcloud 35.0.3
+		if (\OCP\Server::get(\OCP\App\IAppManager::class)->isEnabledForUser($appId)) {
+			if (SnappyMailHelper::getUserSession()->isLoggedIn()) {
+				$view = new \OC\Files\View('/' . \OC_User::getUser());
+				if (!$view->file_exists($appId)) {
+					$view->mkdir($appId);
 				}
+				return new \OC\Files\View('/' . \OC_User::getUser() . '/' . $appId);
+			} else {
+				\OCP\Util::writeLog('core', 'Can\'t get app storage, app ' . $appId . ', user not logged in', \OCP\ILogger::ERROR);
+				return false;
 			}
-		};
+		} else {
+			\OCP\Util::writeLog('core', 'Can\'t get app storage, app ' . $appId . ' not enabled', \OCP\ILogger::ERROR);
+			return false;
+		}
+
+		// Nextcloud 32+ \OCP\Files\Folder
+		// nodeExists
+		// \OCP\Server::get(\OCP\Files\IRootFolder::class)->getUserFolder(SnappyMailHelper::getUID());
 	}
 
 	private static function SmartFileExists(string $sFilePath, $oFiles) : string
@@ -478,4 +557,26 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 		return $sFilePath;
 	}
+
+	private function Account() : \RainLoop\Model\Account
+	{
+		return \RainLoop\Api::Actions()->getAccountFromToken();
+	}
+
+	private function SettingsProvider() : \RainLoop\Providers\Settings
+	{
+		return \RainLoop\Api::Actions()->SettingsProvider(true);
+	}
+
+	private function UserSettings() : \RainLoop\Settings
+	{
+		return $this->SettingsProvider()->Load($this->Account());
+	}
+}
+
+class AddressBook
+{
+	public string $uri;
+	public string $name;
+	public bool $selected = false;
 }

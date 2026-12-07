@@ -83,6 +83,13 @@ class FetchController extends Controller
 				]);
 			}
 
+			if (!empty($_POST['import-tachyon'])) {
+				return new JSONResponse([
+					'status' => 'success',
+					'Message' => \implode("\n", \OCA\SnappyMail\Util\Tachyon::import())
+				]);
+			}
+
 			$debug = !empty($_POST['snappymail-debug']);
 			$oConfig = \RainLoop\Api::Config();
 			if ($debug != $oConfig->Get('debug', 'enable', false)) {

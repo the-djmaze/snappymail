@@ -202,6 +202,9 @@ class MailClient
 		$sPeek = FetchType::BODY_PEEK;
 
 		$sMimeIndex = \trim($sMimeIndex);
+		if (\strlen($sMimeIndex) && !\MailSo\Imap\Section::validatePart($sMimeIndex)) {
+			throw new \ValueError('Invalid MIME part number');
+		}
 		$aFetchResponse = $this->oImapClient->Fetch(array(
 			\strlen($sMimeIndex)
 				? FetchType::BODY_PEEK.'['.$sMimeIndex.'.MIME]'
@@ -362,10 +365,9 @@ class MailClient
 				), (string) $oRange, $oRange->UID);
 				foreach ($aFetchResponse as $oFetchResponse) {
 					$iUid = (int) $oFetchResponse->GetFetchValue(FetchType::UID);
-					$aLowerFlags = \array_map('mb_strtolower', \array_map('\\MailSo\\Base\\Utils::Utf7ModifiedToUtf8', $oFetchResponse->GetFetchValue(FetchType::FLAGS)));
 					$aInfo['messagesFlags'][] = array(
 						'uid' => $iUid,
-						'flags' => $aLowerFlags
+						'flags' => \array_map('mb_strtolower', \array_map('\\MailSo\\Imap\\Flag::decode', $oFetchResponse->GetFetchValue(FetchType::FLAGS)))
 					);
 				}
 			}
@@ -642,7 +644,9 @@ class MailClient
 		$aSortTypes = [];
 		if ($bUseSort) {
 			if ($oParams->sSort) {
-				// TODO: $oParams->sortValid($this->oImapClient);
+				if (!$oParams->sortValid($this->oImapClient)) {
+					throw new \InvalidArgumentException('Unknown sort key');
+				}
 				$aSortTypes[] = $oParams->sSort;
 			}
 			if (!\str_contains($oParams->sSort, 'DATE')) {
@@ -822,7 +826,7 @@ class MailClient
 			}
 		}
 
-		if ($message_list_limit && !$aUids) {
+		if ($message_list_limit && !$aUids && !$oParams->iThreadUid) {
 //		if ($message_list_limit || (!$this->oImapClient->hasCapability('SORT') && !$this->oImapClient->CapabilityValue('THREAD'))) {
 			// Don't use THREAD for speed
 			$oMessageCollection->Limited = true;
@@ -1051,10 +1055,5 @@ class MailClient
 	{
 		$this->oLogger = $oLogger;
 		$this->oImapClient->SetLogger($oLogger);
-	}
-
-	public function __call(string $name, array $arguments) /*: mixed*/
-	{
-		return $this->oImapClient->{$name}(...$arguments);
 	}
 }

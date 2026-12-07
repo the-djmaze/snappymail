@@ -210,10 +210,9 @@ class SearchCriterias
 							break;
 						case 'KEYWORD':
 							$aCriteriasResult[] = $sName;
-							$aCriteriasResult[] = static::escapeSearchString(
-								$oImapClient,
-								\MailSo\Base\Utils::Utf8ToUtf7Modified($sRawValue)
-							);
+							// RFC 3501: flag-keyword = atom. Strict servers refuse a quoted keyword,
+							// so a plain keyword is sent as it is and only an odd one is quoted
+							$aCriteriasResult[] = (string) \MailSo\Imap\Flag::fromUTF8($sRawValue);
 							break;
 
 						case 'TO':
@@ -370,11 +369,13 @@ class SearchCriterias
 	public static function escapeSearchString(\MailSo\Imap\ImapClient $oImapClient, string $sSearch) : string
 	{
 		// https://github.com/the-djmaze/snappymail/issues/836
-//		return $oImapClient->EscapeString($sSearch);
-//		return \MailSo\Base\Utils::IsAscii($sSearch) || $oImapClient->hasCapability('QQMail'))
-		return (\MailSo\Base\Utils::IsAscii($sSearch) || !$oImapClient->hasCapability('LITERAL+'))
-			? $oImapClient->EscapeString($sSearch)
-			: '{'.\strlen($sSearch).'}'."\r\n{$sSearch}";
+		if (\MailSo\Base\Utils::IsAscii($sSearch) || !$oImapClient->hasCapability('LITERAL+')) {
+			return $oImapClient->EscapeString($sSearch);
+		}
+		if (\preg_match('/[\r\n\x00]/', $sSearch)) {
+			throw new \ValueError('Disallowed CR, LF or NUL in search string');
+		}
+		return '{'.\strlen($sSearch).'}'."\r\n{$sSearch}";
 	}
 
 	private static function parseSearchDate(string $sDate) : int

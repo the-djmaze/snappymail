@@ -29,8 +29,8 @@ export class SettingsAdminScreen extends AbstractSettingsScreen {
 			AdminSettingsPackages,
 			AdminSettingsConfig,
 			AdminSettingsAbout
-		].forEach((item, index) =>
-			settingsAddViewModel(item, 0, 0, 0, 0 === index)
+		].forEach(item =>
+			settingsAddViewModel(item)
 		);
 
 		runSettingsViewModelHooks(true);

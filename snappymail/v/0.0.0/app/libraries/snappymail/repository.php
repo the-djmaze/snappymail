@@ -330,25 +330,25 @@ abstract class Repository
 					$signature = $sTmpSignature ? \file_get_contents($sTmpSignature) : null;
 					$sTmpSignature && \unlink($sTmpSignature);
 					if (!$signature) {
-						throw new \RuntimeException('Plugin PGP signature is missing');
+						throw new \RuntimeException('Package PGP signature is missing');
 					}
-/*
-					if ($aList[$sId]['pgp_sig'] !== \trim(\preg_replace('/-----(BEGIN|END) PGP SIGNATURE-----/', '', $signature))) {
-						throw new \RuntimeException('Plugin PGP signature invalid');
-					}
-*/
+
 					try {
-						\SnappyMail\Repository\Signature::verifyPGP($sTmp, $signature);
+						\SnappyMail\Repository\Signature::verifySodium($sTmp, $signature);
 					} catch (\Throwable $e) {
-						\SnappyMail\Log::error('INSTALLER', "Verify PGP failed for {$sRealFile}: {$e->getMessage()}");
-						// Verify x509 signature
-						$sTmpSignature = static::download($sUrl . '.sig');
-						$signature = $sTmpSignature ? \file_get_contents($sTmpSignature) : null;
-						$sTmpSignature && \unlink($sTmpSignature);
-						if (!$signature) {
-							throw new \RuntimeException('Plugin x509 signature is missing');
+						try {
+							\SnappyMail\Repository\Signature::verifyPGP($sTmp, $signature);
+						} catch (\Throwable $e) {
+							\SnappyMail\Log::error('INSTALLER', "Verify PGP failed for {$sRealFile}: {$e->getMessage()}");
+							// Verify x509 signature
+							$sTmpSignature = static::download($sUrl . '.sig');
+							$signature = $sTmpSignature ? \file_get_contents($sTmpSignature) : null;
+							$sTmpSignature && \unlink($sTmpSignature);
+							if (!$signature) {
+								throw new \RuntimeException('Package x509 signature is missing');
+							}
+							\SnappyMail\Repository\Signature::verifySSL($sTmp, $signature);
 						}
-						\SnappyMail\Repository\Signature::verifySSL($sTmp, $signature);
 					}
 				}
 			}

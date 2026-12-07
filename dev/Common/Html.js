@@ -18,6 +18,47 @@ const
 		"'": '&#x27;'
 	},
 
+	getSize = (oElement, property) => {
+		let unit,
+			value = (oElement.style[property] || '').toLowerCase(),
+			size = value.match(/([0-9\.])([a-z%]+)?/);
+		if (size) {
+			unit = size[2];
+			size = parseFloat(size[1]);
+			if ('px' === unit || '' === unit) {
+				return size;
+			}
+			if ('em' === unit || 'rem' === unit || '%' === unit) {
+				return size * 14; // Just take a default of a 14px font
+			}
+			if ('in' === unit) {
+				return size * 110;
+			}
+			if ('cm' === unit) {
+				return size * 2.54 * 110;
+			}
+			if ('mm' === unit) {
+				return size * 25.4 * 110;
+			}
+			if ('pt' === unit) {
+				return size * 72 * 110;
+			}
+			if ('pc' === unit) {
+				return size * 6 * 110;
+			}
+			if ('vw' === unit || 'vh' === unit || 'vmin' === unit || 'vmax' === unit) {
+				return size * 320; // the most common minimum CSS viewport
+			}
+		}
+//		if ('auto' === value) {
+		return 14;
+/*
+		let size = getComputedStyle(oElement)[property];
+		console.log('CSS ' + property + ': ' + size);
+		return parseFloat(size);
+*/
+	},
+
 	keepTagContent = ['FORM','BUTTON','DATA'], // FONT
 
 	allowedTags = [
@@ -532,9 +573,9 @@ export const
 							}
 						}
 						else if (detectHiddenImages
-							&& ((oStyle.maxHeight && 3 > pInt(oStyle.maxHeight)) // TODO: issue with 'in'
-								|| (oStyle.maxWidth && 3 > pInt(oStyle.maxWidth)) // TODO: issue with 'in'
-								|| (oStyle.width && 2 > pInt(oStyle.width))
+							&& ((oStyle.maxHeight && 3 > getSize(oElement, 'maxHeight'))
+								|| (oStyle.maxWidth && 3 > getSize(oElement, 'maxWidth'))
+								|| (oStyle.width && 2 > getSize(oElement, 'width'))
 								|| [
 									'email.microsoftemail.com/open',
 									'github.com/notifications/beacon/',
@@ -650,8 +691,7 @@ export const
 				}
 
 				// https://github.com/the-djmaze/snappymail/issues/1082
-				// Use getComputedStyle?
-				if (oStyle.fontSize && minFontSize > pInt(oStyle.fontSize)) {
+				if (oStyle.fontSize && minFontSize > getSize(oElement, 'fontSize')) {
 					oStyle.fontSize = minFontSize + "px";
 //					oStyle.setProperty('font-size', minFontSize + "px");
 				}

@@ -141,6 +141,9 @@ trait Messages
 			], $iUid, true)[0];
 			$sHeader = $oFetchResponse->GetFetchValue(FetchType::BODY_HEADER);
 		} else {
+			if (!\MailSo\Imap\Section::validate($sPartId)) {
+				throw new \ValueError('Invalid MIME part');
+			}
 			$oFetchResponse = $this->Fetch([
 				FetchType::BODY_PEEK.'['.$sPartId.']',
 				// An empty section specification refers to the entire message, including the header.
@@ -173,6 +176,12 @@ trait Messages
 		}
 		if (1 > $iStreamSize) {
 			throw new \ValueError('$iStreamSize must be higher then 0');
+		}
+
+		if ($aFlagsList) {
+			foreach ($aFlagsList as $i => $sItem) {
+				$aFlagsList[$i] = \MailSo\Imap\Flag::fromUTF8($sItem);
+			}
 		}
 
 		$aParams = array(
@@ -327,6 +336,12 @@ trait Messages
 			return $iNewUid;
 		}
 
+		if ($aFlagsList) {
+			foreach ($aFlagsList as $i => $sItem) {
+				$aFlagsList[$i] = \MailSo\Imap\Flag::fromUTF8($sItem);
+			}
+		}
+
 		$aParams = array(
 			$iUid,
 			$this->EscapeFolderName($sFolderName),
@@ -355,9 +370,9 @@ trait Messages
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function MessageStoreFlag(SequenceSet $oRange, array $aInputStoreItems, StoreAction $eStoreAction): ?ResponseCollection
+	public function MessageStoreFlag(SequenceSet $oRange, array $aFlagsList, StoreAction $eStoreAction): ?ResponseCollection
 	{
-		if (!\count($oRange) || !\count($aInputStoreItems)) {
+		if (!\count($oRange) || !\count($aFlagsList)) {
 			return null;
 		}
 
@@ -367,11 +382,14 @@ trait Messages
 		 *     $sStoreAction[] = (UNCHANGEDSINCE $modsequence)
 		 */
 
-		$aInputStoreItems = \array_map('\\MailSo\\Base\\Utils::Utf8ToUtf7Modified', $aInputStoreItems);
+		// flag-list contains flag, flag-keyword or flag-extension
+		foreach ($aFlagsList as $i => $sItem) {
+			$aFlagsList[$i] = \MailSo\Imap\Flag::fromUTF8($sItem);
+		}
 
 		return $this->SendRequestGetResponse(
 			$oRange->UID ? 'UID STORE' : 'STORE',
-			array((string) $oRange, $eStoreAction->value, $aInputStoreItems)
+			array((string) $oRange, $eStoreAction->value, $aFlagsList)
 		);
 	}
 

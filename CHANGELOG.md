@@ -1,3 +1,126 @@
+## 3.2.1 – 2026-12-02
+
+### Fixed
+- IMAP connection errors incorrectly reported as authentication failures - by @stefansieg
+  [#2164](https://github.com/the-djmaze/snappymail/issues/2164)
+- OpenPGP.js private key persistence - by @stefansieg
+  [#2169](https://github.com/the-djmaze/snappymail/issues/2169)
+- OpenPGP message decryption error caused by missing Content-Type header - by @stefansieg
+  [#2170](https://github.com/the-djmaze/snappymail/issues/2170)
+- OpenPGP signature verification and enable PGP/MIME verification with OpenPGP.js - by @stefansieg
+  [#2172](https://github.com/the-djmaze/snappymail/issues/2172)
+- Can't delete an e-mail in inbox selected but not checked - by @stefansieg
+  [#2173](https://github.com/the-djmaze/snappymail/issues/2173)
+- Cannot redeclare array_any() previously declared in Nextcloud
+  [#2176](https://github.com/the-djmaze/snappymail/issues/2176)
+- Unicode search broken when opening a message - by @lavrentious
+  [Tachyon #229](https://github.com/kimusan/Tachyon/pull/229)
+
+
+## 3.2.0 – 2026-11-30
+
+### Security
+- Authenticated IMAP command injection via CRLF - by @5ud0er
+  [GHSA-fxmr-mpr7-79vr](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-fxmr-mpr7-79vr)
+- IMAP/Sieve/SMTP command injection via unescaped line breaks (inherited from shared MailSo code)
+  [GHSA-9cg5-w57w-g5f8](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-9cg5-w57w-g5f8)
+- Stored XSS via IMAP folder name; GnuPG option injection (arbitrary file write); SSRF bypass of GHSA-xpr6-5vj6-wq26
+  [GHSA-q76m-wrw4-pc7q](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-q76m-wrw4-pc7q)
+- Arbitrary log files
+  [GHSA-9cmw-3ghj-9q55](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-9cmw-3ghj-9q55)
+
+### Added
+- CSS variables `--msgflag-*`
+- Validate Sieve script name
+- Validate SMTP from/rcpt path
+- IMAP helper classes for Atom and Flag
+- Message menu "mark message seen"
+- Viewing a thread was missing messages when folder has more than message_list_limit - by @zdimension
+  [#2130](https://github.com/the-djmaze/snappymail/pull/2130)
+- SSO: honour signMe in the additional options - by @filippogiuliani
+  [#2145](https://github.com/the-djmaze/snappymail/pull/2145)
+- Message list empty after changing the thread settings - by @filippogiuliani
+  [#2147](https://github.com/the-djmaze/snappymail/pull/2147)
+- Floating compose window - by @gnomii
+  [#2152](https://github.com/the-djmaze/snappymail/pull/2152)
+- Admin domain settings: separate SSL verification and self-signed options for Sieve
+  [#2157](https://github.com/the-djmaze/snappymail/issues/2157)
+- Hide message view toolbar when no message is open - by @stefansieg
+  [#2166](https://github.com/the-djmaze/snappymail/pull/2166)
+
+### Fixed
+- DNS::BIMI failed for empty links
+- Long cookies split could fail (more then 4000 characters)
+- Marking message "unseen" closed it without modifying the path
+- STDERR fails when using PHP-FPM
+- Plugin WriteException() had wrong parameters
+- Closing message sometimes failed
+- Cannot type a 1. and then a space
+  [#1975](https://github.com/the-djmaze/snappymail/issues/1975)
+- Fix threaded view when folder has more messages than message_list_limit - by @zdimension
+  [#2130](https://github.com/the-djmaze/snappymail/pull/2130)
+- Only mails from the first page of the folder are shown
+  [#2132](https://github.com/the-djmaze/snappymail/issues/2132)
+- IMAP search using flags/keywords failed - by @filippogiuliani
+  [#2144](https://github.com/the-djmaze/snappymail/pull/2144)
+- Message list empty after changing the thread settings - by @filippogiuliani
+  [#2148](https://github.com/the-djmaze/snappymail/pull/2148)
+- Contacts DAV sync failed - by @kabeer7121
+  [#2153](https://github.com/the-djmaze/snappymail/pull/2153)
+- Webkit scroll bars missing in message list and message view
+  [#2161](https://github.com/the-djmaze/snappymail/pull/2161)
+- Parsing of negative spam scores - by @stefansieg
+  [#2162](https://github.com/the-djmaze/snappymail/pull/2162)
+- The stderr driver reaches a log under php-fpm - by @wojt-janowski
+  [Tachyon #59](https://github.com/kimusan/Tachyon/pull/59)
+- Keep the sign-me token when the mail server is unreachable - by @lavrentious
+  [Tachyon #215](https://github.com/kimusan/Tachyon/pull/215)
+- Do not return an account a filter.account hook refused - by @Alphix
+  [Tachyon #218](https://github.com/kimusan/Tachyon/pull/218)
+
+### Changed
+- IMAP flags use Thunderbird hex encoding for UTF-8 characters
+- Reduce AddresBook PDO memory usage
+- Capa to enum
+- ConnectionSecurityType to Enum
+- StorageType to enum
+- fgetcsv and fputcsv use RFC 4180
+- Remove __call support on MailClient
+- Update Squire to v2.4.11
+- Also select next message when delete/move multiple messages
+
+
+## 3.1.4 – 2026-11-20
+
+### Fixed
+- Call to undefined function json_validate()
+  [#2129](https://github.com/the-djmaze/snappymail/issues/2129)
+- Delete message fails: next.urlHash is not a function
+  [#2136](https://github.com/the-djmaze/snappymail/issues/2136)
+- Cannot open a message in any folder whose name contains a space or a bracket
+  [#2138](https://github.com/the-djmaze/snappymail/issues/2138)
+
+## 3.1.3 – 2026-11-18
+
+### Fixed
+- Using $this when not in object context RainLoop/Utils
+- parse error in app/libraries/snappymail/gpg/smime.php
+  [#2127](https://github.com/the-djmaze/snappymail/issues/2127)
+
+
+## 3.1.2 – 2026-11-18
+
+### Fixed
+- Call to undefined function array_first PHP < 8.5
+  [#2126](https://github.com/the-djmaze/snappymail/issues/2126)
+
+
+## 3.1.1 – 2026-11-18
+
+### Fixed
+- Revert changed Config->Load(). It created infinite loop in Config\Application
+
+
 ## 3.1.0 – 2026-11-18
 
 ### Added
