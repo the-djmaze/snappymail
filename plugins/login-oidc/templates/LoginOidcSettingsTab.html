@@ -1,0 +1,33 @@
+<div class="form-horizontal login-oidc-settings">
+	<div class="legend" data-bind="text: titleText"></div>
+	<!-- ko if: configured -->
+	<div class="control-group">
+		<span data-bind="visible: devices().length, html: linkedText"></span>
+		<span data-bind="visible: !devices().length, text: notLinkedText"></span>
+	</div>
+	<div class="control-group login-oidc-pairing" data-bind="i18nUpdate: true, visible: devices().length">
+		<div>
+			<div data-bind="component: { name: 'Checkbox', params: { label: 'LOGIN_OIDC/PAIRING', value: pairing } }"></div>
+			<small data-i18n="LOGIN_OIDC/PAIRING_NOTE"></small>
+		</div>
+	</div>
+	<div class="control-group login-oidc-list" data-bind="i18nUpdate: true, visible: devices().length">
+		<label data-i18n="LOGIN_OIDC/DEVICES"></label>
+		<div>
+			<ul data-bind="foreach: devices">
+				<li><span data-bind="text: name"></span><!-- ko if: current --> · <i data-bind="text: mine"></i><!-- /ko -->
+					<small data-bind="text: when"></small>
+					<a href="#" data-bind="click: $parent.forget.bind($parent), text: forgetText"></a></li>
+			</ul>
+		</div>
+	</div>
+	<div class="control-group login-oidc-note" data-bind="i18nUpdate: true, visible: devices().length">
+		<div><span data-i18n="LOGIN_OIDC/PASSWORD_CHANGED"></span>
+			<a href="#" data-bind="click: unlink" data-i18n="LOGIN_OIDC/UNLINK"></a></div>
+	</div>
+	<div class="control-group login-oidc-note" data-bind="visible: message"><span data-bind="text: message"></span></div>
+	<!-- /ko -->
+	<!-- ko ifnot: configured -->
+	<div class="control-group login-oidc-note" data-bind="i18nUpdate: true"><span data-i18n="LOGIN_OIDC/NOT_CONFIGURED"></span></div>
+	<!-- /ko -->
+</div>
