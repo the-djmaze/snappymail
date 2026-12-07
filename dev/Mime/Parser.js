@@ -15,7 +15,7 @@ export function ParseMime(text)
 			this.bodyEnd = 0;
 			this.boundary = '';
 			this.bodyText = '';
-			// https://datatracker.ietf.org/doc/html/rfc2822#section-3.6
+			// https://datatracker.ietf.org/doc/html/rfc5322#section-3.6
 			// https://datatracker.ietf.org/doc/html/rfc4021
 			this.headers = {
 				// Required
@@ -34,7 +34,7 @@ export function ParseMime(text)
 				// Optional unlimited
 				comments        = [], // unstructured
 				keywords        = [], // phrase *("," phrase)
-				// https://datatracker.ietf.org/doc/html/rfc2822#section-3.6.6
+				// https://datatracker.ietf.org/doc/html/rfc5322#section-3.6.6
 				'resent-date'   = [],
 				'resent-from'   = [],
 				'resent-sender' = [],
@@ -42,11 +42,11 @@ export function ParseMime(text)
 				'resent-cc'     = [],
 				'resent-bcc'    = [],
 				'resent-msg-id' = [],
-				// https://datatracker.ietf.org/doc/html/rfc2822#section-3.6.7
+				// https://datatracker.ietf.org/doc/html/rfc5322#section-3.6.7
 				trace           = [],
 				'return-path'   = '', // angle-addr
 				received        = [],
-				// optional others outside RFC2822
+				// optional others outside RFC5322
 				'mime-version'              = '', // RFC2045
 				'content-transfer-encoding' = '',
 				'content-type'              = '',

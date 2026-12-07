@@ -2,7 +2,8 @@ import { decodeEncodedWords } from 'Mime/Encoding';
 
 /**
  * Parses structured e-mail addresses from an address/mailbox(-list) field
- * https://datatracker.ietf.org/doc/html/rfc2822#section-3.4
+ * https://datatracker.ietf.org/doc/html/rfc5322#section-3.4
+ * https://datatracker.ietf.org/doc/html/rfc6854 group syntax
  *
  * Example:
  *
@@ -39,7 +40,7 @@ export function addressparser(str) {
 		  ',': '',
 		  // Groups are ended by semicolons
 		  ':': ';',
-		  // Semicolons are not a legal delimiter per the RFC2822 grammar other
+		  // Semicolons are not a legal delimiter per the RFC5322 grammar other
 		  // than for terminating a group, but they are also not valid for any
 		  // other use in this context.  Given that some mail clients have
 		  // historically allowed the semicolon as a delimiter equivalent to the
@@ -123,7 +124,7 @@ function _handleAddress(tokens) {
 	}
 
 	if (isGroup) {
-		// http://tools.ietf.org/html/rfc2822#appendix-A.1.3
+		// http://tools.ietf.org/html/rfc5322#appendix-A.1.3
 /*
 		addresses.push({
 			email: '',
