@@ -1570,3 +1570,8 @@ dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .m
 .b-folders .b-content li li li a { padding-left: calc(10px + 2.5em) !important; }
 .b-folders .b-content li li li li a { padding-left: calc(10px + 3.75em) !important; }
 .b-folders .b-content li li li li li a { padding-left: calc(10px + 5em) !important; }
+/* phone: New message, Contacts and the button that closes the column stay on top while the folders and tags scroll */
+@media screen and (max-width: 1023px) {
+	#rl-left .b-folders .b-toolbar { position: sticky; top: 0; z-index: 2; background: var(--fm-bg); }
+	#V-MailFolderList .b-footer { position: fixed; z-index: 3; }
+}
