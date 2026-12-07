@@ -1216,7 +1216,7 @@ footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner) { --qi: var(
 .icon-import { --qi: var(--qi-upload); }
 .icon-export { --qi: var(--qi-download); }
 /* the settings and admin menus: an icon for each page, known by its address */
-:is(#V-SettingsMenu nav a[href$="/general"], #V-SettingsMenu nav a[href$="/contacts"], #V-SettingsMenu nav a[href$="/accounts"], #V-SettingsMenu nav a[href$="/filters"], #V-SettingsMenu nav a[href$="/security"], #V-SettingsMenu nav a[href$="/folders"], #V-SettingsMenu nav a[href$="/themes"], #V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/sign-in"], #V-SettingsMenu nav a[href$="/login-oidc"], #V-SettingsMenu nav a[href$="/two-factor-auth"], #V-SettingsMenu nav a[href$="/change-password"], #V-SettingsMenu nav a[href$="/searchfilters"], #V-AdminMenu nav a[href$="/general"], #V-AdminMenu nav a[href$="/domains"], #V-AdminMenu nav a[href$="/login"], #V-AdminMenu nav a[href$="/branding"], #V-AdminMenu nav a[href$="/contacts"], #V-AdminMenu nav a[href$="/security"], #V-AdminMenu nav a[href$="/packages"], #V-AdminMenu nav a[href$="/config"], #V-AdminMenu nav a[href$="/about"])::before {
+:is(#V-SettingsMenu nav a[href$="/general"], #V-SettingsMenu nav a[href$="/contacts"], #V-SettingsMenu nav a[href$="/accounts"], #V-SettingsMenu nav a[href$="/filters"], #V-SettingsMenu nav a[href$="/security"], #V-SettingsMenu nav a[href$="/folders"], #V-SettingsMenu nav a[href$="/themes"], #V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/tags"], #V-SettingsMenu nav a[href$="/sign-in"], #V-SettingsMenu nav a[href$="/login-oidc"], #V-SettingsMenu nav a[href$="/two-factor-auth"], #V-SettingsMenu nav a[href$="/change-password"], #V-SettingsMenu nav a[href$="/searchfilters"], #V-AdminMenu nav a[href$="/general"], #V-AdminMenu nav a[href$="/domains"], #V-AdminMenu nav a[href$="/login"], #V-AdminMenu nav a[href$="/branding"], #V-AdminMenu nav a[href$="/contacts"], #V-AdminMenu nav a[href$="/security"], #V-AdminMenu nav a[href$="/packages"], #V-AdminMenu nav a[href$="/config"], #V-AdminMenu nav a[href$="/about"])::before {
 	content: ""; display: inline-block; width: 18px; height: 18px; flex-shrink: 0;
 	background-color: currentColor; -webkit-mask: var(--qi) center / contain no-repeat; mask: var(--qi) center / contain no-repeat;
 }
@@ -1227,7 +1227,7 @@ footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner) { --qi: var(
 #V-SettingsMenu nav a[href$="/security"] { --qi: var(--qi-lock); }
 #V-SettingsMenu nav a[href$="/folders"] { --qi: var(--qi-folder); }
 #V-SettingsMenu nav a[href$="/themes"] { --qi: var(--qi-palette); }
-#V-SettingsMenu nav a[href$="/categories"] { --qi: var(--qi-tag); }
+#V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/tags"] { --qi: var(--qi-tag); }
 #V-SettingsMenu nav a[href$="/sign-in"] { --qi: var(--qi-shield-check); }
 #V-SettingsMenu nav a[href$="/login-oidc"] { --qi: var(--qi-shield-check); }
 /* plugins of SnappyMail's own: two-step sign-in (the code comes from the phone's app), change password, search filters */
