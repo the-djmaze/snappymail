@@ -20,36 +20,39 @@ const
 
 	getSize = (oElement, property) => {
 		let unit,
+			// Common desktop monitor is 110 PPI
+			ppi = 110,
 			value = (oElement.style[property] || '').toLowerCase(),
-			size = value.match(/([0-9\.])([a-z%]+)?/);
+			size = value.match(/([0-9.]+)\s*([a-z%]*)?/);
 		if (size) {
 			unit = size[2];
 			size = parseFloat(size[1]);
-			if ('px' === unit || '' === unit) {
+			switch (unit)
+			{
+			case 'px':
+			case '':
 				return size;
-			}
-			if ('em' === unit || 'rem' === unit || '%' === unit) {
-				return size * 14; // Just take a default of a 14px font
-			}
-			if ('in' === unit) {
-				return size * 110;
-			}
-			if ('cm' === unit) {
-				return size * 2.54 * 110;
-			}
-			if ('mm' === unit) {
-				return size * 25.4 * 110;
-			}
-			if ('pt' === unit) {
-				return size * 72 * 110;
-			}
-			if ('pc' === unit) {
-				return size * 6 * 110;
-			}
-			if ('vw' === unit || 'vh' === unit || 'vmin' === unit || 'vmax' === unit) {
-				return size * 320; // the most common minimum CSS viewport
+			case 'em':
+			case 'rem':
+			case '%':
+				// Just take a default of a 14px font
+				return size * 14;
+			case 'mm': size *= 10; // fallthrough
+			case 'cm': size *= 2.54; // fallthrough
+			case 'in':
+				return size * ppi;
+			case 'pt': size *= 12; // fallthrough
+			case 'pc':
+				return size * 6 * ppi;
+			case 'vw':
+			case 'vh':
+			case 'vmin':
+			case 'vmax':
+				// the most common minimum CSS viewport
+				return size * 320;
 			}
 		}
+		// font-size: math, xx-small=60%, x-small=75%, small=89%, medium=100%
 //		if ('auto' === value) {
 		return 14;
 /*
@@ -370,7 +373,7 @@ export const
 			// https://github.com/the-djmaze/snappymail/issues/1415
 			.replace(/<br>\s*<\/p>/gi,'</p>')
 			.trim();
-		html = ''; // eslint-disable-line no-useless-assignment
+		html = ''; // eslint-disable-line
 
 		// Strip all comments
 		const nodeIterator = document.createNodeIterator(tmpl.content, NodeFilter.SHOW_COMMENT);
