@@ -1451,3 +1451,90 @@ input[type="checkbox"]:not(.e-checkbox input):disabled { opacity: .5; cursor: no
 	content: ""; display: block; width: 18px; height: 18px; background-color: currentColor; -webkit-mask: var(--qi-code) center / contain no-repeat; mask: var(--qi-code) center / contain no-repeat;
 }
 #V-PopupsSieveScript footer .btn.active:not(.buttonSave) { background: var(--fm-primary-soft) !important; border-color: transparent !important; color: var(--fm-primary) !important; }
+/* ---------- windows and plugin pages the first pass left as SnappyMail drew them ---------- */
+/* windows with labels above the fields: e-mail, password and search fields as wide as the text ones (they were half) */
+dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .modal-body.form-horizontal .control-group input[type="password"], dialog .modal-body.form-horizontal .control-group input[type="search"], dialog .modal-body.form-horizontal .control-group input[type="number"] { width: 100% !important; max-width: none !important; height: 40px; box-sizing: border-box; }
+/* Identity: labels above full-width fields on a computer too (a narrow column of fields in a wide window) */
+#V-PopupsIdentity .tab-content.form-horizontal .control-group { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+#V-PopupsIdentity .tab-content.form-horizontal .control-group > label { float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; font-size: 13px; font-weight: 600; color: var(--fm-ink-2); }
+#V-PopupsIdentity .tab-content.form-horizontal .control-group > div, #V-PopupsIdentity .tab-content.form-horizontal .control-group > input, #V-PopupsIdentity .tab-content.form-horizontal .control-group > div > input, #V-PopupsIdentity .tab-content.form-horizontal .control-group textarea { margin-left: 0 !important; width: 100% !important; max-width: none !important; box-sizing: border-box; }
+#V-PopupsIdentity .tab-content.form-horizontal .control-group input { height: 40px; }
+/* OpenPGP / S/MIME import: the search beside its button, the key box inside the window, in a typewriter font */
+#V-PopupsOpenPgpImport .control-group:has(> input[type="search"]) { display: flex; gap: 8px; }
+#V-PopupsOpenPgpImport .control-group > input[type="search"] { flex: 1; min-width: 0; height: 40px; margin: 0 !important; box-sizing: border-box; }
+#V-PopupsOpenPgpImport .control-group > .btn { height: 40px; margin: 0 !important; }
+#V-PopupsOpenPgpImport textarea, #V-PopupsSMimeImport textarea {
+	display: block; width: 100% !important; max-width: none !important; box-sizing: border-box; margin: 0 !important; padding: 10px 12px;
+	font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+#V-PopupsOpenPgpImport .control-group div:has(> .e-checkbox) { padding: 8px 0; }
+/* a folder's properties: size and unread as rows with the value on the right; the access list as a list */
+#V-PopupsFolder .control-group:has(> span) { flex-direction: row !important; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+#V-PopupsFolder .control-group:has(> span) > label { margin-right: auto !important; font-size: 14px; font-weight: 400; color: var(--fm-ink); }
+#V-PopupsFolder .control-group > span { width: auto !important; color: var(--fm-ink-2); }
+#V-PopupsFolder .control-group > label.fontastic, #V-PopupsFolder .control-group > label.icon-check-mark-circle-two { display: none; }
+#V-PopupsFolder .control-group table { width: 100% !important; margin: 0; }
+#V-PopupsFolder .control-group table td { padding: 6px 0 !important; border: 0 !important; border-top: 1px solid var(--fm-line) !important; vertical-align: middle; }
+#V-PopupsFolder .control-group table tr:first-child td { border-top: 0 !important; }
+#V-PopupsFolder .control-group table td:last-child { text-align: right; white-space: nowrap; }
+#V-PopupsFolder .control-group table .btn { height: 32px; min-width: 32px; padding: 0 8px; margin-left: 4px !important; }
+/* Two-step sign-in (two-factor-auth): the secret, its QR code and the backup codes one under the other inside the card,
+   the buttons as wide as their words (the QR code went past the card, on a phone the page three screens wide) */
+#V-SettingsPane .b-settings-two-factor .control-group > .controls { margin: 0 !important; padding-top: 0 !important; min-width: 0; }
+#V-SettingsPane .b-settings-two-factor .control-group:has(pre) { flex-direction: column; align-items: stretch; gap: 8px; }
+#V-SettingsPane .b-settings-two-factor .control-group:has(pre) > label { flex: none; }
+#V-SettingsPane .b-settings-two-factor .control-group:has(pre) > .controls { display: block; width: 100%; }
+#V-SettingsPane .b-settings-two-factor .controls > br { display: none; }
+#V-SettingsPane .b-settings-two-factor .controls > strong { overflow-wrap: anywhere; margin-right: 10px; }
+#V-SettingsPane .b-settings-two-factor blockquote { margin: 10px 0 !important; padding: 0 0 0 12px !important; border-left: 3px solid var(--fm-line-strong) !important; }
+#V-SettingsPane .b-settings-two-factor blockquote p { width: auto !important; margin: 0 !important; font-size: 13px; line-height: 1.5; color: var(--fm-muted); }
+#V-SettingsPane .b-settings-two-factor pre { width: max-content !important; max-width: 100%; box-sizing: border-box; overflow-x: auto; margin: 0 !important; padding: 10px 12px; border: 1px solid var(--fm-line); border-radius: 8px; background: var(--fm-surface-2); font-size: 13px; }
+#V-SettingsPane .b-settings-two-factor pre[data-bind*="viewQRCode"] { background: #fff; color: #000; }   /* a QR code reads dark on light, also in the dark mode */
+#V-SettingsPane .b-settings-two-factor .control-group:first-child > .controls { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
+#V-SettingsPane .b-settings-two-factor .control-group:first-child > .controls > div { flex: 1 1 auto; }
+#V-SettingsPane .b-settings-two-factor > .btn { align-self: flex-start; margin-top: 12px; }
+/* Change password: the fields as wide as other settings' (the plugin's 460px row went past a phone's edge, which shrank
+   the whole page), the strength bar under the new password, the button on the left */
+#V-SettingsPane form.change-password .row, #V-SettingsPane form.change-password .span6 { display: block; width: auto !important; margin: 0 !important; float: none !important; }
+#V-SettingsPane form.change-password .span6 > .control-group:first-child { border-top-width: 1px; border-radius: 12px 12px 0 0; }
+#V-SettingsPane form.change-password .control-label { width: auto !important; }
+#V-SettingsPane form.change-password .control-group > .controls { display: block; margin: 0 !important; flex: 0 1 260px; min-width: 0; }
+#V-SettingsPane form.change-password .controls > br { display: none; }
+#V-SettingsPane form.change-password .control-group input[type="password"] { width: 100% !important; height: 38px; box-sizing: border-box; margin: 0 !important; }
+#V-SettingsPane form.change-password .new-password-meter { display: block; width: 100% !important; height: 6px; margin-top: 6px; }
+#V-SettingsPane form.change-password .control-group:has(button) > .controls { flex: 1 1 100%; }
+#V-SettingsPane form.change-password .alert { width: auto !important; margin: 10px 0 0 !important; float: none !important; }
+@media screen and (max-width: 1023px) { #V-SettingsPane form.change-password .control-group > .controls { flex: 1 1 100%; } }
+/* Search filters: the list (or "none yet") in a card */
+#V-SettingsPane .form-horizontal > div:has(> [data-i18n="SFILTERS/NO_FILTERS"]) { padding: 14px 16px; background: var(--fm-surface); border: 1px solid var(--fm-line); border-radius: 12px; color: var(--fm-muted); font-size: 14px; }
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label {
+	display: block; float: none !important; width: auto !important; text-align: left !important; margin: 0 !important; padding: 12px 16px !important;
+	background: var(--fm-surface); border: 1px solid var(--fm-line); border-top-width: 0; font-size: 14px; line-height: 1.5; color: var(--fm-ink);
+}
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label:first-of-type { border-top-width: 1px; border-radius: 12px 12px 0 0; }
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label:last-of-type { border-radius: 0 0 12px 12px; }
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label:only-of-type { border-radius: 12px; }
+/* Have I been pwned: its Check button like the theme's buttons */
+#V-Settings-Security details > button:not(.btn) {
+	height: 36px; padding: 0 14px; margin: 0 0 4px; border: 1px solid var(--fm-line); border-radius: 8px;
+	background: var(--fm-surface); color: var(--fm-ink-2); font: inherit; font-size: 14px; cursor: pointer;
+}
+#V-Settings-Security details > button:not(.btn):hover { background: var(--fm-surface-2); color: var(--fm-ink); }
+/* admin, a plugin's settings: its groups (Lookup…) as sections that open, like the theme's others */
+#V-PopupsPlugin details > summary {
+	display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer;
+	margin: 12px 0 6px !important; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid var(--fm-line) !important;
+	font-size: 15px !important; font-weight: 700; color: var(--fm-ink);
+}
+#V-PopupsPlugin details > summary::-webkit-details-marker { display: none; }
+#V-PopupsPlugin details > summary::after {
+	content: ""; width: 6px; height: 6px; margin-right: 4px; border: solid var(--fm-muted); border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translateY(-2px); transition: transform .15s;
+}
+#V-PopupsPlugin details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+/* admin, a domain on a phone: the fields of each row wrap and share the width (they were narrow and crammed) */
+@media screen and (max-width: 1023px) {
+	#V-PopupsDomain .row { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 0 !important; }
+	#V-PopupsDomain .row > [class*="span"] { float: none !important; margin: 0 !important; width: auto !important; flex: 1 1 140px; min-width: 0; }
+	#V-PopupsDomain .row > [class*="span"] input, #V-PopupsDomain .row > [class*="span"] select { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+}
