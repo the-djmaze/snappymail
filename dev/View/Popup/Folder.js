@@ -27,35 +27,20 @@ export class FolderACLRightsModel extends AbstractModel {
 		super();
 		addObservablesTo(this, {
 			identifier: '',
+			rights: '',
 			mine: false
 		});
-		this.rights = ko.observableArray();
-	}
-
-	static reviveFromJson(json) {
-		// The "RIGHTS=" capability MUST NOT include any of the rights defined in RFC 2086.
-		// So is like "RIGHTS=TEXK"
-		// old = new: c = k + x, d = t + e
-		// That way we know it supports RFC 4314
-		let rights = json.rights;
-		if (/[TEXK]/.test(FolderUserStore.getRightsCapability())) {
-			rights = rights.replace(/[^alrswipkxte]/, '');
-		} else {
-			rights = rights.replace(/[^alrswipcd]/, '').replace('c', 'kx').replace('d', 'te');
-		}
-		json.rights = rights.split('');
-		return super.reviveFromJson(json);
 	}
 /*
-	get mayReadItems()   { return this.rights.includes('l') && this.rights.includes('r'); }
-	get mayAddItems()    { return this.rights.includes('i'); }
-	get mayRemoveItems() { return this.rights.includes('t') && this.rights.includes('e'); }
-	get maySetSeen()     { return this.rights.includes('s'); }
-	get maySetKeywords() { return this.rights.includes('w'); }
-	get mayCreateChild() { return this.rights.includes('k'); }
-	get mayRename()      { return this.rights.includes('x'); }
-	get mayDelete()      { return this.rights.includes('x'); }
-	get maySubmit()      { return this.rights.includes('p'); }
+	get mayReadItems()   { return this.rights().includes('l') && this.rights.includes('r'); }
+	get mayAddItems()    { return this.rights().includes('i'); }
+	get mayRemoveItems() { return this.rights().includes('t') && this.rights.includes('e'); }
+	get maySetSeen()     { return this.rights().includes('s'); }
+	get maySetKeywords() { return this.rights().includes('w'); }
+	get mayCreateChild() { return this.rights().includes('k'); }
+	get mayRename()      { return this.rights().includes('x'); }
+	get mayDelete()      { return this.rights().includes('x'); }
+	get maySubmit()      { return this.rights().includes('p'); }
 */
 }
 
@@ -214,7 +199,7 @@ export class FolderPopupView extends AbstractViewPopup {
 			if (!iError && data.Result) {
 				folder.ACL(FolderACLModel.reviveFromJson(data.Result));
 //				data.Result.map(aItem => FolderACLRightsModel.reviveFromJson(aItem)).filter(v => v)
-				this.adminACL(folder.ACL()[0].rights.includes('a'));
+				this.adminACL(folder.ACL()[0].rights().includes('a'));
 			}
 		}, {
 			folder: folder.fullName
