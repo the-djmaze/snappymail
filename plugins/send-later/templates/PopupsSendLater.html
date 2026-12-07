@@ -1,0 +1,17 @@
+<header class="send-later-head">
+	<h3 data-bind="text: t('TITLE')"></h3>
+	<a href="#" class="close" data-bind="click: close">×</a>
+</header>
+<div class="modal-body send-later">
+	<p class="send-later-warning" data-bind="visible: warn, text: t('ONLY_WHILE_OPEN')"></p>
+	<div class="send-later-list" data-bind="foreach: presets">
+		<a href="#" class="send-later-item" data-bind="click: $parent.pick.bind($parent)">
+			<span data-bind="text: label"></span><small data-bind="text: when"></small>
+		</a>
+	</div>
+	<form class="send-later-custom" data-bind="submit: pickCustom">
+		<label><span data-bind="text: t('CUSTOM')"></span><input type="datetime-local" data-bind="value: custom"></label>
+		<button type="submit" class="btn btn-primary" data-bind="text: t('OK')"></button>
+	</form>
+	<p class="send-later-error" data-bind="visible: error, text: error"></p>
+</div>

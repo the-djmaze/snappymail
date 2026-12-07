@@ -1,0 +1,30 @@
+/* Send later: the button, the "Send…" popup, the note on a scheduled email, the short notice */
+.send-later-btn svg, .send-later-note svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.send-later-btn { display: inline-flex; align-items: center; gap: 6px; }
+.send-later-btn svg { width: 18px; height: 18px; }
+
+#V-PopupsSendLater { max-width: 380px; width: calc(100% - 32px); background: var(--fm-surface, var(--main-bg-color, #fff)); border-radius: var(--dialog-border-radius, 12px); overflow: hidden; }
+#V-PopupsSendLater .send-later-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px; }
+#V-PopupsSendLater .send-later-head h3 { margin: 0; font-size: 17px; font-weight: 650; }
+#V-PopupsSendLater .send-later-head .close { font-size: 22px; opacity: .6; text-decoration: none; }
+#V-PopupsSendLater .send-later { padding: 4px 12px 16px; }
+#V-PopupsSendLater .send-later-warning { margin: 0 12px 8px; padding: 10px 12px; border-radius: 10px; background: var(--fm-warning-soft, rgba(217,119,6,.12)); font-size: 13px; line-height: 1.4; }
+#V-PopupsSendLater .send-later-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px; border-radius: 10px; color: inherit; text-decoration: none; }
+#V-PopupsSendLater .send-later-item:hover, #V-PopupsSendLater .send-later-item:focus { background: var(--fm-surface-2, rgba(128,128,128,.12)); }
+#V-PopupsSendLater .send-later-item span { font-weight: 600; }
+#V-PopupsSendLater .send-later-item small { opacity: .7; font-size: 13px; white-space: nowrap; }
+#V-PopupsSendLater .send-later-custom { display: flex; align-items: flex-end; gap: 8px; margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--fm-line, rgba(128,128,128,.3)); }
+#V-PopupsSendLater .send-later-custom label { flex: 1; display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
+#V-PopupsSendLater .send-later-custom label span { font-size: 12.5px; font-weight: 600; opacity: .7; }
+#V-PopupsSendLater .send-later-custom input { width: 100%; box-sizing: border-box; height: 38px; margin: 0; padding: 0 10px; font: inherit; }
+#V-PopupsSendLater .send-later-custom .btn { height: 38px; padding: 0 16px; font-weight: 600; }
+#V-PopupsSendLater .send-later-error { margin: 8px 12px 0; color: var(--fm-danger, #c0392b); font-size: 13px; }
+
+.send-later-note { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--fm-primary-soft, rgba(37,99,235,.1)); font-size: 13.5px; }
+.send-later-note svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--fm-primary, #2563eb); }
+.send-later-note.failed { background: var(--fm-danger-soft, rgba(192,57,43,.12)); }
+.send-later-note.failed svg { color: var(--fm-danger, #c0392b); }
+
+.send-later-notice { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10000; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: var(--fm-ink, #222); color: var(--fm-bg, #fff); font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2); transition: opacity .5s; }
+.send-later-notice.out { opacity: 0; }
+@media (min-width: 1024px) { .send-later-notice { bottom: 28px; } }

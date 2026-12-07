@@ -1,0 +1,21 @@
+{
+	"SEND_LATER": {
+		"BUTTON": "Later",
+		"BUTTON_TITLE": "Schedule send",
+		"TITLE": "Send…",
+		"FOLDER": "Scheduled",
+		"LATER_TODAY": "Later today",
+		"TOMORROW_MORNING": "Tomorrow morning",
+		"TOMORROW_AFTERNOON": "Tomorrow afternoon",
+		"WEEKEND": "This weekend",
+		"NEXT_WEEK": "Next week",
+		"CUSTOM": "Pick a day and time",
+		"OK": "OK",
+		"PAST": "Pick a time in the future.",
+		"SCHEDULED": "It will be sent %WHEN%. To cancel it, delete it from the Scheduled folder.",
+		"SCHEDULED_FOR": "It will be sent %WHEN%. Delete it from here to cancel.",
+		"FAILED_NOTE": "It was not sent (it was due %WHEN%): open it and send it again.",
+		"FAILED": "Scheduling did not work: try again shortly.",
+		"ONLY_WHILE_OPEN": "The email is only sent while SnappyMail is open in a browser or app with this mailbox. If it is closed at that time, it leaves the next time you open it."
+	}
+}

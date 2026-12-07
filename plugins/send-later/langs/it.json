@@ -1,0 +1,21 @@
+{
+	"SEND_LATER": {
+		"BUTTON": "Più tardi",
+		"BUTTON_TITLE": "Programma invio",
+		"TITLE": "Invia…",
+		"FOLDER": "Programmate",
+		"LATER_TODAY": "Più tardi oggi",
+		"TOMORROW_MORNING": "Domani mattina",
+		"TOMORROW_AFTERNOON": "Domani pomeriggio",
+		"WEEKEND": "Questo fine settimana",
+		"NEXT_WEEK": "La settimana prossima",
+		"CUSTOM": "Scegli giorno e ora",
+		"OK": "OK",
+		"PAST": "Scegli un momento futuro.",
+		"SCHEDULED": "Sarà inviata %WHEN%. Per annullarla eliminala dalla cartella Programmate.",
+		"SCHEDULED_FOR": "Sarà inviata %WHEN%. Eliminala da qui per annullare l'invio.",
+		"FAILED_NOTE": "Non è partita (doveva essere inviata %WHEN%): aprila e inviala di nuovo.",
+		"FAILED": "L'invio programmato non è riuscito: riprova tra poco.",
+		"ONLY_WHILE_OPEN": "L'email parte solo se SnappyMail è aperto, in un browser o nell'app, con questa casella. Se a quell'ora è chiuso, parte la prossima volta che lo apri."
+	}
+}
