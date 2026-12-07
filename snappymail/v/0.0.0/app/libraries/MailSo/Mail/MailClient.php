@@ -32,6 +32,9 @@ class MailClient
 
 	private bool $bThreadSort = false;
 
+	// a preview of our own on servers without PREVIEW (RFC 8970): only when the admin asks for it
+	private bool $bForcePreview = false;
+
 	function __construct()
 	{
 		$this->oImapClient = new \MailSo\Imap\ImapClient;
@@ -624,7 +627,7 @@ class MailClient
 						}
 					}
 					$aCollection[$id] = $oMessage;
-					if (!$oMessage->HasPreview() && ($oBody = $oFetchResponse->GetFetchBodyStructure())) {
+					if ($this->bForcePreview && !$oMessage->HasPreview() && ($oBody = $oFetchResponse->GetFetchBodyStructure())) {
 						$aParts = $oBody->GetHtmlAndPlainParts();
 						$oPart = null;
 						foreach ($aParts as $oItem) {
@@ -634,7 +637,7 @@ class MailClient
 							}
 						}
 						$oPart = $oPart ?: ($aParts[0] ?? null);
-						if ($oPart && !$oPart->isPgpEncrypted()) {
+						if ($oPart) {
 							$aTextParts[$oMessage->Uid] = array($oMessage, $oPart);
 						}
 					}
@@ -695,7 +698,12 @@ class MailClient
 			$sRaw = \MailSo\Base\Utils::ConvertEncoding($sRaw, $sCharset, 'utf-8');
 		}
 		$sRaw = \mb_scrub($sRaw, 'UTF-8');
-		if (\str_contains(\strtolower($oPart->ContentType()), 'html')) {
+		// an inline PGP encrypted email: nothing readable to show
+		if (\str_contains($sRaw, '-----BEGIN PGP MESSAGE-----')) {
+			return '';
+		}
+		// only the HTML part, used when the email has no text/plain one
+		if ('text/html' === \strtolower($oPart->ContentType())) {
 			$sRaw = \preg_replace('#<(style|script|head)\b.*?(</\1>|$)#is', ' ', $sRaw);
 			$sRaw = \preg_replace('#<br\s*/?>|</p>|</div>|</tr>#i', "\n", $sRaw);
 			$sRaw = \html_entity_decode(\strip_tags(\preg_replace('/<[^>]*$/', '', $sRaw)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -842,6 +850,7 @@ class MailClient
 	 */
 	public function MessageList(MessageListParams $oParams): MessageCollection
 	{
+		$this->bForcePreview = $oParams->bForcePreview;
 		if (0 > $oParams->iOffset || 0 > $oParams->iLimit) {
 			throw new \ValueError;
 		}
