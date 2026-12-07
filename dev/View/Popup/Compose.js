@@ -899,7 +899,8 @@ export class ComposePopupView extends AbstractViewPopup {
 
 		let identity = null;
 		if (oLastMessage) {
-			const received = oLastMessage.headers().getReceivedFor();
+			const received = oLastMessage.headers().getReceivedFor()
+				.filter(to => to.email !== oLastMessage.deliveredTo?.email);
 			switch (options.mode) {
 				case ComposeType.Reply:
 				case ComposeType.ReplyAll:
@@ -907,7 +908,7 @@ export class ComposePopupView extends AbstractViewPopup {
 				case ComposeType.ForwardAsAttachment:
 					identity = findIdentity(oLastMessage.to.concat(oLastMessage.cc, oLastMessage.bcc))
 						|| findIdentity(oLastMessage.from)
-						|| received.find(to => findIdentity([to]))
+						|| findIdentity(received)
 						/* || findIdentity(oLastMessage.deliveredTo)*/;
 					break;
 				case ComposeType.Draft:
