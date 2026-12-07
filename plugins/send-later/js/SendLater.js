@@ -48,6 +48,7 @@
 			this.addObservables({ custom: '', error: '' });
 			this.presets = ko.observableArray([]);
 			this.t = t;
+			this.warn = !rl.pluginSettingsGet('send-later', 'server_sends');
 			this.fDone = null;
 		}
 

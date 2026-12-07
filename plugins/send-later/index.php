@@ -35,6 +35,18 @@ class SendLaterPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addHook('json.before-MessageList', 'BeforeMessageList');
 	}
 
+	protected function configMapping() : array
+	{
+		return array(
+			\RainLoop\Plugins\Property::NewInstance('server_sends')
+				->SetLabel('Something on the server sends due emails')
+				->SetType(\RainLoop\Enumerations\PluginPropertyType::BOOL)
+				->SetDescription('Only when a timer on the server calls SendLater::due() (see README). Off: the "Send later" window warns that emails only leave while SnappyMail is open.')
+				->SetAllowedInJs(true)
+				->SetDefaultValue(false)
+		);
+	}
+
 	/** {name} → {folder}: where the open mailbox keeps the emails to send later (made when missing, named $name) */
 	public function JsonFolder()
 	{

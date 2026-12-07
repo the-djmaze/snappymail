@@ -15,7 +15,10 @@ took it, it is never sent again. An open scheduled email says when it leaves.
 
 The webmail session of that mailbox: before each message list, at most every 30 seconds. So with the webmail closed
 nothing leaves, unless something else calls `SendLater::due($imap, $email, $smtpOf, $imapOf)` (e.g. a
-timer, signed in as the mail server's master user).
+timer, signed in as the mail server's master user). The webmail keeps no password, so it cannot do it alone.
+
+The "Send later" window says so, unless the plugin setting **server_sends** is on (turn it on only when such a timer
+runs).
 
 ## Other mailboxes
 
