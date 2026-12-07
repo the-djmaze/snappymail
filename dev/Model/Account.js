@@ -34,7 +34,7 @@ export class AccountModel extends AbstractModel {
 		// identities of the account you are currently in rather than the main
 		// one, so the label changed depending on where you were standing. The
 		// server resolves the fallback once now and sends it as
-		// mainIdentityName, which the main account is built with.
+		// mainAccountName, which the main account is built with.
 		return this.name || IDN.toUnicode(this.email);
 	}
 

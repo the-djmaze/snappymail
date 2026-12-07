@@ -610,7 +610,8 @@ class Actions
 						'AutoLogout' => (int) $oConfig->Get('defaults', 'autologout', 30),
 						'keyPassForget' => 15,
 						'AllowDraftAutosave' => (bool) $oConfig->Get('defaults', 'allow_draft_autosave', true),
-						'ContactsAutosave' => (bool) $oConfig->Get('defaults', 'contacts_autosave', true)
+						'ContactsAutosave' => (bool) $oConfig->Get('defaults', 'contacts_autosave', true),
+						'mainAccountName' => '',
 					],
 					// MainAccount or AdditionalAccount
 					$this->getAccountData($oAccount)
@@ -692,6 +693,9 @@ class Actions
 					$aResult['simpleAttachmentsList'] = (bool)$oSettings->GetConf('simpleAttachmentsList', $aResult['simpleAttachmentsList']);
 					$aResult['listGrouped'] = (bool)$oSettings->GetConf('listGrouped', $aResult['listGrouped']);
 					$aResult['ContactsAutosave'] = (bool)$oSettings->GetConf('ContactsAutosave', $aResult['ContactsAutosave']);
+					// The account you log in with is not in the accounts list, so its
+					// name has nowhere else to live.
+					$aResult['mainAccountName'] = (string) $oSettings->GetConf('MainAccountName', '');
 					$aResult['MessagesPerPage'] = \max(10, \intval($oSettings->GetConf('MessagesPerPage', $aResult['MessagesPerPage']) ?: $aResult['MessagesPerPage']));
 					$aResult['messageNewWindow'] = (bool)$oSettings->GetConf('messageNewWindow', $aResult['messageNewWindow']);
 					$aResult['markdown'] = (bool)$oSettings->GetConf('markdown', $aResult['markdown']);

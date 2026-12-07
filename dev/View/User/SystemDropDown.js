@@ -12,7 +12,7 @@ import { KeyboardShortcutsHelpPopupView } from 'View/Popup/KeyboardShortcutsHelp
 import { AccountPopupView } from 'View/Popup/Account';
 import { ContactsPopupView } from 'View/Popup/Contacts';
 
-import { fireEvent, stopEvent, SettingsCapa, registerShortcut } from 'Common/Globals';
+import { fireEvent, stopEvent, SettingsCapa, registerShortcut, SettingsGet } from 'Common/Globals';
 
 import Remote from 'Remote/User/Fetch';
 import { getNotification } from 'Common/Translator';
@@ -93,7 +93,8 @@ export class SystemDropDownUserView extends AbstractViewRight {
 
 	accountName() {
 		const email = AccountUserStore.email();
-		return AccountUserStore.find(account => account.email == email)?.label() || IDN.toUnicode(email);
+		return AccountUserStore.find(account => account.email == email)?.label()
+			|| SettingsGet('mainAccountName') || IDN.toUnicode(email);
 	}
 
 	settingsClick() {

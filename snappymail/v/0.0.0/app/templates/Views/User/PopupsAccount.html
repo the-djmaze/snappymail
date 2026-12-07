@@ -3,7 +3,8 @@
 	<h3 data-bind="visible: isNew" data-i18n="POPUPS_ADD_ACCOUNT/TITLE_ADD_ACCOUNT"></h3>
 	<h3 data-bind="visible: !isNew()" data-i18n="POPUPS_ADD_ACCOUNT/TITLE_UPDATE_ACCOUNT"></h3>
 </header>
-<form id="accountform" class="modal-body form-horizontal" autocomplete="off" spellcheck="false" data-bind="submit: submitForm">
+<form id="accountform" class="modal-body form-horizontal" autocomplete="off" spellcheck="false"
+	data-bind="submit: submitForm, attr: { novalidate: isMain }">
 	<div class="alert" data-bind="visible: '' !== submitError()">
 		<a href="#" class="close" data-bind="click: hideError">×</a>
 		<span data-bind="text: submitError"></span>
@@ -16,14 +17,15 @@
 			autofocus="" autocorrect="off" autocapitalize="off"
 			data-bind="visible: isNew, textInput: email, attr: {required: isNew}">
 	</div>
-	<div class="control-group">
+	<div class="control-group" data-bind="visible: !isMain()">
 		<label data-i18n="GLOBAL/PASSWORD"></label>
 		<input name="password" type="password" class="input-xlarge" autocomplete="new-password" autocorrect="off" autocapitalize="off"
-			data-bind="value: password, attr: {required:isNew}">
+			data-bind="value: password, attr: {required: isNew}">
 	</div>
 	<div class="control-group">
 		<label data-i18n="GLOBAL/NAME"></label>
-		<input name="name" type="text" class="input-xlarge" data-bind="value: name">
+		<input name="name" type="text" class="input-xlarge"
+			data-bind="value: name, attr: { placeholder: email }">
 	</div>
 </form>
 <footer>
