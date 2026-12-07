@@ -924,6 +924,7 @@ input:focus, select:focus, textarea:focus {
 	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .right { display: flex; flex: 1; min-height: 0; }
 	#V-PopupsContacts .right .b-view-content { overflow-y: auto; }
 	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .left .b-list-footer-toolbar { display: none; }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .left .b-list-content { padding-bottom: 10px; }
 	#V-PopupsContacts .e-contact-item { padding: 10px 12px; }
 }
 /* under the folders: the categories, set apart by a line */
