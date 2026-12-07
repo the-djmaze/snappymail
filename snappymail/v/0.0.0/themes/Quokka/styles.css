@@ -981,7 +981,7 @@ input:focus, select:focus, textarea:focus {
 	background-color: var(--fm-surface-2) !important; border: 1px solid transparent !important; border-radius: 10px !important;
 	color: var(--fm-ink) !important; box-shadow: none !important;
 }
-:is(input, select, textarea):not(.inputSearch):not(#V-PopupsCompose .b-header *):not(#V-Login *):focus {
+:is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):not(.inputSearch):not(#V-PopupsCompose .b-header *):not(#V-Login *):focus {
 	background-color: var(--fm-surface) !important; border-color: var(--fm-primary) !important; outline: 3px solid var(--fm-primary-soft);
 }
 /* advanced search: each label beside its field (above it, every field cost a line more); on a phone one column as wide
@@ -1577,3 +1577,11 @@ dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .m
 }
 /* the search's ✕ under the open column on a phone (its z-index 100 put it above the column's 95) */
 .messageList .second-toolbar .closeSearch { z-index: 2; }
+/* the browser's own round choices: drawn like the tick boxes, in the theme's colour */
+input[type="radio"] {
+	-webkit-appearance: none; appearance: none; box-sizing: border-box; width: 18px; height: 18px; margin: 0 6px 0 0; flex-shrink: 0; vertical-align: -4px;
+	border: 1.5px solid var(--fm-muted); border-radius: 50%; background: var(--fm-surface); cursor: pointer; transition: border-color .12s, box-shadow .12s;
+}
+input[type="radio"]:hover { border-color: var(--fm-primary); }
+input[type="radio"]:checked { border-color: var(--fm-primary); box-shadow: inset 0 0 0 4px var(--fm-surface); background: var(--fm-primary); }
+input[type="radio"]:focus-visible { outline: 2px solid var(--fm-primary); outline-offset: 2px; }
