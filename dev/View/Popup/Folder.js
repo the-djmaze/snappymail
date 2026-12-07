@@ -51,7 +51,7 @@ export class FolderPopupView extends AbstractViewPopup {
 			folder: null, // FolderModel
 			parentFolder: '',
 			name: '',
-			editing: false,
+			mayRename: true,
 			adminACL: false
 		});
 		this.ACLAllowed = FolderUserStore.hasCapability('ACL');
@@ -88,11 +88,11 @@ export class FolderPopupView extends AbstractViewPopup {
 		this.editACL = this.editACL.bind(this);
 		this.deleteACL = this.deleteACL.bind(this);
 	}
-
+/*
 	afterHide() {
-		this.editing(false);
+		this.mayRename(false);
 	}
-
+*/
 	submitForm(/*form*/) {
 		const
 			folder = this.folder(),
@@ -194,19 +194,23 @@ export class FolderPopupView extends AbstractViewPopup {
 
 	beforeShow(folder) {
 		folder.ACL || (folder.ACL = ko.observableArray());
+		this.name(folder.name()),
+		this.parentFolder(folder.parentName);
+		this.folder(folder);
+
 		this.adminACL(false);
+		this.mayRename(!folder.type() && folder.exists && folder.selectable());
 		this.ACLAllowed && Remote.request('FolderACL', (iError, data) => {
 			if (!iError && data.Result) {
-				folder.ACL(FolderACLModel.reviveFromJson(data.Result));
-//				data.Result.map(aItem => FolderACLRightsModel.reviveFromJson(aItem)).filter(v => v)
-				this.adminACL(folder.ACL()[0].rights().includes('a'));
+				let rights = FolderACLModel.reviveFromJson(data.Result);
+				folder.ACL(rights);
+//				rights = rights.find(v => v.mine()).rights();
+				rights = rights[0].rights();
+				this.adminACL(rights.includes('a'));
+				this.mayRename(this.mayRename() && rights.includes('x'));
 			}
 		}, {
 			folder: folder.fullName
 		});
-		this.editing(!folder.type() && folder.exists && folder.selectable());
-		this.name(folder.name()),
-		this.parentFolder(folder.parentName);
-		this.folder(folder);
 	}
 }
