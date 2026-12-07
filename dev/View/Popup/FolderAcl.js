@@ -18,7 +18,7 @@ export class FolderACLPopupView extends AbstractViewPopup {
 	submitForm(/*form*/) {
 		if (!this.mine()) {
 			let rights = this.rights().join('');
-			if (/[TEXK]/.test(FolderUserStore.getRightsCapability())) {
+			if (/[TEXK]/.test(FolderUserStore.getCapabilityValue('RIGHTS'))) {
 				rights = rights.replace(/[^alrswipkxte]g/, '');
 			} else {
 				rights = rights.replace(/[kx]/, 'c').replace(/[te]/, 'd').replace(/[^alrswipcd]/g, '');
