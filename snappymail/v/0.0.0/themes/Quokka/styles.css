@@ -915,8 +915,15 @@ input:focus, select:focus, textarea:focus {
 #V-PopupsContacts .right { flex: 1; min-width: 0; max-width: none; border: 0; display: flex; flex-direction: column; }
 @media (max-width: 640px) {
 	#V-PopupsContacts { width: 100%; max-width: none; height: 100dvh; border-radius: 0; margin: 0; }
-	#V-PopupsContacts .left { width: 100%; max-width: none; border: 0; }
+	/* the list fills the screen; once a contact is open (its tabs are shown) the list shrinks to the top and the
+	   contact opens under it */
+	#V-PopupsContacts .modal-body { flex-direction: column; }
+	#V-PopupsContacts .left { width: 100%; max-width: none; border: 0; flex: 1; min-height: 0; }
 	#V-PopupsContacts .right { display: none; }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .left { flex: 0 0 auto; max-height: 36%; border-bottom: 1px solid var(--fm-line); }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .right { display: flex; flex: 1; min-height: 0; }
+	#V-PopupsContacts .right .b-view-content { overflow-y: auto; }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .left .b-list-footer-toolbar { display: none; }
 	#V-PopupsContacts .e-contact-item { padding: 10px 12px; }
 }
 /* under the folders: the categories, set apart by a line */
