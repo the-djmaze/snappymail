@@ -12,6 +12,7 @@
 namespace MailSo\Imap\Commands;
 
 use MailSo\Imap\Responses\ACL as ACLResponse;
+use MailSo\Imap\Enumerations\FolderACL;
 
 /**
  * @category MailSo
@@ -50,22 +51,22 @@ trait ACL
 			{
 			case 'LIST':
 			case 'LSUB':
-				return $rights->hasRight('LOOKUP');
+				return $rights->hasRight(FolderACL::LOOKUP);
 			case 'CREATE':
-				return true; // $parent->$rights->hasRight('k');
+				return true; // $parent->$rights->hasRight(FolderACL::CREATE) || $parent->$rights->hasRight(FolderACL::CREATE_OLD);
 			case 'DELETE':
-				return $rights->hasRight('x');
+				return $rights->hasRight(FolderACL::DELETE);
 			case 'RENAME':
-				return $rights->hasRight('k') && $rights->hasRight('x');
+				return $rights->hasRight(FolderACL::CREATE) && $rights->hasRight(FolderACL::DELETE);
 			case 'SELECT':
 			case 'EXAMINE':
 			case 'STATUS':
-				return $rights->hasRight('r');
+				return $rights->hasRight(FolderACL::READ);
 			case 'APPEND':
 			case 'COPY':
-				return $rights->hasRight('i');
+				return $rights->hasRight(FolderACL::INSERT);
 			case 'EXPUNGE':
-				return $rights->hasRight('e');
+				return $rights->hasRight(FolderACL::EXPUNGE); // || $rights->hasRight(FolderACL::DELETED_OLD);
 /*
 			case 'SUBSCRIBE':
 				return $rights->hasRight('l') || true;
@@ -82,7 +83,7 @@ trait ACL
 			case 'SETACL':
 			case 'LISTRIGHTS':
 			case 'DELETEACL':
-				return $rights->hasRight('a');
+				return $rights->hasRight(FolderACL::ADMINISTER);
 			}
 		}
 		return true;
@@ -130,7 +131,7 @@ trait ACL
 				if (\MailSo\Imap\Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
 					&& isset($oResponse->ResponseList[4])
 					&& 'ACL' === $oResponse->ResponseList[1]
-					&& $sFolderName === $oResponse->ResponseList[2]
+					&& $sFolderName === $this->toUTF8($oResponse->ResponseList[2])
 				)
 				{
 					$c = \count($oResponse->ResponseList);
@@ -159,7 +160,7 @@ trait ACL
 			if (\MailSo\Imap\Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
 				&& isset($oResponse->ResponseList[4])
 				&& 'LISTRIGHTS' === $oResponse->ResponseList[1]
-				&& $sFolderName === $oResponse->ResponseList[2]
+				&& $sFolderName === $this->toUTF8($oResponse->ResponseList[2])
 				&& $sIdentifier === $oResponse->ResponseList[3]
 			)
 			{
@@ -180,7 +181,7 @@ trait ACL
 			if (\MailSo\Imap\Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
 				&& isset($oResponse->ResponseList[3])
 				&& 'MYRIGHTS' === $oResponse->ResponseList[1]
-				&& $sFolderName === $oResponse->ResponseList[2]
+				&& $sFolderName === $this->toUTF8($oResponse->ResponseList[2])
 			)
 			{
 				$rights = $oResponse->ResponseList[3];
