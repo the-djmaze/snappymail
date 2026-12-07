@@ -64,7 +64,7 @@ export class FolderACLPopupView extends AbstractViewPopup {
 		// old = new: c = k + x, d = t + e
 		// That way we know it supports RFC 4314
 		let rights = acl.rights();
-		if (/[TEXK]/.test(FolderUserStore.getRightsCapability())) {
+		if (/[TEXK]/.test(FolderUserStore.getCapabilityValue('RIGHTS'))) {
 			rights = rights.replace(/[^alrswipkxte]/g, '');
 		} else {
 			rights = rights.replace(/[^alrswipcd]/g, '').replace('c', 'kx').replace('d', 'te');

@@ -149,8 +149,9 @@ FolderUserStore = new class {
 	/**
 	 * RFC 2086 and RFC 4314
 	 */
-	getRightsCapability() {
-		return (this.capabilities().find(capa => capa.startsWith('RIGHTS=')) || '').substr(7);
+	getCapabilityValue(key) {
+		key += '=';
+		return (this.capabilities().find(capa => capa.startsWith(key)) || '').substr(key.length);
 	}
 
 	allowKolab() {
