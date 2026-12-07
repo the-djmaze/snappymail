@@ -1575,3 +1575,5 @@ dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .m
 	#rl-left .b-folders .b-toolbar { position: sticky; top: 0; z-index: 2; background: var(--fm-bg); }
 	#V-MailFolderList .b-footer { position: fixed; z-index: 3; }
 }
+/* the search's ✕ under the open column on a phone (its z-index 100 put it above the column's 95) */
+.messageList .second-toolbar .closeSearch { z-index: 2; }
