@@ -1380,3 +1380,74 @@ input[type="checkbox"]:not(.e-checkbox input):disabled { opacity: .5; cursor: no
 	#rl-left .b-folders .b-toolbar .buttonContacts { height: 36px; width: 40px; margin: 0 44px 0 0 !important; align-self: center; }
 	#rl-left .b-folders .buttonCompose:has(+ .buttonContacts:not([style*="none"])) { margin-right: 0 !important; }
 }
+/* ---------- Filters: the script and the filter dialogs laid out like the other dialogs ---------- */
+/* the list of scripts: the column for "Are you sure?" takes room only while it shows (the name wrapped on a phone) */
+#V-Settings-Filters .list-table col:not(:first-child) { width: auto !important; }
+/* fields as wide as the dialog, as tall as everywhere else */
+#V-PopupsFilter .modal-body input[type="text"], #V-PopupsFilter .modal-body select, #V-PopupsFilter .modal-body textarea, #V-PopupsSieveScript .modal-body input[type="text"], #V-PopupsSieveScript .modal-body textarea { width: 100% !important; max-width: none !important; height: 40px; box-sizing: border-box; margin: 0 !important; }
+#V-PopupsFilter .modal-body textarea { height: 110px !important; padding: 10px 12px; }
+#V-PopupsFilter .modal-body .control-group, #V-PopupsSieveScript .modal-body .control-group { margin: 0 0 10px !important; }
+/* Conditions, Actions: section titles as in the rest of the theme, no rule under them */
+#V-PopupsFilter .legend { font-size: 15px !important; font-weight: 700; letter-spacing: -0.01em; color: var(--fm-ink); border: 0 !important; margin: 22px 0 10px !important; padding: 0 !important; line-height: 1.3; }
+#V-PopupsFilter .control-group:has(> [data-i18n="POPUPS_FILTER/ALL_INCOMING_MESSAGES_DESC"]), #V-PopupsFilter [data-i18n="POPUPS_FILTER/ALL_INCOMING_MESSAGES_DESC"] { color: var(--fm-muted); font-size: 14px; }
+/* a condition: what, how and the words in one row (on a phone the words under the other two), the bin beside it */
+#V-PopupsFilter .modal-body .control-group[style*="flex"] { align-items: flex-start; gap: 6px; }
+#V-PopupsFilter .modal-body .control-group[style*="flex"] + .control-group[style*="flex"] { padding-top: 10px; border-top: 1px solid var(--fm-line); }
+#V-PopupsFilter .control-group[style*="flex"] > div { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; font-size: 0; }
+#V-PopupsFilter .control-group[style*="flex"] > div > :is(select, input) { flex: 1 1 140px; width: auto !important; min-width: 0; font-size: 14px; }
+:is(#V-PopupsFilter .button-delete, #V-PopupsSieveScript .delete-filter) {
+	display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 40px; margin: 0 !important;
+	font-size: 0 !important; color: var(--fm-muted); cursor: pointer; border-radius: 8px;
+}
+:is(#V-PopupsFilter .button-delete, #V-PopupsSieveScript .delete-filter)::before {
+	content: ""; width: 18px; height: 18px; background-color: currentColor; -webkit-mask: var(--qi-trash) center / contain no-repeat; mask: var(--qi-trash) center / contain no-repeat;
+}
+:is(#V-PopupsFilter .button-delete, #V-PopupsSieveScript .delete-filter):hover { color: var(--fm-danger); background: var(--fm-surface-2); }
+/* the action, then its folder (or address, or text) under it, then the switches each on its own row */
+#V-PopupsFilter .modal-body > select { margin: 0 0 8px !important; }
+#V-PopupsFilter .control-group div:has(> .e-checkbox) { padding: 12px 0; border-top: 1px solid var(--fm-line); }
+#V-PopupsFilter .control-group div:has(> .e-checkbox):last-child { padding-bottom: 0; }
+#V-PopupsFilter .e-checkbox { margin: 0 !important; padding: 0 !important; }
+/* the script dialog written by hand: what the server understands as small sections that open, one card; the text in a
+   typewriter font, with room but not most of the screen */
+#V-PopupsSieveScript details { margin: 0; padding: 0 12px; background: var(--fm-surface); border: 1px solid var(--fm-line); border-top-width: 0; }
+#V-PopupsSieveScript details:first-of-type { border-top-width: 1px; border-radius: 10px 10px 0 0; }
+#V-PopupsSieveScript details:last-of-type { border-radius: 0 0 10px 10px; }
+#V-PopupsSieveScript details > summary {
+	display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer;
+	min-height: 38px; font-size: 13px; font-weight: 600; color: var(--fm-ink-2);
+}
+#V-PopupsSieveScript details > summary::-webkit-details-marker { display: none; }
+#V-PopupsSieveScript details > summary::after {
+	content: ""; width: 6px; height: 6px; margin-right: 4px; border: solid var(--fm-muted); border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translateY(-2px); transition: transform .15s;
+}
+#V-PopupsSieveScript details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+#V-PopupsSieveScript details[open] { padding-bottom: 10px; }
+#V-PopupsSieveScript details > pre {
+	margin: 0; padding: 8px 10px; max-height: 140px; overflow: auto; white-space: pre-wrap; word-break: normal;
+	font-size: 12px; line-height: 1.5; color: var(--fm-ink-2); background: var(--fm-surface-2); border: 0; border-radius: 8px;
+}
+#V-PopupsSieveScript .modal-body textarea {
+	display: block; height: 45vh !important; min-height: 220px; margin: 12px 0 0 !important; padding: 12px 14px; resize: vertical;
+	font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* the filters of the simple script: a card, a row each, the description in grey, nothing beyond the dialog's edge */
+#V-PopupsSieveScript .filters-list { width: 100%; margin: 0 0 12px !important; border-collapse: separate; border-spacing: 0; }
+#V-PopupsSieveScript .filters-list:has(td) { border: 1px solid var(--fm-line); border-radius: 12px; }
+#V-PopupsSieveScript .filters-list col { width: auto !important; }
+#V-PopupsSieveScript .filters-list td { padding: 8px 6px !important; vertical-align: middle; border: 0 !important; border-top: 1px solid var(--fm-line) !important; }
+#V-PopupsSieveScript .filters-list tr:first-child td { border-top: 0 !important; }
+#V-PopupsSieveScript .filters-list td:first-child { padding-left: 12px !important; width: 1px; }
+#V-PopupsSieveScript .filters-list td.drag-handle { width: 1px; color: var(--fm-muted); cursor: grab; }
+#V-PopupsSieveScript .filters-list td:has(> .button-confirm-delete:not(.delete-access)) { width: 0; padding: 0 !important; }
+#V-PopupsSieveScript .filters-list td:has(> .button-confirm-delete:not(.delete-access)) > .btn { display: none; }
+#V-PopupsSieveScript .filters-list .e-action { overflow-wrap: anywhere; }
+#V-PopupsSieveScript .filters-list .filter-sub-name { color: var(--fm-muted); font-size: 13px; }
+/* the button that shows the script as text: a button like the others, coloured while it's on */
+#V-PopupsSieveScript footer .btn:not(.buttonSave) { display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 44px; padding: 0 12px; box-sizing: border-box; }
+#V-PopupsSieveScript footer .btn:not(.buttonSave) > i { font-size: 0; }
+#V-PopupsSieveScript footer .btn:not(.buttonSave) > i::before {
+	content: ""; display: block; width: 18px; height: 18px; background-color: currentColor; -webkit-mask: var(--qi-code) center / contain no-repeat; mask: var(--qi-code) center / contain no-repeat;
+}
+#V-PopupsSieveScript footer .btn.active:not(.buttonSave) { background: var(--fm-primary-soft) !important; border-color: transparent !important; color: var(--fm-primary) !important; }
