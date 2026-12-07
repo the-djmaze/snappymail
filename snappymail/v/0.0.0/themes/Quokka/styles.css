@@ -938,6 +938,13 @@ input:focus, select:focus, textarea:focus {
 #V-PopupsCompose header .btn.send-later-btn { margin-left: 8px; }
 /* settings lists: a long name (an identity with its address) wraps instead of widening the page (a phone would zoom out) */
 :is(#V-SettingsPane, #V-AdminPane) .list-table tr, :is(#V-SettingsPane, #V-AdminPane) .list-table td { white-space: normal; overflow-wrap: anywhere; }
+/* encryption keys: the key id (16 hex characters) all on one line, never broken in two */
+#V-Settings-Security .list-table .key-id { white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+@media screen and (max-width: 1023px) {
+	/* on a phone the key cards were wider than the rest: less room around the key and its bin */
+	#V-Settings-Security details .list-table td { padding-left: 12px !important; padding-right: 12px !important; }
+	#V-Settings-Security details .list-table td:has(> .delete-key) { padding-left: 0 !important; }
+}
 /* a list with nothing in it (S/MIME certificates): no empty card */
 :is(#V-SettingsPane, #V-AdminPane) .list-table:not(:has(td)), :is(#V-SettingsPane, #V-AdminPane) .list-table tbody:not(:has(tr)) { display: none; }
 /* Filters: the button apart from the list */
@@ -1208,7 +1215,7 @@ footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner) { --qi: var(
 .icon-import { --qi: var(--qi-upload); }
 .icon-export { --qi: var(--qi-download); }
 /* the settings and admin menus: an icon for each page, known by its address */
-:is(#V-SettingsMenu nav a[href$="/general"], #V-SettingsMenu nav a[href$="/contacts"], #V-SettingsMenu nav a[href$="/accounts"], #V-SettingsMenu nav a[href$="/filters"], #V-SettingsMenu nav a[href$="/security"], #V-SettingsMenu nav a[href$="/folders"], #V-SettingsMenu nav a[href$="/themes"], #V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/sign-in"], #V-SettingsMenu nav a[href$="/login-oidc"], #V-AdminMenu nav a[href$="/general"], #V-AdminMenu nav a[href$="/domains"], #V-AdminMenu nav a[href$="/login"], #V-AdminMenu nav a[href$="/branding"], #V-AdminMenu nav a[href$="/contacts"], #V-AdminMenu nav a[href$="/security"], #V-AdminMenu nav a[href$="/packages"], #V-AdminMenu nav a[href$="/config"], #V-AdminMenu nav a[href$="/about"])::before {
+:is(#V-SettingsMenu nav a[href$="/general"], #V-SettingsMenu nav a[href$="/contacts"], #V-SettingsMenu nav a[href$="/accounts"], #V-SettingsMenu nav a[href$="/filters"], #V-SettingsMenu nav a[href$="/security"], #V-SettingsMenu nav a[href$="/folders"], #V-SettingsMenu nav a[href$="/themes"], #V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/sign-in"], #V-SettingsMenu nav a[href$="/login-oidc"], #V-SettingsMenu nav a[href$="/two-factor-auth"], #V-SettingsMenu nav a[href$="/change-password"], #V-SettingsMenu nav a[href$="/searchfilters"], #V-AdminMenu nav a[href$="/general"], #V-AdminMenu nav a[href$="/domains"], #V-AdminMenu nav a[href$="/login"], #V-AdminMenu nav a[href$="/branding"], #V-AdminMenu nav a[href$="/contacts"], #V-AdminMenu nav a[href$="/security"], #V-AdminMenu nav a[href$="/packages"], #V-AdminMenu nav a[href$="/config"], #V-AdminMenu nav a[href$="/about"])::before {
 	content: ""; display: inline-block; width: 18px; height: 18px; flex-shrink: 0;
 	background-color: currentColor; -webkit-mask: var(--qi) center / contain no-repeat; mask: var(--qi) center / contain no-repeat;
 }
@@ -1222,6 +1229,10 @@ footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner) { --qi: var(
 #V-SettingsMenu nav a[href$="/categories"] { --qi: var(--qi-tag); }
 #V-SettingsMenu nav a[href$="/sign-in"] { --qi: var(--qi-shield-check); }
 #V-SettingsMenu nav a[href$="/login-oidc"] { --qi: var(--qi-shield-check); }
+/* plugins of SnappyMail's own: two-step sign-in (the code comes from the phone's app), change password, search filters */
+#V-SettingsMenu nav a[href$="/two-factor-auth"] { --qi: var(--qi-phone); }
+#V-SettingsMenu nav a[href$="/change-password"] { --qi: var(--qi-key); }
+#V-SettingsMenu nav a[href$="/searchfilters"] { --qi: var(--qi-search); }
 #V-AdminMenu nav a[href$="/general"] { --qi: var(--qi-sliders); }
 #V-AdminMenu nav a[href$="/domains"] { --qi: var(--qi-globe); }
 #V-AdminMenu nav a[href$="/login"] { --qi: var(--qi-login); }
