@@ -1,5 +1,6 @@
 import { AbstractViewPopup } from 'Knoin/AbstractViews';
 import { addObservablesTo } from 'External/ko';
+import { FolderUserStore } from 'Stores/User/Folder';
 import Remote from 'Remote/User/Fetch';
 
 export class FolderACLPopupView extends AbstractViewPopup {
@@ -16,7 +17,12 @@ export class FolderACLPopupView extends AbstractViewPopup {
 
 	submitForm(/*form*/) {
 		if (!this.mine()) {
-			const rights = this.rights();
+			let rights = this.rights().join('');
+			if (!/[TEXK]/.test(FolderUserStore.getRightsCapability())) {
+				rights = rights.replace(/[kx]/, 'c').replace(/[te]/, 'd').replace(/[^alrswipcd]/, '');
+			}
+
+
 			Remote.request('FolderSetACL',
 				(iError, data) => {
 					if (!iError && data.Result) {
@@ -24,12 +30,12 @@ export class FolderACLPopupView extends AbstractViewPopup {
 						if (!acl.identifier) {
 							this.folder.ACL.push(acl);
 						}
-						acl.rights = rights;
+						acl.rights(this.rights());
 					}
 				}, {
 					folder: this.folderName(),
 					identifier: this.identifier(),
-					rights: rights.join('')
+					rights: rights
 				}
 			);
 		}

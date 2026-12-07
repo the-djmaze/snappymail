@@ -29,14 +29,21 @@ export class FolderACLRightsModel extends AbstractModel {
 			identifier: '',
 			mine: false
 		});
-		// The "RIGHTS=" capability MUST NOT include any of the rights defined in RFC 2086.
-		// That way we know it supports RFC 4314
-//		this.rights = ko.observableArray(/*'alrswipcd'.split('')*/);
-		this.rights = ko.observableArray(/*'alrswipkxte'.split('')*/);
+		this.rights = ko.observableArray();
 	}
 
 	static reviveFromJson(json) {
-		json.rights = json.rights.split('');
+		// The "RIGHTS=" capability MUST NOT include any of the rights defined in RFC 2086.
+		// So is like "RIGHTS=TEXK"
+		// old = new: c = k + x, d = t + e
+		// That way we know it supports RFC 4314
+		let rights = json.rights;
+		if (/[TEXK]/.test(FolderUserStore.getRightsCapability())) {
+			rights = rights.replace(/[^alrswipkxte]/, '');
+		} else {
+			rights = rights.replace(/[^alrswipcd]/, '').replace('c', 'kx').replace('d', 'te');
+		}
+		json.rights = rights.split('');
 		return super.reviveFromJson(json);
 	}
 /*
