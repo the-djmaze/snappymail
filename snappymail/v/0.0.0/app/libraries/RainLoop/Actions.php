@@ -678,6 +678,7 @@ class Actions
 					$aResult['pgpEncrypt'] = (bool) $oSettings->GetConf('pgpEncrypt', false);
 					$aResult['allowSpellcheck'] = (bool) $oSettings->GetConf('allowSpellcheck', $aResult['allowSpellcheck']);
 					$aResult['composeFloating'] = (bool) $oSettings->GetConf('composeFloating', false);
+					$aResult['autofillFrom'] = (bool) $oSettings->GetConf('autofillFrom', false);
 //					$aResult['allowCtrlEnterOnCompose'] = (bool) $oSettings->GetConf('allowCtrlEnterOnCompose', true);
 
 					$aResult['ViewHTML'] = (bool)$oSettings->GetConf('ViewHTML', $aResult['ViewHTML']);

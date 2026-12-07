@@ -917,15 +917,15 @@ export class ComposePopupView extends AbstractViewPopup {
 				// no default
 //				case ComposeType.Empty:
 			}
-			// Set from custom email
+			// Set from to custom email
 			// https://github.com/the-djmaze/snappymail/issues/1805
-			if (!identity && (ComposeType.Reply === options.mode || ComposeType.ReplyAll === options.mode)) {
-				const to = received.findLast(email =>
-						mEmail.includes(email.domain) && email.email !== oLastMessage.deliveredTo?.email)
-					|| received.find(email =>
-						email.email !== oLastMessage.deliveredTo?.email)
-					|| oLastMessage.to.find(email => mEmail.includes(email.domain))
-					|| oLastMessage.cc.find(email => mEmail.includes(email.domain));
+			if (!identity && SettingsUserStore.autofillFrom()
+			 && (ComposeType.Reply === options.mode || ComposeType.ReplyAll === options.mode)
+			) {
+				const to = received.findLast(to => mEmail.includes(to.domain))
+					|| received.find(to => IdentityUserStore.find(id => id.email.includes(to.domain)))
+					|| oLastMessage.to.find(to => mEmail.includes(to.domain))
+					|| oLastMessage.cc.find(cc => mEmail.includes(cc.domain));
 				if (to) {
 					identity = new IdentityModel;
 					identity.name = to.name;

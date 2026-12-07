@@ -50,6 +50,7 @@ export const SettingsUserStore = new class {
 			pgpEncrypt: 0,
 			allowSpellcheck: 0,
 			composeFloating: 0,
+			autofillFrom: 0,
 
 			layout: 1,
 			editorDefaultType: 'Html',
@@ -122,6 +123,7 @@ export const SettingsUserStore = new class {
 			'pgpEncrypt',
 			'allowSpellcheck',
 			'composeFloating',
+			'autofillFrom',
 			'markdown'
 /*
 			'MessagesPerPage',

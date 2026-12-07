@@ -260,6 +260,7 @@
 		"ATTACHMENTS_ERROR_DESC": "اخطار! همه پیوست‌ها هنوز بارگذاری نشده است.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "همه پیوست‌ها هنوز بارگذاری نشده است.",
 		"ALLOW_SPELLCHECK": "Enable browser spelling checker",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
 		"FLOATING": "Compose in a small window at the bottom right",
 		"BUTTON_FLOATING": "Small window",
 		"BUTTON_FULL_SIZE": "Large window",

@@ -260,6 +260,7 @@
 		"ATTACHMENTS_ERROR_DESC": "УВАГА! Не всі вкладення завантажено.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Ще не всі вкладені файли завантажено",
 		"ALLOW_SPELLCHECK": "Увімкнути перевірку правопису в браузері",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
 		"FLOATING": "Compose in a small window at the bottom right",
 		"BUTTON_FLOATING": "Small window",
 		"BUTTON_FULL_SIZE": "Large window",
