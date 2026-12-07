@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Bearbeiten",
 		"BUTTON_UNSUBSCRIBE": "Diese Liste abbestellen",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Antworten",
 		"BUTTON_REPLY_ALL": "Allen antworten",
 		"BUTTON_FORWARD": "Weiterleiten",

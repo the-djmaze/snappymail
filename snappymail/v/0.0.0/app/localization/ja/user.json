@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "編集",
 		"BUTTON_UNSUBSCRIBE": "このリストから登録解除",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "返信",
 		"BUTTON_REPLY_ALL": "全員に返信",
 		"BUTTON_FORWARD": "転送",

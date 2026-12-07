@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Düzenle",
 		"BUTTON_UNSUBSCRIBE": "Bu listeden aboneliği sonlandir",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Yanıtla",
 		"BUTTON_REPLY_ALL": "Tümünü Yanıtla",
 		"BUTTON_FORWARD": "Yönlendir",

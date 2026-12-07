@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Chỉnh sửa",
 		"BUTTON_UNSUBSCRIBE": "Bỏ theo dõi danh sách này",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Phản hồi",
 		"BUTTON_REPLY_ALL": "Phản hồi tất cả",
 		"BUTTON_FORWARD": "Chuyển tiếp",

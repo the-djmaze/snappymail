@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "تعديل",
 		"BUTTON_UNSUBSCRIBE": "Unsubscribe from this list",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "الرد",
 		"BUTTON_REPLY_ALL": "الرد على الجميع",
 		"BUTTON_FORWARD": "إعادة توجيه",

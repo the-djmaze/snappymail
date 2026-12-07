@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "편집",
 		"BUTTON_UNSUBSCRIBE": "이 메일링 리스트를 수신거부",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "회신",
 		"BUTTON_REPLY_ALL": "전체 회신",
 		"BUTTON_FORWARD": "전달",

@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Breyta",
 		"BUTTON_UNSUBSCRIBE": "Hætta í áskrift að þessum lista",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Svara",
 		"BUTTON_REPLY_ALL": "Svara öllum",
 		"BUTTON_FORWARD": "Áframsenda",

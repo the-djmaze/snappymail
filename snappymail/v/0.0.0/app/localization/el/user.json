@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Σύνταξη",
 		"BUTTON_UNSUBSCRIBE": "Unsubscribe from this list",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Απάντηση",
 		"BUTTON_REPLY_ALL": "Απάντηση σε όλους",
 		"BUTTON_FORWARD": "Προώθηση",

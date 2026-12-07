@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Redigera",
 		"BUTTON_UNSUBSCRIBE": "Avprenumerera från denna lista",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Svara",
 		"BUTTON_REPLY_ALL": "Svara alla",
 		"BUTTON_FORWARD": "Vidarebefordra",

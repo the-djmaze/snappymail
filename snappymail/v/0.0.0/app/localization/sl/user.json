@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Uredi",
 		"BUTTON_UNSUBSCRIBE": "Odjava s tega seznama",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Odgovori",
 		"BUTTON_REPLY_ALL": "Odgovori vsem",
 		"BUTTON_FORWARD": "Posreduj",

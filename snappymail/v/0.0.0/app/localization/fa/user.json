@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "ویرایش",
 		"BUTTON_UNSUBSCRIBE": "خروج از این لیست",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "پاسخ",
 		"BUTTON_REPLY_ALL": "پاسخ به همه",
 		"BUTTON_FORWARD": "ارسال به دیگران",

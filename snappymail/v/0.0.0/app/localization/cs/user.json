@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Editovat",
 		"BUTTON_UNSUBSCRIBE": "Odhlásit se z odběru",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Odpovědět",
 		"BUTTON_REPLY_ALL": "Odpovědět všem",
 		"BUTTON_FORWARD": "Přeposlat",

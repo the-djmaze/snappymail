@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Ubah",
 		"BUTTON_UNSUBSCRIBE": "Berhenti berlangganan dari daftar ini",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Balas",
 		"BUTTON_REPLY_ALL": "Balas Semua",
 		"BUTTON_FORWARD": "Teruskan Pesan",

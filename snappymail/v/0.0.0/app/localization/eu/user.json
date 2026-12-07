@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Editatu",
 		"BUTTON_UNSUBSCRIBE": "Kendu zerrenda honen harpidetza",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Erantzun",
 		"BUTTON_REPLY_ALL": "Erantzun denei",
 		"BUTTON_FORWARD": "Birbidali",

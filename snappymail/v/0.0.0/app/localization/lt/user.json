@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Taisyti",
 		"BUTTON_UNSUBSCRIBE": "Atsisakyti šios prenumeratos",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Atsakyti",
 		"BUTTON_REPLY_ALL": "Atsakyti visiems",
 		"BUTTON_FORWARD": "Persiųsti",

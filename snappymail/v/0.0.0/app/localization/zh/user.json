@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "编辑",
 		"BUTTON_UNSUBSCRIBE": "从此列表中取消订阅",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "回复",
 		"BUTTON_REPLY_ALL": "全部回复",
 		"BUTTON_FORWARD": "转发",

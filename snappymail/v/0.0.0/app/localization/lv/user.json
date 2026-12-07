@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Labot",
 		"BUTTON_UNSUBSCRIBE": "Atrakstīties no saraksta",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Atbildēt",
 		"BUTTON_REPLY_ALL": "Atbildēt visiem",
 		"BUTTON_FORWARD": "Pārsūtīt",

@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Редагувати",
 		"BUTTON_UNSUBSCRIBE": "Відписатися",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Відповісти на Листа",
 		"BUTTON_REPLY_ALL": "Відповісти Всім",
 		"BUTTON_FORWARD": "Переслати",

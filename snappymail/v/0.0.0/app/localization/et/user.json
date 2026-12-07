@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Muuda",
 		"BUTTON_UNSUBSCRIBE": "Unsubscribe from this list",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Vasta",
 		"BUTTON_REPLY_ALL": "Vasta kõigile",
 		"BUTTON_FORWARD": "Edasta",

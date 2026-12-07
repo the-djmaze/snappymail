@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Szerkesztés",
 		"BUTTON_UNSUBSCRIBE": "Leiratkozás erről a listáról",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Válasz",
 		"BUTTON_REPLY_ALL": "Válasz mindenkinek",
 		"BUTTON_FORWARD": "Továbbítás",

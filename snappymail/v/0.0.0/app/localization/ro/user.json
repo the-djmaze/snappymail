@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Editează",
 		"BUTTON_UNSUBSCRIBE": "Dezabonare de la această listă",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Răspunde",
 		"BUTTON_REPLY_ALL": "Răspunde la toți",
 		"BUTTON_FORWARD": "Redirecționează",

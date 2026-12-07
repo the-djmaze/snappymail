@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Aanpassen",
 		"BUTTON_UNSUBSCRIBE": "Abonnement op deze e-mail lijst opzeggen",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Beantwoorden",
 		"BUTTON_REPLY_ALL": "Allen beantwoorden",
 		"BUTTON_FORWARD": "Doorsturen",

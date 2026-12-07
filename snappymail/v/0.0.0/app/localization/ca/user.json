@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Edita",
 		"BUTTON_UNSUBSCRIBE": "Cancel·la la subscripció a la llista",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Respon",
 		"BUTTON_REPLY_ALL": "Respon a tothom",
 		"BUTTON_FORWARD": "Reenvia",

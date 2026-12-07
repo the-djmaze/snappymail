@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Muokkaa",
 		"BUTTON_UNSUBSCRIBE": "Peruuta tilaus",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Vastaa",
 		"BUTTON_REPLY_ALL": "Vastaa kaikille",
 		"BUTTON_FORWARD": "Välitä",

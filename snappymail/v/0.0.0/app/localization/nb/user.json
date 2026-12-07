@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Rediger",
 		"BUTTON_UNSUBSCRIBE": "Meld av e-postliste",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Svar",
 		"BUTTON_REPLY_ALL": "Svar alle",
 		"BUTTON_FORWARD": "Videresend",
