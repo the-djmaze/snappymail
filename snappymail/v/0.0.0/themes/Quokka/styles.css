@@ -1558,3 +1558,15 @@ dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .m
    others hidden but as tall, so a short tab scrolled over the empty height of the longest) */
 #V-PopupsDomain .tabs > .tab-content, #V-PopupsPlugin .tabs > .tab-content { display: none; }
 #V-PopupsDomain .tabs > [id^="tab"]:checked + label + .tab-content, #V-PopupsPlugin .tabs > [id^="tab"]:checked + label + .tab-content { display: block; }
+/* an email delivered locally: a small green check, not the ✅ emoji (the only icon there without a colour class) */
+.messageView .informationShort > i.fontastic:not([class*="iconcolor"]) { font-size: 0; display: inline-flex; }
+.messageView .informationShort > i.fontastic:not([class*="iconcolor"])::before { content: ""; width: 15px; height: 15px; background-color: var(--fm-success, #16a34a);
+	-webkit-mask: var(--qi-check) center / contain no-repeat; mask: var(--qi-check) center / contain no-repeat; }
+/* the tags menu opens to the right of its button: aligned on its right edge it went off the email's left side
+   when nothing stood before the button */
+.messageTags .dropdown-menu.right-edge { left: 0 !important; right: auto !important; }
+/* subfolders: the whole row moves in (icon too), not only the text (text-indent does not move a flex row's icon) */
+.b-folders .b-content li li a { text-indent: 0 !important; padding-left: calc(10px + 1.25em) !important; }
+.b-folders .b-content li li li a { padding-left: calc(10px + 2.5em) !important; }
+.b-folders .b-content li li li li a { padding-left: calc(10px + 3.75em) !important; }
+.b-folders .b-content li li li li li a { padding-left: calc(10px + 5em) !important; }
