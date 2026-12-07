@@ -1537,4 +1537,12 @@ dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .m
 	#V-PopupsDomain .row { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 0 !important; }
 	#V-PopupsDomain .row > [class*="span"] { float: none !important; margin: 0 !important; width: auto !important; flex: 1 1 140px; min-width: 0; }
 	#V-PopupsDomain .row > [class*="span"] input, #V-PopupsDomain .row > [class*="span"] select { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+	/* Limits: a field under its label, as wide as the window (authserv-id's box was 530px, past the edge) */
+	#V-PopupsDomain .tab-content .control-group:has(> input, > textarea, > select) { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+	#V-PopupsDomain .tab-content .control-group > label { float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; }
+	#V-PopupsDomain .tab-content .control-group > :is(input, textarea, select) { width: 100% !important; max-width: none !important; margin: 0 !important; box-sizing: border-box; }
 }
+/* windows with tabs in the admin (a domain, a plugin's settings): only the open tab takes room (SnappyMail keeps the
+   others hidden but as tall, so a short tab scrolled over the empty height of the longest) */
+#V-PopupsDomain .tabs > .tab-content, #V-PopupsPlugin .tabs > .tab-content { display: none; }
+#V-PopupsDomain .tabs > [id^="tab"]:checked + label + .tab-content, #V-PopupsPlugin .tabs > [id^="tab"]:checked + label + .tab-content { display: block; }
