@@ -211,6 +211,9 @@ class Logger extends \SplFixedArray
 		if (\SIGTERM == $signo) {
 			exit;
 		}
+		if (\defined('SIGCHLD') && \SIGCHLD == $signo && 0 === ($siginfo['status'] ?? null)) {
+			return;
+		}
 		foreach (static::$SIGNALS as $SIGNAL) {
 			if (\defined($SIGNAL) && \constant($SIGNAL) == $signo) {
 				$this->Write("Caught {$SIGNAL} ".($siginfo ? \json_encode($siginfo) : ''), \LOG_CRIT, 'PHP');
