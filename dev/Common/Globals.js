@@ -1,10 +1,9 @@
 import ko from 'ko';
+import { ScopeMenu } from 'Common/Enums';
 
 let keyScopeFake = 'all';
 
 export const
-	ScopeMenu = 'Menu',
-
 	doc = document,
 
 	$htmlCL = doc.documentElement.classList,
