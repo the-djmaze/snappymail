@@ -93,11 +93,11 @@ This fork of RainLoop has the following changes:
 This fork uses downsized/simplified versions of scripts and has no support for Internet Explorer nor Edge Legacy.
 Supported are:
 
-* Chrome 85+
-* Edge 85+
-* Firefox 78+
-* Opera 67+
-* Safari 13.1+
+* Chrome 97+
+* Edge 97+
+* Firefox 104+
+* Opera 83+
+* Safari 15.4+
 
 
 ### Removal of old JavaScript
@@ -140,25 +140,25 @@ RainLoop 1.17 vs SnappyMail
 
 |js/*           	|RainLoop 	|Snappy   	|
 |---------------	|--------:	|--------:	|
-|admin.js        	|2.170.153	|   88.847	|
-|app.js          	|4.207.787	|  471.473	|
-|boot.js         	|  868.735	|    4.510	|
-|libs.js         	|  658.812	|  241.104	|
-|sieve.js         	|         	|   91.424	|
+|admin.js        	|2.170.153	|   89.185	|
+|app.js          	|4.207.787	|  484.242	|
+|boot.js         	|  868.735	|    4.485	|
+|libs.js         	|  658.812	|  240.801	|
+|sieve.js         	|         	|   91.422	|
 |polyfills.js    	|  334.608	|         	|
-|TOTAL           	|8.240.095	|  897.643	|
+|TOTAL           	|8.240.095	|  910.420	|
 
 |js/min/*       	|RainLoop 	|Tachyon	|Snappy   	|SM gzip	|SM brotli	|
 |---------------	|--------:	|--------:	|--------:	|------:	|--------:	|
-|admin.min.js    	|  256.831	|   47.567	|   43.262	| 14.547	| 13.045	|
-|app.min.js      	|  515.367	|  234.162	|  209.564	| 70.975	| 60.561	|
+|admin.min.js    	|  256.831	|   47.567	|   43.450	| 14.616	| 13.096	|
+|app.min.js      	|  515.367	|  234.162	|  213.589	| 72.402	| 61.729	|
 |boot.min.js     	|   84.659	|    2.273	|    2.269	|       	|       	|
-|libs.min.js     	|  584.772	|  113.032	|  113.697	| 40.376	| 35.986	|
-|sieve.min.js     	|         	|   45.377	|   45.380	| 11.095	|  9.909	|
+|libs.min.js     	|  584.772	|  113.032	|  113.568	| 40.346	| 35.925	|
+|sieve.min.js     	|         	|   45.377	|   45.378	| 11.104	|  9.907	|
 |polyfills.min.js	|   32.837	|         	|         	|       	|       	|
-|TOTAL user      	|1.217.635	|  349.467	|  323.261	|111.351	| 96.547	|
-|TOTAL user+sieve	|1.217.635	|  394.844	|  368.641	|122.446	|106.456	|
-|TOTAL admin     	|  959.099	|  182.872	|  156.959	| 54.923	| 49.031	|
+|TOTAL user      	|1.217.635	|  349.467	|  327.157	|112.748	| 97.654	|
+|TOTAL user+sieve	|1.217.635	|  394.844	|  372.535	|123.852	|107.561	|
+|TOTAL admin     	|  959.099	|  182.872	|  157.018	| 54.962	| 49.021	|
 
 For a user it is much smaller and faster than traditional RainLoop.
 
@@ -187,12 +187,12 @@ For a user it is much smaller and faster than traditional RainLoop.
 
 |css/*       	|RainLoop	|Snappy   	|SM gzip	|SM brotli	|
 |------------	|-------:	|------:	|------:	|--------:	|
-|app.css     	| 340.331	| 92.953	| 19.328	| 16.410	|
-|app.min.css 	| 274.947	| 72.986	| 16.365	| 14.243	|
+|app.css     	| 340.331	| 93.011	| 19.346	| 16.417	|
+|app.min.css 	| 274.947	| 73.036	| 16.383	| 14.269	|
 |boot.css    	|       	|  2.386	|       	|       	|
 |boot.min.css	|       	|  2.107	|       	|       	|
-|admin.css    	|       	| 34.442	|  7.716	|  6.691	|
-|admin.min.css	|       	| 26.151	|  6.574	|  5.791	|
+|admin.css    	|       	| 34.771	|  7.809	|  6.802	|
+|admin.min.css	|       	| 26.158	|  6.579	|  5.785	|
 
 ### PGP
 RainLoop uses the old OpenPGP.js v2

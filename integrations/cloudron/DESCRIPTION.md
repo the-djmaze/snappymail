@@ -1,4 +1,4 @@
-This app packages SnappyMail <upstream>3.2.1</upstream>.
+This app packages SnappyMail <upstream>3.3.0</upstream>.
 
 SnappyMail is a simple, modern, lightweight & fast web-based email client.
 

@@ -97,6 +97,7 @@ $released = [
 	'proxy-mapping',
 	'search-filters',
 	'security-mxss',
+	'send-later',
 	'send-save-in',
 	'set-remote-addr',
 	'smtp-use-from-adr-account',
