@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Změnit heslo",
 		"CURRENT_PASS": "Aktuální heslo",
 		"NEW_PASS": "Nové heslo",
-		"ASK_CRYPTKEY_PASS": "Vaše přihlašovací heslo se změnilo. Vyplňte prosím své staré přihlašovací heslo pro dešifrování dat"
+		"ASK_CRYPTKEY_PASS": "Vaše přihlašovací heslo se změnilo. Vyplňte prosím své staré přihlašovací heslo pro dešifrování dat",
+		"NO_SIGNING_KEY": "Chybí podpisový klíč pro tuto identitu",
+		"NO_KEY_FOR": "Žádný veřejný klíč pro %EMAIL%",
+		"NO_RECIPIENTS": "Nejprve přidejte příjemce",
+		"SIGN_METHOD": "Přihlašovací metoda",
+		"ENCRYPT_METHOD": "Metoda šifrování",
+		"ASK_FALLBACK": "%FAILED% selhal. Použít raději %NEXT%?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Import OpenPGP klíče",

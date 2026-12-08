@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Zmień hasło",
 		"CURRENT_PASS": "Aktualne hasło",
 		"NEW_PASS": "Nowe hasło",
-		"ASK_CRYPTKEY_PASS": "Hasło logowania zostało zmienione. Aby odszyfrować dane, wpisz swoje stare hasło logowania"
+		"ASK_CRYPTKEY_PASS": "Hasło logowania zostało zmienione. Aby odszyfrować dane, wpisz swoje stare hasło logowania",
+		"NO_SIGNING_KEY": "Brak klucza podpisującego dla tej tożsamości",
+		"NO_KEY_FOR": "Brak klucza publicznego dla %EMAIL%",
+		"NO_RECIPIENTS": "Najpierw dodaj odbiorcę",
+		"SIGN_METHOD": "Metoda podpisywania",
+		"ENCRYPT_METHOD": "Metoda szyfrowania",
+		"ASK_FALLBACK": "%FAILED% nie powiodło się. Użyć zamiast tego %NEXT%?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importowanie klucza OpenPGP",

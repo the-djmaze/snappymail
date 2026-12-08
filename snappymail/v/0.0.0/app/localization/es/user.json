@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Cambiar passphrase",
 		"CURRENT_PASS": "passphrase actual",
 		"NEW_PASS": "Nueva passphrase",
-		"ASK_CRYPTKEY_PASS": "Su contraseña de inicio de sesión ha cambiado. Complete su antigua contraseña de inicio de sesión para descifrar los datos"
+		"ASK_CRYPTKEY_PASS": "Su contraseña de inicio de sesión ha cambiado. Complete su antigua contraseña de inicio de sesión para descifrar los datos",
+		"NO_SIGNING_KEY": "No hay clave de firma para esta identidad",
+		"NO_KEY_FOR": "No hay clave pública para %EMAIL%",
+		"NO_RECIPIENTS": "Añada primero un destinatario",
+		"SIGN_METHOD": "Método de firma",
+		"ENCRYPT_METHOD": "Método de cifrado",
+		"ASK_FALLBACK": "%FAILED% falló. ¿Usar %NEXT% en su lugar?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importar clave OpenPGP",

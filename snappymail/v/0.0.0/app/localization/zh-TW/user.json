@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "改變密碼",
 		"CURRENT_PASS": "現有密碼",
 		"NEW_PASS": "新密碼",
-		"ASK_CRYPTKEY_PASS": "台端之登入密碼業已改變。請鍵入舊密碼，以便解鎖資料。"
+		"ASK_CRYPTKEY_PASS": "台端之登入密碼業已改變。請鍵入舊密碼，以便解鎖資料。",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "匯入 OpenPGP 金鑰",

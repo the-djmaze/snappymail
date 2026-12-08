@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "修改密码",
 		"CURRENT_PASS": "当前密码",
 		"NEW_PASS": "新密码",
-		"ASK_CRYPTKEY_PASS": "您的密码已更改。请输入您的旧登录密码解密数据"
+		"ASK_CRYPTKEY_PASS": "您的密码已更改。请输入您的旧登录密码解密数据",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "导入 OpenPGP 密钥",

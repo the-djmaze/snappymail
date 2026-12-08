@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Changer la phrase secrète",
 		"CURRENT_PASS": "Phrase secrète actuelle",
 		"NEW_PASS": "Nouvelle phrase secrète",
-		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a été changé. Veuillez fournir votre ancien mot de passe de connexion pour décrypter les données"
+		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a été changé. Veuillez fournir votre ancien mot de passe de connexion pour décrypter les données",
+		"NO_SIGNING_KEY": "Aucune clé de signature pour cette identité",
+		"NO_KEY_FOR": "Aucune clé publique pour %EMAIL%",
+		"NO_RECIPIENTS": "Ajoutez d'abord un destinataire",
+		"SIGN_METHOD": "Méthode de signature",
+		"ENCRYPT_METHOD": "Méthode de chiffrement",
+		"ASK_FALLBACK": "%FAILED% a échoué. Utiliser %NEXT% à la place ?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importer la clef OpenPGP",

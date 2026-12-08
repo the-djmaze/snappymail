@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Change passphrase",
 		"CURRENT_PASS": "Current passphrase",
 		"NEW_PASS": "New passphrase",
-		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data"
+		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data",
+		"NO_SIGNING_KEY": "Ingen signeringsnøgle for denne identitet",
+		"NO_KEY_FOR": "Ingen offentlig nøgle for %EMAIL%",
+		"NO_RECIPIENTS": "Tilføj en modtager først",
+		"SIGN_METHOD": "Signeringsmetode",
+		"ENCRYPT_METHOD": "Krypteringsmetode",
+		"ASK_FALLBACK": "%FAILED% mislykkedes. Brug %NEXT% i stedet?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importer OpenPGP nøgle",

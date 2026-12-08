@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Passphrase ändern",
 		"CURRENT_PASS": "Aktuelle Passphrase",
 		"NEW_PASS": "Neue Passphrase",
-		"ASK_CRYPTKEY_PASS": "Ihr Anmeldekennwort wurde geändert. Bitte geben Sie Ihr altes Kennwort ein, um die Daten zu entschlüsseln."
+		"ASK_CRYPTKEY_PASS": "Ihr Anmeldekennwort wurde geändert. Bitte geben Sie Ihr altes Kennwort ein, um die Daten zu entschlüsseln.",
+		"NO_SIGNING_KEY": "Kein Signaturschlüssel für diese Identität",
+		"NO_KEY_FOR": "Kein öffentlicher Schlüssel für %EMAIL%",
+		"NO_RECIPIENTS": "Zuerst einen Empfänger hinzufügen",
+		"SIGN_METHOD": "Signaturverfahren",
+		"ENCRYPT_METHOD": "Verschlüsselungsverfahren",
+		"ASK_FALLBACK": "%FAILED% ist fehlgeschlagen. Stattdessen %NEXT% verwenden?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "OpenPGP-Schlüssel importieren",
