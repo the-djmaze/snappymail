@@ -168,16 +168,13 @@ export const OpenPGPUserStore = new class {
 					console.log('openpgp.js private keys loaded');
 				})
 				.finally(() => {
-					/*SettingsGet('loadBackupKeys') && */this.loadBackupKeys();
+					// SettingsGet('loadBackupKeys') &&
+					Remote.fetch('PGPKeys',
+						(iError, oData) => !iError && oData.Result && this.importKeys(oData.Result)
+					);
 				});
 			});
 		}
-	}
-
-	loadBackupKeys() {
-		Remote.fetch('PGPKeys',
-			(iError, oData) => !iError && oData.Result && this.importKeys(oData.Result)
-		);
 	}
 
 	/**

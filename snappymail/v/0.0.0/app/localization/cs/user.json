@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Importovat ze serveru",
 		"TITLE_PRIVATE": "Soukromý",
 		"TITLE_PUBLIC": "Veřejný",
-		"GET_MAILVELOPE": "Získat rozšíření Mailvelope pro prohlížeč"
+		"GET_MAILVELOPE": "Získat rozšíření Mailvelope pro prohlížeč",
+		"IMPORT_NONE_FOUND": "Na serveru nejsou uloženy žádné klíče OpenPGP.",
+		"IMPORT_ADDED": "%COUNT% klíč(ů) nahráno.",
+		"IMPORT_ALL_KNOWN": "Všechny nalezené klíče ze serveru (počet: %COUNT%) již máte v klíčence."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Klávesové zkratky",

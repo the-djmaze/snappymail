@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "从服务器导入",
 		"TITLE_PRIVATE": "私有",
 		"TITLE_PUBLIC": "公开",
-		"GET_MAILVELOPE": "获取 Mailvelope 浏览器扩展。"
+		"GET_MAILVELOPE": "获取 Mailvelope 浏览器扩展。",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "快捷键说明",

@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Імпартаваць з сервера",
 		"TITLE_PRIVATE": "Прыватны",
 		"TITLE_PUBLIC": "Публічны",
-		"GET_MAILVELOPE": "Атрымаць дадатак для браўзэру Mailvelope."
+		"GET_MAILVELOPE": "Атрымаць дадатак для браўзэру Mailvelope.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Спалучэнні клавішаў",

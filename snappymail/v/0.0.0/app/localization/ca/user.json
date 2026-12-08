@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Importa del servidor",
 		"TITLE_PRIVATE": "Privat",
 		"TITLE_PUBLIC": "Públic",
-		"GET_MAILVELOPE": "Obteniu l’extensió Mailvelope per al navegador."
+		"GET_MAILVELOPE": "Obteniu l’extensió Mailvelope per al navegador.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Ajuda per a les dreceres de teclat",

@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Импортировать с сервера",
 		"TITLE_PRIVATE": "Приватный",
 		"TITLE_PUBLIC": "Публичный",
-		"GET_MAILVELOPE": "Получить дополнение для браузера Mailvelope."
+		"GET_MAILVELOPE": "Получить дополнение для браузера Mailvelope.",
+		"IMPORT_NONE_FOUND": "На сервере не хранятся ключи OpenPGP.",
+		"IMPORT_ADDED": "Импортировано ключей: %COUNT%.",
+		"IMPORT_ALL_KNOWN": "Все %COUNT% ключа(-ей) с сервера уже находятся в вашей связке ключей."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Сочетания клавиш",

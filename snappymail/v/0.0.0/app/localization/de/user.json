@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Vom Server importieren",
 		"TITLE_PRIVATE": "Privat",
 		"TITLE_PUBLIC": "Öffentlich",
-		"GET_MAILVELOPE": "Lade das Mailvelope Browser-Addon herunter."
+		"GET_MAILVELOPE": "Lade das Mailvelope Browser-Addon herunter.",
+		"IMPORT_NONE_FOUND": "Auf dem Server sind keine OpenPGP-Schlüssel gespeichert.",
+		"IMPORT_ADDED": "%COUNT% Schlüssel importiert.",
+		"IMPORT_ALL_KNOWN": "Alle %COUNT% Schlüssel auf dem Server sind bereits in Ihrem Schlüsselbund."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Tastaturkürzel-Hilfe",

@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "從伺服器匯入",
 		"TITLE_PRIVATE": "私密",
 		"TITLE_PUBLIC": "公開",
-		"GET_MAILVELOPE": "取得 Mailvelope 瀏覽器擴充功能"
+		"GET_MAILVELOPE": "取得 Mailvelope 瀏覽器擴充功能",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "鍵盤快速鍵協助",

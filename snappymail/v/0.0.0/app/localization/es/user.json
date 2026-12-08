@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Importar del servidor",
 		"TITLE_PRIVATE": "Privado",
 		"TITLE_PUBLIC": "Público",
-		"GET_MAILVELOPE": "Obtener la extensión del navegador Mailvelope."
+		"GET_MAILVELOPE": "Obtener la extensión del navegador Mailvelope.",
+		"IMPORT_NONE_FOUND": "No hay claves OpenPGP almacenadas en el servidor.",
+		"IMPORT_ADDED": "%COUNT% clave(s) importada(s).",
+		"IMPORT_ALL_KNOWN": "Las %COUNT% clave(s) del servidor ya están en su llavero."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Ayuda de atajos de teclado",

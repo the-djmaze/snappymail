@@ -583,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Privat",
 		"TITLE_PUBLIC": "Offentlig",
-		"GET_MAILVELOPE": "Get Mailvelope browser add-on."
+		"GET_MAILVELOPE": "Get Mailvelope browser add-on.",
+		"IMPORT_NONE_FOUND": "Der er ingen OpenPGP-nøgler gemt på serveren.",
+		"IMPORT_ADDED": "%COUNT% nøgle(r) importeret.",
+		"IMPORT_ALL_KNOWN": "Alle %COUNT% nøgle(r) på serveren findes allerede i din nøglering."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Hjælp til tasteturgenveje",
