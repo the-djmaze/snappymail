@@ -713,6 +713,11 @@ input:focus, select:focus, textarea:focus {
 :is(#V-SettingsPane, #V-AdminPane) .list-table tbody:empty { display: none; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table tbody + tbody tr:first-child > td, :is(#V-SettingsPane, #V-AdminPane) .list-table tbody + tbody tr:first-child > th { border-top: 1px solid var(--fm-line) !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table tr:hover > td { background: var(--fm-surface-2) !important; }
+/* a dropdown open in a row comes out of the table (rounded, so overflow hidden) */
+:is(#V-SettingsPane, #V-AdminPane) .list-table:has(.dropdown-menu.show) { overflow: visible; }
+/* a field in a row stays a field while the row is hovered (both would be surface-2) */
+/* (no " :is(" here: the theme's minifier drops the space before it) */
+#rl-app #V-SettingsPane .list-table tr:hover > td input[type="text"]:not(:focus), #rl-app #V-SettingsPane .list-table tr:hover > td input[type="email"]:not(:focus), #rl-app #V-SettingsPane .list-table tr:hover > td select:not(:focus), #rl-app #V-AdminPane .list-table tr:hover > td input[type="text"]:not(:focus), #rl-app #V-AdminPane .list-table tr:hover > td input[type="email"]:not(:focus), #rl-app #V-AdminPane .list-table tr:hover > td select:not(:focus) { background-color: var(--fm-surface) !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table td:empty { width: 0; padding: 0 !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fm-muted); }
 :is(#V-SettingsPane, #V-AdminPane) .list-table .drag-handle { color: var(--fm-muted); cursor: grab; }
@@ -1585,3 +1590,6 @@ input[type="radio"] {
 input[type="radio"]:hover { border-color: var(--fm-primary); }
 input[type="radio"]:checked { border-color: var(--fm-primary); box-shadow: inset 0 0 0 4px var(--fm-surface); background: var(--fm-primary); }
 input[type="radio"]:focus-visible { outline: 2px solid var(--fm-primary); outline-offset: 2px; }
+
+/* a pressed button (btn-group choices, toggles): the primary's soft colour, as the editor's toolbar */
+.btn.active, .btn-group > .btn.active { background: var(--fm-primary-soft) !important; color: var(--fm-primary) !important; border-color: var(--fm-primary-soft) !important; box-shadow: none !important; }
