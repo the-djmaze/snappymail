@@ -1383,7 +1383,9 @@ export class ComposePopupView extends AbstractViewPopup {
 			if (reply || [ComposeType.Forward, ComposeType.Draft, ComposeType.EditAsNew].includes(type)) {
 				// item instanceof AttachmentModel
 				message.attachments.forEach(item => {
-					if (!reply || item.isLinked()) {
+					if ((!reply || item.isLinked())
+					 && !/application\/(pkcs7|pgp)-signature/.test(item.mimeType)
+					) {
 						const attachment = new ComposeAttachmentModel(
 							item.download,
 							item.fileName,
