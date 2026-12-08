@@ -325,7 +325,7 @@ abstract class Crypt
 	private static function XxteaKey(string $salt,
 		#[\SensitiveParameter]
 		?string $key
-	) : string
+	): string
 	{
 		return \substr(\hash('sha256', $salt . static::Passphrase($key), true), 0, 16);
 	}

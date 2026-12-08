@@ -18,7 +18,7 @@ class Cram extends \SnappyMail\SASL
 		#[\SensitiveParameter]
 		string $passphrase,
 		?string $challenge = null
-	) : string
+	): string
 	{
 		if (empty($challenge)) {
 			$this->writeLogException(new \MailSo\Smtp\Exceptions\NegativeResponseException);

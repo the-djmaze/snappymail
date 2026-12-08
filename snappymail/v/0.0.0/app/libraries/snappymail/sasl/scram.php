@@ -35,7 +35,7 @@ class Scram extends \SnappyMail\SASL
 		#[\SensitiveParameter]
 		string $passphrase,
 		?string $authzid = null
-	) : string
+	): string
 	{
 		// SASLprep
 		$authcid = \str_replace(array('=',','), array('=3D','=2C'), $authcid);
