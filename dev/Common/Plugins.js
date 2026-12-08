@@ -1,6 +1,7 @@
 import { settingsAddViewModel } from 'Screen/AbstractSettings';
 import { SettingsGet } from 'Common/Globals';
 import { AbstractViewPopup } from 'Knoin/AbstractViews';
+import { AbstractViewSettings } from 'Knoin/AbstractViews';
 
 const USER_VIEW_MODELS_HOOKS = [],
 	ADMIN_VIEW_MODELS_HOOKS = [];
@@ -53,3 +54,5 @@ rl.pluginSettingsGet = (pluginSection, name) =>
 	SettingsGet('Plugins')?.[pluginSection]?.[name];
 
 rl.pluginPopupView = AbstractViewPopup;
+
+rl.pluginSettingsView = AbstractViewSettings;

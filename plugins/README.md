@@ -517,9 +517,9 @@ Returns true or false when in '?admin' area
 
 ## rl.app.Remote.abort(action)
 
-## rl.app.Remote.get(action, url)
+## rl.app.Remote.fetch(sAction, fCallback, iTimeout)
 
-## rl.app.Remote.getPublicKey(fCallback)
+## rl.app.Remote.get(action, url)
 
 ## rl.app.Remote.post(action, fTrigger, params, timeOut)
 
@@ -544,6 +544,9 @@ A knockout observable array of all folders/mailboxes
 
 ## rl.pluginPopupView
 class AbstractViewPopup
+
+## rl.pluginSettingsView
+class AbstractViewSettings
 
 ## rl.pluginRemoteRequest(callback, action, parameters, timeout)
 
