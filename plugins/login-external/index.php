@@ -6,8 +6,8 @@ class LoginExternalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Login External',
 		AUTHOR   = 'SnappyMail',
 		URL      = 'https://snappymail.eu/',
-		VERSION  = '1.5',
-		RELEASE  = '2026-11-12',
+		VERSION  = '1.6',
+		RELEASE  = '2026-12-08',
 		REQUIRED = '2.36.1',
 		CATEGORY = 'Login',
 		LICENSE  = 'MIT',
@@ -71,6 +71,6 @@ class LoginExternalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('redirect')->SetLabel('Redirect to location')
 				->SetDefaultValue('./'),
- 		)     
+ 		);
 	}
 }
