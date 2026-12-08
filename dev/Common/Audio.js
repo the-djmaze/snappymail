@@ -116,14 +116,14 @@ export const SMAudio = new class {
 	 */
 	playNotification(force) {
 		if (force || this.notifications()) {
-			if ('running' == audioCtx.state && (this.supportedMp3 || this.supportedOgg)) {
+			if ('running' == audioCtx?.state && (this.supportedMp3 || this.supportedOgg)) {
 				if (notificator) {
 					notificator.stop();
 				}
 //				SettingsGet('NotificationSound').startsWith('custom@')
 				let url = Links.staticLink('sounds/'
 					+ SettingsGet('NotificationSound')
-					+ (this.supportedOgg ? '.mp3' : '.ogg'));
+					+ (this.supportedMp3 ? '.mp3' : '.ogg'));
 				fetch(url)
 				.then(response => response.arrayBuffer())
 				.then(array => audioCtx.decodeAudioData(array))
