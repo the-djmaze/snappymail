@@ -671,7 +671,6 @@ export class MessageModel extends AbstractModel {
 			if (result) {
 				oMessage.pgpSigned({
 					...oMessage.pgpSigned(),
-					error: null,
 					...result
 				});
 			} else {
