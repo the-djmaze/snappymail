@@ -715,9 +715,8 @@ input:focus, select:focus, textarea:focus {
 :is(#V-SettingsPane, #V-AdminPane) .list-table tr:hover > td { background: var(--fm-surface-2) !important; }
 /* a dropdown open in a row comes out of the table (rounded, so overflow hidden) */
 :is(#V-SettingsPane, #V-AdminPane) .list-table:has(.dropdown-menu.show) { overflow: visible; }
-/* a field in a row stays a field while the row is hovered (both would be surface-2) */
-/* (no " :is(" here: the theme's minifier drops the space before it) */
-#rl-app #V-SettingsPane .list-table tr:hover > td input[type="text"]:not(:focus), #rl-app #V-SettingsPane .list-table tr:hover > td input[type="email"]:not(:focus), #rl-app #V-SettingsPane .list-table tr:hover > td select:not(:focus), #rl-app #V-AdminPane .list-table tr:hover > td input[type="text"]:not(:focus), #rl-app #V-AdminPane .list-table tr:hover > td input[type="email"]:not(:focus), #rl-app #V-AdminPane .list-table tr:hover > td select:not(:focus) { background-color: var(--fm-surface) !important; }
+/* a row of fields to edit (not a row to click) does not light up under the mouse */
+:is(#V-SettingsPane, #V-AdminPane) .list-table tr:has(input[type="text"]):hover > td { background: transparent !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table td:empty { width: 0; padding: 0 !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fm-muted); }
 :is(#V-SettingsPane, #V-AdminPane) .list-table .drag-handle { color: var(--fm-muted); cursor: grab; }
