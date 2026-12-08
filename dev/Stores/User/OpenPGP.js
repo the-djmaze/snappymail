@@ -332,13 +332,14 @@ export const OpenPGPUserStore = new class {
 				});
 				const verified = await Promise.allSettled(
 					result.signatures.map(signature => signature.verified)
+				),
+				success = verified.length > 0 && verified.every(
+					entry => entry.status === 'fulfilled' && entry.value === true
 				);
 				return {
 					fingerprint: publicKeys[0].fingerprint,
-					success: verified.length > 0 && verified.every(
-						entry => entry.status === 'fulfilled' && entry.value === true
-					),
-					error: verified.length > 0 && verified[0].reason?.message
+					success: success,
+					error: success ? null : verified.find(entry => entry.reason)?.reason?.message
 				};
 			}
 		}
