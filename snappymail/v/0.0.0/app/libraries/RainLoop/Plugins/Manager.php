@@ -253,7 +253,7 @@ class Manager
 		return $this;
 	}
 
-	public function AddHook(string $sHookName, callable $mCallbak): self
+	public function AddHook(string $sHookName, array|callable $mCallbak): self
 	{
 		if ($this->bIsEnabled && \is_callable($mCallbak)) {
 			$sHookName = \strtolower($sHookName);
