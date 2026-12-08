@@ -11,7 +11,9 @@ import { doc,
 	addShortcut, registerShortcut, formFieldFocused
 } from 'Common/Globals';
 import { arrayLength } from 'Common/Utils';
-import { computedPaginatorHelper, showMessageComposer, populateMessageBody, downloadZip, moveAction } from 'Common/UtilsUser';
+import { computedPaginatorHelper, showMessageComposer, populateMessageBody,
+	downloadZip, moveAction, unrouteMessage
+} from 'Common/UtilsUser';
 import { FileInfo, RFC822 } from 'Common/File';
 import { isFullscreen, toggleFullscreen } from 'Common/Fullscreen';
 
@@ -22,7 +24,7 @@ import { i18n } from 'Common/Translator';
 
 import { dropFilesInFolder } from 'Common/Folders';
 
-import { getFolderFromCacheList, getFolderHashFromCacheList } from 'Common/Cache';
+import { getFolderFromCacheList } from 'Common/Cache';
 
 import { AppUserStore } from 'Stores/User/App';
 import { SettingsUserStore } from 'Stores/User/Settings';
@@ -40,8 +42,6 @@ import { AbstractViewRight } from 'Knoin/AbstractViews';
 import { FolderClearPopupView } from 'View/Popup/FolderClear';
 import { AdvancedSearchPopupView } from 'View/Popup/AdvancedSearch';
 import { ComposePopupView } from 'View/Popup/Compose';
-
-import { MessageModel } from 'Model/Message';
 
 import { LayoutSideView, ClientSideKeyNameMessageListSize } from 'Common/EnumsUser';
 import { setLayoutResizer } from 'Common/UtilsUser';
@@ -379,6 +379,8 @@ export class MailMessageList extends AbstractViewRight {
 			);
 		} else {
 			moveMessagesToFolderType(FolderType.Trash);
+//			history.back();
+//			unrouteMessage();
 		}
 	}
 

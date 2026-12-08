@@ -13,7 +13,6 @@ import {
 } from 'Common/EnumsUser';
 import { RFC822 } from 'Common/File';
 import {
-	mailRoute,
 	elementById,
 	keyScopeReal,
 	Settings,
@@ -25,7 +24,6 @@ import {
 	formFieldFocused
 } from 'Common/Globals';
 import { encodeHtml } from 'Common/Html';
-import { mailBox } from 'Common/Links';
 import { arrayLength } from 'Common/Utils';
 import { download, downloadZip, mailToHelper, showMessageComposer, moveAction, unrouteMessage } from 'Common/UtilsUser';
 import { isFullscreen, exitFullscreen, toggleFullscreen } from 'Common/Fullscreen';
@@ -290,9 +288,9 @@ export class MailMessageView extends AbstractViewRight {
 				} else {
 					const message = currentMessage();
 					if (message) {
-						history.back();
-//						this.closeMessage();
 						rl.app.moveMessagesToFolderType(FolderType.Trash, message.folder, new Set([message.uid]));
+//						history.back();
+						this.closeMessage();
 					}
 				}
 			}, this.messageVisible);
