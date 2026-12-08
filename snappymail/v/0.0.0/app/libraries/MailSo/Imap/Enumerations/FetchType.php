@@ -18,6 +18,7 @@ namespace MailSo\Imap\Enumerations;
  *
  * https://datatracker.ietf.org/doc/html/rfc3501#section-6.4.5
  */
+//enum FetchType: string
 abstract class FetchType
 {
 	// Macro equivalent to: (FLAGS INTERNALDATE RFC822.SIZE)
@@ -59,7 +60,7 @@ abstract class FetchType
 	// RFC 8970
 	const PREVIEW = 'PREVIEW';
 
-	public static function BuildBodyCustomHeaderRequest(array $aHeaders, bool $bPeek = true) : string
+	public static function BuildBodyCustomHeaderRequest(array $aHeaders, bool $bPeek = true): string
 	{
 		if (\count($aHeaders)) {
 			$aHeaders = \array_map(fn($sHeader) => \strtoupper(\trim($sHeader)), $aHeaders);

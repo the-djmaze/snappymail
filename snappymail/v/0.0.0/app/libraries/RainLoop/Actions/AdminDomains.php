@@ -7,7 +7,7 @@ use RainLoop\Exceptions\ClientException;
 
 trait AdminDomains
 {
-	public function DoAdminDomainLoad() : array
+	public function DoAdminDomainLoad(): array
 	{
 		$this->IsAdminLoggined();
 		$mResult = false;
@@ -19,20 +19,20 @@ trait AdminDomains
 		return $this->DefaultResponse($mResult);
 	}
 
-	public function DoAdminDomainList() : array
+	public function DoAdminDomainList(): array
 	{
 		$this->IsAdminLoggined();
 		$bIncludeAliases = !empty($this->GetActionParam('includeAliases', '1'));
 		return $this->DefaultResponse($this->DomainProvider()->GetList($bIncludeAliases));
 	}
 
-	public function DoAdminDomainDelete() : array
+	public function DoAdminDomainDelete(): array
 	{
 		$this->IsAdminLoggined();
 		return $this->DefaultResponse($this->DomainProvider()->Delete($this->GetActionParam('name', '')));
 	}
 
-	public function DoAdminDomainDisable() : array
+	public function DoAdminDomainDisable(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -42,7 +42,7 @@ trait AdminDomains
 		));
 	}
 
-	public function DoAdminDomainSave() : array
+	public function DoAdminDomainSave(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -51,7 +51,7 @@ trait AdminDomains
 		return $this->DefaultResponse($oDomain ? $this->DomainProvider()->Save($oDomain) : false);
 	}
 
-	public function DoAdminDomainAliasSave() : array
+	public function DoAdminDomainAliasSave(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -61,22 +61,23 @@ trait AdminDomains
 		));
 	}
 
-	public function DoAdminDomainMatch() : array
+	public function DoAdminDomainMatch(): array
 	{
-		$sCredentials = $this->resolveLoginCredentials(
-			$this->GetActionParam('username'),
+		$aCredentials = $this->resolveLoginCredentials(
+			new \MailSo\Mime\Email($this->GetActionParam('username')),
 			new \SnappyMail\SensitiveString('********')
 		);
-		$sEmail = $sCredentials['email'];
+		$sEmail = $aCredentials['email'];
 		return $this->DefaultResponse(array(
 			'email' => $sEmail,
-			'login' => $sCredentials['imapUser'],
-			'domain' => $sCredentials['domain'],
-			'whitelist' => $sCredentials['domain'] ? $sCredentials['domain']->ValidateWhiteList($sEmail) : null
+			'login' => $aCredentials['imapUser'],
+			'name' => $aCredentials['domain'] ? $aCredentials['domain']->Name() : null,
+//			'domain' => $aCredentials['domain'],
+			'whitelist' => $aCredentials['domain'] ? $aCredentials['domain']->ValidateWhiteList($sEmail) : null
 		));
 	}
 
-	public function DoAdminDomainAutoconfig() : array
+	public function DoAdminDomainAutoconfig(): array
 	{
 		$this->IsAdminLoggined();
 //		$sDomain = \SnappyMail\IDN::toAscii($this->GetActionParam('domain'));
@@ -88,7 +89,7 @@ trait AdminDomains
 		));
 	}
 
-	public function DoAdminDomainTest() : array
+	public function DoAdminDomainTest(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -141,7 +142,7 @@ trait AdminDomains
 			}
 
 			if ($oDomain->SmtpSettings()->usePhpMail) {
-				$mSmtpResult = \MailSo\Base\Utils::FunctionCallable('mail');
+				$mSmtpResult = \function_exists('mail');
 				if (!$mSmtpResult) {
 					$sSmtpErrorDesc = 'PHP: mail() function is undefined';
 				}

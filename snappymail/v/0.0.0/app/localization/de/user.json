@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Kein Spam",
 		"USERNAME": "Nutzername",
 		"PASSWORD": "Passwort",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Zugangsdaten merken",
+		"REMEMBER_FOR_SESSION": "Aktuelle Sitzung merken",
+		"REMEMBER_PERMANENT": "Dauerhaft merken",
 		"REPLY_TO": "Antwort an",
 		"SAVE": "Speichern",
 		"SAVE_CHANGES": "Änderungen speichern?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Sie nutzen <strong>%SIZE% (%PROC%%)<\/strong> von <strong>%LIMIT%<\/strong>.",
 		"SORT": "Sortieren",
 		"NO_SORT": "Ihr Mailserver unterstützt das Sortieren von E-Mails nicht",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "Datum aufsteigend",
 		"SORT_DATE_DESC": "Datum absteigend",
 		"SORT_SIZE_ASC": "Größe aufsteigend",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Bearbeiten",
 		"BUTTON_UNSUBSCRIBE": "Diese Liste abbestellen",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Antworten",
 		"BUTTON_REPLY_ALL": "Allen antworten",
 		"BUTTON_FORWARD": "Weiterleiten",
@@ -175,7 +181,8 @@
 		"TAGS": "Schlagworte",
 		"NEW_TAG": "Neues Schlagwort",
 		"ENABLE_TRACKING_LINKS": "Aktiviere Tracking-Links",
-		"TRACKING_ENABLED": "Tracking-Links sind nun aktiv!"
+		"TRACKING_ENABLED": "Tracking-Links sind nun aktiv!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Wichtig",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Suche leeren",
 		"CONTACT_VIEW_DESC": "Kontakt aus der Liste wählen, um ihn anzuzeigen.",
 		"LABEL_BIRTHDAY": "Geburtstag",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Anzeigename eingeben",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Nachnamen eingeben",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Vornamen eingeben",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Spitzname eingeben",
+		"DISPLAY_NAME": "Anzeigename",
+		"LAST_NAME": "Nachnamen",
+		"FIRST_NAME": "Vornamen",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "Spitzname",
 		"LABEL_READ_ONLY": "Schreibgeschützt",
 		"ADD_MENU_LABEL": "Hinzufügen",
 		"ADD_MENU_NICKNAME": "Spitzname",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Warnung! Nicht alle Anhänge wurden hochgeladen.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Es wurden noch nicht alle Anhänge hochgeladen.",
 		"ALLOW_SPELLCHECK": "Rechtschreibprüfung durch den Browser zulassen",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Entwurf automatisch speichern",
 		"BUTTON_REQUEST_READ_RECEIPT": "Empfangsbestätigung anfordern",
 		"BUTTON_MARK_AS_IMPORTANT": "Als Wichtig markieren",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Passphrase ändern",
 		"CURRENT_PASS": "Aktuelle Passphrase",
 		"NEW_PASS": "Neue Passphrase",
-		"ASK_CRYPTKEY_PASS": "Ihr Anmeldekennwort wurde geändert. Bitte geben Sie Ihr altes Kennwort ein, um die Daten zu entschlüsseln."
+		"ASK_CRYPTKEY_PASS": "Ihr Anmeldekennwort wurde geändert. Bitte geben Sie Ihr altes Kennwort ein, um die Daten zu entschlüsseln.",
+		"NO_SIGNING_KEY": "Kein Signaturschlüssel für diese Identität",
+		"NO_KEY_FOR": "Kein öffentlicher Schlüssel für %EMAIL%",
+		"NO_RECIPIENTS": "Zuerst einen Empfänger hinzufügen",
+		"SIGN_METHOD": "Signaturverfahren",
+		"ENCRYPT_METHOD": "Verschlüsselungsverfahren",
+		"ASK_FALLBACK": "%FAILED% ist fehlgeschlagen. Stattdessen %NEXT% verwenden?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "OpenPGP-Schlüssel importieren",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "S\/MIME-Zertifikat importieren",
 		"CERTIFICATE": "Zertifikat",
+		"CERTIFICATECHAIN": "Zwischenzertifikat(e)",
 		"CERTIFICATES": "S\/MIME-Zertifikate",
 		"SIGNED_MESSAGE": "S\/MIME-signierte Nachricht",
 		"ENCRYPTED_MESSAGE": "S\/MIME-verschlüsselte Nachricht",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Sicherheit",
 		"LABEL_AUTOLOGOUT": "Automatische Abmeldung",
 		"FORGET_KEY_PASS": "Passphrase für privaten Schlüssel vergessen",
-		"NEVER": "Nie"
+		"NEVER": "Nie",
+		"LABEL_STORED_PASS": "Passphrase gespeichert"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Sprache",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Vom Browser blockiert)",
 		"COLLAPSE_BLOCKQUOTES": "zitierten Text ausblenden",
 		"MAX_QUOTE_LEVEL": "Maximal sichtbare Ebenen von zitiertem Text",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Inline-Anhänge in der Liste anzeigen",
 		"LIST_SIMPLE_ATTACHMENTS": "Vereinfachte Liste der Anhänge",
 		"LIST_MESSAGES_GROUPED": "Nachrichten bei Sortierung nach Datum oder Absender gruppieren",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Vom Server importieren",
 		"TITLE_PRIVATE": "Privat",
 		"TITLE_PUBLIC": "Öffentlich",
-		"GET_MAILVELOPE": "Lade das Mailvelope Browser-Addon herunter."
+		"GET_MAILVELOPE": "Lade das Mailvelope Browser-Addon herunter.",
+		"IMPORT_NONE_FOUND": "Auf dem Server sind keine OpenPGP-Schlüssel gespeichert.",
+		"IMPORT_ADDED": "%COUNT% Schlüssel importiert.",
+		"IMPORT_ALL_KNOWN": "Alle %COUNT% Schlüssel auf dem Server sind bereits in Ihrem Schlüsselbund."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Tastaturkürzel-Hilfe",
@@ -602,7 +628,7 @@
 	"NOTIFICATIONS": {
 		"RequestError": "Anfrage fehlgeschlagen",
 		"RequestAborted": "Anfrage abgebrochen",
-		"RequestTimeout": "Antrag auf Auslieferung",
+		"RequestTimeout": "Zeitüberschreitung der Anfrage",
 		"InvalidToken": "Ungültiger Token",
 		"AuthError": "Authentifizierung fehlgeschlagen",
 		"ConnectionError": "Serververbindung kann nicht hergestellt werden",

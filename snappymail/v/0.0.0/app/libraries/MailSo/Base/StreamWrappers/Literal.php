@@ -56,7 +56,7 @@ class Literal
 		return false; // $this->rStream;
 	}
 
-	public function stream_open(string $sPath) : bool
+	public function stream_open(string $sPath): bool
 	{
 		$this->iPos = 0;
 		$this->iSize = 0;
@@ -83,7 +83,7 @@ class Literal
 		return false;
 	}
 
-	public function stream_read(int $iCount) : string
+	public function stream_read(int $iCount): string
 	{
 		$sResult = false;
 		if ($this->iSize < $this->iPos + $iCount) {
@@ -113,22 +113,22 @@ class Literal
 		return $sResult;
 	}
 
-	public function stream_write() : int
+	public function stream_write(): int
 	{
 		return 0;
 	}
 
-	public function stream_tell() : int
+	public function stream_tell(): int
 	{
 		return $this->iPos;
 	}
 
-	public function stream_eof() : bool
+	public function stream_eof(): bool
 	{
 		return $this->iPos >= $this->iSize;
 	}
 
-	public function stream_stat() : array
+	public function stream_stat(): array
 	{
 		return array(
 			'dev' => 2,
@@ -147,7 +147,7 @@ class Literal
 		);
 	}
 
-	public function stream_seek() : bool
+	public function stream_seek(): bool
 	{
 //		$this->iPos = $offset;
 //		\fseek($this->rStream, $offset, $whence);

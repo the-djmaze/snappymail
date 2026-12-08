@@ -5,7 +5,7 @@ namespace RainLoop;
 abstract class Api
 {
 
-	public static function Actions() : Actions
+	public static function Actions(): Actions
 	{
 		static $oActions = null;
 		if (null === $oActions) {
@@ -15,15 +15,12 @@ abstract class Api
 		return $oActions;
 	}
 
-	public static function Config() : Config\Application
+	public static function Config(): Config\Application
 	{
 		static $oConfig = null;
 		if (!$oConfig) {
 			$oConfig = new Config\Application();
-			if (!$oConfig->Load()) {
-				\usleep(10000);
-				$oConfig->Load();
-			}
+			$oConfig->Load();
 //			\ini_set('display_errors', '0');
 			if ($oConfig->Get('debug', 'enable', false)) {
 				\error_reporting(E_ALL);
@@ -35,18 +32,25 @@ abstract class Api
 		return $oConfig;
 	}
 
-	public static function getCSP(?string $sScriptNonce = null) : \SnappyMail\HTTP\CSP
+	public static function getCSP(?string $sScriptNonce = null): \SnappyMail\HTTP\CSP
 	{
 		$oConfig = static::Config();
 		$CSP = new \SnappyMail\HTTP\CSP(\trim($oConfig->Get('security', 'content_security_policy', '')));
 		$CSP->report = $oConfig->Get('security', 'csp_report', false);
 		$CSP->report_only = $oConfig->Get('debug', 'enable', false); // || SNAPPYMAIL_DEV
 
+		// Allow favicon host, if present
+		$parsedFaviconUrl = \parse_url($oConfig->Get('webmail', 'favicon_url', ''));
+		if (\is_array($parsedFaviconUrl) && !empty($parsedFaviconUrl['host'])) {
+			$CSP->add('img-src', $parsedFaviconUrl['host']);
+		}
+
 		// Allow https: due to remote images in e-mails or use proxy
 		if (!$oConfig->Get('labs', 'use_local_proxy_for_external_images', '')) {
 			$CSP->add('img-src', 'https:');
 			$CSP->add('img-src', 'http:');
 		}
+
 		if ($sScriptNonce) {
 			$CSP->add('script-src', "'nonce-{$sScriptNonce}'");
 		}
@@ -56,7 +60,7 @@ abstract class Api
 		return $CSP;
 	}
 
-	public static function Logger() : \MailSo\Log\Logger
+	public static function Logger(): \MailSo\Log\Logger
 	{
 		static $oLogger = null;
 		if (!$oLogger) {
@@ -72,7 +76,7 @@ abstract class Api
 		return $oLogger;
 	}
 
-	public static function Version() : string
+	public static function Version(): string
 	{
 		return APP_VERSION;
 	}
@@ -96,12 +100,12 @@ abstract class Api
 		) ? $sSsoHash : null;
 	}
 
-	public static function ClearUserSsoHash(string $sSsoHash) : bool
+	public static function ClearUserSsoHash(string $sSsoHash): bool
 	{
 		return static::Actions()->Cacher()->Delete(KeyPathHelper::SsoCacherKey($sSsoHash));
 	}
 
-	public static function ClearUserData(string $sEmail) : bool
+	public static function ClearUserData(string $sEmail): bool
 	{
 		if (\strlen($sEmail)) {
 			$sEmail = \SnappyMail\IDN::emailToAscii($sEmail);
@@ -126,7 +130,7 @@ abstract class Api
 		return false;
 	}
 
-	public static function LogoutCurrentLogginedUser() : bool
+	public static function LogoutCurrentLogginedUser(): bool
 	{
 		static::Actions()->Logout(true);
 		return true;

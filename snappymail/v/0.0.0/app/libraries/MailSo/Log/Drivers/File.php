@@ -31,7 +31,7 @@ class File extends \MailSo\Log\Driver
 		$this->sLoggerFileName = $sLoggerFileName;
 	}
 
-	protected function writeImplementation($mDesc) : bool
+	protected function writeImplementation($mDesc): bool
 	{
 		if (\is_array($mDesc)) {
 			$mDesc = \implode("\n\t", $mDesc);
@@ -39,7 +39,7 @@ class File extends \MailSo\Log\Driver
 		return \error_log($mDesc . "\n", 3, $this->sLoggerFileName);
 	}
 
-	protected function clearImplementation() : bool
+	protected function clearImplementation(): bool
 	{
 		return \unlink($this->sLoggerFileName);
 	}

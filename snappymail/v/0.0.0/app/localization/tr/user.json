@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Spam Değil",
 		"USERNAME": "Kullanıcı adı",
 		"PASSWORD": "Şifre",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Reply-To",
 		"SAVE": "Kaydet",
 		"SAVE_CHANGES": "Save changes?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Size ayrılan <strong>%LIMIT%<\/strong>'dan <strong>%SIZE% (%PROC%%)<\/strong> kullanıyorsunuz",
 		"SORT": "Sort",
 		"NO_SORT": "Mail server does not support sorting",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "Date ascending",
 		"SORT_DATE_DESC": "Date descending",
 		"SORT_SIZE_ASC": "Size ascending",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Düzenle",
 		"BUTTON_UNSUBSCRIBE": "Bu listeden aboneliği sonlandir",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Yanıtla",
 		"BUTTON_REPLY_ALL": "Tümünü Yanıtla",
 		"BUTTON_FORWARD": "Yönlendir",
@@ -175,7 +181,8 @@
 		"TAGS": "Tags",
 		"NEW_TAG": "New tag",
 		"ENABLE_TRACKING_LINKS": "Enable tracking links",
-		"TRACKING_ENABLED": "Links are now tracked when clicked!"
+		"TRACKING_ENABLED": "Links are now tracked when clicked!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Important",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Aramayı temizle",
 		"CONTACT_VIEW_DESC": "Görüntülemek istediğiniz kişiyi listeden seçin.",
 		"LABEL_BIRTHDAY": "Doğum Günü",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Görüntülenecek Ad",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Soyadını yazın",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Adı yazın",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Nickname yazın",
+		"DISPLAY_NAME": "Görüntülenecek Ad",
+		"LAST_NAME": "Soyadını",
+		"FIRST_NAME": "Adı",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "Nickname",
 		"LABEL_READ_ONLY": "Sadece Okunabilir",
 		"ADD_MENU_LABEL": "Ekle",
 		"ADD_MENU_NICKNAME": "Nickname",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Warning! Not all attachments have been uploaded.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Not all attachments have been uploaded yet",
 		"ALLOW_SPELLCHECK": "Enable browser spelling checker",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Automatically save draft",
 		"BUTTON_REQUEST_READ_RECEIPT": "Okundu bilgisi iste",
 		"BUTTON_MARK_AS_IMPORTANT": "Mark as important",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Change passphrase",
 		"CURRENT_PASS": "Current passphrase",
 		"NEW_PASS": "New passphrase",
-		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data"
+		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "OpenPGP key'i içe aktar",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Import S\/MIME certificate",
 		"CERTIFICATE": "Certificate",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "S\/MIME Certificates",
 		"SIGNED_MESSAGE": "S\/MIME imzalı mesaj",
 		"ENCRYPTED_MESSAGE": "S\/MIME şifreli mesaj",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Security",
 		"LABEL_AUTOLOGOUT": "Auto Logout",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
-		"NEVER": "Never"
+		"NEVER": "Never",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Dil",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Tarayıcınız tarafından engellendi)",
 		"COLLAPSE_BLOCKQUOTES": "Collapse quoted text",
 		"MAX_QUOTE_LEVEL": "Maximum visible quoted text levels",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Show inline attachments in list",
 		"LIST_SIMPLE_ATTACHMENTS": "Simple attachments list",
 		"LIST_MESSAGES_GROUPED": "List messages grouped (when sorting by date or from)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Private",
 		"TITLE_PUBLIC": "Public",
-		"GET_MAILVELOPE": "Get Mailvelope browser add-on."
+		"GET_MAILVELOPE": "Get Mailvelope browser add-on.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Klavye kısayolları yardım",

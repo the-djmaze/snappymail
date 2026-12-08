@@ -18,50 +18,50 @@ class ServiceActions
 		$this->oActions = $oActions;
 	}
 
-	private function Logger() : \MailSo\Log\Logger
+	private function Logger(): \MailSo\Log\Logger
 	{
 		return $this->oActions->Logger();
 	}
 
-	private function Plugins() : Plugins\Manager
+	private function Plugins(): Plugins\Manager
 	{
 		return $this->oActions->Plugins();
 	}
 
-	private function Config() : Config\Application
+	private function Config(): Config\Application
 	{
 		return $this->oActions->Config();
 	}
 
-	private function Cacher() : \MailSo\Cache\CacheClient
+	private function Cacher(): \MailSo\Cache\CacheClient
 	{
 		return $this->oActions->Cacher();
 	}
 
-	private function StorageProvider() : Providers\Storage
+	private function StorageProvider(): Providers\Storage
 	{
 		return $this->oActions->StorageProvider();
 	}
 
-	private function SettingsProvider() : Providers\Settings
+	private function SettingsProvider(): Providers\Settings
 	{
 		return $this->oActions->SettingsProvider();
 	}
 
-	public function SetPaths(array $aPaths) : self
+	public function SetPaths(array $aPaths): self
 	{
 		$this->aPaths = $aPaths;
 		return $this;
 	}
 
-	public function SetQuery(string $sQuery) : self
+	public function SetQuery(string $sQuery): self
 	{
 		$this->sQuery = $sQuery;
 		return $this;
 	}
 
 /*
-	public function ServiceBackup() : void
+	public function ServiceBackup(): void
 	{
 		if (\method_exists($this->oActions, 'DoAdminBackup')) {
 			$this->oActions->DoAdminBackup();
@@ -70,7 +70,7 @@ class ServiceActions
 	}
 */
 
-	public function ServiceJson() : string
+	public function ServiceJson(): string
 	{
 		\ob_start();
 
@@ -82,7 +82,8 @@ class ServiceActions
 		}
 
 		$sAction = $_POST['Action'] ?? '';
-		if (empty($sAction) && $this->oHttp->IsGet() && !empty($this->aPaths[2])) {
+		// Maybe it is a HEAD, GET, DELETE or PUT request
+		if (empty($sAction) && !$this->oHttp->IsPost() && !empty($this->aPaths[2])) {
 			$sAction = $this->aPaths[2];
 		}
 
@@ -103,11 +104,17 @@ class ServiceActions
 						$this->oActions->logWrite("{$_SERVER['HTTP_X_SM_TOKEN']} !== {$token} for {$sEmail}", \LOG_ERR, 'Token');
 						throw new Exceptions\ClientException(Notifications::InvalidToken, null, 'HTTP Token mismatch');
 					}
-				} else if ($this->oHttp->IsPost()) {
-					if (empty($_POST['XToken']) || $_POST['XToken'] !== $token) {
+				} else {
+					// A state-changing action must never be triggerable by a bare
+					// headerless POST/GET (e.g. <img src> or a top-level navigation):
+					// without the X-SM-Token header the token has to arrive as a
+					// query parameter. The first-party UI always sends the header,
+					// so this only affects headerless callers.
+					$xToken = $this->oHttp->IsPost() ? ($_POST['XToken'] ?? '') : ($_GET['XToken'] ?? '');
+					if (empty($xToken) || $xToken !== $token) {
 						$oAccount = $this->oActions->getAccountFromToken(false);
 						$sEmail = $oAccount ? $oAccount->Email() : 'guest';
-						$this->oActions->logWrite("{$_POST['XToken']} !== {$token} for {$sEmail}", \LOG_ERR, 'XToken');
+						$this->oActions->logWrite("{$xToken} !== {$token} for {$sEmail}", \LOG_ERR, 'XToken');
 						throw new Exceptions\ClientException(Notifications::InvalidToken, null, 'XToken mismatch');
 					}
 				}
@@ -117,7 +124,10 @@ class ServiceActions
 				$this->oActions->IsAdminLoggined();
 			}
 
-			$sMethodName = 'Do'.$sAction;
+			$sMethodName = \strtolower($this->oHttp->GetMethod()) . $sAction;
+			if (!\method_exists($this->oActions, $sMethodName) || !\is_callable(array($this->oActions, $sMethodName))) {
+				$sMethodName = 'Do'.$sAction;
+			}
 
 			$this->oActions->logWrite('Action: '.$sMethodName, \LOG_INFO, 'JSON');
 
@@ -200,7 +210,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	private function privateUpload(string $sAction, int $iSizeLimit = 0) : string
+	private function privateUpload(string $sAction, int $iSizeLimit = 0): string
 	{
 		$oConfig = $this->Config();
 
@@ -261,54 +271,94 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServiceUpload() : string
+	public function ServiceUploadAttachment(): string
 	{
-		return $this->privateUpload('Upload');
+		return $this->privateUpload('UploadAttachment');
 	}
 
-	public function ServiceUploadContacts() : string
+	public function ServiceUploadContacts(): string
 	{
 		return $this->privateUpload('UploadContacts', 5);
 	}
 
-	public function ServiceUploadBackground() : string
+	public function ServiceUploadBackground(): string
 	{
 		return $this->privateUpload('UploadBackground', 1);
 	}
 
-	public function ServiceProxyExternal() : string
+	// https://github.com/the-djmaze/snappymail/security/advisories/GHSA-xpr6-5vj6-wq26
+	private static function allowedProxyUri($uri): bool
+	{
+		if (!\preg_match('#^https?://#i', $uri)) {
+			return false;
+		}
+		$host = \parse_url($uri, \PHP_URL_HOST);
+		if (!\is_string($host) || '' === $host) {
+			return null;
+		}
+		// Bracketed IPv6 literals (http://[::1]/): parse_url keeps the
+		// brackets, which filter_var rejects, so strip them first.
+		if (\str_starts_with($host, '[') && \str_ends_with($host, ']')) {
+			$host = \substr($host, 1, -1);
+		}
+		// Validate direct IP or resolve hostname
+		$ips = \filter_var($host, \FILTER_VALIDATE_IP) ? [$host] : \gethostbynamel($host);
+		if (!$ips || !\is_array($ips)) {
+			return false;
+		}
+		foreach ($ips as $ip) {
+			if (!\filter_var($ip, \FILTER_VALIDATE_IP, \FILTER_FLAG_NO_PRIV_RANGE | \FILTER_FLAG_NO_RES_RANGE)) {
+				return false;
+			}
+			// Explicitly reject loopback, link-local, and cloud metadata addresses
+			if (\str_starts_with($ip, '127.') || \str_starts_with($ip, '169.254.') || '::1' === $ip || '0.0.0.0' === $ip) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public function ServiceProxyExternal(): string
 	{
 		$sData = empty($this->aPaths[1]) ? '' : $this->aPaths[1];
-		if ($sData && $this->Config()->Get('labs', 'use_local_proxy_for_external_images', false)) {
-			$this->oActions->verifyCacheByKey($sData);
-			$sUrl = \MailSo\Base\Utils::UrlSafeBase64Decode($sData);
-			if (!empty($sUrl)) {
-				\header('X-Content-Location: '.$sUrl);
-				$tmp = \tmpfile();
-				$HTTP = \SnappyMail\HTTP\Request::factory();
-				$HTTP->max_redirects = 2;
-				$HTTP->streamBodyTo($tmp);
-				$oResponse = $HTTP->doRequest('GET', $sUrl);
-				if ($oResponse) {
-					$sContentType = \SnappyMail\File\MimeType::fromStream($tmp) ?: $oResponse->getHeader('content-type');
-					if (200 === $oResponse->status && \str_starts_with($sContentType, 'image/')) {
-						try {
-							$this->oActions->cacheByKey($sData);
-							\header('Content-Type: ' . $sContentType);
-							\header('Cache-Control: public');
-							\header('Expires: '.\gmdate('D, j M Y H:i:s', 2592000 + \time()).' UTC');
-							\header('X-Content-Redirect-Location: '.$oResponse->final_uri);
-							\rewind($tmp);
-							\fpassthru($tmp);
-							exit;
-						} catch (\Throwable $e) {
-							\header("X-Content-Error: {$e->getMessage()}");
-							\SnappyMail\Log::error('Proxy', \get_class($HTTP) . ': ' . $e->getMessage());
+		if ($sData
+		  && $this->Config()->Get('labs', 'use_local_proxy_for_external_images', false)
+		  && $this->oActions->getMainAccountFromToken()
+		) {
+			try {
+				$this->oActions->verifyCacheByKey($sData);
+				$sUrl = \MailSo\Base\Utils::UrlSafeBase64Decode($sData);
+				if (!empty($sUrl) && static::allowedProxyUri($sUrl)) {
+					\header('X-Content-Location: '.$sUrl);
+					$tmp = \tmpfile();
+					$HTTP = \SnappyMail\HTTP\Request::factory();
+					$HTTP->max_redirects = 2;
+					$HTTP->streamBodyTo($tmp);
+					$bDebug = $this->Config()->Get('debug', 'enable', false);
+					$oResponse = $HTTP->doRequest('GET', $sUrl);
+					if ($oResponse) {
+						if (static::allowedProxyUri($oResponse->final_uri)) {
+							$sContentType = \SnappyMail\File\MimeType::fromStream($tmp) ?: $oResponse->getHeader('content-type');
+							if (200 === $oResponse->status && \str_starts_with($sContentType, 'image/')) {
+								$this->oActions->cacheByKey($sData);
+								\header('Content-Type: ' . $sContentType);
+								\header('Cache-Control: public');
+								\header('Expires: '.\gmdate('D, j M Y H:i:s', 2592000 + \time()).' UTC');
+								\header('X-Content-Redirect-Location: '.$oResponse->final_uri);
+								\rewind($tmp);
+								\fpassthru($tmp);
+								exit;
+							} else if ($bDebug) {
+								\header("X-Content-Error: {$oResponse->status} {$sContentType} {$oResponse->final_uri}");
+							}
+						} else {
+							throw new \Exception('Invalid redirect to ' . $oResponse->final_uri);
 						}
-					} else {
-						\header("X-Content-Error: {$oResponse->status} {$sContentType}");
 					}
 				}
+			} catch (\Throwable $e) {
+				$bDebug && \header('X-Content-Error: ' . \preg_replace('/[\r\n]+/', ' ', $e->getMessage()));
+				\SnappyMail\Log::error('Proxy', $e->getMessage());
 			}
 		}
 
@@ -316,12 +366,12 @@ class ServiceActions
 		return '';
 	}
 
-	public function ServiceCspReport() : void
+	public function ServiceCspReport(): void
 	{
 		\SnappyMail\HTTP\CSP::logReport();
 	}
 
-	public function ServiceRaw() : string
+	public function ServiceRaw(): string
 	{
 		$sResult = '';
 		$sRawError = '';
@@ -336,8 +386,12 @@ class ServiceActions
 					$sMethodName = 'Raw'.$sAction;
 					if (\method_exists($this->oActions, $sMethodName)) {
 						\header('X-Raw-Action: '.$sMethodName);
-						\header('Content-Security-Policy: script-src \'none\'; child-src \'none\'');
-
+						// Raw responses carry content from the message. Besides scripts and
+						// frames, deny forms, base and everything not needed to show an
+						// image, media, a PDF or plain text.
+						\header('Content-Security-Policy: default-src \'none\'; script-src \'none\'; child-src \'none\'; '
+							. 'form-action \'none\'; base-uri \'none\'; img-src \'self\' data:; media-src \'self\'; '
+							. 'style-src \'self\' \'unsafe-inline\'; object-src \'self\'');
 						$sRawError = '';
 						$this->oActions->SetActionParams(array(
 							'RawKey' => empty($this->aPaths[3]) ? '' : $this->aPaths[3],
@@ -381,7 +435,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServiceLang() : string
+	public function ServiceLang(): string
 	{
 		$sResult = '';
 		\header('Content-Type: application/javascript; charset=utf-8');
@@ -413,7 +467,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServicePlugins() : string
+	public function ServicePlugins(): string
 	{
 		$sResult = '';
 		$bAdmin = !empty($this->aPaths[2]) && 'Admin' === $this->aPaths[2];
@@ -426,7 +480,9 @@ class ServiceActions
 		$bCacheEnabled = !$bAppDebug && $this->Config()->Get('cache', 'system_data', true);
 		$sCacheFileName = '';
 		if ($bCacheEnabled) {
-			$sCacheFileName = KeyPathHelper::PluginsJsCache($this->oActions->Plugins()->Hash()) . $sMinify;
+			$sCacheFileName = KeyPathHelper::PluginsJsCache($this->oActions->Plugins()->Hash())
+				. ($bAdmin ? 'admin' : 'user')
+				. $sMinify;
 			$this->oActions->verifyCacheByKey(\md5($sCacheFileName));
 			$sResult = $this->Cacher()->Get($sCacheFileName);
 		}
@@ -445,7 +501,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServiceCss() : string
+	public function ServiceCss(): string
 	{
 		$sResult = '';
 		$bAdmin = !empty($this->aPaths[2]) && 'Admin' === $this->aPaths[2];
@@ -494,17 +550,17 @@ class ServiceActions
 		return $bJson ? Utils::jsonEncode(array($sTheme, $sResult)) : $sResult;
 	}
 
-	public function ServiceAppData() : string
+	public function ServiceAppData(): string
 	{
 		return $this->localAppData(false);
 	}
 
-	public function ServiceAdminAppData() : string
+	public function ServiceAdminAppData(): string
 	{
 		return $this->localAppData(true);
 	}
 
-	public function ServiceMailto() : string
+	public function ServiceMailto(): string
 	{
 		$this->oHttp->ServerNoCache();
 		$sTo = \trim($_GET['to'] ?? '');
@@ -522,7 +578,7 @@ class ServiceActions
 		return '';
 	}
 
-	public function ServicePing() : string
+	public function ServicePing(): string
 	{
 		$this->oHttp->ServerNoCache();
 
@@ -531,7 +587,7 @@ class ServiceActions
 		return 'Pong';
 	}
 
-	public function ServiceTest() : string
+	public function ServiceTest(): string
 	{
 		$this->oHttp->ServerNoCache();
 		\SnappyMail\Integrity::test();
@@ -539,9 +595,9 @@ class ServiceActions
 	}
 
 	/**
-	 * Login with the \RainLoop\API::CreateUserSsoHash() generated hash
+	 * Login with the \RainLoop\Api::CreateUserSsoHash() generated hash
 	 */
-	public function ServiceSso() : string
+	public function ServiceSso(): string
 	{
 		$this->oHttp->ServerNoCache();
 
@@ -569,6 +625,10 @@ class ServiceActions
 							\trim($aData['Email']),
 							new \SnappyMail\SensitiveString($aData['Password'])
 						);
+						// CreateUserSsoHash(…, ['signMe' => true]): remembered like "Remember me" on the login form
+						if (!empty($aAdditionalOptions['signMe'])) {
+							$this->oActions->SetSignMeToken($oAccount);
+						}
 						if ($aAdditionalOptions) {
 							$bSaveSettings = false;
 
@@ -603,7 +663,7 @@ class ServiceActions
 		return '';
 	}
 
-	public function ErrorTemplates(string $sTitle, string $sDesc, bool $bShowBackLink = true) : string
+	public function ErrorTemplates(string $sTitle, string $sDesc, bool $bShowBackLink = true): string
 	{
 		return \strtr(\file_get_contents(APP_VERSION_ROOT_PATH.'app/templates/Error.html'), array(
 			'{{ErrorTitle}}' => $sTitle,
@@ -615,13 +675,13 @@ class ServiceActions
 		));
 	}
 
-	private function localError(string $sTitle, string $sDesc) : string
+	private function localError(string $sTitle, string $sDesc): string
 	{
 		\header('Content-Type: text/html; charset=utf-8');
 		return $this->ErrorTemplates($sTitle, \nl2br($sDesc));
 	}
 
-	private function localAppData(bool $bAdmin = false) : string
+	private function localAppData(bool $bAdmin = false): string
 	{
 		\header('Content-Type: application/json; charset=utf-8');
 		$this->oHttp->ServerNoCache();
@@ -634,7 +694,7 @@ class ServiceActions
 		}
 	}
 
-	public function compileTemplates(bool $bAdmin = false) : string
+	public function compileTemplates(bool $bAdmin = false): string
 	{
 		$aTemplates = array();
 

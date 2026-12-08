@@ -65,6 +65,11 @@
 			<span data-bind="saveTrigger: messagesPerPageTrigger"></span>
 		</div>
 	</div>
+	<div class="control-group" data-bind="visible: sortSupported">
+		<label data-i18n="MESSAGE_LIST/SORT"></label>
+		<select data-bind="options: sortOptions, optionsText: 'text', optionsValue: 'value', value: defaultSort"></select>
+		<span data-bind="saveTrigger: defaultSortTrigger"></span>
+	</div>
 	<div class="control-group">
 		<div>
 			<div data-bind="component: {
@@ -193,6 +198,14 @@
 		</div>
 	</div>
 	<div class="control-group">
+		<label data-i18n="SETTINGS_GENERAL/MIN_FONT_SIZE"></label>
+		<div>
+			<input type="number" min="0" step="1" class="span1" data-bind="textInput: minFontSize">
+			px&nbsp;
+			<span data-bind="saveTrigger: minFontSizeTrigger"></span>
+		</div>
+	</div>
+	<div class="control-group">
 		<label data-i18n="SETTINGS_GENERAL/MAX_QUOTE_LEVEL"></label>
 		<div>
 			<input type="number" min="0" step="1" class="span1" data-bind="textInput: maxBlockquotesLevel">
@@ -302,6 +315,20 @@
 				params: {
 					label: 'COMPOSE/ALLOW_SPELLCHECK',
 					value: allowSpellcheck
+				}
+			}"></div>
+			<div data-bind="component: {
+				name: 'Checkbox',
+				params: {
+					label: 'COMPOSE/FLOATING',
+					value: composeFloating
+				}
+			}"></div>
+			<div data-bind="component: {
+				name: 'Checkbox',
+				params: {
+					label: 'COMPOSE/AUTO_FILL_FROM',
+					value: autofillFrom
 				}
 			}"></div>
 		</div>

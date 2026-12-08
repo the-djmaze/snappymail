@@ -1,4 +1,5 @@
 import { addObservablesTo, addComputablesTo } from 'External/ko';
+import { encodeHtml } from 'Common/Html';
 import { i18n, getNotification } from 'Common/Translator';
 
 import { MessageUserStore } from 'Stores/User/Message';
@@ -22,7 +23,7 @@ export class FolderClearPopupView extends AbstractViewPopup {
 			dangerDescHtml: () => {
 //				const folder = this.folder();
 //				return i18n('POPUPS_CLEAR_FOLDER/DANGER_DESC_HTML_1', { FOLDER: folder.fullName.replace(folder.delimiter, ' / ') });
-				return i18n('POPUPS_CLEAR_FOLDER/DANGER_DESC_HTML_1', { FOLDER: this.folder()?.localName() });
+				return i18n('POPUPS_CLEAR_FOLDER/DANGER_DESC_HTML_1', { FOLDER: encodeHtml(this.folder()?.localName()) });
 			}
 		});
 
@@ -38,6 +39,7 @@ export class FolderClearPopupView extends AbstractViewPopup {
 			Remote.request('FolderClear', iError => {
 				folder.totalEmails(0);
 				folder.unreadEmails(0);
+//				unrouteMessage()
 				MessageUserStore.message(null);
 				MessagelistUserStore.reload(true, true);
 				this.clearing(false);

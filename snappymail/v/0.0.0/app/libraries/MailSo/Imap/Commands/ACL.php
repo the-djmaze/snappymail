@@ -12,6 +12,7 @@
 namespace MailSo\Imap\Commands;
 
 use MailSo\Imap\Responses\ACL as ACLResponse;
+use MailSo\Imap\Enumerations\FolderACL;
 
 /**
  * @category MailSo
@@ -24,7 +25,7 @@ trait ACL
 	/**
 	 * https://datatracker.ietf.org/doc/html/rfc4314#section-4
 	 */
-	public function ACLAllow(string $sFolderName, string $command) : bool
+	public function ACLAllow(string $sFolderName, string $command): bool
 	{
 		if ($this->ACLDisabled || !$this->hasCapability('ACL')) {
 			return false;
@@ -50,22 +51,22 @@ trait ACL
 			{
 			case 'LIST':
 			case 'LSUB':
-				return $rights->hasRight('LOOKUP');
+				return $rights->hasRight(FolderACL::LOOKUP);
 			case 'CREATE':
-				return true; // $parent->$rights->hasRight('k');
+				return true; // $parent->$rights->hasRight(FolderACL::CREATE) || $parent->$rights->hasRight(FolderACL::CREATE_OLD);
 			case 'DELETE':
-				return $rights->hasRight('x');
+				return $rights->hasRight(FolderACL::DELETE);
 			case 'RENAME':
-				return $rights->hasRight('k') && $rights->hasRight('x');
+				return $rights->hasRight(FolderACL::CREATE) && $rights->hasRight(FolderACL::DELETE);
 			case 'SELECT':
 			case 'EXAMINE':
 			case 'STATUS':
-				return $rights->hasRight('r');
+				return $rights->hasRight(FolderACL::READ);
 			case 'APPEND':
 			case 'COPY':
-				return $rights->hasRight('i');
+				return $rights->hasRight(FolderACL::INSERT);
 			case 'EXPUNGE':
-				return $rights->hasRight('e');
+				return $rights->hasRight(FolderACL::EXPUNGE); // || $rights->hasRight(FolderACL::DELETED_OLD);
 /*
 			case 'SUBSCRIBE':
 				return $rights->hasRight('l') || true;
@@ -82,13 +83,13 @@ trait ACL
 			case 'SETACL':
 			case 'LISTRIGHTS':
 			case 'DELETEACL':
-				return $rights->hasRight('a');
+				return $rights->hasRight(FolderACL::ADMINISTER);
 			}
 		}
 		return true;
 	}
 
-	private function FolderACLRequest(string $sFolderName, string $sCommand, array $aParams) : \MailSo\Imap\ResponseCollection
+	private function FolderACLRequest(string $sFolderName, string $sCommand, array $aParams): \MailSo\Imap\ResponseCollection
 	{
 		if ($this->ACLAllow($sFolderName, $sCommand)) try {
 //			\array_unshift($aParams, $this->EscapeFolderName($sFolderName));
@@ -100,7 +101,7 @@ trait ACL
 		}
 	}
 
-	public function FolderSetACL(string $sFolderName, string $sIdentifier, string $sAccessRights) : void
+	public function FolderSetACL(string $sFolderName, string $sIdentifier, string $sAccessRights): void
 	{
 		$this->FolderACLRequest($sFolderName, 'SETACL', array(
 			$this->EscapeFolderName($sFolderName),
@@ -109,7 +110,7 @@ trait ACL
 		));
 	}
 
-	public function FolderDeleteACL(string $sFolderName, string $sIdentifier) : void
+	public function FolderDeleteACL(string $sFolderName, string $sIdentifier): void
 	{
 		$this->FolderACLRequest($sFolderName, 'DELETEACL', array(
 			$this->EscapeFolderName($sFolderName),
@@ -117,7 +118,7 @@ trait ACL
 		));
 	}
 
-	public function FolderGetACL(string $sFolderName) : array
+	public function FolderGetACL(string $sFolderName): array
 	{
 		$aResult = array();
 		$response = $this->FolderMyRights($sFolderName);
@@ -130,7 +131,7 @@ trait ACL
 				if (\MailSo\Imap\Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
 					&& isset($oResponse->ResponseList[4])
 					&& 'ACL' === $oResponse->ResponseList[1]
-					&& $sFolderName === $oResponse->ResponseList[2]
+					&& $sFolderName === $this->toUTF8($oResponse->ResponseList[2])
 				)
 				{
 					$c = \count($oResponse->ResponseList);
@@ -149,7 +150,7 @@ trait ACL
 		return $aResult;
 	}
 
-	public function FolderListRights(string $sFolderName, string $sIdentifier) : ?ACLResponse
+	public function FolderListRights(string $sFolderName, string $sIdentifier): ?ACLResponse
 	{
 		$oResponses = $this->FolderACLRequest($sFolderName, 'LISTRIGHTS', array(
 			$this->EscapeFolderName($sFolderName),
@@ -159,7 +160,7 @@ trait ACL
 			if (\MailSo\Imap\Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
 				&& isset($oResponse->ResponseList[4])
 				&& 'LISTRIGHTS' === $oResponse->ResponseList[1]
-				&& $sFolderName === $oResponse->ResponseList[2]
+				&& $sFolderName === $this->toUTF8($oResponse->ResponseList[2])
 				&& $sIdentifier === $oResponse->ResponseList[3]
 			)
 			{
@@ -172,7 +173,7 @@ trait ACL
 		return null;
 	}
 
-	public function FolderMyRights(string $sFolderName) : ACLResponse
+	public function FolderMyRights(string $sFolderName): ACLResponse
 	{
 		$oResponses = $this->FolderACLRequest($sFolderName, 'MYRIGHTS', array($this->EscapeFolderName($sFolderName)));
 		$rights = '';
@@ -180,7 +181,7 @@ trait ACL
 			if (\MailSo\Imap\Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
 				&& isset($oResponse->ResponseList[3])
 				&& 'MYRIGHTS' === $oResponse->ResponseList[1]
-				&& $sFolderName === $oResponse->ResponseList[2]
+				&& $sFolderName === $this->toUTF8($oResponse->ResponseList[2])
 			)
 			{
 				$rights = $oResponse->ResponseList[3];

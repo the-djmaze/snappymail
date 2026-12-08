@@ -35,7 +35,7 @@ class Scram extends \SnappyMail\SASL
 		#[\SensitiveParameter]
 		string $passphrase,
 		?string $authzid = null
-	) : string
+	): string
 	{
 		// SASLprep
 		$authcid = \str_replace(array('=',','), array('=3D','=2C'), $authcid);
@@ -47,7 +47,7 @@ class Scram extends \SnappyMail\SASL
 		return $this->encode($this->gs2_header . $this->auth_message);
 	}
 
-	public function challenge(string $challenge) : ?string
+	public function challenge(string $challenge): ?string
 	{
 		$challenge = $this->decode($challenge);
 		$values = static::parseMessage($challenge);
@@ -89,12 +89,12 @@ class Scram extends \SnappyMail\SASL
 		return $this->encode("{$cfmb},p={$proof}");
 	}
 
-	public function hasChallenge() : bool
+	public function hasChallenge(): bool
 	{
 		return true;
 	}
 
-	public function verify(string $data) : void
+	public function verify(string $data): void
 	{
 		$v = static::parseMessage($this->decode($data));
 		if (empty($v['v'])) {
@@ -105,7 +105,7 @@ class Scram extends \SnappyMail\SASL
 		}
 	}
 
-	protected static function parseMessage(string $msg) : array
+	protected static function parseMessage(string $msg): array
 	{
 		if ($msg && \preg_match_all('#(\w+)\=(?:"([^"]+)"|([^,]+))#', $msg, $m)) {
 			return \array_combine(
@@ -119,7 +119,7 @@ class Scram extends \SnappyMail\SASL
 		return array();
 	}
 
-	public static function isSupported(string $param) : bool
+	public static function isSupported(string $param): bool
 	{
 		$param = \str_replace('sha-', 'sha', \strtolower($param));
 		return \in_array($param, \hash_algos());

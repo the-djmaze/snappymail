@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Όχι ανεπιθύμητο",
 		"USERNAME": "Όνομα χρήστη",
 		"PASSWORD": "Κωδικός πρόσβασης",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Απάντηση στον",
 		"SAVE": "Αποθήκευση",
 		"SAVE_CHANGES": "Save changes?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Χρησιμοποιούνται <strong>%SIZE% (%PROC%%)<\/strong> από <strong>%LIMIT%<\/strong>",
 		"SORT": "Sort",
 		"NO_SORT": "Mail server does not support sorting",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "Date ascending",
 		"SORT_DATE_DESC": "Date descending",
 		"SORT_SIZE_ASC": "Size ascending",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Σύνταξη",
 		"BUTTON_UNSUBSCRIBE": "Unsubscribe from this list",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Απάντηση",
 		"BUTTON_REPLY_ALL": "Απάντηση σε όλους",
 		"BUTTON_FORWARD": "Προώθηση",
@@ -175,7 +181,8 @@
 		"TAGS": "Tags",
 		"NEW_TAG": "New tag",
 		"ENABLE_TRACKING_LINKS": "Enable tracking links",
-		"TRACKING_ENABLED": "Links are now tracked when clicked!"
+		"TRACKING_ENABLED": "Links are now tracked when clicked!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Important",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Καθαρισμός αναζήτησης",
 		"CONTACT_VIEW_DESC": "Επιλέξτε μια επαφή από τη λίστα για να εμφανιστεί εδώ.",
 		"LABEL_BIRTHDAY": "Γενέθλια",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Εισαγωγή ονόματος εμφάνισης",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Εισαγωγή επωνύμου",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Εισαγωγή ονόματος",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Εισαγωγή πρόσθετου ονόματος",
+		"DISPLAY_NAME": "Ονόματος εμφάνισης",
+		"LAST_NAME": "Επωνύμου",
+		"FIRST_NAME": "Ονόματος",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "Πρόσθετου ονόματος",
 		"LABEL_READ_ONLY": "Μόνο για ανάγνωση",
 		"ADD_MENU_LABEL": "Προσθήκη",
 		"ADD_MENU_NICKNAME": "Πρόσθετο όνομα",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Προειδοποίηση! Δεν έχουν μεταφορτωθεί όλα τα συνημμένα.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Δεν έχουν μεταφορτωθεί ακόμη όλα τα συνημμένα.",
 		"ALLOW_SPELLCHECK": "Enable browser spelling checker",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Automatically save draft",
 		"BUTTON_REQUEST_READ_RECEIPT": "Ζητήστε αποδεικτικό ανάγνωσης",
 		"BUTTON_MARK_AS_IMPORTANT": "Σημειώστε το σαν σημαντικό",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Change passphrase",
 		"CURRENT_PASS": "Current passphrase",
 		"NEW_PASS": "New passphrase",
-		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data"
+		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Εισαγωγή κλειδιού OpenPGP",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Import S\/MIME certificate",
 		"CERTIFICATE": "Certificate",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "S\/MIME Certificates",
 		"SIGNED_MESSAGE": "Μήνυμα υπογεγραμμένο με S\/MIME",
 		"ENCRYPTED_MESSAGE": "Μήνυμα κωδικοποιημένο με S\/MIME",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Ασφάλεια",
 		"LABEL_AUTOLOGOUT": "Αυτόματη αποσύνδεση",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
-		"NEVER": "Ποτέ"
+		"NEVER": "Ποτέ",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Γλώσσα",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Αποκλείστηκε από το φυλλομετρητή)",
 		"COLLAPSE_BLOCKQUOTES": "Collapse quoted text",
 		"MAX_QUOTE_LEVEL": "Maximum visible quoted text levels",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Show inline attachments in list",
 		"LIST_SIMPLE_ATTACHMENTS": "Simple attachments list",
 		"LIST_MESSAGES_GROUPED": "List messages grouped (when sorting by date or from)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Private",
 		"TITLE_PUBLIC": "Public",
-		"GET_MAILVELOPE": "Get Mailvelope browser add-on."
+		"GET_MAILVELOPE": "Get Mailvelope browser add-on.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Keyboard shortcuts help",

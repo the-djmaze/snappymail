@@ -16,12 +16,12 @@ class MailboxDetectPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Autodetect system folders and/or create them when needed';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('json.after-folders', 'AfterFolders');
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('autocreate_system_folders')->SetLabel('Autocreate system folders')
@@ -30,7 +30,7 @@ class MailboxDetectPlugin extends \RainLoop\Plugins\AbstractPlugin
 		);
 	}
 
-	protected function Logger() : \MailSo\Log\Logger
+	protected function Logger(): \MailSo\Log\Logger
 	{
 		return $this->Manager()->Actions()->Logger();
 	}
@@ -167,7 +167,7 @@ class MailboxDetectPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @staticvar array $aCache
 	 */
-	private function systemFoldersNames(\RainLoop\Model\Account $oAccount) : array
+	private function systemFoldersNames(\RainLoop\Model\Account $oAccount): array
 	{
 		static $aCache = null;
 		if (null === $aCache) {

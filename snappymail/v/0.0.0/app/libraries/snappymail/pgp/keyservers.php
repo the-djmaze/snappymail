@@ -28,10 +28,11 @@ abstract class Keyservers
 		'https://pool.sks-keyservers.net',
 		'https://keys.mailvelope.com',
 		'https://keyserver.ubuntu.com',
+		'hkps://openpgpkeyserver.com',
 */
 	];
 
-	private static function fetch(string $host, string $op, string $search, bool $fingerprint = false, bool $exact = false) : ?\SnappyMail\HTTP\Response
+	private static function fetch(string $host, string $op, string $search, bool $fingerprint = false, bool $exact = false): ?\SnappyMail\HTTP\Response
 	{
 		$host = \str_replace('hkp://', 'http://', $host);
 		$host = \str_replace('hkps://', 'https://', $host);
@@ -44,7 +45,7 @@ abstract class Keyservers
 	}
 
 	private static $HTTP;
-	private static function HTTP() : \SnappyMail\HTTP\Request
+	private static function HTTP(): \SnappyMail\HTTP\Request
 	{
 		if (!static::$HTTP) {
 			static::$HTTP = \SnappyMail\HTTP\Request::factory(/*'socket' or 'curl'*/);
@@ -58,7 +59,7 @@ abstract class Keyservers
 	 * Request the public key from the hkp servers
 	 * Returns PGP PUBLIC KEY BLOCK
 	 */
-	public static function get(string $keyId) : string
+	public static function get(string $keyId): string
 	{
 /*
 		// add the 0x prefix if absent
@@ -92,7 +93,7 @@ abstract class Keyservers
 	 *
 	 * @throws Exception
 	 */
-	public static function index(string $search, bool $fingerprint = true, bool $exact = false) : array
+	public static function index(string $search, bool $fingerprint = true, bool $exact = false): array
 	{
 		$keys = [];
 		foreach (static::$hosts as $host) {
@@ -123,7 +124,7 @@ abstract class Keyservers
 						continue;
 					}
 					// Ignore flagged or expired key
-					if (!empty($line[6]) || (!empty($line[5]) && $line[5] <= time())) {
+					if (!empty($line[6]) || (!empty($line[5]) && $line[5] <= \time())) {
 						continue;
 					}
 					$keyids[$line[4]] = $line[1];
@@ -148,7 +149,7 @@ abstract class Keyservers
 						continue;
 					}
 					// Ignore flagged or expired key
-					if (!empty($line[4]) || (!empty($line[3]) && $line[3] <= time())) {
+					if (!empty($line[4]) || (!empty($line[3]) && $line[3] <= \time())) {
 						continue;
 					}
 					$curKey['uids'][] = [
@@ -176,7 +177,7 @@ abstract class Keyservers
 	 * Sends a PGP public key to a public keyserver.
 	 *
 	 * @param string $host
-	 * @param mixed $key  The PGP public key.
+	 * @param string $key  The PGP public key.
 	 *
 	 * @throws Exception
 	 */
@@ -196,21 +197,45 @@ abstract class Keyservers
 */
 	}
 
-	/** https://wiki.gnupg.org/WKD */
-	public static function wkd(string $host, string $keyid)
+	/**
+	 * https://wiki.gnupg.org/WKD
+	 * An example: https://snappymail.eu/.well-known/openpgpkey/hu/i4cdqgcarfjdjnba6y4jnf498asg8c6p
+	 * is the direct method URL for "releases@snappymail.eu"
+	 * gpg --with-wkd-hash --fingerprint releases@snappymail.eu
+	 * gpg --no-armor --export releases@snappymail.eu > i4cdqgcarfjdjnba6y4jnf498asg8c6p
+     */
+	public static function wkd(string $emailAddress): string|false
 	{
-/*
-		"https://{$host}/.well-known/openpgpkey/hu/{$keyid}";
-		/** https://wiki.gnupg.org/WKD
-			DNS:
-				openpgpkey.example.org. 300     IN      CNAME   wkd.keys.openpgp.org.
+		$parts = \explode('@', $emailAddress);
+		$host = \array_pop($parts);
+		$localPart = \implode('@', $parts);
+		$b32 = new \SnappyMail\Base32('ybndrfg8ejkmcpqxot1uwisza345h769');
+		$keyid = $b32->encode(\sha1($localPart, true));
 
-			https://openpgpkey.example.com/.well-known/openpgpkey/example.com/hu/
-			else       https://example.com/.well-known/openpgpkey/hu/
+		$oResponse = null;
+		try {
+			$oResponse = static::HTTP()->doRequest('GET', "https://openpgpkey.{$host}/.well-known/openpgpkey/{$host}/hu/{$keyid}");
+		} catch (\Throwable $e) {
+			\SnappyMail\Log::info('PGP', "WKD: {$e->getMessage()}");
+		}
+		if (200 !== $oResponse?->status) {
+			try {
+				$oResponse = static::HTTP()->doRequest('GET', "https://{$host}/.well-known/openpgpkey/hu/{$keyid}");
+			} catch (\Throwable $e) {
+				\SnappyMail\Log::info('PGP', "WKD: {$e->getMessage()}");
+				return false;
+			}
+		}
+		if (!$oResponse) {
+			\SnappyMail\Log::info('PGP', "No response for WKD key {$keyId} on {$host}");
+			return false;
+		}
+		if (200 !== $oResponse->status) {
+			\SnappyMail\Log::debug('PGP', "{$oResponse->status} for WKD key {$keyId} on {$host}");
+			return false;
+		}
 
-			An example: https://example.com/.well-known/openpgpkey/hu/it5sewh54rxz33fwmr8u6dy4bbz8itz4
-			is the direct method URL for "bernhard.reiter@example.com"
-		*/
+		return $oResponse->body;
 	}
 
 	public static function dns(string $host, string $keyid)
@@ -218,7 +243,7 @@ abstract class Keyservers
 /*
 		// Resource Record (RR) TYPE = 61
 		\dns_get_record("{$keyid}._openpgpkey.{$host}", DNS_CNAME);
-		$tlsa_record = shell_exec('timeout 5 dig +short +dnssec +time=5 TLSA ' . \escapeshellarg("{$keyid}._openpgpkey.{$host}")
+		$tlsa_record = \shell_exec('timeout 5 dig +short +dnssec +time=5 TLSA ' . \escapeshellarg("{$keyid}._openpgpkey.{$host}")
 			. " 2>&1 | head -n 1");
 */
 	}

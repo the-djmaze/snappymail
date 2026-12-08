@@ -28,7 +28,7 @@ class PdoAddressBook
 {
 	use \RainLoop\Providers\AddressBook\CardDAV;
 
-	public function Sync(string $sEmail, string $sUrl, string $sUser, string $sPassword, string $sProxy = '') : bool
+	public function Sync(string $sEmail, string $sUrl, string $sUser, string $sPassword, string $sProxy = ''): bool
 	{
 		$oClient = $this->getDavClient($sUrl, $sUser, $sPassword, $sProxy);
 		if ($oClient) {

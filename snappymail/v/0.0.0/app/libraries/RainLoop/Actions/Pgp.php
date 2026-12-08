@@ -10,7 +10,7 @@ use MailSo\Mime\Enumerations\Header as MimeEnumHeader;
 
 trait Pgp
 {
-	public function DoGetPGPKeys() : array
+	public function getPGPKeys(): array
 	{
 		$result = [];
 
@@ -36,7 +36,7 @@ trait Pgp
 		return $this->DefaultResponse(\array_values(\array_unique($result)));
 	}
 
-	public function DoPgpSearchKey() : array
+	public function DoPgpSearchKey(): array
 	{
 		$result = Keyservers::get(
 			$this->GetActionParam('query', '')
@@ -47,7 +47,7 @@ trait Pgp
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function GnuPG() : ?\SnappyMail\PGP\PGPInterface
+	public function GnuPG(): ?\SnappyMail\PGP\PGPInterface
 	{
 		$oAccount = $this->getMainAccountFromToken();
 		if (!$oAccount) {
@@ -72,11 +72,21 @@ trait Pgp
 			\clearstatcache();
 			// First try a symbolic link
 			$tmpdir = \sys_get_temp_dir() . '/snappymail';
-//			if (\RainLoop\Utils::inOpenBasedir($tmpdir) &&
+//			if (\RainLoop\Utils::inOpenBasedir($tmpdir)) {
 			\is_dir($tmpdir) || \mkdir($tmpdir, 0700);
-			if (\is_dir($tmpdir) && \is_writable($tmpdir)) {
-				$link = $tmpdir . '/' . \md5($homedir);
-				if (\is_link($link) || \symlink($homedir, $link)) {
+//			\sprintf("%06u ", \substr(\decoct(\lstat($tmpdir)['mode']),-3))
+			if (\is_dir($tmpdir) && \is_writable($tmpdir) && \substr(\sprintf('%o', \fileperms($tmpdir)), -4) === "0700") {
+				$link = $tmpdir . '/' . \md5($homedir . APP_SALT);
+				// Make sure the symbolic link points to $homedir
+				$target = \is_link($link) ? \readlink($link) : '';
+				if ($target && $target !== $homedir) {
+					if (\unlink($link)) {
+						$target = false;
+					} else {
+						$this->logWrite("unlink('{$link}') failed", \LOG_WARNING, 'GnuPG');
+					}
+				}
+				if ($target ? ($target === $homedir) : \symlink($homedir, $link)) {
 					$homedir = $link;
 				} else {
 					$this->logWrite("symlink('{$homedir}', '{$link}') failed", \LOG_WARNING, 'GnuPG');
@@ -84,7 +94,8 @@ trait Pgp
 			}
 			// Else try ~/.gnupg/ + hash(email address)
 			if (80 < \strlen($homedir)) {
-				$tmpdir = ($_SERVER['HOME'] ?: \exec('echo ~') ?: \dirname(\getcwd())) . '/.gnupg/';
+				$home = $_SERVER['HOME'] ?: \exec('echo ~');
+				$tmpdir = ('~' !== $home ? $home : \dirname(\getcwd())) . '/.gnupg/';
 				if ($oAccount instanceof \RainLoop\Model\AdditionalAccount) {
 					$tmpdir .= \sha1($oAccount->ParentEmail());
 				} else {
@@ -100,7 +111,7 @@ trait Pgp
 		return GnuPG::getInstance($homedir);
 	}
 
-	public function DoGnupgDecrypt() : array
+	public function DoGnupgDecrypt(): array
 	{
 		$GPG = $this->GnuPG();
 		if (!$GPG) {
@@ -151,13 +162,13 @@ trait Pgp
 		return $this->DefaultResponse($result);
 	}
 
-	public function DoGnupgGetKeys() : array
+	public function getGnupgKeys(): array
 	{
 		$GPG = $this->GnuPG();
 		return $this->DefaultResponse($GPG ? $GPG->allKeysInfo('') : false);
 	}
 
-	public function DoGnupgExportKey() : array
+	public function DoGnupgExportKey(): array
 	{
 		$oPassphrase = $this->GetActionParam('isPrivate', '')
 			? new \SnappyMail\SensitiveString($this->GetActionParam('passphrase', ''))
@@ -169,7 +180,7 @@ trait Pgp
 		) : false);
 	}
 
-	public function DoGnupgGenerateKey() : array
+	public function DoGnupgGenerateKey(): array
 	{
 		$fingerprint = false;
 		$GPG = $this->GnuPG();
@@ -185,7 +196,7 @@ trait Pgp
 		return $this->DefaultResponse($fingerprint);
 	}
 
-	public function DoGnupgDeleteKey() : array
+	public function DoGnupgDeleteKey(): array
 	{
 		$GPG = $this->GnuPG();
 		$sKeyId = $this->GetActionParam('keyId', '');
@@ -193,11 +204,12 @@ trait Pgp
 		return $this->DefaultResponse($GPG ? $GPG->deleteKey($sKeyId, $bPrivate) : false);
 	}
 
-	public function DoPgpImportKey() : array
+	public function DoPgpImportKey(): array
 	{
 		$sKey = $this->GetActionParam('key', '');
 		$sKeyId = $this->GetActionParam('keyId', '');
 		$sEmail = $this->GetActionParam('email', '');
+//		$sEmail = \SnappyMail\IDN::emailToAscii($this->GetActionParam('email', ''));
 
 		if (!$sKey) {
 			try {
@@ -234,7 +246,7 @@ trait Pgp
 	 * Used to import keys in OpenPGP.js
 	 * Handy when using multiple browsers
 	 */
-	public function DoGetStoredPGPKeys() : array
+	public function getStoredPGPKeys(): array
 	{
 		return $this->DefaultResponse(Backup::getKeys());
 	}
@@ -243,7 +255,7 @@ trait Pgp
 	 * Used to store generated armored key pair from OpenPGP.js
 	 * Handy when using multiple browsers
 	 */
-	public function DoPgpStoreKeyPair() : array
+	public function DoPgpStoreKeyPair(): array
 	{
 		$publicKey  = $this->GetActionParam('publicKey', '');
 		$privateKey = $this->GetActionParam('privateKey', '');
@@ -280,17 +292,25 @@ trait Pgp
 	 * Used to store key from OpenPGP.js
 	 * Handy when using multiple browsers
 	 */
-	public function DoStorePGPKey() : array
+	public function DoStorePGPKey(): array
 	{
 		$key = $this->GetActionParam('key', '');
 		$keyId = $this->GetActionParam('keyId', '');
 		return $this->DefaultResponse(($key && $keyId && Backup::PGPKey($key, $keyId)));
 	}
 
+	public function DoDeletePGPKey(): array
+	{
+		$key = $this->GetActionParam('key', '');
+		$keyId = $this->GetActionParam('keyId', '');
+		$success = $key && Backup::PGPKey($key, $keyId, true);
+		return $this->DefaultResponse($success, ['code' => (int)!$success]);
+	}
+
 	/**
 	 * https://datatracker.ietf.org/doc/html/rfc3156#section-5
 	 */
-	public function DoPgpVerifyMessage() : array
+	public function DoPgpVerifyMessage(): array
 	{
 		$sBodyPart = $this->GetActionParam('bodyPart', '');
 		if ($sBodyPart) {
@@ -301,9 +321,16 @@ trait Pgp
 		} else {
 			$sFolderName = $this->GetActionParam('folder', '');
 			$iUid = (int) $this->GetActionParam('uid', 0);
-			$sPartId = $this->GetActionParam('partId', '');
-			$sSigPartId = $this->GetActionParam('sigPartId', '');
+			$sPartId = (string) $this->GetActionParam('partId', '');
+			$sSigPartId = (string) $this->GetActionParam('sigPartId', '');
 //			$sMicAlg = $this->GetActionParam('micAlg', '');
+
+			if (\strlen($sPartId) && !\MailSo\Imap\Section::validate($sPartId)) {
+				throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::InvalidInputArgument);
+			}
+			if (\strlen($sSigPartId) && !\MailSo\Imap\Section::validatePart($sSigPartId)) {
+				throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::InvalidInputArgument);
+			}
 
 			$this->initMailClientConnection();
 			$oImapClient = $this->ImapClient();

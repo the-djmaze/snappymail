@@ -7,7 +7,7 @@ class ContactGroupExcelPastePlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'General',
 		DESCRIPTION = '';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addJs('js/excel_contact_group.js');
 	}

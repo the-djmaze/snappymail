@@ -6,6 +6,11 @@
 	"background_color": "white",
 	"theme_color": "black",
 	"icons": [{
+		"src": "favicon.svg",
+		"sizes": "any",
+		"type": "image/svg+xml",
+		"purpose": "any"
+	}, {
 		"src": "apple-touch-icon.png",
 		"sizes": "64x64",
 		"type": "image/png"

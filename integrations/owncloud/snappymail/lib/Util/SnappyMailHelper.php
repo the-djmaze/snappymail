@@ -5,7 +5,7 @@ namespace OCA\SnappyMail\Util;
 class SnappyMailHelper
 {
 
-	public static function loadApp() : void
+	public static function loadApp(): void
 	{
 		if (\class_exists('RainLoop\\Api')) {
 			return;
@@ -75,7 +75,6 @@ class SnappyMailHelper
 			$oProvider = \RainLoop\Api::Actions()->DomainProvider();
 			$oDomain = $oProvider->Load('owncloud');
 			if (!$oDomain) {
-//				$oDomain = \RainLoop\Model\Domain::fromIniArray('owncloud', []);
 				$oDomain = new \RainLoop\Model\Domain('owncloud');
 				$iSecurityType = \MailSo\Net\Enumerations\ConnectionSecurityType::NONE;
 				$oDomain->ImapSettings()->host = 'localhost';
@@ -98,7 +97,7 @@ class SnappyMailHelper
 		$bSave && $oConfig->Save();
 	}
 
-	public static function startApp(bool $handle = false) : void
+	public static function startApp(bool $handle = false): void
 	{
 		static::loadApp();
 
@@ -155,7 +154,7 @@ class SnappyMailHelper
 		}
 	}
 
-	public static function getLoginCredentials() : array
+	public static function getLoginCredentials(): array
 	{
 		$sEmail = '';
 		$sPassword = '';
@@ -190,12 +189,12 @@ class SnappyMailHelper
 		return [$sUID, $sEmail, $sPassword ?: ''];
 	}
 
-	public static function getAppUrl() : string
+	public static function getAppUrl(): string
 	{
 		return \OC::$server->getURLGenerator()->linkToRoute('snappymail.page.appGet');
 	}
 
-	public static function normalizeUrl(string $sUrl) : string
+	public static function normalizeUrl(string $sUrl): string
 	{
 		$sUrl = \rtrim(\trim($sUrl), '/\\');
 		if ('.php' !== \strtolower(\substr($sUrl, -4))) {
@@ -205,7 +204,7 @@ class SnappyMailHelper
 		return $sUrl;
 	}
 
-	public static function encodePassword(string $sPassword, string $sSalt) : string
+	public static function encodePassword(string $sPassword, string $sSalt): string
 	{
 		static::loadApp();
 		return \SnappyMail\Crypt::EncryptUrlSafe($sPassword, $sSalt);
@@ -218,7 +217,7 @@ class SnappyMailHelper
 	}
 
 	// Imports data from RainLoop
-	public static function importRainLoop() : array
+	public static function importRainLoop(): array
 	{
 		$result = [];
 

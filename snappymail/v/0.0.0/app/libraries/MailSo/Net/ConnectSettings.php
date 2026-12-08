@@ -12,6 +12,7 @@
 namespace MailSo\Net;
 
 use SnappyMail\SensitiveString;
+use MailSo\Net\Enumerations\ConnectionSecurityType;
 
 /**
  * @category MailSo
@@ -29,8 +30,8 @@ class ConnectSettings implements \JsonSerializable
 	public int $timeout = 10;
 
 	// none, TLS, STARTTLS
-	public int $type = Enumerations\ConnectionSecurityType::AUTO_DETECT;
-//	public int $type = Enumerations\ConnectionSecurityType::NONE;
+	public ConnectionSecurityType $type = ConnectionSecurityType::AUTO_DETECT;
+//	public ConnectionSecurityType $type = ConnectionSecurityType::NONE;
 
 	public SSLContext $ssl;
 //	public bool $tls_weak = false;
@@ -83,7 +84,7 @@ class ConnectSettings implements \JsonSerializable
 		}
 	}
 
-	public function fixUsername(string $value, bool $allowShorten = true) : string
+	public function fixUsername(string $value, bool $allowShorten = true): string
 	{
 		$value = \SnappyMail\IDN::emailToAscii($value);
 //		$value = \SnappyMail\IDN::emailToAscii(\MailSo\Base\Utils::Trim($value));
@@ -104,12 +105,12 @@ class ConnectSettings implements \JsonSerializable
 		return $value;
 	}
 
-	public static function fromArray(array $aSettings) : self
+	public static function fromArray(array $aSettings): self
 	{
 		$object = new static;
 		$object->host = $aSettings['host'];
 		$object->port = $aSettings['port'];
-		$object->type = isset($aSettings['type']) ? $aSettings['type'] : $aSettings['secure'];
+		$object->type = ConnectionSecurityType::getFrom(isset($aSettings['type']) ? $aSettings['type'] : $aSettings['secure']);
 		if (isset($aSettings['timeout'])) {
 			$object->timeout = $aSettings['timeout'];
 		}
@@ -128,14 +129,14 @@ class ConnectSettings implements \JsonSerializable
 		return $object;
 	}
 
-	#[\ReturnTypeWillChange]
-	public function jsonSerialize()
+//	public function jsonSerialize(): array
+	public function jsonSerialize(): mixed
 	{
 		return array(
 //			'@Object' => 'Object/ConnectSettings',
 			'host' => $this->host,
 			'port' => $this->port,
-			'type' => $this->type,
+			'type' => $this->type->value,
 			'timeout' => $this->timeout,
 			'shortLogin' => $this->shortLogin,
 			'lowerLogin' => $this->lowerLogin,

@@ -1,7 +1,7 @@
 import { koComputable } from 'External/ko';
 
 import { SettingsCapa } from 'Common/Globals';
-import { i18n, translateTrigger, relativeTime } from 'Common/Translator';
+import { i18n, translateTrigger, relativeTime, getNotification } from 'Common/Translator';
 
 import { AbstractViewSettings } from 'Knoin/AbstractViews';
 
@@ -14,6 +14,8 @@ import { showScreenPopup } from 'Knoin/Knoin';
 
 import { OpenPgpImportPopupView } from 'View/Popup/OpenPgpImport';
 import { OpenPgpGeneratePopupView } from 'View/Popup/OpenPgpGenerate';
+
+import Remote from 'Remote/User/Fetch';
 
 import { SMimeUserStore } from 'Stores/User/SMime';
 import { SMimeImportPopupView } from 'View/Popup/SMimeImport';
@@ -63,7 +65,26 @@ export class UserSettingsSecurity extends AbstractViewSettings {
 	}
 
 	importToOpenPGP() {
-		OpenPGPUserStore.loadBackupKeys();
+		const count = () => OpenPGPUserStore.privateKeys().length + OpenPGPUserStore.publicKeys().length,
+			before = count();
+
+		Remote.fetch('PGPKeys', async (iError, oData) => {
+			if (iError) {
+				alert(getNotification(iError, oData?.message));
+			} else {
+				const keys = oData?.Result || [];
+				if (!keys.length) {
+					alert(i18n('SETTINGS_OPENPGP/IMPORT_NONE_FOUND'));
+					return;
+				}
+
+				await OpenPGPUserStore.importKeys(keys);
+				const added = count() - before;
+				alert(added
+					? i18n('SETTINGS_OPENPGP/IMPORT_ADDED', { COUNT: added })
+					: i18n('SETTINGS_OPENPGP/IMPORT_ALL_KNOWN', { COUNT: keys.length }));
+			}
+		});
 	}
 
 	importToSMime() {
@@ -78,7 +99,7 @@ export class UserSettingsSecurity extends AbstractViewSettings {
 		window.mailvelope && mailvelope.createSettingsContainer('#mailvelope-settings'/*[, keyring], options*/);
 		/**
 		 * https://github.com/the-djmaze/snappymail/issues/973
-		Remote.request('GetStoredPGPKeys', (iError, data) => {
+		Remote.fetch('StoredPGPKeys', (iError, data) => {
 			console.dir([iError, data]);
 		});
 		*/

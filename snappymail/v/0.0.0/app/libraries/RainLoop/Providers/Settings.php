@@ -14,17 +14,17 @@ class Settings extends \RainLoop\Providers\AbstractProvider
 		$this->oDriver = $oDriver;
 	}
 
-	public function Load(Account $oAccount) : \RainLoop\Settings
+	public function Load(Account $oAccount): \RainLoop\Settings
 	{
 		return new \RainLoop\Settings($this, $oAccount, $this->oDriver->Load($oAccount));
 	}
 
-	public function Save(Account $oAccount, \RainLoop\Settings $oSettings) : bool
+	public function Save(Account $oAccount, \RainLoop\Settings $oSettings): bool
 	{
 		return $this->oDriver->Save($oAccount, $oSettings);
 	}
 
-	public function IsActive() : bool
+	public function IsActive(): bool
 	{
 		return true;
 	}

@@ -1,0 +1,38 @@
+<div class="vt-panel" style="margin:0.75em 0;padding:0.75em;border:1px solid var(--border-color,#444);border-radius:6px;white-space:pre-wrap"
+	data-bind="visible: vtPanel">
+	<div style="display:flex;justify-content:space-between;gap:1em;align-items:center">
+		<strong data-bind="text: vtTitle"></strong>
+		<button type="button" class="button-link" data-bind="click: vtClosePanel">×</button>
+	</div>
+	<div style="margin-top:0.5em" data-bind="visible: vtError, text: vtError"></div>
+	<div style="margin-top:0.5em" data-bind="visible: !vtError(), text: vtBody"></div>
+	<ul class="vt-link-list" style="margin:0.5em 0 0;padding-left:1.25em;white-space:normal"
+		data-bind="visible: vtLinks().length, foreach: vtLinks">
+		<li style="margin:0.35em 0">
+			<code style="word-break:break-all" data-bind="text: url"></code>
+			<span style="margin-left:0.5em;white-space:nowrap">
+				<button type="button" class="button-link"
+					data-bind="click: $parent.vtCheckOneLink, text: $parent.vtCheckLabel, disable: $parent.vtBusy"></button>
+				<button type="button" class="button-link"
+					data-bind="click: $parent.vtOpenLinkGui, text: $parent.vtOpenGuiLabel"></button>
+			</span>
+			<div style="margin-top:0.15em;opacity:0.9" data-bind="visible: status, text: status"></div>
+		</li>
+	</ul>
+	<div style="margin-top:0.5em" data-bind="visible: vtGuiUrl">
+		<a target="_blank" rel="noopener noreferrer"
+			data-bind="attr: { href: vtGuiUrl }, text: vtOpenGuiLabel"></a>
+	</div>
+	<div style="margin-top:0.5em;font-size:0.9em;opacity:0.85;white-space:normal"
+		data-bind="visible: !vtHasKey">
+		<span data-bind="text: vtOptionalKey"></span>
+		<a href="#" target="_blank" rel="noopener noreferrer"
+			data-bind="attr: { href: vtKeyUrl }, text: vtGetKeyLabel"></a>
+		·
+		<a href="#" target="_blank" rel="noopener noreferrer"
+			data-bind="attr: { href: vtJoinUrl }, text: vtCreateAccountLabel"></a>
+		·
+		<a href="#" target="_blank" rel="noopener noreferrer"
+			data-bind="attr: { href: vtDocsUrl }, text: vtDocsLabel"></a>
+	</div>
+</div>

@@ -13,7 +13,7 @@ PackageAdminStore.error = ko.observable('');
 
 PackageAdminStore.fetch = () => {
 	PackageAdminStore.loading(true);
-	Remote.request('AdminPackagesList', (iError, data) => {
+	Remote.fetch('AdminPackagesList', (iError, data) => {
 		PackageAdminStore.loading(false);
 		if (iError) {
 			PackageAdminStore.real(false);
@@ -35,11 +35,13 @@ PackageAdminStore.fetch = () => {
 
 			let list = [];
 			if (isArray(data.Result.List)) {
-				list = data.Result.List.filter(v => v).map(item => {
+				list = data.Result.List.filter(v => v)
+				.map(item => {
 					item.loading = ko.observable(loading[item.file] !== undefined);
 					item.enabled = ko.observable(item.enabled);
 					return item;
-				});
+				})
+				.sort((a, b) => a.name.localeCompare(b.name));
 			}
 
 			PackageAdminStore(list);

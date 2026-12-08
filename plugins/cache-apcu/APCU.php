@@ -20,7 +20,7 @@ class APCU implements \MailSo\Cache\DriverInterface
 {
 	private string $sKeyPrefix;
 
-	public function setPrefix(string $sKeyPrefix) : void
+	public function setPrefix(string $sKeyPrefix): void
 	{
 		$sKeyPrefix = \rtrim(\trim($sKeyPrefix), '\\/');
 		$this->sKeyPrefix = empty($sKeyPrefix)
@@ -28,33 +28,33 @@ class APCU implements \MailSo\Cache\DriverInterface
 			: \preg_replace('/[^a-zA-Z0-9_]/', '_', $sKeyPrefix).'/';
 	}
 
-	public function Set(string $sKey, string $sValue) : bool
+	public function Set(string $sKey, string $sValue): bool
 	{
 		return \apcu_store($this->generateCachedKey($sKey), (string) $sValue);
 	}
 
-	public function Exists(string $sKey) : bool
+	public function Exists(string $sKey): bool
 	{
 		return \apcu_exists($this->generateCachedKey($sKey));
 	}
 
-	public function Get(string $sKey) : ?string
+	public function Get(string $sKey): ?string
 	{
 		$sValue = \apcu_fetch($this->generateCachedKey($sKey));
 		return \is_string($sValue) ? $sValue : null;
 	}
 
-	public function Delete(string $sKey) : void
+	public function Delete(string $sKey): void
 	{
 		\apcu_delete($this->generateCachedKey($sKey));
 	}
 
-	public function GC(int $iTimeToClearInHours = 24) : bool
+	public function GC(int $iTimeToClearInHours = 24): bool
 	{
 		return (0 === $iTimeToClearInHours) ? \apcu_clear_cache('user') : false;
 	}
 
-	private function generateCachedKey(string $sKey) : string
+	private function generateCachedKey(string $sKey): string
 	{
 		return $this->sKeyPrefix.\sha1($sKey);
 	}

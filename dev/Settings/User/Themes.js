@@ -123,7 +123,7 @@ export class UserSettingsThemes /*extends AbstractViewSettings*/ {
 
 	clearBackground() {
 		if (themeBackground.enabled) {
-			Remote.request('ClearUserBackground', () => {
+			Remote.delete('UserBackground').then(() => {
 				themeBackground.name('');
 				themeBackground.hash('');
 			});

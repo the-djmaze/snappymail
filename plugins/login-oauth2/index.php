@@ -4,8 +4,8 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME     = 'OAuth2',
-		VERSION  = '1.3',
-		RELEASE  = '2024-03-27',
+		VERSION  = '1.4',
+		RELEASE  = '2026-11-12',
 		REQUIRED = '2.36.1',
 		CATEGORY = 'Login',
 		DESCRIPTION = 'IMAP, Sieve & SMTP login using RFC 7628 OAuth2';
@@ -15,7 +15,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		TOKEN_URI = 'https://accounts.google.com/o/oauth2/token',
 		GMAIL_TOKENS_PREFIX = ':GAT:';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 		$this->addJs('LoginOAuth2.js');
@@ -32,6 +32,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addHook('sieve.before-login', 'clientLogin');
 //		$this->addHook('sieve.after-login', array($this, $oSieveClient, $oSettings));
 		$this->addHook('filter.account', 'filterAccount');
+		$this->addHook('filter.http-paths', 'httpPaths');
 
 //		set_include_path(get_include_path() . PATH_SEPARATOR . __DIR__);
 		spl_autoload_register(function($classname){
@@ -41,7 +42,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		});
 	}
 
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		return [
 			\RainLoop\Plugins\Property::NewInstance('client_id')
@@ -53,7 +54,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		];
 	}
 
-	public function clientLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings) : void
+	public function clientLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings): void
 	{
 		$sPassword = $oSettings->passphrase;
 		$iGatLen = \strlen(static::GMAIL_TOKENS_PREFIX);
@@ -68,7 +69,16 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function filterAccount(\RainLoop\Model\Account $oAccount) : void
+	public function httpPaths(array &$aPaths): void
+	{
+		// "?Action=&code=…" is "?Action&code=…": some OpenID Connect providers rebuild a redirect URI
+		// that way, and the plugin's part hook was not found
+		if (!empty($aPaths[0]) && 'LoginOAuth2=' === $aPaths[0]) {
+			$aPaths[0] = \rtrim($aPaths[0], '=');
+		}
+	}
+
+	public function filterAccount(\RainLoop\Model\Account $oAccount): void
 	{
 		if ($oAccount instanceof \RainLoop\Model\MainAccount) {
 			/**
@@ -83,7 +93,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function loginProcess(&$oAccount, $sEmail, $sPassword) : int
+	protected function loginProcess(&$oAccount, $sEmail, $sPassword): int
 	{
 		$oActions = \RainLoop::Actions();
 		$iErrorCode = \RainLoop\Notifications::UnknownError;
@@ -114,19 +124,19 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 	 * GMail
 	 */
 
-	protected static function gmailTokensPassword($sAccessToken, $sRefreshToken) : string
+	protected static function gmailTokensPassword($sAccessToken, $sRefreshToken): string
 	{
 		return static::GMAIL_TOKENS_PREFIX . \json_encode(array($sAccessToken, $sRefreshToken));
 	}
 
-	protected function gmailStoreTokens($oCache, $sAccessToken, $sRefreshToken) : void
+	protected function gmailStoreTokens($oCache, $sAccessToken, $sRefreshToken): void
 	{
 		$sCacheKey = 'tokens='.\sha1($sRefreshToken);
 		$oCache->Set($sCacheKey, $sAccessToken);
 		$oCache->SetTimer($sCacheKey);
 	}
 
-	protected function gmailRefreshToken($sAccessToken, $sRefreshToken) : string
+	protected function gmailRefreshToken($sAccessToken, $sRefreshToken): string
 	{
 		$oActions = \RainLoop::Actions();
 		$oAccount = $oActions->getAccountFromToken(false);
@@ -153,7 +163,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 						$sCachedAccessToken = $aRefreshTokenResponse['result']['access_token'];
 						$this->gmailStoreTokens($oCache, $sCachedAccessToken, $sRefreshToken);
 /*
-						$oAccount->SetPassword(static::gmailTokensPassword($sCachedAccessToken, $sRefreshToken));
+						$oAccount->setImapPass(static::gmailTokensPassword($sCachedAccessToken, $sRefreshToken));
 						$oActions->AuthToken($oAccount);
 //						$oActions->SetUpdateAuthToken($oActions->GetSpecAuthToken());
 							$oActions->sUpdateAuthToken = $oActions->GetSpecAuthToken();
@@ -174,7 +184,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		return $sAccessToken;
 	}
 
-	protected function gmailConnector() : ?\OAuth2\Client
+	protected function gmailConnector(): ?\OAuth2\Client
 	{
 		$oGMail = null;
 		$oActions = \RainLoop::Actions();
@@ -207,7 +217,7 @@ class LoginOAuth2Plugin extends \RainLoop\Plugins\AbstractPlugin
 		return $oGMail;
 	}
 
-	protected function gmailPopupService() : string
+	protected function gmailPopupService(): string
 	{
 		$sLoginUrl = '';
 		$oAccount = null;

@@ -11,7 +11,7 @@ addObservablesTo(SMimeUserStore, {
 SMimeUserStore.loadCertificates = () => {
 	SMimeUserStore([]);
 	SMimeUserStore.loading(true);
-	Remote.request('SMimeGetCertificates', (iError, oData) => {
+	Remote.fetch('SMimeCertificates', (iError, oData) => {
 		SMimeUserStore.loading(false);
 		const collator = baseCollator();
 		iError || SMimeUserStore(oData.Result.sort(

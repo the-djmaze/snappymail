@@ -27,12 +27,12 @@ class ResponseException extends \MailSo\RuntimeException
 		$this->aResponses = $aResponses;
 	}
 
-	public function GetResponses() : array
+	public function GetResponses(): array
 	{
 		return $this->aResponses;
 	}
 
-	public function GetLastResponse() : ?\MailSo\Smtp\Response
+	public function GetLastResponse(): ?\MailSo\Smtp\Response
 	{
 		$iCnt = \count($this->aResponses);
 		return $iCnt ? $this->aResponses[$iCnt - 1] : null;

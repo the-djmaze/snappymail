@@ -20,11 +20,12 @@ import {
 	fireEvent,
 	stopEvent,
 	addShortcut,
-	registerShortcut
+	registerShortcut,
+	formFieldFocused
 } from 'Common/Globals';
-
+import { encodeHtml } from 'Common/Html';
 import { arrayLength } from 'Common/Utils';
-import { download, downloadZip, mailToHelper, showMessageComposer, moveAction } from 'Common/UtilsUser';
+import { download, downloadZip, mailToHelper, showMessageComposer, moveAction, unrouteMessage } from 'Common/UtilsUser';
 import { isFullscreen, exitFullscreen, toggleFullscreen } from 'Common/Fullscreen';
 
 import { SMAudio } from 'Common/Audio';
@@ -42,7 +43,6 @@ import * as Local from 'Storage/Client';
 
 import Remote from 'Remote/User/Fetch';
 
-import { decorateKoCommands } from 'Knoin/Knoin';
 import { AbstractViewRight } from 'Knoin/AbstractViews';
 
 import { PgpUserStore } from 'Stores/User/Pgp';
@@ -55,9 +55,6 @@ import { showScreenPopup } from 'Knoin/Knoin';
 import { OpenPgpImportPopupView } from 'View/Popup/OpenPgpImport';
 import { GnuPGUserStore } from 'Stores/User/GnuPG';
 import { OpenPGPUserStore } from 'Stores/User/OpenPGP';
-import { IdentityUserStore } from 'Stores/User/Identity';
-
-import { Passphrases } from 'Storage/Passphrases';
 
 const
 	oMessageScrollerDom = () => elementById('messageItem') || {},
@@ -69,7 +66,17 @@ const
 		message && MessagelistUserStore.setAction(message.folder, action, [message]);
 	},
 
-	fetchRaw = url => rl.fetch(url).then(response => response.ok && response.text());
+	fetchRaw = url => rl.fetch(url).then(response => response.ok && response.text()),
+
+	/*
+	 * The smime.p7m is the envelope the message arrived in rather than something
+	 * somebody attached, so listing it is noise, and before decryption it is the
+	 * only thing in the list. Conditional on the message being encrypted, so a
+	 * .p7m genuinely attached to ordinary mail is still shown.
+	 */
+	attachmentListed = item =>
+		(SettingsUserStore.listInlineAttachments() || !item.isLinked())
+		&& !(currentMessage()?.smimeEncrypted() && (item.mimeType || '').toLowerCase().includes('pkcs7'));
 
 export class MailMessageView extends AbstractViewRight {
 	constructor() {
@@ -97,28 +104,14 @@ export class MailMessageView extends AbstractViewRight {
 				createCommand(() => {
 					const message = currentMessage();
 					if (message) {
-						currentMessage(null);
+						history.back();
+//						this.closeMessage();
 						rl.app.moveMessagesToFolderType(folderType, message.folder, new Set([message.uid]), bDelete);
 					}
 				}, this.messageVisible),
+
 			createCommandSetHelper = action =>
-				createCommand(() => setAction(action), this.messageVisible),
-			createCommandDeleteHelper = () =>
-				createCommand(() => {
-					/**
-					 * When FolderUserStore.trashFolder is set to "Do not use",
-					 * flag as \Deleted for removal by later EXPUNGE
-					 */
-					if (UNUSED_OPTION_VALUE === FolderUserStore.trashFolder()) {
-						setAction(MessageSetAction.SetDeleted);
-					} else {
-						const message = currentMessage();
-						if (message) {
-							currentMessage(null);
-							rl.app.moveMessagesToFolderType(FolderType.Trash, message.folder, new Set([message.uid]));
-						}
-					}
-				}, this.messageVisible);
+				createCommand(() => setAction(action), this.messageVisible);
 
 		this.msgDefaultAction = SettingsUserStore.msgDefaultAction;
 		this.simpleAttachmentsList = SettingsUserStore.simpleAttachmentsList;
@@ -132,6 +125,9 @@ export class MailMessageView extends AbstractViewRight {
 			// viewer
 			viewFromShort: '',
 			dkimData: ['none', '', ''],
+			spfData: ['none', '', ''],
+			dmarcData: ['none', '', ''],
+			localDelivery: false,
 			nowTracking: false
 		});
 
@@ -174,7 +170,8 @@ export class MailMessageView extends AbstractViewRight {
 
 			tagsToHTML: () => currentMessage()?.flags().map(value =>
 					isAllowedKeyword(value)
-					? '<span class="focused msgflag-'+value+'">' + i18n('MESSAGE_TAGS/'+value,0,value) + '</span>'
+					? '<span class="msgflag-'+encodeHtml(value)+'">'
+						+ encodeHtml(i18n('MESSAGE_TAGS/'+value,0,value)) + '</span>'
 					: ''
 				).join(' '),
 
@@ -183,11 +180,9 @@ export class MailMessageView extends AbstractViewRight {
 				&& !currentMessage()?.flags().includes('$mdnsent')
 				&& !currentMessage()?.flags().includes('\\answered'),
 
-			listAttachments: () => currentMessage()?.attachments()
-				.filter(item => SettingsUserStore.listInlineAttachments() || !item.isLinked()),
+			listAttachments: () => currentMessage()?.attachments().filter(attachmentListed),
 //			hasAttachments: () => currentMessage()?.attachments()?.length,
-			hasAttachments: () => currentMessage()?.attachments()
-				.some(item => SettingsUserStore.listInlineAttachments() || !item.isLinked()),
+			hasAttachments: () => currentMessage()?.attachments().some(attachmentListed),
 //			listInline: () => currentMessage()?.attachments().filter(item => item.isLinked()),
 //			hasInline: () => currentMessage()?.attachments().some(item => item.isLinked()),
 
@@ -196,7 +191,7 @@ export class MailMessageView extends AbstractViewRight {
 			dkimIcon: () => {
 				switch (this.dkimData()[0]) {
 					case 'none':
-						return '';
+						return '︎'; // 🚫
 					case 'pass':
 						return '✔';
 					default:
@@ -204,10 +199,41 @@ export class MailMessageView extends AbstractViewRight {
 				}
 			},
 			dkimIconClass: () => 'pass' === this.dkimData()[0] ? 'iconcolor-green' : 'iconcolor-red',
-
-			dkimTitle:() => {
+			dkimTitle: () => {
 				const dkim = this.dkimData();
 				return dkim[0] ? dkim[2] || 'DKIM: ' + dkim[0] : '';
+			},
+
+			spfIcon: () => {
+				switch (this.spfData()[0]) {
+					case 'none':
+						return '︎'; // 🚫
+					case 'pass':
+						return '✔';
+					default:
+						return '✖';
+				}
+			},
+			spfIconClass: () => 'pass' === this.spfData()[0] ? 'iconcolor-green' : 'iconcolor-red',
+			spfTitle:() => {
+				const spf = this.spfData();
+				return spf[0] ? spf[2] || 'SPF: ' + spf[0] : '';
+			},
+
+			dmarcIcon: () => {
+				switch (this.dmarcData()[0]) {
+					case 'none':
+						return '︎'; // 🚫
+					case 'pass':
+						return '✔';
+					default:
+						return '✖';
+				}
+			},
+			dmarcIconClass: () => 'pass' === this.dmarcData()[0] ? 'iconcolor-green' : 'iconcolor-red',
+			dmarcTitle:() => {
+				const dmarc = this.dmarcData();
+				return dmarc[0] ? dmarc[2] || 'DMARC: ' + dmarc[0] : '';
 			},
 
 			showWhitelistOptions: () => 'match' === SettingsUserStore.viewImages(),
@@ -216,10 +242,7 @@ export class MailMessageView extends AbstractViewRight {
 
 			pgpSupported: () => currentMessage() && PgpUserStore.isSupported(),
 
-			canBeUndeleted: () => currentMessage()?.isDeleted(),
-
-			messageListOrViewLoading:
-				() => MessagelistUserStore.isLoading() | MessageUserStore.loading()
+			canBeUndeleted: () => currentMessage()?.isDeleted()
 		});
 
 		addSubscribablesTo(this, {
@@ -232,10 +255,11 @@ export class MailMessageView extends AbstractViewRight {
 					// TODO: make first param a user setting #683
 					this.viewFromShort(message.from.toString(false, true));
 					this.dkimData(message.dkim[0] || ['none', '', '']);
+					this.spfData(message.spf[0] || ['none', '', '']);
+					this.dmarcData(message.dmarc[0] || ['none', '', '']);
+					this.localDelivery(message.headers().isLocalDelivery());
 					this.nowTracking(false);
 				} else {
-					MessagelistUserStore.selectedMessage(null);
-
 					this.viewHash = '';
 
 					this.scrollMessageToTop();
@@ -254,21 +278,28 @@ export class MailMessageView extends AbstractViewRight {
 
 //		this.deleteCommand = createCommandActionHelper(FolderType.Trash);
 		// User setting hideDeleted || immediatelyMoveToTrash ??
-		this.deleteCommand = createCommandDeleteHelper();
+		this.deleteCommand = createCommand(() => {
+				/**
+				 * When FolderUserStore.trashFolder is set to "Do not use",
+				 * flag as \Deleted for removal by later EXPUNGE
+				 */
+				if (UNUSED_OPTION_VALUE === FolderUserStore.trashFolder()) {
+					setAction(MessageSetAction.SetDeleted);
+				} else {
+					const message = currentMessage();
+					if (message) {
+						rl.app.moveMessagesToFolderType(FolderType.Trash, message.folder, new Set([message.uid]));
+//						history.back();
+						this.closeMessage();
+					}
+				}
+			}, this.messageVisible);
 		// User setting !hideDeleted && !immediatelyMoveToTrash ??
 		this.undeleteCommand = createCommandSetHelper(MessageSetAction.UnsetDeleted);
 		this.deleteWithoutMoveCommand = createCommandActionHelper(FolderType.Trash, true);
 		this.archiveCommand = createCommandActionHelper(FolderType.Archive);
 		this.spamCommand = createCommandActionHelper(FolderType.Junk);
 		this.notSpamCommand = createCommandActionHelper(FolderType.Inbox);
-
-		decorateKoCommands(this, {
-			editCommand: self => self.messageVisible(),
-			moveCommand: self => self.messageVisible(),
-			copyCommand: self => self.messageVisible(),
-			goUpCommand: self => !self.messageListOrViewLoading(),
-			goDownCommand: self => !self.messageListOrViewLoading()
-		});
 	}
 
 	toggleFullInfo() {
@@ -276,7 +307,7 @@ export class MailMessageView extends AbstractViewRight {
 	}
 
 	closeMessage() {
-		currentMessage(null);
+		unrouteMessage();
 	}
 
 	editCommand() {
@@ -300,21 +331,21 @@ export class MailMessageView extends AbstractViewRight {
 		this.moveOrCopy(vm, event, 2);
 	}
 
+	setSeen() {
+		setAction(MessageSetAction.SetSeen);
+	}
+
 	setUnseen() {
 		setAction(MessageSetAction.UnsetSeen);
-		currentMessage(null);
+//		this.closeMessage();
 	}
 
 	goUpCommand() {
-		fireEvent('mailbox.message-list.selector.go-up',
-			!!currentMessage() // bForceSelect
-		);
+		fireEvent('mailbox.message-list.selector.go-up', true);
 	}
 
 	goDownCommand() {
-		fireEvent('mailbox.message-list.selector.go-down',
-			!!currentMessage() // bForceSelect
-		);
+		fireEvent('mailbox.message-list.selector.go-down', true);
 	}
 
 	/**
@@ -328,6 +359,15 @@ export class MailMessageView extends AbstractViewRight {
 	onBuild(dom) {
 		const eqs = (ev, s) => ev.target.closestWithin(s, dom);
 		dom.addEventListener('click', event => {
+			// A click in the reading pane gives it the keyboard, so arrow keys, PageUp/Down
+			// and Space scroll the message instead of moving the message list selection.
+			// (MessageList does the reverse when its own pane is clicked.)
+			if (currentMessage() && SettingsUserStore.usePreviewPane()
+			 && ScopeMessageView !== AppUserStore.focusedState()
+			 && eqs(event, '.messageView')) {
+				AppUserStore.focusedState(ScopeMessageView);
+			}
+
 			let el = eqs(event, 'a');
 			if (el && 0 === event.button && mailToHelper(el.href)) {
 				stopEvent(event);
@@ -405,7 +445,7 @@ export class MailMessageView extends AbstractViewRight {
 						AppUserStore.focusedState(ScopeMessageList);
 					}
 				} else if (!preview) {
-					currentMessage(null);
+					this.closeMessage();
 				} else {
 					AppUserStore.focusedState(ScopeMessageList);
 				}
@@ -467,8 +507,10 @@ export class MailMessageView extends AbstractViewRight {
 		});
 
 		addShortcut('b', 'shift', [ScopeMessageList, ScopeMessageView], () => {
-			currentMessage()?.swapColors?.();
-			return false;
+			if (!formFieldFocused()) {
+				currentMessage()?.swapColors?.();
+				return false;
+			}
 		});
 
 		addShortcut('arrowup,arrowleft', 'meta', [ScopeMessageList, ScopeMessageView], () => {
@@ -595,6 +637,31 @@ export class MailMessageView extends AbstractViewRight {
 		}
 	}
 
+	/**
+	 * One-click unsubscribe (RFC 8058) is done by the server; otherwise the link opens as before
+	 */
+	unsubscribe() {
+		const message = currentMessage();
+		if (!message?.unsubscribeOneClick) {
+			return true;
+		}
+		Remote.request('MessageUnsubscribe',
+			(iError, oData) => {
+				if (!iError && oData?.Result) {
+					alert(i18n('MESSAGE/UNSUBSCRIBED'));
+				} else {
+					// it did not work: the sender's page, to do it by hand
+					const link = message.unsubsribeLinks().find(link => /^https:/i.test(link));
+					link && window.open(link, '_blank', 'noopener');
+				}
+			},
+			{
+				folder: message.folder,
+				uid: message.uid
+			}
+		);
+	}
+
 	newTag() {
 		let message = currentMessage();
 		if (message) {
@@ -607,125 +674,19 @@ export class MailMessageView extends AbstractViewRight {
 	}
 
 	pgpDecrypt() {
-		const oMessage = currentMessage(),
-			data = oMessage.pgpEncrypted();
-		delete data.error;
-		PgpUserStore.decrypt(oMessage).then(result => {
-			if (!result) {
-				// TODO: translate
-				throw Error('Decryption failed, canceled or not possible');
-			}
-			oMessage.pgpDecrypted(true);
-			if (result.data) {
-				MimeToMessage(result.data, oMessage);
-				oMessage.html() ? oMessage.viewHtml() : oMessage.viewPlain();
-				if (result.signatures?.length) {
-					oMessage.pgpSigned({
-						signatures: result.signatures,
-						success: !!result.signatures.length
-					});
-				}
-			}
-		})
-		.catch(e => {
-			data.error = e.message;
-		})
-		.finally(() => {
-			oMessage.pgpEncrypted(data);
-		});
+		currentMessage().decrypt();
 	}
 
 	pgpVerify(/*self, event*/) {
-		const oMessage = currentMessage()/*, ctrl = event.target.closest('.openpgp-control')*/;
-		PgpUserStore.verify(oMessage).then(result => {
-			if (result) {
-				oMessage.pgpSigned(result);
-			} else {
-				alert('Verification failed or no valid public key found');
-			}
-/*
-			if (result?.success) {
-				i18n('CRYPTO/GOOD_SIGNATURE', {
-					USER: validKey.user + ' (' + validKey.id + ')'
-				});
-				message.getText()
-			} else {
-				const keyIds = arrayLength(signingKeyIds) ? signingKeyIds : null,
-					additional = keyIds
-						? keyIds.map(item => item?.toHex?.()).filter(v => v).join(', ')
-						: '';
-
-				i18n('CRYPTO/ERROR', {
-					TYPE: 'OpenPGP',
-					ERROR: 'message'
-				}) + (additional ? ' (' + additional + ')' : '');
-			}
-*/
-		});
+		currentMessage().pgpVerify();
 	}
 
 	async smimeDecrypt() {
-		const message = currentMessage();
-		const addresses = message.from.concat(message.to, message.cc, message.bcc).map(item => item.email),
-			identity = IdentityUserStore.find(item => addresses.includes(item.email())),
-			data = message.smimeEncrypted(); // { partId: "1" }
-		if (data && identity) {
-			delete data.error;
-			let pass, params = { ...data }; // clone
-			params.folder = message.folder;
-			params.uid = message.uid;
-//			params.bodyPart = params.bodyPart?.raw;
-			params.certificate = identity.smimeCertificate();
-			params.privateKey = identity.smimeKey();
-			if (identity.smimeKeyEncrypted()) {
-				pass = await Passphrases.ask(identity,
-					i18n('SMIME/PRIVATE_KEY_OF', {EMAIL: identity.email()}),
-					'CRYPTO/DECRYPT'
-				);
-				if (!pass) {
-					return;
-				}
-				params.passphrase = pass?.password;
-			}
-			Remote.post('SMimeDecryptMessage', null, params).then(response => {
-				if (response?.Result?.data) {
-					message.smimeDecrypted(true);
-					MimeToMessage(response.Result.data, message);
-					message.html() ? message.viewHtml() : message.viewPlain();
-					pass && pass.remember && Passphrases.handle(identity, pass.password);
-					if ('signed' in response.Result) {
-						message.smimeSigned(response.Result.signed);
-					}
-				}
-			}).catch(e => {
-				data.error = e.message
-			})
-			.finally(() => {
-				message.smimeEncrypted(data);
-			});
-		}
+		currentMessage().decrypt();
 	}
 
 	smimeVerify(/*self, event*/) {
-		const message = currentMessage(),
-			data = message.smimeSigned(); // { partId: "1", micAlg: "pgp-sha256" }
-		if (data) {
-			const params = { ...data }; // clone
-			params.folder = message.folder;
-			params.uid = message.uid;
-			params.bodyPart = data.bodyPart?.raw;
-			params.sigPart = data.sigPart?.bodyRaw;
-			Remote.post('SMimeVerifyMessage', null, params).then(response => {
-				if (response?.Result) {
-					if (response.Result.body) {
-						MimeToMessage(response.Result.body, message);
-						message.html() ? message.viewHtml() : message.viewPlain();
-					}
-					data.success = response.Result.success;
-					message.smimeSigned(data);
-				}
-			});
-		}
+		currentMessage().smimeVerify();
 	}
 
 }

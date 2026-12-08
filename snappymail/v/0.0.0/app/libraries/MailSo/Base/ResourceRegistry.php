@@ -22,7 +22,7 @@ abstract class ResourceRegistry
 	/**
 	 * @staticvar bool $bInited
 	 */
-	private static function regResourcesShutdownFunc() : void
+	private static function regResourcesShutdownFunc(): void
 	{
 		static $bInited = false;
 		if (!$bInited) {
@@ -75,7 +75,7 @@ abstract class ResourceRegistry
 	/**
 	 * @param resource $rResource
 	 */
-	public static function CloseMemoryResource(&$rResource) : void
+	public static function CloseMemoryResource(&$rResource): void
 	{
 		if (\is_resource($rResource)) {
 			$sKey = (string) $rResource;

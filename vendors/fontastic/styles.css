@@ -17,7 +17,6 @@
   font-weight: normal !important;
   font-variant: normal !important;
   line-height: 1;
-  speak: never;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -73,7 +72,7 @@
 .icon-file-certificate::before {
   content: "\e038"; /* 🔏 🔐 */
 }
-.icon-attachment::before {
+.icon-paperclip::before {
   content: "📎";
 }
 .icon-file-spreadsheet::before {

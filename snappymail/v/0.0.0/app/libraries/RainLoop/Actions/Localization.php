@@ -83,7 +83,7 @@ trait Localization
 		return $aLang[$sKey] ?? $sKey;
 	}
 
-	public function compileLanguage(string $sLanguage, bool $bAdmin = false) : string
+	public function compileLanguage(string $sLanguage, bool $bAdmin = false): string
 	{
 		$sLanguage = \strtr($sLanguage, '_', '-');
 

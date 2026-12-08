@@ -39,7 +39,7 @@ export class AdminSettingsConfig /*extends AbstractViewSettings*/ {
 	}
 
 	beforeShow() {
-		Remote.request('AdminSettingsGet', (iError, data) => {
+		Remote.fetch('AdminSettings', (iError, data) => {
 			if (!iError) {
 				const cfg = [],
 					getInputType = (value, pass) => {

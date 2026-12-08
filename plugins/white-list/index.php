@@ -10,7 +10,7 @@ class WhiteListPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Login',
 		DESCRIPTION = 'Simple login whitelist (with wildcard and exceptions functionality).';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('login.credentials.step-1', 'FilterLoginCredentials');
 	}
@@ -36,7 +36,7 @@ class WhiteListPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('auth_error')->SetLabel('Auth Error')

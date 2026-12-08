@@ -45,7 +45,7 @@
 
 	.priorityHigh .subject::before {
 		content: '! '; /*❗*/
-		color: red;
+		color: var(--clr-red, red);
 		font-weight: bolder;
 	}
 
@@ -192,8 +192,8 @@
 		}
 
 		.hasVirus {
-			background: #f00;
-			color: #fff;
+			background: var(--error-bg-clr, #f00);
+			color: var(--error-clr, #fff);
 			padding: 3px;
 		}
 	}
@@ -210,21 +210,21 @@
 		}
 
 		&.encrypted {
-			border: 1px dashed #18F;
-			color: #18F;
+			border: 1px dashed var(--info-border-clr, #18F);
+			color: var(--info-clr, #18F);
 		}
 		&.signed {
-			border: 1px dashed #FA0;
-			color: #FA0;
+			border: 1px dashed var(--warning-border-clr, #FA0);
+			color: var(--warning-clr, #FA0);
 		}
 
 		&.success {
-			border-color: #090;
-			color: #090;
+			border-color: var(--btn-success-bg-clr, #090);
+			color: var(--btn-success-clr, #090);
 		}
 		&.error {
-			border-color: #F00;
-			color: #F00;
+			border-color: var(--error-border-clr, #F00);
+			color: var(--error-clr, #F00);
 		}
 		&.error button,
 		&.success button {
@@ -349,7 +349,7 @@
 				color: #609;
 			}
 			&:active {
-				color: red;
+				color: var(--clr-red, red);
 			}
 		}
 
@@ -439,11 +439,11 @@
 			border: 1px dashed #FA0;
 
 			&.success {
-				border-color: green;
+				border-color: var(--clr-green, green);
 				background-color: rgba(0, 255, 0, 0.03);
 			}
 			&.error {
-				border-color: red;
+				border-color: var(--clr-red, red);
 				background-color: rgba(255, 0, 0, 0.03);
 			}
 		}

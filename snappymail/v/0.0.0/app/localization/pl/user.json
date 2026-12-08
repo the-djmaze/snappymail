@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Oznacz jako pożądane",
 		"USERNAME": "Nazwa użytkownika",
 		"PASSWORD": "Hasło",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Zapamiętaj",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Odpisz do",
 		"SAVE": "Zapisz",
 		"SAVE_CHANGES": "Zapisać zmiany?",
@@ -89,18 +92,18 @@
 		"ARCHIVE_NAME": "Archiwum"
 	},
 	"IMAP": {
-		"ACL_RIGHTS": "Rights",
-		"ACL_A": "Administer",
-		"ACL_E": "Expunge",
-		"ACL_I": "Insert messages",
-		"ACL_K": "Create sub-folders",
-		"ACL_L": "Show messages",
-		"ACL_P": "Send mail",
-		"ACL_R": "Select folder",
-		"ACL_S": "\\SEEN tag",
-		"ACL_T": "\\DELETED tag",
-		"ACL_W": "Other tags",
-		"ACL_X": "Delete\/Rename folder"
+		"ACL_RIGHTS": "Uprawnienia",
+		"ACL_A": "Administracja",
+		"ACL_E": "Usuń",
+		"ACL_I": "Wstaw wiadomości",
+		"ACL_K": "Utwórz podfoldery",
+		"ACL_L": "Pokaż wiadomości",
+		"ACL_P": "Wyślij mail",
+		"ACL_R": "Wybierz folder",
+		"ACL_S": "\\Tag przeczytane",
+		"ACL_T": "\\Tag usunięte",
+		"ACL_W": "Inne tagi",
+		"ACL_X": "Usuń\/Zmień nazwę folder(-u)"
 	},
 	"MESSAGE_LIST": {
 		"BUTTON_RELOAD": "Odśwież listę wiadomości",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Wykorzystano <strong>%SIZE% (%PROC%%)<\/strong> z <strong>%LIMIT%<\/strong>",
 		"SORT": "Sortowanie",
 		"NO_SORT": "Serwer pocztowy nie wspiera sortowania",
+		"SORT_ARRIVAL_ASC": "Odebrano rosnąco",
+		"SORT_ARRIVAL_DESC": "Odebrano malejąco",
 		"SORT_DATE_ASC": "Data rosnąco",
 		"SORT_DATE_DESC": "Data malejąco",
 		"SORT_SIZE_ASC": "Wielkość rosnąco",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Edytuj",
 		"BUTTON_UNSUBSCRIBE": "Zrezygnuj z subskrypcji tej listy",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Odpowiedz",
 		"BUTTON_REPLY_ALL": "Odpowiedz wszystkim",
 		"BUTTON_FORWARD": "Przekaż dalej",
@@ -175,7 +181,8 @@
 		"TAGS": "Tagi",
 		"NEW_TAG": "Nowy tag",
 		"ENABLE_TRACKING_LINKS": "Włącz linki śledzące",
-		"TRACKING_ENABLED": "Linki są teraz śledzone!"
+		"TRACKING_ENABLED": "Linki są teraz śledzone!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Ważne",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Wyczyść wyniki",
 		"CONTACT_VIEW_DESC": "Wybierz kontakt do wyświetlenia",
 		"LABEL_BIRTHDAY": "Urodziny",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Nazwa wyświetlana",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Nazwisko",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Imię",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Pseudonim",
+		"DISPLAY_NAME": "Nazwa wyświetlana",
+		"LAST_NAME": "Nazwisko",
+		"FIRST_NAME": "Imię",
+		"MIDDLE_NAME": "Drugie imię",
+		"NAME_PREFIX": "Przedrostek imienia",
+		"NAME_SUFFIX": "Przyrostek imienia",
+		"NICK_NAME": "Pseudonim",
 		"LABEL_READ_ONLY": "Tylko do odczytu",
 		"ADD_MENU_LABEL": "Dodaj",
 		"ADD_MENU_NICKNAME": "Pseudonim",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Ostrzeżenie! Nie wszystkie załączniki zostały przesłane na serwer.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Jeszcze nie wszystkie załączniki zostały przesłane na serwer.",
 		"ALLOW_SPELLCHECK": "Włącz sprawdzanie pisowni przeglądarki",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Automatycznie zapisuj szkic",
 		"BUTTON_REQUEST_READ_RECEIPT": "Żądaj potwierdzenia przeczytania wiadomości",
 		"BUTTON_MARK_AS_IMPORTANT": "Oznacz jako ważną",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Zmień hasło",
 		"CURRENT_PASS": "Aktualne hasło",
 		"NEW_PASS": "Nowe hasło",
-		"ASK_CRYPTKEY_PASS": "Hasło logowania zostało zmienione. Aby odszyfrować dane, wpisz swoje stare hasło logowania"
+		"ASK_CRYPTKEY_PASS": "Hasło logowania zostało zmienione. Aby odszyfrować dane, wpisz swoje stare hasło logowania",
+		"NO_SIGNING_KEY": "Brak klucza podpisującego dla tej tożsamości",
+		"NO_KEY_FOR": "Brak klucza publicznego dla %EMAIL%",
+		"NO_RECIPIENTS": "Najpierw dodaj odbiorcę",
+		"SIGN_METHOD": "Metoda podpisywania",
+		"ENCRYPT_METHOD": "Metoda szyfrowania",
+		"ASK_FALLBACK": "%FAILED% nie powiodło się. Użyć zamiast tego %NEXT%?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importowanie klucza OpenPGP",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Importuj certyfikat S\/MIME",
 		"CERTIFICATE": "Certificate",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "Certyfikaty S\/MIME",
 		"SIGNED_MESSAGE": "Wiadomość podpisana S\/MIME",
 		"ENCRYPTED_MESSAGE": "Wiadomość zaszyfrowana S\/MIME",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Bezpieczeństwo",
 		"LABEL_AUTOLOGOUT": "Automatyczne wylogowanie",
 		"FORGET_KEY_PASS": "Zapomnij hasło klucza prywatnego",
-		"NEVER": "Nigdy"
+		"NEVER": "Nigdy",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Język",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Zablokowane przez przeglądarkę)",
 		"COLLAPSE_BLOCKQUOTES": "Zwiń cytowany tekst",
 		"MAX_QUOTE_LEVEL": "Maksymalna ilość poziomów cytowanego tekstu",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Pokaż załączniki wbudowane na liście",
 		"LIST_SIMPLE_ATTACHMENTS": "Prosta lista załączników",
 		"LIST_MESSAGES_GROUPED": "Grupuj listę wiadomości (kiedy sortowana po dacie lub \"Od\")",
@@ -499,8 +522,8 @@
 		"IMAGES_OPTION_ALWAYS": "Zawsze pokazuj",
 		"IMAGES_WHITELIST": "Biała lista obrazów",
 		"MESSAGE_POPUP_WINDOW": "Pokaż w nowym oknie zamiast w nowej karcie",
-		"MAILTO": "Register as 'mailto:' links handler",
-		"HTML_TO_MD": "Convert HTML to Markdown instead of plain text"
+		"MAILTO": "Zarejestruj obsługę linków 'mailto:' jako domyślnego klienta poczty",
+		"HTML_TO_MD": "Konwertuj HTML na Markdown zamiast zwykłego tekstu"
 	},
 	"SETTINGS_CONTACTS": {
 		"LABEL_CONTACTS_AUTOSAVE": "Automatycznie dodawaj odbiorców do książki adresowej",
@@ -534,7 +557,7 @@
 		"TO_MANY_FOLDERS_DESC_2": "Pokazaliśmy tylko część z nich aby uniknąć problemów z wydajnością.",
 		"HELP_DELETE_FOLDER": "Usuń folder",
 		"HELP_SHOW_HIDE_FOLDER": "Pokaż\/ukryj folder",
-		"HELP_CHECK_FOR_NEW_MESSAGES": "Sprawdzaj nowych wiadomości",
+		"HELP_CHECK_FOR_NEW_MESSAGES": "Sprawdź czy są nowe wiadomości",
 		"HIDE_UNSUBSCRIBED": "Ukryj niesubskrybowane foldery",
 		"UNHIDE_KOLAB_FOLDERS": "Pokaż foldery Kolab",
 		"TYPE_CALENDAR": "Kalendarz",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Prywatny",
 		"TITLE_PUBLIC": "Publiczny",
-		"GET_MAILVELOPE": "Pobierz dodatek do przeglądarki Mailvelope."
+		"GET_MAILVELOPE": "Pobierz dodatek do przeglądarki Mailvelope.",
+		"IMPORT_NONE_FOUND": "Na serwerze nie są przechowywane żadne klucze OpenPGP.",
+		"IMPORT_ADDED": "Zaimportowano %COUNT% klucz(e)(y).",
+		"IMPORT_ALL_KNOWN": "Wszystkie %COUNT% klucz(e)(y) na serwerze znajdują się już w Twoim zestawie kluczy."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Pomoc dotycząca skrótów klawiaturowych",

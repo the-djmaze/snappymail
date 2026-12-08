@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Segnala come non spam",
 		"USERNAME": "Nome utente",
 		"PASSWORD": "Passphrase",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Ricordami",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Rispondi a",
 		"SAVE": "Salva",
 		"SAVE_CHANGES": "Salvare le modifiche?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Stai usando <strong>%SIZE% (%PROC%%)<\/strong> su <strong>%LIMIT%<\/strong>",
 		"SORT": "Riordina",
 		"NO_SORT": "Il mail server non supporta l'ordinamento",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "Data crescente",
 		"SORT_DATE_DESC": "Data decrescente",
 		"SORT_SIZE_ASC": "Dimensione crescente",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Modifica",
 		"BUTTON_UNSUBSCRIBE": "Disiscriviti da questa lista",
+		"UNSUBSCRIBED": "Iscrizione a questa lista annullata.",
 		"BUTTON_REPLY": "Rispondi",
 		"BUTTON_REPLY_ALL": "Rispondi a tutti",
 		"BUTTON_FORWARD": "Inoltra",
@@ -175,7 +181,8 @@
 		"TAGS": "Tag",
 		"NEW_TAG": "Nuovo tag",
 		"ENABLE_TRACKING_LINKS": "Enable tracking links",
-		"TRACKING_ENABLED": "Links are now tracked when clicked!"
+		"TRACKING_ENABLED": "Links are now tracked when clicked!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Importante",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Pulisci ricerca",
 		"CONTACT_VIEW_DESC": "Seleziona un contatto dalla lista per visualizzarlo qui",
 		"LABEL_BIRTHDAY": "Compleanno",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Inserisci il nome visualizzato",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Inserisci il cognome",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Inserisci il nome",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Inserisci il nickname",
+		"DISPLAY_NAME": "Nome visualizzato",
+		"LAST_NAME": "Cognome",
+		"FIRST_NAME": "Nome",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "Nickname",
 		"LABEL_READ_ONLY": "Sola lettura",
 		"ADD_MENU_LABEL": "Aggiungi",
 		"ADD_MENU_NICKNAME": "Soprannome",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Attenzione! Non tutti gli allegati sono stati caricati.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Non tutti gli allegati sono stati caricati al momento.",
 		"ALLOW_SPELLCHECK": "Abilita il controllo ortografico del browser",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Salva automaticamente la bozza",
 		"BUTTON_REQUEST_READ_RECEIPT": "Richiedi conferma di lettura",
 		"BUTTON_MARK_AS_IMPORTANT": "Marca come importante",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Change passphrase",
 		"CURRENT_PASS": "Current passphrase",
 		"NEW_PASS": "New passphrase",
-		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data"
+		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importa chiave OpenPGP",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Import S\/MIME certificate",
 		"CERTIFICATE": "Certificate",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "S\/MIME Certificates",
 		"SIGNED_MESSAGE": "Messaggio firmato con S\/MIME",
 		"ENCRYPTED_MESSAGE": "Messaggio cifrato con S\/MIME",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Sicurezza",
 		"LABEL_AUTOLOGOUT": "Disconnessione automatica",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
-		"NEVER": "Mai"
+		"NEVER": "Mai",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Lingua",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Bloccate dal browser)",
 		"COLLAPSE_BLOCKQUOTES": "Nascondi testo quotato",
 		"MAX_QUOTE_LEVEL": "Livelli massimi visibilità testo quotato",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Visualizza lista degli allegati in linea",
 		"LIST_SIMPLE_ATTACHMENTS": "Lista semplice allegati",
 		"LIST_MESSAGES_GROUPED": "Lista messaggi raggruppati (quando riordinati per data o mittente)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Privata",
 		"TITLE_PUBLIC": "Pubblica",
-		"GET_MAILVELOPE": "Installa l'estensione browser Mailvelope."
+		"GET_MAILVELOPE": "Installa l'estensione browser Mailvelope.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Aiuto sulle scorciatoie da tastiera",

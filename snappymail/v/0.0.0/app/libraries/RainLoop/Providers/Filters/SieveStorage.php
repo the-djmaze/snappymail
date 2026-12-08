@@ -24,7 +24,7 @@ class SieveStorage implements FiltersInterface
 		$this->oConfig = $oConfig;
 	}
 
-	protected function getConnection(\RainLoop\Model\Account $oAccount) : ?\MailSo\Sieve\SieveClient
+	protected function getConnection(\RainLoop\Model\Account $oAccount): ?\MailSo\Sieve\SieveClient
 	{
 		$oSieveClient = new \MailSo\Sieve\SieveClient();
 		$oSieveClient->SetLogger($this->oLogger);
@@ -33,7 +33,7 @@ class SieveStorage implements FiltersInterface
 			 : null;
 	}
 
-	public function Load(\RainLoop\Model\Account $oAccount) : array
+	public function Load(\RainLoop\Model\Account $oAccount): array
 	{
 		$aModules = array();
 		$aScripts = array();
@@ -74,7 +74,7 @@ class SieveStorage implements FiltersInterface
 		);
 	}
 
-	public function Save(\RainLoop\Model\Account $oAccount, string $sScriptName, string $sRaw) : bool
+	public function Save(\RainLoop\Model\Account $oAccount, string $sScriptName, string $sRaw): bool
 	{
 		$oSieveClient = $this->getConnection($oAccount);
 		if ($oSieveClient) {
@@ -87,7 +87,7 @@ class SieveStorage implements FiltersInterface
 	/**
 	 * If $sScriptName is the empty string (i.e., ""), then any active script is disabled.
 	 */
-	public function Activate(\RainLoop\Model\Account $oAccount, string $sScriptName) : bool
+	public function Activate(\RainLoop\Model\Account $oAccount, string $sScriptName): bool
 	{
 		$oSieveClient = $this->getConnection($oAccount);
 		if ($oSieveClient) {
@@ -97,7 +97,7 @@ class SieveStorage implements FiltersInterface
 		return false;
 	}
 /*
-	public function Check(\RainLoop\Model\Account $oAccount, string $sScript) : bool
+	public function Check(\RainLoop\Model\Account $oAccount, string $sScript): bool
 	{
 		$oSieveClient = $this->getConnection($oAccount);
 		if ($oSieveClient) {
@@ -107,7 +107,7 @@ class SieveStorage implements FiltersInterface
 		return false;
 	}
 */
-	public function Delete(\RainLoop\Model\Account $oAccount, string $sScriptName) : bool
+	public function Delete(\RainLoop\Model\Account $oAccount, string $sScriptName): bool
 	{
 		$oSieveClient = $this->getConnection($oAccount);
 		if ($oSieveClient) {

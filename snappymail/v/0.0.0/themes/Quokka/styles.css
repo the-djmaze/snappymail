@@ -1,0 +1,1560 @@
+/* Quokka: a calm, flat look for SnappyMail. Cool grays, one navy accent, thin borders instead of shadows, Inter,
+   thin stroke icons. Light and dark follow the device. Phone and computer layouts.
+   Styles SnappyMail's own markup and the plugins auto-categories, send-later, snooze, login-oidc and avatars. */
+
+/* Inter (SIL Open Font License, fonts/OFL.txt), served with the theme: no request to Google */
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+:root {
+	color-scheme: light dark;
+
+	/* the palette */
+	--fm-bg: light-dark(#f7f8fa, #111317);
+	--fm-surface: light-dark(#ffffff, #1a1d23);
+	--fm-surface-2: light-dark(#f1f3f6, #23272f);
+	--fm-ink: light-dark(#111827, #e8eaed);
+	--fm-ink-2: light-dark(#374151, #c9cdd3);
+	--fm-muted: light-dark(#6b7280, #9aa0a9);
+	--fm-line: light-dark(#e5e7eb, #2c313a);
+	--fm-line-strong: light-dark(#d1d5db, #3a404b);
+	--fm-primary: light-dark(#1e3a5f, #8fb3d9);
+	--fm-primary-ink: light-dark(#ffffff, #0f1a26);
+	--fm-primary-soft: light-dark(#e8eef5, #1f2c3b);
+	--fm-danger: light-dark(#c2410c, #f08a5d);
+	--fm-danger-soft: light-dark(#fdf0ea, #3a241b);
+
+	--font: 'Inter', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	/* the font of the whole app (upstream sets it per system in @Boot.css) */
+	--fontSans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Noto Color Emoji' !important;
+	--main-font-size: 14px;
+	--border-radius: 10px;
+	--input-border-radius: 8px;
+	--btn-border-radius: 8px;
+	--dialog-border-radius: 12px;
+
+	/* MAIN */
+	--main-color: var(--fm-ink);
+	--main-bg-color: var(--fm-bg);
+	--main-bg-image: none;
+	--link-color: var(--fm-primary);
+	--border-color: var(--fm-line);
+	--hr-color: var(--fm-line);
+	--spinner-color: var(--fm-muted);
+	--panel-bg-clr: var(--fm-surface);
+
+	/* LOADING */
+	--loading-color: var(--fm-muted);
+	--loading-text-shadow: none;
+
+	/* LOGIN */
+	--login-color: var(--fm-ink);
+	--login-bg-color: var(--fm-surface);
+	--login-box-shadow: none;
+	--login-border: 1px solid var(--fm-line);
+	--login-border-radius: 12px;
+
+	/* MENU */
+	--dropdown-menu-color: var(--fm-ink-2);
+	--dropdown-menu-bg-color: var(--fm-surface);
+	--dropdown-menu-border-clr: var(--fm-line);
+	--dropdown-menu-hover-bg-color: var(--fm-surface-2);
+	--dropdown-menu-hover-color: var(--fm-ink);
+	--dropdown-menu-disable-color: var(--fm-muted);
+
+	/* FOLDERS */
+	--folders-color: var(--fm-ink-2);
+	--folders-disabled-color: var(--fm-muted);
+	--folders-selected-color: var(--fm-primary);
+	--folders-selected-bg-color: var(--fm-primary-soft);
+	--folders-focused-color: var(--fm-primary);
+	--folders-focused-bg-color: var(--fm-primary-soft);
+	--folders-hover-color: var(--fm-ink);
+	--folders-hover-bg-color: var(--fm-surface-2);
+	--folders-drop-color: var(--fm-primary-ink);
+	--folders-drop-bg-color: var(--fm-primary);
+	--unread-count-color: var(--fm-primary);
+	--unread-count-bg-color: transparent;
+
+	/* SETTINGS */
+	--settings-menu-color: var(--fm-ink-2);
+	--settings-menu-selected-color: var(--fm-primary);
+	--settings-menu-selected-bg-color: var(--fm-primary-soft);
+	--settings-menu-hover-color: var(--fm-ink);
+	--settings-menu-hover-bg-color: var(--fm-surface-2);
+
+	/* MESSAGES */
+	--message-list-toolbar-bg-color: var(--fm-surface);
+	--message-header-bg-clr: var(--fm-surface);
+
+	/* DIALOGS */
+	--dialog-clr: var(--fm-ink);
+	--dialog-bg-clr: var(--fm-surface);
+	--dialog-border-clr: var(--fm-line);
+
+	/* FORMS */
+	--btn-clr: var(--fm-ink-2);
+	--btn-bg-clr: var(--fm-surface);
+	--btn-border-clr: var(--fm-line);
+	--btn-success-clr: var(--fm-primary-ink);
+	--btn-success-bg-clr: var(--fm-primary);
+	--btn-danger-clr: #ffffff;
+	--btn-danger-bg-clr: var(--fm-danger);
+	--input-clr: var(--fm-ink);
+	--input-bg-clr: var(--fm-surface);
+	--input-border-clr: var(--fm-line-strong);
+	--input-focus-border-clr: var(--fm-primary);
+
+	/* NOTICES */
+	--error-clr: var(--fm-danger);
+	--error-bg-clr: var(--fm-danger-soft);
+	--error-border-clr: var(--fm-danger-soft);
+	--info-clr: var(--fm-primary);
+	--info-bg-clr: var(--fm-primary-soft);
+	--info-border-clr: var(--fm-primary-soft);
+
+	/* TABLES */
+	--tr-hover-bg-clr: var(--fm-surface-2);
+	--tr-odd-bg-clr: transparent;
+
+	/* TABS */
+	--tab-active-bg-clr: var(--fm-surface);
+	--tab-hover-border-clr: var(--fm-line);
+}
+#rl-app[data-color-scheme="light"] { color-scheme: light; }
+#rl-app[data-color-scheme="dark"] { color-scheme: dark; }
+body {
+	font-family: var(--font);
+	-webkit-font-smoothing: antialiased;
+}
+/* ---------- buttons and fields: flat, thin borders, 8px corners ---------- */
+.btn {
+	background-image: none !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	border: 1px solid var(--fm-line) !important;
+	border-radius: 8px !important;
+	color: var(--fm-ink-2);
+	background-color: var(--fm-surface);
+}
+.btn:hover { background-color: var(--fm-surface-2); color: var(--fm-ink); }
+.btn.btn-success, .btn.btn-primary, .buttonLogin, .buttonCompose {
+	background-color: var(--fm-primary) !important;
+	border-color: var(--fm-primary) !important;
+	color: var(--fm-primary-ink) !important;
+	font-weight: 600;
+}
+.btn.btn-danger { background-color: var(--fm-danger) !important; border-color: var(--fm-danger) !important; color: #fff !important; }
+input[type="text"], input[type="search"], input[type="email"], input[type="password"], select, textarea {
+	box-shadow: none !important;
+	border-radius: 8px !important;
+}
+input:focus, select:focus, textarea:focus {
+	border-color: var(--fm-primary) !important;
+	outline: 2px solid var(--fm-primary-soft);
+}
+/* ---------- left column: a big Compose button, folders as a quiet menu ---------- */
+.b-folders .b-toolbar .buttonCompose {
+	height: 44px;
+	border-radius: 10px !important;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	font-size: 14px;
+}
+.b-folders .b-content a {
+	border-radius: 8px;
+	margin: 1px 6px;
+	padding-block: 4px;
+}
+.b-folders .b-content a.selected { font-weight: 600; }
+.b-folders hr { border-color: var(--fm-line); }
+/* ---------- message list: white rows, a navy dot for the unread, no yellow ---------- */
+.messageList, .messageList .b-content { background-color: var(--fm-surface); }
+.messageList { border-color: var(--fm-line) !important; border-radius: 12px !important; }
+.messageListItem {
+	border-left: 3px solid transparent !important;
+	border-right: 0 !important;
+	border-bottom: 1px solid var(--fm-line);
+	font-size: 14px;
+	line-height: 1.5;
+	padding: 6px 0;
+}
+.messageListItem .sizeParent { display: none; }
+.messageListItem time { opacity: 1; color: var(--fm-muted); font-size: 12px; }
+.messageListItem .senderParent { color: var(--fm-ink); }
+.messageListItem .subjectParent { color: var(--fm-ink-2); }
+.messageListItem .previewParent {
+	color: var(--fm-muted);
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.messageListItem .previewParent:empty { display: none; }
+.messageListItem.unseen, .messageListItem [data-unseen] {
+	background-color: transparent !important;
+	border-left-color: var(--fm-primary) !important;
+}
+.messageListItem.unseen .senderParent, .messageListItem.unseen .subjectParent { font-weight: 650; color: var(--fm-ink); }
+.messageListItem.focused { background-color: var(--fm-surface-2) !important; border-left-color: var(--fm-line-strong) !important; }
+.messageListItem.selected { background-color: var(--fm-primary-soft) !important; border-left-color: var(--fm-primary) !important; border-bottom-color: var(--fm-line); }
+.messageListItem.checked { border-left-color: var(--fm-primary) !important; }
+.messageListItem.msgflag-\\flagged .flagParent::after { color: #b45309; }
+.messageList .groupLabel {
+	padding: 10px 12px 4px;
+	font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+	color: var(--fm-muted);
+	background: transparent;
+	border: 0;
+}
+.messageList .second-toolbar { border-bottom: 1px solid var(--fm-line); }
+.messageList .inputSearch { background-color: var(--fm-surface-2) !important; border-color: transparent !important; }
+/* ---------- reading: the body in the text font, not typewriter ---------- */
+#messageItem, .messageView .b-content { background-color: var(--fm-surface); }
+.messageView { border-color: var(--fm-line) !important; border-radius: 12px !important; }
+#messageItem .b-text-part.plain {
+	font-family: var(--font);
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--fm-ink);
+}
+#messageItem .b-text-part.plain pre { font-family: var(--font); }
+.messageItemHeader { border-bottom-color: var(--fm-line) !important; }
+.attachmentsPlace .attachmentItem {
+	border: 1px solid var(--fm-line) !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	background-color: var(--fm-surface) !important;
+}
+/* ---------- menus and dialogs ---------- */
+.dropdown-menu { border-radius: 10px; box-shadow: 0 12px 32px rgba(17, 24, 39, .14); padding: 4px; }
+.dropdown-menu li > a { border-radius: 6px; }
+.modal, dialog { box-shadow: 0 20px 50px rgba(17, 24, 39, .18) !important; }
+/* ---------- sign-in: the app's name in navy, a calm card ---------- */
+#V-Login .descWrapper {
+	color: var(--fm-primary);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+#V-Login form { border-radius: 12px; }
+#V-Login .buttonLogin, #V-Login button[type="submit"] {
+	text-transform: none;
+	font-size: 15px;
+	height: 44px;
+	border-radius: 10px !important;
+}
+#V-Login .controls input { font-size: 15px; }
+.b-folders .b-categories-title {
+	padding: 12px 16px 4px;
+	font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+	color: var(--fm-muted);
+}
+.b-folders .b-categories { list-style: none; margin: 0; padding: 0; }
+.b-folders .b-categories a {
+	display: flex; align-items: center; gap: 10px;
+	color: var(--folders-color); text-decoration: none;
+	padding: 6px 10px;
+}
+.b-folders .b-categories a:hover { background-color: var(--fm-surface-2); color: var(--fm-ink); }
+.b-folders .b-categories a.selected { background-color: var(--fm-primary-soft); color: var(--fm-primary); font-weight: 600; }
+.b-folders .b-categories a { font-style: normal; }
+/* ================= layout =================
+   (icons are thin strokes, drawn with mask-image over the glyphs SnappyMail puts in its buttons) */
+#V-MailMessageList .btn-toolbar a.btn[data-bind*="reload"] { font-size: 0 !important; }
+#V-MailMessageList .btn-toolbar a.btn[data-bind*="reload"]::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 12a9 9 0 1 1-2.6-6.4L21 8%22/%3E%3Cpath d=%22M21 3v5h-5%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 12a9 9 0 1 1-2.6-6.4L21 8%22/%3E%3Cpath d=%22M21 3v5h-5%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.btn-toolbar a.btn[data-bind*="moveCommand"] { font-size: 0 !important; }
+.btn-toolbar a.btn[data-bind*="moveCommand"]::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.btn-toolbar a.btn[data-bind*="archiveCommand"] { font-size: 0 !important; }
+.btn-toolbar a.btn[data-bind*="archiveCommand"]::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%223%22 width=%2220%22 height=%225%22 rx=%221%22/%3E%3Cpath d=%22M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%223%22 width=%2220%22 height=%225%22 rx=%221%22/%3E%3Cpath d=%22M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.btn-toolbar a.btn[data-bind*="spamCommand"]:not([data-bind*="notSpam"]) { font-size: 0 !important; }
+.btn-toolbar a.btn[data-bind*="spamCommand"]:not([data-bind*="notSpam"])::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z%22/%3E%3Cpath d=%22M12 9v4M12 17h.01%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z%22/%3E%3Cpath d=%22M12 9v4M12 17h.01%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.btn-toolbar a.btn[data-bind*="deleteCommand"] { font-size: 0 !important; }
+.btn-toolbar a.btn[data-bind*="deleteCommand"]::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#more-list-dropdown-id { font-size: 0 !important; }
+#more-list-dropdown-id::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%225%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2219%22 r=%221%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%225%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2219%22 r=%221%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#sort-list-dropdown-id { font-size: 0 !important; }
+#sort-list-dropdown-id::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.top-toolbar .buttonClose { font-size: 0 !important; }
+.top-toolbar .buttonClose::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M18 6 6 18M6 6l12 12%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M18 6 6 18M6 6l12 12%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.top-toolbar .buttonUp { font-size: 0 !important; }
+.top-toolbar .buttonUp::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m15 18-6-6 6-6%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m15 18-6-6 6-6%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.top-toolbar .buttonDown { font-size: 0 !important; }
+.top-toolbar .buttonDown::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m9 18 6-6-6-6%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m9 18 6-6-6-6%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.message-fixed-button-toolbar .buttonReply { font-size: 0 !important; }
+.message-fixed-button-toolbar .buttonReply::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 14 4 9l5-5%22/%3E%3Cpath d=%22M4 9h11a5 5 0 0 1 5 5v6%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 14 4 9l5-5%22/%3E%3Cpath d=%22M4 9h11a5 5 0 0 1 5 5v6%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.message-fixed-button-toolbar .buttonReplyAll { font-size: 0 !important; }
+.message-fixed-button-toolbar .buttonReplyAll::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m7 17-5-5 5-5%22/%3E%3Cpath d=%22m12 17-5-5 5-5%22/%3E%3Cpath d=%22M22 18v-2a4 4 0 0 0-4-4H7%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m7 17-5-5 5-5%22/%3E%3Cpath d=%22m12 17-5-5 5-5%22/%3E%3Cpath d=%22M22 18v-2a4 4 0 0 0-4-4H7%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.message-fixed-button-toolbar .dropdown-toggle { font-size: 0 !important; }
+.message-fixed-button-toolbar .dropdown-toggle::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%225%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2219%22 r=%221%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%225%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2219%22 r=%221%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#top-system-dropdown-id i.fontastic { font-size: 0 !important; }
+#top-system-dropdown-id i.fontastic::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21a8 8 0 0 1 16 0%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21a8 8 0 0 1 16 0%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.b-folders .buttonCompose i, #V-MailMessageList .buttonCompose i { font-size: 0 !important; }
+.b-folders .buttonCompose i, #V-MailMessageList .buttonCompose i::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20h9%22/%3E%3Cpath d=%22M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20h9%22/%3E%3Cpath d=%22M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.b-folders .buttonContacts { font-size: 0 !important; }
+.b-folders .buttonContacts::before { content: "" !important; display: inline-block; width: 18px; height: 18px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.messageListItem .flagParent { font-size: 0 !important; }
+.messageListItem .flagParent::before { content: "" !important; display: inline-block; width: 16px; height: 16px; vertical-align: middle; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-MailMessageList .btn-toolbar a.btn[data-bind*="reload"] i { display: none; }
+.b-folders .buttonCompose i, #V-MailMessageList .buttonCompose i { font-style: normal; }
+.messageListItem .flagParent::after { display: none; }
+.messageListItem.msgflag-\\flagged .flagParent::before { color: #b45309; -webkit-mask-image: none; mask-image: none; background: none; content: "★" !important; font-size: 15px; width: auto; height: auto; }
+.b-folders .b-content a[data-icon="📥"]::before { content: "" !important; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 12h-6l-2 3h-4l-2-3H2%22/%3E%3Cpath d=%22M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 12h-6l-2 3h-4l-2-3H2%22/%3E%3Cpath d=%22M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.b-folders .b-content a[data-icon="📧"]::before { content: "" !important; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m22 2-7 20-4-9-9-4Z%22/%3E%3Cpath d=%22M22 2 11 13%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m22 2-7 20-4-9-9-4Z%22/%3E%3Cpath d=%22M22 2 11 13%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.b-folders .b-content a[data-icon="🗎"]::before { content: "" !important; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20h9%22/%3E%3Cpath d=%22M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20h9%22/%3E%3Cpath d=%22M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.b-folders .b-content a[data-icon="⚠"]::before { content: "" !important; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z%22/%3E%3Cpath d=%22M12 9v4M12 17h.01%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z%22/%3E%3Cpath d=%22M12 9v4M12 17h.01%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.b-folders .b-content a[data-icon="🗑"]::before { content: "" !important; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.b-folders .b-content a[data-icon="🗄"]::before { content: "" !important; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%223%22 width=%2220%22 height=%225%22 rx=%221%22/%3E%3Cpath d=%22M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%223%22 width=%2220%22 height=%225%22 rx=%221%22/%3E%3Cpath d=%22M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4%22/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ---------- toolbars: quiet icon buttons, no frames ---------- */
+#rl-right .btn-toolbar .btn, #rl-right .top-toolbar .btn, .message-fixed-button-toolbar .btn {
+	border-color: transparent !important;
+	background-color: transparent;
+	min-width: 36px; height: 36px; padding: 0 8px;
+	display: inline-flex; align-items: center; justify-content: center;
+	color: var(--fm-ink-2);
+}
+#rl-right .btn-toolbar .btn:hover, #rl-right .top-toolbar .btn:hover, .message-fixed-button-toolbar .btn:hover { background-color: var(--fm-surface-2); }
+#rl-right .btn-toolbar .btn-group > .btn { margin: 0; }
+#top-system-dropdown-id { border-color: var(--fm-line) !important; border-radius: 999px !important; padding: 0 12px; height: 36px; }
+#top-system-dropdown-id::after { content: none; }
+/* ---------- the left column: a wide Compose button, folders, categories ---------- */
+.b-folders { display: flex; flex-direction: column; }
+.b-folders .b-toolbar { padding: 12px 14px !important; display: flex; gap: 6px; }
+.b-folders .b-toolbar .buttonCompose { flex: 1; }
+.b-folders .b-toolbar .buttonContacts { width: 44px; height: 44px; border-radius: 10px !important; display: inline-flex; align-items: center; justify-content: center; }
+.b-folders .b-content { flex: 1; }
+.b-folders .b-content a { display: flex; align-items: center; padding: 8px 10px !important; }
+.b-folders .b-footer { border: 0; padding: 0 12px 10px !important; }
+.messageList .second-toolbar { border-bottom: 0 !important; padding: 8px 16px 4px !important; background: transparent !important; }
+.messageList .second-toolbar .checkboxCheckAll { display: none; }
+.messageList .inputSearch { height: 38px; padding-left: 12px !important; }
+.messageListItem { padding: 10px 0 10px 4px; }
+.messageListItem .messageCheckbox { padding-top: 2px; }
+.messageListItem > div:last-child {
+	flex: 1; min-width: 0;
+	display: grid !important;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	grid-template-areas: "sender time flag" "subject subject attach" "preview preview preview" "chip from from";
+	column-gap: 8px; row-gap: 1px; padding-right: 14px; align-items: center;
+}
+.messageListItem .senderParent { grid-area: sender; flex: none !important; font-size: 14px; }
+.messageListItem time { grid-area: time; }
+.messageListItem .flagParent { grid-area: flag; margin: 0 !important; min-width: 0 !important; color: var(--fm-muted); opacity: .6; }
+.messageListItem .subjectParent { grid-area: subject; font-size: 14px; }
+.messageListItem .attachmentParent { grid-area: attach; margin: 0 !important; color: var(--fm-muted); }
+.messageListItem .previewParent { grid-area: preview; font-size: 13px; }
+.messageListItem .categoryParent { grid-area: chip; justify-self: start; margin-top: 5px; }
+.messageListItem .threads-len { grid-area: attach; }
+.messageListItem.unseen .senderParent::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fm-primary); margin-right: 8px; vertical-align: 1px; }
+.messageListItem.unseen { border-left-color: transparent !important; }
+.messageListItem.selected, .messageListItem.focused.selected { border-left-color: var(--fm-primary) !important; }
+/* ---------- reading ---------- */
+.messageItemHeader .subjectParent { font-size: 22px !important; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+.top-toolbar { padding: 8px 12px !important; }
+@media screen and (max-width: 1023px) {
+	.messageList { border-radius: 0 !important; border: 0 !important; }
+	.messageList .b-content { padding-bottom: 140px; }
+	.messageList .b-footer { display: none; }
+	/* Compose floats above the bottom of the screen, under the thumb */
+	#V-MailMessageList .buttonCompose {
+		position: fixed !important; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 91;
+		display: inline-flex !important; align-items: center; gap: 8px;
+		height: 52px; padding: 0 18px !important; border-radius: 16px !important;
+		box-shadow: 0 8px 24px rgba(17, 24, 39, .18) !important; font-size: 14px;
+	}
+	#rl-left:where(:not(:has(#V-AdminMenu))) { width: 82vw !important; box-shadow: 0 0 40px rgba(17, 24, 39, .25); }
+}
+/* ---------- fixes after a look at the result ---------- */
+.b-folders .b-categories a, .b-folders .b-categories a * { font-style: normal !important; }
+.messageListItem .subjectParent, .messageListItem .senderParent, .messageListItem .previewParent { width: auto !important; max-width: none !important; justify-self: stretch; }
+.b-folders .b-toolbar .buttonCompose { width: 100%; }
+.b-folders .b-footer { display: none; }
+@media screen and (max-width: 1023px) {
+	.messageListItem .messageCheckbox { display: none; }
+	.messageListItem { padding-left: 14px; }
+}
+.b-folders .b-toolbar { display: flex !important; }
+.b-folders .b-toolbar .buttonCompose { flex: 1 1 auto !important; }
+.b-folders .b-content > .e-checkbox { display: none; }
+/* "Non letti" filters folders, not emails: the list has its own filter */
+.messageItemHeader .subjectParent { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+#rl-left .b-folders .buttonCompose { max-width: none; max-height: none; width: auto; }
+/* ================= Settings: a menu with icons, cards of options, switches ================= */
+#V-SettingsMenu nav a[data-route="general"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-SettingsMenu nav a[data-route="accounts"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21a8 8 0 0 1 16 0%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21a8 8 0 0 1 16 0%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-SettingsMenu nav a[data-route="contacts"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-SettingsMenu nav a[data-route="filters"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 3H2l8 9.5V19l4 2v-8.5z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 3H2l8 9.5V19l4 2v-8.5z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-SettingsMenu nav a[data-route="security"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%2211%22 width=%2218%22 height=%2211%22 rx=%222%22/%3E%3Cpath d=%22M7 11V7a5 5 0 0 1 10 0v4%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%2211%22 width=%2218%22 height=%2211%22 rx=%222%22/%3E%3Cpath d=%22M7 11V7a5 5 0 0 1 10 0v4%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-SettingsMenu nav a[data-route="folders"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-SettingsMenu nav a[data-route="themes"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M12 2a10 10 0 0 0 0 20z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M12 2a10 10 0 0 0 0 20z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+/* the menu: the app's name, back to the mail, the pages, the account */
+#V-SettingsMenu { display: flex; flex-direction: column; height: 100%; }
+#V-SettingsMenu nav { display: flex; flex-direction: column; gap: 4px; padding: 4px 10px 0; flex: 1; }
+#V-SettingsMenu nav a {
+	display: flex !important; align-items: center; gap: 12px; padding: 12px 12px !important; border-radius: 10px;
+	color: var(--fm-ink-2) !important; background: none !important; font-size: 14px !important; text-decoration: none;
+}
+#V-SettingsMenu nav a:hover { background: var(--fm-surface-2) !important; color: var(--fm-ink) !important; }
+#V-SettingsMenu nav a.selected { background: var(--fm-primary-soft) !important; color: var(--fm-primary) !important; font-weight: 600; }
+/* the page: a column of cards on the grey background */
+#V-SettingsPane { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow-y: auto; }
+:is(#V-SettingsPane, #V-AdminPane) > div:not(.btn-toolbar):not(.b-toolbar) { max-width: 760px; margin: 0 auto; padding: 8px 24px 48px; box-sizing: border-box; }
+:is(#V-SettingsPane, #V-AdminPane) .form-horizontal { display: flex; flex-direction: column; }
+:is(#V-SettingsPane, #V-AdminPane) .legend {
+	font-size: 18px !important; font-weight: 700; letter-spacing: -0.02em; color: var(--fm-ink);
+	border: 0 !important; margin: 26px 0 10px !important; padding: 0 !important; line-height: 1.3;
+}
+:is(#V-SettingsPane, #V-AdminPane) .form-horizontal > .legend:first-child { margin-top: 12px !important; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group {
+	display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+	margin: 0 !important; padding: 12px 16px; min-height: 52px; box-sizing: border-box;
+	background: var(--fm-surface); border: 1px solid var(--fm-line); border-top-width: 0;
+}
+:is(#V-SettingsPane, #V-AdminPane) .legend + .control-group, :is(#V-SettingsPane, #V-AdminPane) .form-horizontal > .control-group:first-child { border-top-width: 1px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group:has(+ .legend), :is(#V-SettingsPane, #V-AdminPane) .control-group:last-child { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > label {
+	float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; margin: 0 !important;
+	flex: 1 1 200px; color: var(--fm-ink); font-size: 14px;
+}
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div, :is(#V-SettingsPane, #V-AdminPane) .control-group > select, :is(#V-SettingsPane, #V-AdminPane) .control-group > b { margin: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div:only-child { flex: 1; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group select, :is(#V-SettingsPane, #V-AdminPane) .control-group .select { min-width: 220px; height: 38px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group input[type="text"], :is(#V-SettingsPane, #V-AdminPane) .control-group input[type="number"] { height: 38px; }
+:is(#V-SettingsPane, #V-AdminPane) .editMainIdentity { border-bottom: 0 !important; color: var(--fm-primary); cursor: pointer; font-weight: 600; }
+:is(#V-SettingsPane, #V-AdminPane) .btn { height: 38px; }
+/* several switches in one card: each on its own row, with room and a thin line between them */
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> .e-checkbox) { padding: 10px 0; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> .e-checkbox):first-child { padding-top: 2px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> .e-checkbox):last-child { padding-bottom: 2px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> .e-checkbox) ~ div:has(> .e-checkbox) { border-top: 1px solid var(--fm-line); }
+:is(#V-SettingsPane, #V-AdminPane) .control-group { padding: 14px 16px; min-height: 56px; }
+/* a computer: the whole width; pages with sections in two, then three columns, filled from the top */
+@media screen and (min-width: 1024px) {
+	:is(#V-SettingsPane, #V-AdminPane) > div:not(.btn-toolbar):not(.b-toolbar) { max-width: 1000px; margin: 0; padding: 8px 32px 48px; }
+}
+/* switches instead of SnappyMail's tick boxes */
+.e-checkbox.material-design { display: flex !important; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; width: 100% !important; cursor: pointer; line-height: 1.4 !important; }
+.e-checkbox.material-design > span { flex: 1; color: var(--fm-ink); font-size: 14px; }
+.e-checkbox.material-design > div { width: 42px !important; height: 24px; flex-shrink: 0; position: relative; }
+.e-checkbox.material-design input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.e-checkbox.material-design > div > div, .e-checkbox.material-design input:checked + div {
+	position: absolute; inset: 0; width: 42px !important; height: 24px !important; border: 0 !important; transform: none !important;
+	border-radius: 999px; background: var(--fm-line-strong); animation: none !important; transition: background .15s;
+}
+.e-checkbox.material-design > div > div::after {
+	content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+	background: #fff; box-shadow: 0 1px 2px rgba(17, 24, 39, .25); transition: left .15s;
+}
+.e-checkbox.material-design input:checked + div { background: var(--fm-primary); }
+.e-checkbox.material-design input:checked + div::after { left: 21px; }
+.e-checkbox.material-design input:focus-visible + div { outline: 2px solid var(--fm-primary); outline-offset: 2px; }
+.e-checkbox.material-design.disabled { opacity: .5; }
+/* phone: the pages as a row of pills on top, then the cards */
+@media screen and (max-width: 1023px) {
+	#rl-content:has(#V-SettingsMenu:not([hidden])) { flex-direction: column; }
+	html #rl-left:has(#V-SettingsMenu:not([hidden])) {
+		display: block !important; position: static !important; width: auto !important; height: auto !important;
+		box-shadow: none !important; border: 0 !important; resize: none !important; background: var(--fm-bg) !important;
+	}
+	#V-SettingsMenu nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 0 14px 8px; gap: 6px; }
+	#V-SettingsMenu nav a { flex-shrink: 0; height: 36px; padding: 0 12px !important; border: 1px solid var(--fm-line); border-radius: 999px !important; background: var(--fm-surface) !important; font-size: 13px !important; }
+	#V-SettingsMenu nav a.selected { border-color: var(--fm-primary); }
+	#V-SettingsMenu nav a::before { width: 15px !important; height: 15px !important; }
+	:is(#V-SettingsPane, #V-AdminPane) > div:not(.btn-toolbar):not(.b-toolbar) { padding: 0 14px 40px; }
+	:is(#V-SettingsPane, #V-AdminPane) .control-group select, :is(#V-SettingsPane, #V-AdminPane) .control-group .select { min-width: 0; width: 100%; }
+}
+/* ---------- search: one field with a magnifier, the advanced search as an icon inside it ---------- */
+.messageList .second-toolbar { display: flex !important; align-items: center; position: relative; }
+.messageList .second-toolbar .search-input-wrp { flex: 1; position: relative; margin: 0 !important; }
+.messageList .second-toolbar .search-input-wrp::before {
+	content: ""; position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; z-index: 1;
+	background-color: var(--fm-muted); pointer-events: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%227%22/%3E%3Cpath d=%22m20 20-3.5-3.5%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%227%22/%3E%3Cpath d=%22m20 20-3.5-3.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.messageList .inputSearch {
+	width: 100% !important; height: 40px !important; box-sizing: border-box;
+	padding: 0 76px 0 38px !important; border-radius: 10px !important; font-size: 14px;
+	background-color: var(--fm-surface-2) !important; border: 1px solid transparent !important;
+}
+.messageList .inputSearch:focus { background-color: var(--fm-surface) !important; border-color: var(--fm-primary) !important; outline: 3px solid var(--fm-primary-soft); }
+.messageList .second-toolbar .closeSearch { position: absolute; right: 44px; top: 50%; transform: translateY(-50%); margin: 0; font-size: 20px; color: var(--fm-muted); opacity: 1 !important; text-decoration: none; }
+.messageList .second-toolbar .buttonMoreSearch {
+	position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+	width: 34px; height: 34px; padding: 0 !important; border: 0 !important; background: transparent !important;
+	font-size: 0 !important; color: var(--fm-muted); border-radius: 8px !important;
+}
+.messageList .second-toolbar .buttonMoreSearch:hover { color: var(--fm-ink); background: var(--fm-line) !important; }
+.messageList .second-toolbar .buttonMoreSearch::before { content: ""; display: block; width: 16px; height: 16px; margin: 9px auto; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.messageList .listSearchDesc { padding: 8px 16px; font-size: 13px; color: var(--fm-muted); border-bottom: 1px solid var(--fm-line); }
+/* ---------- dialogs (advanced search, new folder…): a card, labels above the fields ---------- */
+.modal, dialog { border: 1px solid var(--fm-line) !important; border-radius: 14px !important; background: var(--fm-surface) !important; }
+.modal header, dialog header { padding: 16px 20px !important; border-bottom: 1px solid var(--fm-line) !important; background: transparent !important; }
+.modal header h3, dialog header h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.modal header .close, dialog header .close { font-size: 22px; color: var(--fm-muted); opacity: 1; }
+.modal .modal-body, dialog .modal-body { padding: 18px 20px !important; }
+.modal footer, dialog footer { padding: 14px 20px !important; border-top: 1px solid var(--fm-line) !important; background: transparent !important; box-shadow: none !important; }
+#advancedsearchform .control-group { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 12px !important; }
+#advancedsearchform .control-group > label { float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; font-size: 13px; font-weight: 600; color: var(--fm-ink-2); }
+#advancedsearchform .control-group > input, #advancedsearchform .control-group select { width: 100% !important; height: 40px; margin: 0 !important; box-sizing: border-box; }
+#advancedsearchform .control-group > div { margin: 0 !important; }
+/* ---------- settings on the phone: the page as wide as the screen ---------- */
+@media screen and (max-width: 1023px) {
+	#rl-content:has(#V-SettingsMenu:not([hidden])) #rl-right { width: auto !important; flex: 1 1 auto; position: relative; }
+	#rl-content:has(#V-SettingsMenu:not([hidden])) #V-SystemDropDown .btn-toolbar { justify-content: flex-end; padding: 0 14px; }
+	:is(#V-SettingsPane, #V-AdminPane) .control-group { padding: 12px 14px; }
+	:is(#V-SettingsPane, #V-AdminPane) .control-group > label { flex-basis: 100%; }
+}
+/* dialogs: labels above the fields, the main button in the accent colour */
+.modal .modal-body.form-horizontal .control-group, dialog .modal-body.form-horizontal .control-group { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 12px !important; }
+.modal .modal-body.form-horizontal .control-group > label, dialog .modal-body.form-horizontal .control-group > label { float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; font-size: 13px; font-weight: 600; color: var(--fm-ink-2); }
+.modal .modal-body.form-horizontal .control-group > div, dialog .modal-body.form-horizontal .control-group > div { margin: 0 !important; }
+.modal .modal-body.form-horizontal .control-group input[type="text"], .modal .modal-body.form-horizontal .control-group select, dialog .modal-body.form-horizontal .control-group input[type="text"], dialog .modal-body.form-horizontal .control-group select { width: 100% !important; height: 40px; box-sizing: border-box; }
+.modal footer .btn:last-child, dialog footer .btn:last-child {
+	background: var(--fm-primary) !important; border-color: var(--fm-primary) !important; color: var(--fm-primary-ink) !important; font-weight: 600; height: 40px; padding: 0 18px;
+}
+.modal .modal-body.form-horizontal .control-group *, dialog .modal-body.form-horizontal .control-group * { margin-left: 0 !important; }
+.modal .modal-body.form-horizontal .control-group > div, dialog .modal-body.form-horizontal .control-group > div { width: 100%; }
+/* ---------- the open email: subject, sender with initial, actions with words ---------- */
+.messageView .b-message > .messageItemHeader { padding: 18px 22px 6px !important; border: 0 !important; }
+.messageView .messageItemHeader .subjectParent { display: flex; align-items: flex-start; gap: 8px; }
+.messageView .messageItemHeader .subjectParent .subject { flex: 1; }
+.messageView .messageItemHeader .subjectParent .close { display: none; }
+/* the toolbar has one */
+.messageView .messageItemHeader .infoParent, .messageView .messageItemHeader .flagParent { order: 2; font-size: 16px; opacity: .55; padding-top: 6px; cursor: pointer; }
+.messageView .messageItemHeader .infoParent:hover, .messageView .messageItemHeader .flagParent:hover { opacity: 1; }
+.messageView .messageItemHeader .flagParent.flagOn { color: #b45309; opacity: 1; }
+.messageView .b-message > .messageItemHeader .informationShort { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; }
+.messageView .informationShort .from { color: var(--fm-ink); font-weight: 600; }
+.messageView .informationShort .from a { color: var(--fm-muted); font-weight: 400; text-decoration: none; }
+.message-fixed-button-toolbar { top: 14px !important; right: 14px !important; }
+#messageItem > .messageItemHeader { padding: 12px 22px !important; font-size: 13px; color: var(--fm-muted); }
+#messageItem > .messageItemHeader .date { color: var(--fm-muted); }
+.messageCategory, .messageTags { display: inline-flex !important; vertical-align: middle; }
+.messageTags { align-items: center; gap: 4px; margin-left: 8px; }
+.messageTags > span:first-child { display: none; }
+/* "Tag:" */
+.messageTags { font-size: 0; }
+/* the ":" after it */
+.messageTags > * { font-size: 13px; }
+#messageItem .b-text-part, #messageItem .bodyText { padding: 18px 22px !important; }
+@media screen and (max-width: 1023px) {
+	.messageView .b-message > .messageItemHeader { padding: 14px 14px 4px !important; }
+	#messageItem > .messageItemHeader { padding: 10px 14px !important; }
+}
+.messageView .messageItemHeader .subjectParent .subject { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+#messageItem .b-text-part .b-text-part, #messageItem .bodyText .b-text-part { padding: 0 !important; }
+/* Settings → Accesso: the login-oidc plugin, as the other cards */
+.login-oidc-settings .login-oidc-note { color: var(--fm-muted); font-size: 13px; opacity: 1; }
+.login-oidc-settings .login-oidc-note a { color: var(--fm-danger); white-space: nowrap; }
+.login-oidc-list { flex-direction: column; align-items: stretch !important; }
+.login-oidc-list ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.login-oidc-settings .login-oidc-list > div { display: block; width: 100%; margin: 6px 0 0 !important; padding: 0 !important; flex: 0 0 auto; }
+.login-oidc-settings .login-oidc-list > label { flex: 0 0 auto !important; font-weight: 600; }
+.login-oidc-settings .login-oidc-list ul { width: 100% !important; max-width: none !important; margin: 0 !important; }
+.login-oidc-settings .login-oidc-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 0; border-top: 1px solid var(--fm-line); }
+.login-oidc-settings .login-oidc-list li small { opacity: 1; color: var(--fm-muted); }
+.login-oidc-settings .login-oidc-list li a { margin-left: auto; color: var(--fm-danger); }
+.login-oidc-pairing small { color: var(--fm-muted); opacity: 1; }
+@media screen and (max-width: 1023px) {
+	:is(#V-SettingsPane, #V-AdminPane) > div:not(.btn-toolbar):not(.b-toolbar) { padding-bottom: 96px !important; }
+	.messageView, #messageItem { padding-bottom: 80px; }
+}
+/* ---------- sign in with an OpenID Connect provider (login-oidc plugin) ---------- */
+.login-oidc { margin-top: 6px; }
+.login-oidc-or { display: flex; align-items: center; gap: 10px; color: var(--fm-muted); font-size: 12px; margin: 4px 0 12px; }
+.login-oidc-or::before, .login-oidc-or::after { content: ""; flex: 1; height: 1px; background: var(--fm-line); }
+.login-oidc-button { display: flex !important; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; box-sizing: border-box; border-radius: 10px !important; font-weight: 600; color: var(--fm-primary) !important; border-color: var(--fm-primary) !important; text-decoration: none; }
+.login-oidc-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#V-SettingsMenu nav a[data-route="sign-in"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z%22/%3E%3Cpath d=%22m9 12 2 2 4-4%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z%22/%3E%3Cpath d=%22m9 12 2 2 4-4%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.login-oidc-button { text-transform: none !important; font-size: 15px; }
+/* ---------- phone: the column as a whole screen, one place for the categories ---------- */
+@media screen and (max-width: 1023px) {
+	#rl-left:where(:not(:has(#V-AdminMenu))) {
+		width: 100vw !important; max-width: none !important; min-width: 0 !important; resize: none !important;
+		bottom: 0 !important; height: auto !important;
+		box-shadow: none !important; border: 0 !important; background: var(--fm-bg) !important; z-index: 95 !important;
+	}
+	#rl-left .b-folders { height: 100%; overflow-y: auto; }
+	/* one scroll for the whole column: the folders' own box does not scroll by itself (a swipe stopped halfway) */
+	#rl-left .b-folders .b-content { flex: 0 0 auto; overflow: visible; height: auto; max-height: none; }
+	#rl-left .b-folders .b-content a { font-size: 16px; padding: 12px 12px !important; }
+	#rl-left .b-folders .b-categories a { font-size: 16px; padding: 12px 12px !important; }
+	/* the column has its own Compose button */
+	html:not(.rl-left-panel-disabled) #V-MailMessageList .buttonCompose { display: none !important; }
+	#V-SettingsMenu nav { padding-top: 12px; }
+}
+@media screen and (max-width: 1023px) {
+	/* settings on the phone: a title, the pages, the cards; the account menu stays on the mail screen */
+	#rl-content:has(#V-SettingsMenu:not([hidden])) #V-SystemDropDown .btn-toolbar { display: none; }
+	:is(#V-SettingsPane, #V-AdminPane) > .btn-toolbar { display: none; }   /* the pages are the row of pills on top */
+	#V-SettingsMenu .toggleLeft { display: none; }        /* nothing to fold: the menu is that row */
+	/* the column's Compose button leaves room for the account button, top right */
+	#rl-left .b-folders .buttonCompose { margin-right: 44px !important; }
+	/* windows with tabs (identity…): labels above full-width fields, as in the settings cards */
+	dialog .tab-content.form-horizontal .control-group { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+	dialog .tab-content.form-horizontal .control-group > label { float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; }
+	dialog .tab-content.form-horizontal .control-group > div, dialog .tab-content.form-horizontal .control-group > input,
+	dialog .tab-content.form-horizontal .control-group > div > input, dialog .tab-content.form-horizontal .control-group textarea { margin-left: 0 !important; width: 100% !important; max-width: none !important; box-sizing: border-box; }
+	#V-SettingsMenu nav { padding-top: 4px; }
+	:is(#V-SettingsPane, #V-AdminPane) .form-horizontal > .legend:first-child { margin-top: 4px !important; }
+}
+@media screen and (max-width: 1023px) {
+	:is(#V-SettingsPane, #V-AdminPane) > div:not(.btn-toolbar):not(.b-toolbar) { padding-top: 0 !important; }
+	#V-SettingsPane { overflow: visible; }
+	/* the page scrolls, not a box inside it as well */
+	#rl-content:has(#V-SettingsMenu:not([hidden])) #V-SystemDropDown { height: 0; margin: 0; padding: 0; overflow: visible; }
+	/* the bottom menu lives in it: fixed, still shown */
+}
+@media screen and (max-width: 1023px) {
+	#rl-content:has(#V-SettingsMenu:not([hidden])) #V-SettingsPane { margin-top: 0 !important; padding-top: 4px !important; }
+}
+/* ---------- the open email: subject, sender and actions stay; the bill box, the details and the text scroll ---------- */
+#messageItem { flex: 1 1 auto; min-height: 0; }
+/* ---------- tablets (landscape): the email's toolbar stays, nothing is cut ---------- */
+@media screen and (min-width: 1024px) and (max-width: 1400px) {
+	html.sm-msgView-side #V-MailMessageView .top-toolbar { visibility: visible !important; }
+}
+@media screen and (min-width: 1024px) and (max-width: 1199px) {
+	#top-system-dropdown-id .accountPlace { display: none; }
+	#top-system-dropdown-id { padding: 0 10px; }
+}
+/* what SnappyMail hides stays hidden, whatever display the theme gave it (the settings menu stayed under the folders) */
+[hidden] { display: none !important; }
+/* ---------- columns side by side: the list and the email aligned, with the same gaps ---------- */
+@media screen and (min-width: 1024px) {
+	#V-MailMessageList > .btn-toolbar, #V-MailMessageView .top-toolbar {
+		height: 52px; box-sizing: border-box; padding: 8px 12px !important; display: flex; align-items: center;
+	}
+	#V-MailMessageList { padding-right: 4px; box-sizing: border-box; }
+	#V-MailMessageView { padding: 0 8px 0 4px !important; box-sizing: border-box; }
+	.messageList, .messageView { height: calc(100% - 52px - 8px) !important; margin: 0 !important; }
+}
+/* ---------- columns side by side: the list and the email as one box, a thin line between them ---------- */
+@media screen and (min-width: 1024px) {
+	#V-MailMessageList { padding-right: 0 !important; }
+	#V-MailMessageView { padding-left: 0 !important; }
+	html.sm-msgView-side .messageList { border-radius: 12px 0 0 12px !important; border-right: 0 !important; }
+	html.sm-msgView-side .messageView { border-radius: 0 12px 12px 0 !important; border-left: 1px solid var(--fm-line) !important; }
+}
+/* one box, one edge: no shadow on the list (SnappyMail gives it one, the email has none) */
+.messageList, .messageView { box-shadow: none !important; }
+/* ---------- one set of actions, always in the same place: over the list (they act on the email open or the ones
+   selected); over the email only close and previous/next ---------- */
+@media screen and (min-width: 1024px) {
+	#V-MailMessageView .top-toolbar a.btn[data-bind*="archiveCommand"], #V-MailMessageView .top-toolbar a.btn[data-bind*="spamCommand"], #V-MailMessageView .top-toolbar a.btn[data-bind*="deleteCommand"], #V-MailMessageView .top-toolbar a.btn[data-bind*="undeleteCommand"] { display: none !important; }
+}
+/* sign-in: the logo instead of the plain title */
+#V-Login .descWrapper { display: none !important; }
+@media (max-width: 1023px) {
+	.messageView .b-message > .messageItemHeader .informationShort { flex-wrap: wrap; row-gap: 6px; }
+	.messageView .informationShort .from { flex: 1 1 calc(100% - 60px); min-width: 0; }
+	/* under the name, past the initial */
+}
+/* ---------- Settings → Categories ---------- */
+#V-SettingsMenu nav a[data-route="categories"]::before { content: ""; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z%22/%3E%3Ccircle cx=%227.5%22 cy=%227.5%22 r=%221.5%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z%22/%3E%3Ccircle cx=%227.5%22 cy=%227.5%22 r=%221.5%22/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Confirmations: the action asked for on the right, in colour; "No" plain (also for deleting) */
+#V-PopupsAsk footer { display: flex; justify-content: flex-end; gap: 8px; }
+#V-PopupsAsk footer .buttonNo { order: 0; background: var(--fm-surface) !important; border: 1px solid var(--fm-line-strong) !important; color: var(--fm-ink) !important; font-weight: 500; }
+#V-PopupsAsk footer .buttonYes { order: 1; background: var(--fm-primary) !important; border-color: var(--fm-primary) !important; color: var(--fm-primary-ink) !important; font-weight: 600; }
+#V-PopupsAsk footer .btn { height: 40px; padding: 0 18px; }
+#V-PopupsAsk footer .btn::before { display: none; }
+/* ================= Settings, second pass: aligned controls, lists as cards, the same rows everywhere ================= */
+:is(#V-SettingsPane, #V-AdminPane) .control-group { position: relative; }
+/* the "saved" tick: in the margin of the card, so it never pushes the controls */
+:is(#V-SettingsPane, #V-AdminPane) .control-group .settings-save-trigger { position: absolute; right: 3px; top: 50%; margin: -7px 0 0 !important; font-size: 11px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div:not(:only-child) { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > .e-component { display: flex; align-items: center; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group select, :is(#V-SettingsPane, #V-AdminPane) .control-group .select { width: 240px; min-width: 0; box-sizing: border-box; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group .select {
+	display: inline-flex; align-items: center; height: 38px; padding: 0 30px 0 10px; line-height: 1 !important;
+	border: 1px solid var(--fm-line-strong); border-radius: 8px; background-color: var(--fm-surface); color: var(--fm-ink); cursor: pointer;
+}
+:is(#V-SettingsPane, #V-AdminPane) .control-group input[type="number"] { width: 72px; box-sizing: border-box; margin: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > span:not(.settings-save-trigger):not(.select) { color: var(--fm-muted); font-size: 14px; }
+:is(#V-SettingsPane, #V-AdminPane) .editMainIdentity { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+/* rows of switches: no extra indent, a little air between them */
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div:only-child { display: flex; flex-direction: column; gap: 12px; padding: 2px 0; }
+:is(#V-SettingsPane, #V-AdminPane) .e-checkbox.material-design { margin: 0 !important; padding: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group a:not(.btn) { color: var(--fm-primary); font-weight: 500; text-decoration: none; font-size: 14px; }
+:is(#V-SettingsPane, #V-AdminPane) .btn-primary:disabled, :is(#V-SettingsPane, #V-AdminPane) .btn-primary.disabled { opacity: .45; background: var(--fm-primary) !important; color: var(--fm-primary-ink) !important; }
+/* Accounts, Folders, Security: the title, the switch in a card, the list as a card, the buttons under it */
+#V-Settings-Folders, #V-Settings-Security { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; align-content: flex-start; }
+#V-Settings-Folders > *, #V-Settings-Security > * { flex: 1 1 100%; }
+#V-Settings-Folders > .btn, #V-Settings-Security > .btn { flex: 0 0 auto; order: 5; margin: 10px 0 0 !important; }
+#V-Settings-Folders > .list-table { order: 4; }
+#V-Settings-Accounts .legend, #V-Settings-Folders .legend { display: flex; align-items: center; gap: 8px; }
+#V-Settings-Accounts .legend > i { margin: 0 !important; }
+#V-Settings-Folders > div:has(> .e-checkbox) {
+	order: 3; box-sizing: border-box; padding: 14px 16px; margin-bottom: 10px;
+	background: var(--fm-surface); border: 1px solid var(--fm-line); border-radius: 12px;
+}
+:is(#V-SettingsPane, #V-AdminPane) a.btn > i[class^="icon-"] { display: none; }
+:is(#V-SettingsPane, #V-AdminPane) a.btn:has(> i[class^="icon-"]) > span::before { content: "+ "; font-weight: 600; }
+:is(#V-SettingsPane, #V-AdminPane) a.btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table {
+	width: 100%; max-width: none; margin: 0 !important; border-collapse: separate; border-spacing: 0;
+	background: var(--fm-surface); border: 1px solid var(--fm-line) !important; border-radius: 12px; overflow: hidden;
+}
+:is(#V-SettingsPane, #V-AdminPane) .list-table td, :is(#V-SettingsPane, #V-AdminPane) .list-table th {
+	padding: 12px 16px !important; border: 0 !important; border-top: 1px solid var(--fm-line) !important;
+	vertical-align: middle; background: transparent !important; font-size: 14px; color: var(--fm-ink); text-align: left;
+}
+:is(#V-SettingsPane, #V-AdminPane) .list-table tr:first-child > td, :is(#V-SettingsPane, #V-AdminPane) .list-table tr:first-child > th { border-top: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table tbody:empty { display: none; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table tbody + tbody tr:first-child > td, :is(#V-SettingsPane, #V-AdminPane) .list-table tbody + tbody tr:first-child > th { border-top: 1px solid var(--fm-line) !important; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table tr:hover > td { background: var(--fm-surface-2) !important; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table td:empty { width: 0; padding: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fm-muted); }
+:is(#V-SettingsPane, #V-AdminPane) .list-table .drag-handle { color: var(--fm-muted); cursor: grab; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table .identity-default, :is(#V-SettingsPane, #V-AdminPane) .list-table .folder-system-name, :is(#V-SettingsPane, #V-AdminPane) .list-table .folder-size { color: var(--fm-muted); margin-left: 6px; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table .folder-name { font-weight: 500; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table .e-action.fontastic, :is(#V-SettingsPane, #V-AdminPane) .list-table .delete.fontastic { color: var(--fm-muted); cursor: pointer; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table td:has(> .button-confirm-delete:not(.delete-access)):not(:has(.e-action:not([style*="none"]))) { width: 0; padding: 0 !important; }
+/* Security: each kind of key a card that opens */
+#V-Settings-Security > .form-horizontal { margin-bottom: 0; }
+#V-Settings-Security details {
+	box-sizing: border-box; margin: 10px 0 0; padding: 0 16px;
+	background: var(--fm-surface); border: 1px solid var(--fm-line); border-radius: 12px;
+}
+#V-Settings-Security details + details { margin-top: 8px; }
+#V-Settings-Security details > summary {
+	display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer;
+	min-height: 50px; margin: 0 !important; padding: 0 !important; border: 0 !important;
+	font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0; color: var(--fm-ink);
+}
+#V-Settings-Security details > summary::-webkit-details-marker { display: none; }
+#V-Settings-Security details > summary::after {
+	content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid var(--fm-muted); border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translateY(-2px); transition: transform .15s;
+}
+#V-Settings-Security details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+#V-Settings-Security details[open] { padding-bottom: 14px; }
+#V-Settings-Security details > .list-table { border-radius: 10px; margin: 0 0 10px !important; }
+#V-Settings-Security details > .btn { margin-right: 8px; }
+#V-Settings-Security details > a { color: var(--fm-primary); font-size: 14px; text-decoration: none; }
+#V-Settings-Security > .legend { order: 0; }
+@media screen and (max-width: 1023px) {
+	:is(#V-SettingsPane, #V-AdminPane) .control-group > div:not(:only-child) { flex: 1 1 100%; justify-content: flex-start; }
+	:is(#V-SettingsPane, #V-AdminPane) .control-group > div > .e-component, :is(#V-SettingsPane, #V-AdminPane) .control-group > div > .e-component > select { flex: 1; }
+	:is(#V-SettingsPane, #V-AdminPane) .control-group select, :is(#V-SettingsPane, #V-AdminPane) .control-group .select { width: 100%; }
+	:is(#V-SettingsPane, #V-AdminPane) .control-group > select { flex: 1 1 100%; }
+	:is(#V-SettingsPane, #V-AdminPane) .editMainIdentity { max-width: 100%; flex-basis: 100%; }
+}
+:is(#V-SettingsPane, #V-AdminPane) .control-group > span { margin: 0 !important; padding: 0 !important; flex: 1 1 260px; line-height: 1.5; }
+/* a card ends where the rows end, whatever follows (a note, a button, a title) */
+:is(#V-SettingsPane, #V-AdminPane) .control-group:not(:has(~ .control-group:not([style*="none"]))), :is(#V-SettingsPane, #V-AdminPane) .control-group:has(+ :not(.control-group)) { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+:is(#V-SettingsPane, #V-AdminPane) :not(.control-group) + .control-group { border-top-width: 1px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+/* second pass, details */
+:is(#V-SettingsPane, #V-AdminPane) .e-checkbox.material-design > span { margin: 0 !important; padding: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group textarea { width: 240px; min-height: 64px; box-sizing: border-box; margin: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group input[type="password"] { margin: 0 !important; box-sizing: border-box; }
+:is(#V-SettingsPane, #V-AdminPane) .btn[data-icon]::before, :is(#V-SettingsPane, #V-AdminPane) .btn > i.fontastic { display: none; }
+:is(#V-SettingsPane, #V-AdminPane) > div > div:first-child > .legend:first-child, :is(#V-SettingsPane, #V-AdminPane) > div > .legend:first-child { margin-top: 12px !important; }
+:is(#V-SettingsPane, #V-AdminPane) .list-table td:has(> .drag-handle) { width: 1px; padding-right: 0 !important; }
+/* Security: the buttons stay under their title; the cards close together */
+#V-Settings-Security { row-gap: 8px; }
+#V-Settings-Security > .btn { order: 0; margin: 0 !important; }
+#V-Settings-Security details, #V-Settings-Security details + details { margin: 0; }
+#V-Settings-Security details > summary.legend { font-size: 14px !important; margin: 0 !important; }
+@media screen and (max-width: 1023px) {
+	:is(#V-SettingsPane, #V-AdminPane) .control-group textarea, :is(#V-SettingsPane, #V-AdminPane) .control-group input[type="password"] { width: 100%; flex: 1 1 100%; }
+}
+#V-Settings-Security { row-gap: 0; }
+#V-Settings-Security > .btn { margin: 0 0 4px !important; }
+#V-Settings-Security details, #V-Settings-Security details + details { margin: 8px 0 0; }
+#V-Settings-Security > :empty:not(.btn) { display: none; }
+/* sign-in: the message between the logo and the form, never over the logo */
+#V-Login { display: flex; flex-direction: column; }
+#V-Login > .alert { order: 2; position: static; margin: 0 0 14px; padding: 10px 36px 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45;
+	background: var(--fm-danger-soft); border: 1px solid color-mix(in srgb, var(--fm-danger) 30%, transparent); color: var(--fm-ink); position: relative; }
+#V-Login > .alert .close { position: absolute; top: 8px; right: 12px; color: var(--fm-muted); text-decoration: none; }
+#V-Login > .alert[hidden] { display: none; }
+#V-Login > form { order: 3; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group:has(+ .control-group[style*="none"]) { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div:has(> .e-checkbox), :is(#V-SettingsPane, #V-AdminPane) .control-group > div:has(> div > .e-checkbox) { flex: 1 1 100%; display: block; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > .btn { margin: 0 !important; }
+/* ---------- the system folders window ---------- */
+#V-PopupsFolderSystem .modal-body { padding: 16px 20px 20px !important; }
+/* the options menu (⋮) sits at the top right of the email: the subject line leaves it room, so the star never ends up under it */
+.messageView .messageItemHeader .subjectParent { padding-right: 84px; }   /* room for Reply and the menu, top right */
+.messageView .message-fixed-button-toolbar .dropdown-toggle { color: var(--fm-muted) !important; }
+/* ---------- selecting with a finger, and swiping ---------- */
+.messageList .b-content { position: relative; }
+@media (pointer: coarse) {
+	.messageListItem { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
+/* a selected row: tinted, with a tick in a round badge where the eye starts */
+.messageListItem.checked { background-color: var(--fm-primary-soft) !important; position: relative; }
+.messageListItem.checked::after {
+	content: ""; position: absolute; left: 6px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+	background: var(--fm-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 14px no-repeat;
+	box-shadow: 0 0 0 2px var(--fm-surface);
+}
+.messageList:has(.messageListItem.checked) .messageListItem { transition: padding-left .12s; }
+.messageList:has(.messageListItem.checked) .messageListItem { padding-left: 38px !important; }
+/* ── Composer: fields as plain rows with a line under them, a light toolbar with line icons, "More" for the rest ── */
+#V-PopupsCompose .modal-body { padding: 0 !important; }
+#V-PopupsCompose .b-header { background: var(--fm-surface); padding: 8px 24px 0; border-bottom: 0; }
+#V-PopupsCompose .b-header table { border-collapse: collapse; }
+#V-PopupsCompose .b-header tr { border-bottom: 1px solid var(--fm-line); }
+#V-PopupsCompose .b-header td { padding: 6px 0; vertical-align: middle; }
+#V-PopupsCompose .b-header td:first-child { color: var(--fm-muted); font-size: 13px; text-align: left; width: 5.5em; padding-right: 8px; }
+#V-PopupsCompose .b-header td:first-child label { color: inherit; font-size: inherit; margin: 0; }
+#V-PopupsCompose .b-header td:first-child .error-to { color: var(--fm-danger); }
+#V-PopupsCompose .b-header input[type="text"], #V-PopupsCompose .b-header .emailaddresses {
+	background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 4px 0; min-height: 30px; font-size: 14px; color: var(--fm-ink);
+}
+#V-PopupsCompose .b-header input[type="text"]:focus { outline: none; box-shadow: none; }
+#V-PopupsCompose .b-header .emailaddresses .emailaddresses-input, #V-PopupsCompose .b-header .emailaddresses input { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; min-height: 0; outline: none; }
+#V-PopupsCompose .b-header input[name="subject"] { font-weight: 600; }
+#V-PopupsCompose .emailaddresses li[draggable] {
+	background: var(--fm-primary-soft); border: 0; border-radius: 999px; box-shadow: none; color: var(--fm-ink); padding: 3px 1.8em 3px 10px; margin: 2px 4px 2px 0;
+}
+#V-PopupsCompose #identity-toggle { color: var(--fm-muted); }
+/* the row under the subject: only the attach button, on the right */
+#V-PopupsCompose .b-header > div[style*="flex"] { padding: 6px 0; gap: 6px; }
+#V-PopupsCompose .b-header > div[style*="flex"]:not(:has(.btn:not([style*="display: none"]))) { display: none !important; }
+#V-PopupsCompose #composeUploadButton { font-size: 0 !important; padding: 0 12px !important; height: 32px; display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--fm-line); color: var(--fm-ink-2); }
+#V-PopupsCompose #composeUploadButton::before { content: ""; width: 16px; height: 16px; background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'/%3E%3C/svg%3E") center / contain no-repeat; }
+#V-PopupsCompose #composeUploadButton::after { content: attr(title); font-size: 13px; font-weight: 500; }
+#V-PopupsCompose #composeUploadButton:hover { background: var(--fm-surface-2); }
+/* Message / Attachments tabs: a quiet underline instead of two big boxes */
+#V-PopupsCompose .tabs { background: var(--fm-surface); padding: 0 24px; grid-template-columns: auto auto 1fr; }
+#V-PopupsCompose .tabs > label { background: transparent !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important;
+	color: var(--fm-muted); font-size: 13px; font-weight: 600; padding: 10px 4px !important; margin-right: 16px; justify-self: start; }
+#V-PopupsCompose .tabs > input:checked + label { color: var(--fm-primary); border-bottom-color: var(--fm-primary) !important; }
+#V-PopupsCompose .tabs > label i { display: none; }
+#V-PopupsCompose .tabs > label b { background: var(--fm-primary); color: var(--fm-primary-ink); border-radius: 999px; padding: 0 6px; font-size: 11px; }
+#V-PopupsCompose .tabs .tab-content { border: 0 !important; }
+#V-PopupsCompose .attachmentAreaParent { border-top: 1px solid var(--fm-line); }
+/* the toolbar */
+.squire-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 0; min-height: 0;
+	border: 0; border-top: 1px solid var(--fm-line); border-bottom: 1px solid var(--fm-line); background: var(--fm-surface); overflow: visible; white-space: normal; }
+.squire-toolbar .btn-group { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0 6px 0 0; border-right: 1px solid var(--fm-line); }
+.squire-toolbar .btn-group + .btn-group { padding-left: 4px; }
+.squire-toolbar .btn-group:last-of-type { border-right: 0; }
+.squire-toolbar button.btn {
+	width: 34px; height: 34px; padding: 0; margin: 0 !important; display: inline-flex; align-items: center; justify-content: center;
+	background: transparent !important; border: 0 !important; border-radius: 8px !important; box-shadow: none; color: var(--fm-ink-2); font-size: 14px;
+}
+.squire-toolbar button.btn:hover { background: var(--fm-surface-2) !important; color: var(--fm-ink); }
+.squire-toolbar button.btn.active { background: var(--fm-primary-soft) !important; color: var(--fm-primary); }
+.squire-toolbar button.btn:disabled { opacity: .35; background: transparent !important; }
+.squire-toolbar button.btn svg { display: block; pointer-events: none; }
+.squire-toolbar select.btn { width: auto; max-width: 11em; height: 34px; padding: 0 28px 0 10px; font-size: 13px; border: 1px solid var(--fm-line); border-radius: 8px !important;
+	background-color: var(--fm-surface); color: var(--fm-ink); box-shadow: none; margin-right: 4px !important; }
+.squire-toolbar select[data-action="fontSize"] { width: auto; }
+/* the text */
+.squire-wysiwyg, .squire-plain { padding: 16px 20px; line-height: 1.55; font-size: 14px; color: var(--fm-ink); background: var(--fm-surface); }
+.squire-wysiwyg blockquote { border-left: 3px solid var(--fm-line-strong); padding-left: 12px; color: var(--fm-ink-2); }
+@media (max-width: 640px) {
+	#V-PopupsCompose .b-header, #V-PopupsCompose .tabs { padding-left: 10px; padding-right: 10px; }
+	.squire-toolbar button.btn { width: 30px; height: 34px; }
+	.squire-toolbar .btn-group { gap: 0; padding: 0 2px 0 0; }
+	.squire-toolbar .btn-group + .btn-group { padding-left: 2px; }
+	#V-PopupsCompose .b-header td:first-child { width: 4.2em; }
+	.squire-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+	.squire-toolbar .btn-group { flex: none; }
+	.squire-toolbar button[data-action="redo"] { display: none; }
+	.squire-wysiwyg, .squire-plain { padding: 14px 12px; }
+}
+.b-folders .b-folders-user a:not(.system)::before {
+	content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 10px; flex-shrink: 0; background-color: currentColor; opacity: .7;
+	-webkit-mask: var(--theme-folder-icon) center / contain no-repeat; mask: var(--theme-folder-icon) center / contain no-repeat;
+}
+.b-folders { --theme-folder-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z%22/%3E%3C/svg%3E"); }
+/* the list is a flex column: with many emails it squeezed the heading and the quick filters (their pills cut) */
+.messageList > .second-toolbar { flex-shrink: 0; }
+/* an empty folder: a quiet inbox icon and one short line, not the big grey text */
+#V-MailMessageList .listEmptyMessage { position: relative; padding: 80px 24px 40px; font-size: 15px; line-height: 1.45; font-weight: 500; color: var(--fm-muted); text-align: center; }
+#V-MailMessageList .listEmptyMessage::before { content: ""; display: block; width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--fm-surface-2); }
+#V-MailMessageList .listEmptyMessage::after { content: ""; position: absolute; top: 98px; left: 50%; width: 28px; height: 28px; margin-left: -14px; background-color: var(--fm-muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 12h-6l-2 3h-4l-2-3H2%22/%3E%3Cpath d=%22M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 12h-6l-2 3h-4l-2-3H2%22/%3E%3Cpath d=%22M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+/* the folders of the mailbox shown: the arrow of the subfolders first, then the folder, as in the other mailboxes */
+.b-folders .b-folders-user a > i.e-collapsed-sign { order: -1; flex: 0 0 14px; width: 14px; margin: 0 2px 0 -6px; text-align: center; font-size: 100%; }
+/* ---------- writing: "Attach files" like the other buttons, the attached files as quiet cards ---------- */
+#V-PopupsCompose #composeUploadButton { background: var(--fm-surface) !important; background-image: none !important; box-shadow: none !important;
+	border: 1px solid var(--fm-line) !important; border-radius: 8px !important; height: 34px; color: var(--fm-ink) !important; text-shadow: none !important; }
+#V-PopupsCompose #composeUploadButton:hover { background: var(--fm-surface-2) !important; }
+#V-PopupsCompose .attachmentList { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 24px; margin: 0; }
+#V-PopupsCompose .attachmentList .attachmentItem { margin: 0 !important; width: 240px; display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+	border: 1px solid var(--fm-line) !important; border-radius: 10px !important; background: var(--fm-surface) !important; box-shadow: none !important; }
+#V-PopupsCompose .attachmentList .attachmentItem.error { border-color: var(--fm-danger) !important; }
+#V-PopupsCompose .attachmentList .attachmentIcon { position: relative; flex-shrink: 0; width: 36px; height: 36px; margin: 0 !important; border: 0 !important;
+	border-radius: 8px; background: var(--fm-primary-soft) !important; color: var(--fm-primary); display: grid; place-items: center; }
+#V-PopupsCompose .attachmentList .attachmentIcon .iconMain { font-size: 18px; color: inherit; margin: 0; }
+#V-PopupsCompose .attachmentList .attachmentNameParent { flex: 1; min-width: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+#V-PopupsCompose .attachmentList .attachmentName { font-size: 13px; color: var(--fm-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#V-PopupsCompose .attachmentList .attachmentSize { font-size: 12px; color: var(--fm-muted); }
+#V-PopupsCompose .attachmentList .close { color: var(--fm-muted); opacity: 1; text-shadow: none; font-size: 18px; margin: 0 !important; }
+#V-PopupsCompose .attachmentList .close:hover { color: var(--fm-danger); }
+#V-PopupsCompose .b-attachment-place { border-radius: 12px; border: 1.5px dashed var(--fm-line-strong) !important; color: var(--fm-muted); }
+/* ---------- Address book (Views/User/PopupsContacts.html) ---------- */
+#V-PopupsContacts { max-width: 960px; height: min(760px, 100dvh); background: var(--fm-surface); border-radius: var(--dialog-border-radius); overflow: hidden; display: flex; flex-direction: column; }
+#V-PopupsContacts .modal-body { flex: 1; min-height: 0; display: flex; padding: 0; height: auto; }
+#V-PopupsContacts .left { width: 320px; max-width: 40%; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1px solid var(--fm-line); }
+#V-PopupsContacts .b-list-toolbar { height: auto; padding: 12px; border: 0; }
+#V-PopupsContacts .b-list-toolbar .e-search { width: 100%; margin: 0; height: 38px; border-radius: 10px; border: 0; background: var(--fm-surface-2); padding: 0 12px; color: var(--fm-ink); }
+#V-PopupsContacts .b-list-content { flex: 1; height: auto; min-height: 0; overflow-y: auto; }
+#V-PopupsContacts .b-list-footer-toolbar { height: auto; padding: 6px 12px; border-top: 1px solid var(--fm-line); }
+#V-PopupsContacts .e-contact-item { display: flex; align-items: center; gap: 12px; height: auto; max-height: none; line-height: 1.3; padding: 9px 14px; margin: 0 6px; border: 0 !important; border-radius: 10px; color: var(--fm-ink); }
+#V-PopupsContacts .e-contact-item:hover { background: var(--fm-surface-2); }
+#V-PopupsContacts .e-contact-item.selected, #V-PopupsContacts .e-contact-item.selected.focused { background: var(--fm-primary-soft); }
+#V-PopupsContacts .e-contact-item.deleted { display: none; }
+#V-PopupsContacts .right { flex: 1; min-width: 0; max-width: none; border: 0; display: flex; flex-direction: column; }
+@media (max-width: 640px) {
+	#V-PopupsContacts { width: 100%; max-width: none; height: 100dvh; border-radius: 0; margin: 0; }
+	/* the list fills the screen; once a contact is open (its tabs are shown) the list shrinks to the top and the
+	   contact opens under it */
+	#V-PopupsContacts .modal-body { flex-direction: column; }
+	#V-PopupsContacts .left { width: 100%; max-width: none; border: 0; flex: 1; min-height: 0; }
+	#V-PopupsContacts .right { display: none; }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .left { flex: 0 0 auto; max-height: 36%; border-bottom: 1px solid var(--fm-line); }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .right { display: flex; flex: 1; min-height: 0; }
+	#V-PopupsContacts .right .b-view-content { overflow-y: auto; }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .left .b-list-footer-toolbar { display: none; }
+	#V-PopupsContacts .modal-body:has(.right .tabs:not([style*="none"])) .left .b-list-content { padding-bottom: 10px; }
+	#V-PopupsContacts .e-contact-item { padding: 10px 12px; }
+}
+/* under the folders: the categories, set apart by a line */
+.b-folders .b-content > .b-categories-title { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--fm-line); }
+/* composer: the header's buttons all as tall as Send (an icon-only button, e.g. send-later's on a phone, was lower);
+   the More menu's tick boxes beside their words */
+#V-PopupsCompose header .btn.send-later-btn { height: 30px; box-sizing: border-box; }
+#V-PopupsCompose header menu.dropdown-menu li > a { display: flex; align-items: center; gap: 10px; line-height: 1.4; padding: 8px 10px; }
+#V-PopupsCompose header menu.dropdown-menu li > a > i { vertical-align: middle; flex: none; }
+/* composer: send-later's button apart from Send, as far as Save is from it */
+#V-PopupsCompose header .btn.send-later-btn { margin-left: 8px; }
+/* settings lists: a long name (an identity with its address) wraps instead of widening the page (a phone would zoom out) */
+:is(#V-SettingsPane, #V-AdminPane) .list-table tr, :is(#V-SettingsPane, #V-AdminPane) .list-table td { white-space: normal; overflow-wrap: anywhere; }
+/* encryption keys: the key id (16 hex characters) all on one line, never broken in two */
+#V-Settings-Security .list-table .key-id { white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+@media screen and (max-width: 1023px) {
+	/* on a phone the key cards were wider than the rest: less room around the key and its bin */
+	#V-Settings-Security details .list-table td { padding-left: 12px !important; padding-right: 12px !important; }
+	#V-Settings-Security details .list-table td:has(> .delete-key) { padding-left: 0 !important; }
+}
+/* a list with nothing in it (S/MIME certificates): no empty card */
+:is(#V-SettingsPane, #V-AdminPane) .list-table:not(:has(td)), :is(#V-SettingsPane, #V-AdminPane) .list-table tbody:not(:has(tr)) { display: none; }
+/* Filters: the button apart from the list */
+#V-Settings-Filters > .btn { margin-top: 12px; }
+/* Notifications: the switch at the right as everywhere; the note, the sound and the ▶ test under it, in one row */
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> [data-bind*="_NOTIFICATION"]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; font-size: 0; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> [data-bind*="_NOTIFICATION"]) > * { font-size: 14px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> [data-bind*="_NOTIFICATION"]) + div { margin-top: 12px; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div > [data-bind*="_NOTIFICATION"] { display: block !important; flex: 1 1 100%; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> [data-bind*="_NOTIFICATION"]) > select { flex: 1; width: auto; margin: 0 10px 0 0; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> [data-bind*="_NOTIFICATION"]) > span { font-size: 13px; margin: 0 10px 0 0 !important; padding: 0 !important; }
+:is(#V-SettingsPane, #V-AdminPane) .control-group > div > div:has(> [data-bind*="_NOTIFICATION"]) > .fontastic { cursor: pointer; }
+/* the button that opens and closes the folder column (a phone, the admin panel): a menu icon instead of ❮ / ❯ */
+.toggleLeft::before, html.rl-left-panel-disabled .toggleLeft::before {
+	content: ""; display: inline-block; width: 20px; height: 20px; vertical-align: middle; background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 6h16M4 12h16M4 18h16%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 6h16M4 12h16M4 18h16%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* phone: the open column's own button to close it (SnappyMail's, in the footer the theme hides), top left where the
+   list's button opened it; New message beside it */
+@media screen and (max-width: 1023px) {
+	#V-MailFolderList .b-footer { display: block !important; position: absolute; top: 10px; left: 1px; z-index: 2; padding: 0 !important; border: 0; overflow: visible; }
+	#V-MailFolderList .b-footer > .btn-group:not(:first-child) { display: none; }
+	#V-MailFolderList .b-footer .toggleLeft {
+		display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 36px; padding: 0;
+		border-color: transparent !important; background: transparent !important; box-shadow: none !important; color: var(--fm-ink);
+	}
+	/* New message as tall as the list's toolbar, level with the button */
+	#rl-left .b-folders .b-toolbar { padding-top: 10px !important; }
+	#rl-left .b-folders .b-toolbar .buttonCompose { height: 36px; margin-left: 30px !important; }
+}
+/* fields and lists to choose from: filled and borderless like the search, framed while typing */
+:is(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], input[type="tel"], input:not([type]), select, textarea):not(.inputSearch):not(#V-PopupsCompose .b-header *):not(#V-Login *),
+:is(#V-SettingsPane, #V-AdminPane) .control-group .select {
+	background-color: var(--fm-surface-2) !important; border: 1px solid transparent !important; border-radius: 10px !important;
+	color: var(--fm-ink) !important; box-shadow: none !important;
+}
+:is(input, select, textarea):not(.inputSearch):not(#V-PopupsCompose .b-header *):not(#V-Login *):focus {
+	background-color: var(--fm-surface) !important; border-color: var(--fm-primary) !important; outline: 3px solid var(--fm-primary-soft);
+}
+/* advanced search: each label beside its field (above it, every field cost a line more); on a phone one column as wide
+   as the dialog (SnappyMail sets its two columns side by side, as wide as their content) */
+#advancedsearchform .control-group { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 10px !important; }
+#advancedsearchform .control-group > label { flex: 0 0 88px; font-size: 14px; line-height: 1.3; margin: 0 !important; }
+#advancedsearchform .control-group > label:empty { display: none; }
+#advancedsearchform .control-group > input, #advancedsearchform .control-group > div { flex: 1; min-width: 0; }
+#advancedsearchform .control-group > div > .e-component { display: block; }
+#advancedsearchform { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+#advancedsearchform > div { display: block; margin: 0; min-width: 0; }
+@media screen and (max-width: 1023px) {
+	#advancedsearchform { grid-template-columns: 1fr; }
+}
+/* ---------- admin panel (Views/Admin): the settings' cards (rules above, shared with #V-SettingsPane) on the page's
+   background; a quiet top bar; on a phone the menu over the page like the folders, under the bar so ☰ stays put ---------- */
+#V-AdminPane { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 12px 0 32px; }
+#V-AdminPane > .b-toolbar { align-items: center; gap: 4px; height: 52px; box-sizing: border-box; padding: 8px 12px 8px 1px; text-shadow: none; background: var(--fm-bg); z-index: 3; }
+#V-AdminPane > .b-toolbar h4 { margin: 0 8px; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#V-AdminPane > .b-toolbar .btn {
+	display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0 !important; margin: 0 !important;
+	border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--fm-ink); font-size: 17px; border-radius: 10px !important;
+}
+#V-AdminPane > .b-toolbar .btn.active, #V-AdminPane > .b-toolbar .btn:hover { background: var(--fm-surface-2) !important; }
+#V-AdminPane > .b-toolbar .toggleLeft { width: 38px; }
+@media screen and (min-width: 800px) { #V-AdminPane > .b-toolbar .toggleLeft { display: none; } #V-AdminPane > .b-toolbar { padding-left: 12px; } }
+/* the fields under their label, from the left edge of the card; a note under its field */
+#V-AdminPane .control-group > :not(label) { margin-left: 0 !important; }
+#V-AdminPane .control-group > div:has(> .alert) { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; }
+#V-AdminPane .control-group > div > .alert { flex: 1 1 100%; }
+#V-AdminPane .control-group .alert { margin: 8px 0 0 !important; }
+#V-AdminPane .row { margin: 0; }
+#V-AdminPane .alert[class*="span"], #V-AdminPane [class*="span"] { width: auto; max-width: 100%; margin-left: 0; float: none; box-sizing: border-box; }
+#V-AdminMenu nav a { border-radius: 10px; margin: 2px 8px; padding: 8px 12px; font-size: 15px; }
+@media screen and (max-width: 799px) {
+	#rl-left:has(#V-AdminMenu) {
+		position: fixed; top: 52px; bottom: 0; left: 0; z-index: 20; width: 82vw !important; padding-top: 8px;
+		background: var(--fm-bg); box-shadow: 0 10px 40px rgba(17, 24, 39, .25); overflow-y: auto;
+	}
+	html.rl-left-panel-disabled #rl-left:has(#V-AdminMenu) { display: none; }
+	#rl-right:has(#V-AdminPane) { min-width: 0; width: 100%; }
+	#V-AdminPane { margin: 0; height: 100%; box-sizing: border-box; padding: 60px 0 32px; }
+	#V-AdminPane > .b-toolbar { position: fixed; padding-left: 1px; }
+	#V-AdminPane .control-group > div:has(> :is(input[type="text"], input[type="url"], input[type="email"], input[type="password"], input:not([type]))) { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; }
+	#V-AdminPane .control-group > div > :is(input[type="text"], input[type="url"], input[type="email"], input[type="password"], input:not([type])) { flex: 1 1 auto; width: auto !important; min-width: 0; box-sizing: border-box; }
+}
+/* admin Config: the application.ini table as a card; on a phone each setting's name above its field */
+#V-Settings-Config > form > input[type="search"] { width: 100%; max-width: 360px; height: 40px; box-sizing: border-box; padding: 0 12px; margin: 0 0 12px; }
+#V-Settings-Config table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--fm-surface); border: 1px solid var(--fm-line) !important; border-radius: 12px; overflow: hidden; }
+#V-Settings-Config th, #V-Settings-Config td { border: 0 !important; border-top: 1px solid var(--fm-line) !important; padding: 10px 14px !important; background: transparent !important; vertical-align: top; overflow-wrap: anywhere; }
+#V-Settings-Config th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fm-muted); background: var(--fm-surface-2) !important; }
+#V-Settings-Config td em { display: block; margin-top: 4px; font-size: 12px; font-style: normal; color: var(--fm-muted); white-space: pre-line; }
+#V-Settings-Config td input:not([type="checkbox"]), #V-Settings-Config td select { width: 100%; max-width: 420px; height: 36px; box-sizing: border-box; padding: 0 10px; margin: 0; }
+#V-Settings-Config > form > .btn { margin-top: 12px; }
+@media screen and (max-width: 799px) {
+	#V-Settings-Config table, #V-Settings-Config tbody, #V-Settings-Config tr, #V-Settings-Config th, #V-Settings-Config td { display: block; width: auto; }
+	#V-Settings-Config td:first-child { padding-bottom: 2px !important; font-weight: 600; font-size: 13px; }
+	#V-Settings-Config td + td { border-top: 0 !important; padding-top: 4px !important; }
+	#V-Settings-Config td input:not([type="checkbox"]), #V-Settings-Config td select { max-width: none; }
+}
+/* admin: a plain <button> (Security → TOTP Generate) as the other buttons */
+#V-AdminPane button:not(.btn) {
+	height: 38px; padding: 0 14px; border: 1px solid var(--fm-line-strong); border-radius: 10px; background: var(--fm-surface); color: var(--fm-ink); font: inherit; font-size: 14px; cursor: pointer;
+}
+/* admin: fields straight in their row (Security → credentials) as tall as the others; on a phone as wide as the card */
+#V-AdminPane .control-group :is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { height: 38px !important; box-sizing: border-box; padding: 0 10px; margin: 0 !important; }
+#V-AdminPane .control-group > label:empty { display: none; }
+@media screen and (max-width: 799px) {
+	#V-AdminPane .control-group > :is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { flex: 1 1 0; width: auto !important; min-width: 0; }
+}
+/* ================= line icons everywhere =================
+   One variable per icon (--qi-*); an element that shows one sets --qi, its ::before draws it in the text colour.
+   SnappyMail writes its icons as glyphs: in data-icon (menus, buttons) or as the text of a .fontastic element. */
+:root {
+	--qi-plus: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%205v14M5%2012h14%22/%3E%3C/svg%3E");
+	--qi-mail: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222%22%20y=%224%22%20width=%2220%22%20height=%2216%22%20rx=%222%22/%3E%3Cpath%20d=%22m22%207-10%206L2%207%22/%3E%3C/svg%3E");
+	--qi-mail-open: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21.2%208.4c.5.4.8%201%20.8%201.6v10a2%202%200%200%201-2%202H4a2%202%200%200%201-2-2V10a2%202%200%200%201%20.8-1.6l8-6a2%202%200%200%201%202.4%200z%22/%3E%3Cpath%20d=%22m22%2010-9%205.7a2%202%200%200%201-2%200L2%2010%22/%3E%3C/svg%3E");
+	--qi-check-all: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M18%206%207%2017l-5-5%22/%3E%3Cpath%20d=%22m22%2010-7.5%207.5L13%2016%22/%3E%3C/svg%3E");
+	--qi-check: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M20%206%209%2017l-5-5%22/%3E%3C/svg%3E");
+	--qi-star: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m12%202%203.1%206.3%206.9%201-5%204.9%201.2%206.8L12%2017.8%205.8%2021l1.2-6.8-5-4.9%206.9-1z%22/%3E%3C/svg%3E");
+	--qi-star-fill: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22black%22%20d=%22m12%202%203.1%206.3%206.9%201-5%204.9%201.2%206.8L12%2017.8%205.8%2021l1.2-6.8-5-4.9%206.9-1z%22/%3E%3C/svg%3E");
+	--qi-forward: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m15%2017%205-5-5-5%22/%3E%3Cpath%20d=%22M4%2018v-2a4%204%200%200%201%204-4h12%22/%3E%3C/svg%3E");
+	--qi-paperclip: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m21.4%2011.1-9.2%209.2a6%206%200%200%201-8.5-8.5l8.6-8.6A4%204%200%201%201%2018%208.8l-8.6%208.6a2%202%200%200%201-2.8-2.8l8.5-8.5%22/%3E%3C/svg%3E");
+	--qi-download: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21%2015v4a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2v-4%22/%3E%3Cpath%20d=%22m7%2010%205%205%205-5%22/%3E%3Cpath%20d=%22M12%2015V3%22/%3E%3C/svg%3E");
+	--qi-upload: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21%2015v4a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2v-4%22/%3E%3Cpath%20d=%22m17%208-5-5-5%205%22/%3E%3Cpath%20d=%22M12%203v12%22/%3E%3C/svg%3E");
+	--qi-folder: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2020h16a2%202%200%200%200%202-2V8a2%202%200%200%200-2-2h-7.9a2%202%200%200%201-1.7-.9L9.6%203.9A2%202%200%200%200%207.9%203H4a2%202%200%200%200-2%202v13a2%202%200%200%200%202%202Z%22/%3E%3C/svg%3E");
+	--qi-copy: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%228%22%20y=%228%22%20width=%2214%22%20height=%2214%22%20rx=%222%22/%3E%3Cpath%20d=%22M4%2016a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2h10a2%202%200%200%201%202%202%22/%3E%3C/svg%3E");
+	--qi-archive: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222%22%20y=%223%22%20width=%2220%22%20height=%225%22%20rx=%221%22/%3E%3Cpath%20d=%22M4%208v11a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8M10%2012h4%22/%3E%3C/svg%3E");
+	--qi-alert: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M10.3%203.9%201.8%2018a2%202%200%200%200%201.7%203h17a2%202%200%200%200%201.7-3L13.7%203.9a2%202%200%200%200-3.4%200z%22/%3E%3Cpath%20d=%22M12%209v4M12%2017h.01%22/%3E%3C/svg%3E");
+	--qi-shield-check: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%2022s8-4%208-10V5l-8-3-8%203v7c0%206%208%2010%208%2010z%22/%3E%3Cpath%20d=%22m9%2012%202%202%204-4%22/%3E%3C/svg%3E");
+	--qi-trash: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M3%206h18M8%206V4h8v2M19%206l-1%2014H6L5%206%22/%3E%3C/svg%3E");
+	--qi-trash-x: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M3%206h18M8%206V4h8v2M19%206l-1%2014H6L5%206%22/%3E%3Cpath%20d=%22m10%2011%204%204m0-4-4%204%22/%3E%3C/svg%3E");
+	--qi-undo: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M3%2012a9%209%200%201%200%202.6-6.4L3%208%22/%3E%3Cpath%20d=%22M3%203v5h5%22/%3E%3C/svg%3E");
+	--qi-flame: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M8.5%2014.5A2.5%202.5%200%200%200%2011%2012c0-1.4-.5-2-1-3-1-2.1-.2-4%202-6%20.5%202.5%202%204.9%204%206.5s3%203.5%203%205.5a7%207%200%201%201-14%200c0-1.2.4-2.3%201-3a2.5%202.5%200%200%200%202.5%202.5z%22/%3E%3C/svg%3E");
+	--qi-user: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%228%22%20r=%224%22/%3E%3Cpath%20d=%22M4%2021a8%208%200%200%201%2016%200%22/%3E%3C/svg%3E");
+	--qi-users: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22/%3E%3Ccircle%20cx=%229%22%20cy=%227%22%20r=%224%22/%3E%3Cpath%20d=%22M22%2021v-2a4%204%200%200%200-3-3.9M16%203.1a4%204%200%200%201%200%207.8%22/%3E%3C/svg%3E");
+	--qi-book: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2019.5v-15A2.5%202.5%200%200%201%206.5%202H20v20H6.5a2.5%202.5%200%200%201%200-5H20%22/%3E%3Ccircle%20cx=%2212%22%20cy=%228%22%20r=%222%22/%3E%3Cpath%20d=%22M15%2013a3%203%200%200%200-6%200%22/%3E%3C/svg%3E");
+	--qi-cog: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12.2%202h-.4a2%202%200%200%200-2%202v.2a2%202%200%200%201-1%201.7l-.4.3a2%202%200%200%201-2%200l-.2-.1a2%202%200%200%200-2.7.7l-.2.4a2%202%200%200%200%20.7%202.7l.2.1a2%202%200%200%201%201%201.7v.5a2%202%200%200%201-1%201.7l-.2.1a2%202%200%200%200-.7%202.7l.2.4a2%202%200%200%200%202.7.7l.2-.1a2%202%200%200%201%202%200l.4.3a2%202%200%200%201%201%201.7v.2a2%202%200%200%200%202%202h.4a2%202%200%200%200%202-2v-.2a2%202%200%200%201%201-1.7l.4-.3a2%202%200%200%201%202%200l.2.1a2%202%200%200%200%202.7-.7l.2-.4a2%202%200%200%200-.7-2.7l-.2-.1a2%202%200%200%201-1-1.7v-.5a2%202%200%200%201%201-1.7l.2-.1a2%202%200%200%200%20.7-2.7l-.2-.4a2%202%200%200%200-2.7-.7l-.2.1a2%202%200%200%201-2%200l-.4-.3a2%202%200%200%201-1-1.7V4a2%202%200%200%200-2-2z%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%223%22/%3E%3C/svg%3E");
+	--qi-help: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%2210%22/%3E%3Cpath%20d=%22M9.1%209a3%203%200%200%201%205.8%201c0%202-3%203-3%203%22/%3E%3Cpath%20d=%22M12%2017h.01%22/%3E%3C/svg%3E");
+	--qi-info: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%2210%22/%3E%3Cpath%20d=%22M12%2016v-4M12%208h.01%22/%3E%3C/svg%3E");
+	--qi-sun: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%224%22/%3E%3Cpath%20d=%22M12%202v2M12%2020v2M4.9%204.9l1.4%201.4M17.7%2017.7l1.4%201.4M2%2012h2M20%2012h2M6.3%2017.7l-1.4%201.4M19.1%204.9l-1.4%201.4%22/%3E%3C/svg%3E");
+	--qi-monitor: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222%22%20y=%223%22%20width=%2220%22%20height=%2214%22%20rx=%222%22/%3E%3Cpath%20d=%22M8%2021h8M12%2017v4%22/%3E%3C/svg%3E");
+	--qi-moon: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203a6%206%200%200%200%209%209%209%209%200%201%201-9-9Z%22/%3E%3C/svg%3E");
+	--qi-power: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%202v10%22/%3E%3Cpath%20d=%22M18.4%206.6a9%209%200%201%201-12.8%200%22/%3E%3C/svg%3E");
+	--qi-menu: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%206h16M4%2012h16M4%2018h16%22/%3E%3C/svg%3E");
+	--qi-arrow-left: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m12%2019-7-7%207-7%22/%3E%3Cpath%20d=%22M19%2012H5%22/%3E%3C/svg%3E");
+	--qi-arrow-right: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M5%2012h14%22/%3E%3Cpath%20d=%22m12%205%207%207-7%207%22/%3E%3C/svg%3E");
+	--qi-arrow-down: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%205v14%22/%3E%3Cpath%20d=%22m19%2012-7%207-7-7%22/%3E%3C/svg%3E");
+	--qi-sort-down: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m3%2016%204%204%204-4M7%2020V4M11%204h10M11%208h7M11%2012h4%22/%3E%3C/svg%3E");
+	--qi-sort-up: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m3%208%204-4%204%204M7%204v16M11%2012h4M11%2016h7M11%2020h10%22/%3E%3C/svg%3E");
+	--qi-x: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M18%206%206%2018M6%206l12%2012%22/%3E%3C/svg%3E");
+	--qi-pencil: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%2020h9%22/%3E%3Cpath%20d=%22M16.5%203.5a2.1%202.1%200%200%201%203%203L7%2019l-4%201%201-4Z%22/%3E%3C/svg%3E");
+	--qi-lock: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%223%22%20y=%2211%22%20width=%2218%22%20height=%2211%22%20rx=%222%22/%3E%3Cpath%20d=%22M7%2011V7a5%205%200%200%201%2010%200v4%22/%3E%3C/svg%3E");
+	--qi-key: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%227.5%22%20cy=%2215.5%22%20r=%225.5%22/%3E%3Cpath%20d=%22m21%202-9.6%209.6M15.5%207.5l3%203L22%207l-3-3%22/%3E%3C/svg%3E");
+	--qi-eye: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M2%2012s3.6-7%2010-7%2010%207%2010%207-3.6%207-10%207S2%2012%202%2012z%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%223%22/%3E%3C/svg%3E");
+	--qi-printer: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M6%209V2h12v7%22/%3E%3Cpath%20d=%22M6%2018H4a2%202%200%200%201-2-2v-5a2%202%200%200%201%202-2h16a2%202%200%200%201%202%202v5a2%202%200%200%201-2%202h-2%22/%3E%3Crect%20x=%226%22%20y=%2214%22%20width=%2212%22%20height=%228%22/%3E%3C/svg%3E");
+	--qi-link: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M10%2013a5%205%200%200%200%207.5.5l3-3a5%205%200%200%200-7-7l-1.7%201.7%22/%3E%3Cpath%20d=%22M14%2011a5%205%200%200%200-7.5-.5l-3%203a5%205%200%200%200%207%207l1.7-1.7%22/%3E%3C/svg%3E");
+	--qi-search: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2211%22%20cy=%2211%22%20r=%227%22/%3E%3Cpath%20d=%22m20%2020-3.5-3.5%22/%3E%3C/svg%3E");
+	--qi-palette: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%2210%22/%3E%3Cpath%20d=%22M12%202a10%2010%200%200%200%200%2020z%22/%3E%3C/svg%3E");
+	--qi-file: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8z%22/%3E%3Cpath%20d=%22M14%202v6h6%22/%3E%3C/svg%3E");
+	--qi-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%223%22%20y=%223%22%20width=%2218%22%20height=%2218%22%20rx=%222%22/%3E%3Ccircle%20cx=%229%22%20cy=%229%22%20r=%222%22/%3E%3Cpath%20d=%22m21%2015-3.1-3.1a2%202%200%200%200-2.8%200L6%2021%22/%3E%3C/svg%3E");
+	--qi-phone: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M22%2016.9v3a2%202%200%200%201-2.2%202%2019.8%2019.8%200%200%201-8.6-3.1%2019.5%2019.5%200%200%201-6-6A19.8%2019.8%200%200%201%202.1%204.2%202%202%200%200%201%204.1%202h3a2%202%200%200%201%202%201.7c.1%201%20.4%201.9.7%202.8a2%202%200%200%201-.5%202.1L8%209.9a16%2016%200%200%200%206%206l1.3-1.3a2%202%200%200%201%202.1-.4c.9.3%201.8.6%202.8.7a2%202%200%200%201%201.7%202z%22/%3E%3C/svg%3E");
+	--qi-smartphone: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%226%22%20y=%222%22%20width=%2212%22%20height=%2220%22%20rx=%222%22/%3E%3Cpath%20d=%22M12%2018h.01%22/%3E%3C/svg%3E");
+	--qi-globe: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%2210%22/%3E%3Cpath%20d=%22M2%2012h20M12%202a15.3%2015.3%200%200%201%204%2010%2015.3%2015.3%200%200%201-4%2010%2015.3%2015.3%200%200%201-4-10%2015.3%2015.3%200%200%201%204-10z%22/%3E%3C/svg%3E");
+	--qi-note: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M15.5%203H5a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h14a2%202%200%200%200%202-2V8.5z%22/%3E%3Cpath%20d=%22M15%203v6h6%22/%3E%3C/svg%3E");
+	--qi-at: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%224%22/%3E%3Cpath%20d=%22M16%208v5a3%203%200%200%200%206%200v-1a10%2010%200%201%200-4%208%22/%3E%3C/svg%3E");
+	--qi-sliders: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2021v-7M4%2010V3M12%2021v-9M12%208V3M20%2021v-5M20%2012V3M1%2014h6M9%208h6M17%2016h6%22/%3E%3C/svg%3E");
+	--qi-filter: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M22%203H2l8%209.5V19l4%202v-8.5z%22/%3E%3C/svg%3E");
+	--qi-tag: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M20.6%2013.4%2013.4%2020.6a2%202%200%200%201-2.8%200L3%2013V3h10l7.6%207.6a2%202%200%200%201%200%202.8z%22/%3E%3Ccircle%20cx=%227.5%22%20cy=%227.5%22%20r=%221.5%22/%3E%3C/svg%3E");
+	--qi-login: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M15%203h4a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202h-4%22/%3E%3Cpath%20d=%22m10%2017%205-5-5-5%22/%3E%3Cpath%20d=%22M15%2012H3%22/%3E%3C/svg%3E");
+	--qi-package: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21%208a2%202%200%200%200-1-1.7l-7-4a2%202%200%200%200-2%200l-7%204A2%202%200%200%200%203%208v8a2%202%200%200%200%201%201.7l7%204a2%202%200%200%200%202%200l7-4a2%202%200%200%200%201-1.7Z%22/%3E%3Cpath%20d=%22m3.3%207%208.7%205%208.7-5%22/%3E%3Cpath%20d=%22M12%2022V12%22/%3E%3C/svg%3E");
+	--qi-code: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m16%2018%206-6-6-6%22/%3E%3Cpath%20d=%22m8%206-6%206%206%206%22/%3E%3C/svg%3E");
+	--qi-wrench: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M14.7%206.3a1%201%200%200%200%200%201.4l1.6%201.6a1%201%200%200%200%201.4%200l3.8-3.8a6%206%200%200%201-7.9%207.9l-6.9%206.9a2.1%202.1%200%200%201-3-3l6.9-6.9a6%206%200%200%201%207.9-7.9z%22/%3E%3C/svg%3E");
+	--qi-send: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m22%202-7%2020-4-9-9-4Z%22/%3E%3Cpath%20d=%22M22%202%2011%2013%22/%3E%3C/svg%3E");
+	--qi-inbox: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M22%2012h-6l-2%203h-4l-2-3H2%22/%3E%3Cpath%20d=%22M5.5%205.1%202%2012v6a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2v-6l-3.5-6.9A2%202%200%200%200%2016.8%204H7.2a2%202%200%200%200-1.8%201.1z%22/%3E%3C/svg%3E");
+	--qi-chevron-down: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m6%209%206%206%206-6%22/%3E%3C/svg%3E");
+}
+/* data-icon: the glyph becomes a line icon (MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE shares 🗑 with Delete) */
+:is([data-icon="✚"], [data-icon="⚠"], [data-icon="✖"], [data-icon="🗑"], [data-icon="🗄"], [data-icon="🔒"], [data-icon="🔑"], [data-icon="📁"], [data-icon="👁"], [data-icon="✔"], [data-icon="✍"], [data-icon="🖉"], [data-icon="⬅"], [data-icon="←"], [data-icon="→"], [data-icon="⬇"], [data-icon="↞"], [data-icon="\e068 "], [data-icon="⧉"], [data-icon="🛈"], [data-icon="🖨"], [data-icon="🔗"], [data-icon="🔎"], [data-icon="📇"], [data-icon="📦"], [data-icon="💾"], [data-icon="👥"], [data-icon="👤"], [data-icon="🎨"], [data-icon="✉"], [data-icon="⚙"], [data-icon="☆"], [data-icon="★"], [data-icon="⏻"], [data-icon="🔥"], [data-icon="🗎"], [data-icon="📥"], [data-icon="📧"], [data-icon="🖼"], [data-icon="🔧"], [data-icon="\e073 "], [data-icon="📅⬇"], [data-icon="@⬇"], [data-icon="✉⬇"], [data-icon="𝐒⬇"], [data-icon="📨⬇"], [data-icon="📅⬆"], [data-icon="@⬆"], [data-icon="✉⬆"], [data-icon="𝐒⬆"], [data-icon="📨⬆"], [data-icon=""][data-i18n="MESSAGE_LIST/MENU_UNSET_SEEN"], [data-icon=""][data-i18n="MESSAGE_LIST/MENU_SET_SEEN"], [data-icon=""][data-i18n="MESSAGE_LIST/MENU_SET_ALL_SEEN"], [data-icon=""][data-i18n="MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE"])::before {
+	content: "" !important; display: inline-block; width: 16px; height: 16px; min-width: 0; flex-shrink: 0; vertical-align: -3px;
+	margin-right: .6em; background-color: currentColor; -webkit-mask: var(--qi) center / contain no-repeat; mask: var(--qi) center / contain no-repeat;
+}
+[data-icon="✚"] { --qi: var(--qi-plus); }
+[data-icon="⚠"] { --qi: var(--qi-alert); }
+[data-icon="✖"] { --qi: var(--qi-x); }
+[data-icon="🗑"] { --qi: var(--qi-trash); }
+[data-icon="🗄"] { --qi: var(--qi-archive); }
+[data-icon="🔒"] { --qi: var(--qi-lock); }
+[data-icon="🔑"] { --qi: var(--qi-key); }
+[data-icon="📁"] { --qi: var(--qi-folder); }
+[data-icon="👁"] { --qi: var(--qi-eye); }
+[data-icon="✔"] { --qi: var(--qi-check); }
+[data-icon="✍"] { --qi: var(--qi-pencil); }
+[data-icon="🖉"] { --qi: var(--qi-pencil); }
+[data-icon="⬅"] { --qi: var(--qi-arrow-left); }
+[data-icon="←"] { --qi: var(--qi-arrow-left); }
+[data-icon="→"] { --qi: var(--qi-arrow-right); }
+[data-icon="⬇"] { --qi: var(--qi-arrow-down); }
+[data-icon="↞"] { --qi: var(--qi-forward); }
+[data-icon="\e068 "] { --qi: var(--qi-copy); }
+[data-icon="⧉"] { --qi: var(--qi-copy); }
+[data-icon="🛈"] { --qi: var(--qi-help); }
+[data-icon="🖨"] { --qi: var(--qi-printer); }
+[data-icon="🔗"] { --qi: var(--qi-link); }
+[data-icon="🔎"] { --qi: var(--qi-search); }
+[data-icon="📇"] { --qi: var(--qi-book); }
+[data-icon="📦"] { --qi: var(--qi-paperclip); }
+[data-icon="💾"] { --qi: var(--qi-download); }
+[data-icon="👥"] { --qi: var(--qi-users); }
+[data-icon="👤"] { --qi: var(--qi-user); }
+[data-icon="🎨"] { --qi: var(--qi-palette); }
+[data-icon="✉"] { --qi: var(--qi-mail); }
+[data-icon="⚙"] { --qi: var(--qi-cog); }
+[data-icon="☆"] { --qi: var(--qi-star); }
+[data-icon="★"] { --qi: var(--qi-star-fill); }
+[data-icon="⏻"] { --qi: var(--qi-power); }
+[data-icon="🔥"] { --qi: var(--qi-flame); }
+[data-icon="🗎"] { --qi: var(--qi-file); }
+[data-icon="📥"] { --qi: var(--qi-inbox); }
+[data-icon="📧"] { --qi: var(--qi-send); }
+[data-icon="🖼"] { --qi: var(--qi-image); }
+[data-icon="🔧"] { --qi: var(--qi-wrench); }
+[data-icon="\e073 "] { --qi: var(--qi-shield-check); }
+[data-icon="📅⬇"] { --qi: var(--qi-sort-down); }
+[data-icon="@⬇"] { --qi: var(--qi-sort-down); }
+[data-icon="✉⬇"] { --qi: var(--qi-sort-down); }
+[data-icon="𝐒⬇"] { --qi: var(--qi-sort-down); }
+[data-icon="📨⬇"] { --qi: var(--qi-sort-down); }
+[data-icon="📅⬆"] { --qi: var(--qi-sort-up); }
+[data-icon="@⬆"] { --qi: var(--qi-sort-up); }
+[data-icon="✉⬆"] { --qi: var(--qi-sort-up); }
+[data-icon="𝐒⬆"] { --qi: var(--qi-sort-up); }
+[data-icon="📨⬆"] { --qi: var(--qi-sort-up); }
+[data-icon=""][data-i18n="MESSAGE_LIST/MENU_UNSET_SEEN"] { --qi: var(--qi-mail); }
+[data-icon=""][data-i18n="MESSAGE_LIST/MENU_SET_SEEN"] { --qi: var(--qi-mail-open); }
+[data-icon=""][data-i18n="MESSAGE_LIST/MENU_SET_ALL_SEEN"] { --qi: var(--qi-check-all); }
+[data-icon=""][data-i18n="MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE"] { --qi: var(--qi-trash-x); }
+[data-icon=""][data-i18n="MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE"], [data-icon="🗑"][data-i18n="MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE"] { --qi: var(--qi-trash-x); }
+/* glyphs written as an element's text */
+:is(#V-PopupsContacts .btn-toolbar > .btn[data-bind*="newMessageCommand"], #V-PopupsContacts .btn-toolbar > .btn[data-bind*="deleteCommand"], #contacts-more-dropdown-id, #V-PopupsContacts .tab-content .btn.fontastic:is([data-bind*="addEmail"], [data-bind*="addTel"], [data-bind*="addUrl"]), #V-PopupsContacts label.iconsize24:not([data-i18n]), #V-PopupsContacts label.iconsize24[data-i18n*="GLOBAL/EMAIL"], #V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_PHONE"], #V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_URL"], #V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_NOTE"], #V-PopupsContacts menu a[data-bind*="addEmail"] > i.fontastic, #V-PopupsContacts menu a[data-bind*="addTel"] > i.fontastic, #V-PopupsContacts menu a[data-bind*="addUrl"] > i.fontastic, #V-PopupsContacts menu a[data-bind*="addNote"] > i.fontastic, #V-PopupsContacts .read-only-sign, :is(button, .btn)[aria-label="Light mode"], :is(button, .btn)[aria-label="System mode"], :is(button, .btn)[aria-label="Dark mode"], #V-AdminPane .btn-logout, #V-AdminPane .package-configure, #V-AdminPane a.fontastic[data-bind*="installPackage"], #V-AdminPane a.fontastic[data-bind*="deletePackage"], footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner)) { font-size: 0 !important; line-height: 0; }
+:is(#V-PopupsContacts .btn-toolbar > .btn[data-bind*="newMessageCommand"], #V-PopupsContacts .btn-toolbar > .btn[data-bind*="deleteCommand"], #contacts-more-dropdown-id, #V-PopupsContacts .tab-content .btn.fontastic:is([data-bind*="addEmail"], [data-bind*="addTel"], [data-bind*="addUrl"]), #V-PopupsContacts label.iconsize24:not([data-i18n]), #V-PopupsContacts label.iconsize24[data-i18n*="GLOBAL/EMAIL"], #V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_PHONE"], #V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_URL"], #V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_NOTE"], #V-PopupsContacts menu a[data-bind*="addEmail"] > i.fontastic, #V-PopupsContacts menu a[data-bind*="addTel"] > i.fontastic, #V-PopupsContacts menu a[data-bind*="addUrl"] > i.fontastic, #V-PopupsContacts menu a[data-bind*="addNote"] > i.fontastic, #V-PopupsContacts .read-only-sign, :is(button, .btn)[aria-label="Light mode"], :is(button, .btn)[aria-label="System mode"], :is(button, .btn)[aria-label="Dark mode"], #V-AdminPane .btn-logout, #V-AdminPane .package-configure, #V-AdminPane a.fontastic[data-bind*="installPackage"], #V-AdminPane a.fontastic[data-bind*="deletePackage"], footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner))::before {
+	content: "" !important; display: inline-block; width: var(--qs, 18px); height: var(--qs, 18px); vertical-align: middle; flex-shrink: 0;
+	background-color: currentColor; -webkit-mask: var(--qi) center / contain no-repeat; mask: var(--qi) center / contain no-repeat;
+}
+#V-PopupsContacts .btn-toolbar > .btn[data-bind*="newMessageCommand"] { --qi: var(--qi-mail); --qs: 18px; }
+#V-PopupsContacts .btn-toolbar > .btn[data-bind*="deleteCommand"] { --qi: var(--qi-trash); --qs: 18px; }
+#contacts-more-dropdown-id { --qi: var(--qi-menu); --qs: 18px; }
+#V-PopupsContacts .tab-content .btn.fontastic:is([data-bind*="addEmail"], [data-bind*="addTel"], [data-bind*="addUrl"]) { --qi: var(--qi-plus); --qs: 16px; }
+#V-PopupsContacts label.iconsize24:not([data-i18n]) { --qi: var(--qi-user); --qs: 20px; }
+#V-PopupsContacts label.iconsize24[data-i18n*="GLOBAL/EMAIL"] { --qi: var(--qi-at); --qs: 20px; }
+#V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_PHONE"] { --qi: var(--qi-phone); --qs: 20px; }
+#V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_URL"] { --qi: var(--qi-globe); --qs: 20px; }
+#V-PopupsContacts label.iconsize24[data-i18n*="ADD_MENU_NOTE"] { --qi: var(--qi-note); --qs: 20px; }
+#V-PopupsContacts menu a[data-bind*="addEmail"] > i.fontastic { --qi: var(--qi-at); --qs: 16px; }
+#V-PopupsContacts menu a[data-bind*="addTel"] > i.fontastic { --qi: var(--qi-phone); --qs: 16px; }
+#V-PopupsContacts menu a[data-bind*="addUrl"] > i.fontastic { --qi: var(--qi-globe); --qs: 16px; }
+#V-PopupsContacts menu a[data-bind*="addNote"] > i.fontastic { --qi: var(--qi-note); --qs: 16px; }
+#V-PopupsContacts .read-only-sign { --qi: var(--qi-lock); --qs: 20px; }
+:is(button, .btn)[aria-label="Light mode"] { --qi: var(--qi-sun); --qs: 18px; }
+:is(button, .btn)[aria-label="System mode"] { --qi: var(--qi-monitor); --qs: 18px; }
+:is(button, .btn)[aria-label="Dark mode"] { --qi: var(--qi-moon); --qs: 18px; }
+#V-AdminPane .btn-logout { --qi: var(--qi-power); --qs: 18px; }
+#V-AdminPane .package-configure { --qi: var(--qi-cog); --qs: 17px; }
+#V-AdminPane a.fontastic[data-bind*="installPackage"] { --qi: var(--qi-download); --qs: 18px; }
+#V-AdminPane a.fontastic[data-bind*="deletePackage"] { --qi: var(--qi-trash); --qs: 18px; }
+footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner) { --qi: var(--qi-flame); --qs: 16px; }
+:is(.icon-ok, .icon-import, .icon-export)::before {
+	content: "" !important; display: inline-block; width: 16px; height: 16px; vertical-align: -3px;
+	background-color: currentColor; -webkit-mask: var(--qi) center / contain no-repeat; mask: var(--qi) center / contain no-repeat;
+}
+.icon-ok { --qi: var(--qi-check); }
+.icon-import { --qi: var(--qi-upload); }
+.icon-export { --qi: var(--qi-download); }
+/* the settings and admin menus: an icon for each page, known by its address */
+:is(#V-SettingsMenu nav a[href$="/general"], #V-SettingsMenu nav a[href$="/contacts"], #V-SettingsMenu nav a[href$="/accounts"], #V-SettingsMenu nav a[href$="/filters"], #V-SettingsMenu nav a[href$="/security"], #V-SettingsMenu nav a[href$="/folders"], #V-SettingsMenu nav a[href$="/themes"], #V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/sign-in"], #V-SettingsMenu nav a[href$="/login-oidc"], #V-SettingsMenu nav a[href$="/two-factor-auth"], #V-SettingsMenu nav a[href$="/change-password"], #V-SettingsMenu nav a[href$="/searchfilters"], #V-AdminMenu nav a[href$="/general"], #V-AdminMenu nav a[href$="/domains"], #V-AdminMenu nav a[href$="/login"], #V-AdminMenu nav a[href$="/branding"], #V-AdminMenu nav a[href$="/contacts"], #V-AdminMenu nav a[href$="/security"], #V-AdminMenu nav a[href$="/packages"], #V-AdminMenu nav a[href$="/config"], #V-AdminMenu nav a[href$="/about"])::before {
+	content: ""; display: inline-block; width: 18px; height: 18px; flex-shrink: 0;
+	background-color: currentColor; -webkit-mask: var(--qi) center / contain no-repeat; mask: var(--qi) center / contain no-repeat;
+}
+#V-SettingsMenu nav a[href$="/general"] { --qi: var(--qi-sliders); }
+#V-SettingsMenu nav a[href$="/contacts"] { --qi: var(--qi-book); }
+#V-SettingsMenu nav a[href$="/accounts"] { --qi: var(--qi-users); }
+#V-SettingsMenu nav a[href$="/filters"] { --qi: var(--qi-filter); }
+#V-SettingsMenu nav a[href$="/security"] { --qi: var(--qi-lock); }
+#V-SettingsMenu nav a[href$="/folders"] { --qi: var(--qi-folder); }
+#V-SettingsMenu nav a[href$="/themes"] { --qi: var(--qi-palette); }
+#V-SettingsMenu nav a[href$="/categories"] { --qi: var(--qi-tag); }
+#V-SettingsMenu nav a[href$="/sign-in"] { --qi: var(--qi-shield-check); }
+#V-SettingsMenu nav a[href$="/login-oidc"] { --qi: var(--qi-shield-check); }
+/* plugins of SnappyMail's own: two-step sign-in (the code comes from the phone's app), change password, search filters */
+#V-SettingsMenu nav a[href$="/two-factor-auth"] { --qi: var(--qi-smartphone); }
+#V-SettingsMenu nav a[href$="/change-password"] { --qi: var(--qi-key); }
+#V-SettingsMenu nav a[href$="/searchfilters"] { --qi: var(--qi-search); }
+#V-AdminMenu nav a[href$="/general"] { --qi: var(--qi-sliders); }
+#V-AdminMenu nav a[href$="/domains"] { --qi: var(--qi-globe); }
+#V-AdminMenu nav a[href$="/login"] { --qi: var(--qi-login); }
+#V-AdminMenu nav a[href$="/branding"] { --qi: var(--qi-palette); }
+#V-AdminMenu nav a[href$="/contacts"] { --qi: var(--qi-book); }
+#V-AdminMenu nav a[href$="/security"] { --qi: var(--qi-lock); }
+#V-AdminMenu nav a[href$="/packages"] { --qi: var(--qi-package); }
+#V-AdminMenu nav a[href$="/config"] { --qi: var(--qi-code); }
+#V-AdminMenu nav a[href$="/about"] { --qi: var(--qi-info); }
+/* the account menu, the list's ⋮ menu and the others: a little more room between the items */
+.dropdown-menu { padding: 6px; }
+.dropdown-menu li > a { display: flex !important; align-items: center; padding: 8px 12px !important; line-height: 1.35; }
+.dropdown-menu li > a::before { color: var(--fm-ink-2); }
+.dropdown-menu li > a > i:first-child { width: 16px; margin-right: .6em; text-align: center; }
+.dropdown-menu * + .dividerbar { margin-top: 6px; padding-top: 6px; }
+/* light / system / dark: three quiet buttons side by side, the chosen one tinted */
+.color-scheme-toggle > div { display: flex; gap: 4px; padding: 2px 6px; }
+.color-scheme-toggle button {
+	flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 34px; border: 0; border-radius: 8px;
+	background: transparent; color: var(--fm-ink-2); cursor: pointer;
+}
+.color-scheme-toggle button:hover { background: var(--fm-surface-2); }
+.color-scheme-toggle button.active { background: var(--fm-primary-soft); color: var(--fm-primary); }
+#V-AdminPane > .b-toolbar .btn.active { color: var(--fm-primary); background: var(--fm-primary-soft) !important; }
+/* a button with an icon and a word: both on the same line, centred */
+.btn:has(> i, > span) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn > i { line-height: 1; margin: 0 !important; }
+.btn > i:empty:not([class*="icon-"]) { display: none; }
+#button-add-prop-dropdown-id { display: inline-flex; align-items: center; gap: 6px; }
+#button-add-prop-dropdown-id::after { content: ""; width: 14px; height: 14px; font-size: 0; background-color: currentColor; -webkit-mask: var(--qi-chevron-down) center / contain no-repeat; mask: var(--qi-chevron-down) center / contain no-repeat; }
+
+/* tick boxes written as ☐ / ☑ (the list, the address book, the extensions): a drawn box, filled with a tick when on.
+   The glyph is hidden; whether it is on comes from the row (.checked) or, for extensions, the row not being .disabled */
+:is(.messageListItem .checkboxMessage, #V-PopupsContacts .checkboxItem, #V-AdminPane .package-active) {
+	font-size: 0 !important; line-height: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+:is(.messageListItem .checkboxMessage, #V-PopupsContacts .checkboxItem, #V-AdminPane .package-active)::before {
+	content: ""; box-sizing: border-box; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--fm-muted);
+	background: var(--fm-surface) center / 12px no-repeat; transition: background-color .12s, border-color .12s;
+}
+:is(.messageListItem .checkboxMessage, #V-PopupsContacts .checkboxItem, #V-AdminPane .package-active):hover::before { border-color: var(--fm-primary); }
+:is(.messageListItem.checked .checkboxMessage, #V-PopupsContacts .e-contact-item.checked .checkboxItem, #V-AdminPane tr:not(.disabled) .package-active)::before {
+	border-color: var(--fm-primary); background-color: var(--fm-primary);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+}
+/* with the boxes shown, the box is the sign of a chosen email: no round badge over it, no shifted row */
+@media screen and (min-width: 1024px) {
+	.messageList:not(.hideMessageListCheckbox) .messageListItem.checked::after { content: none; }
+	.messageList:not(.hideMessageListCheckbox):has(.messageListItem.checked) .messageListItem { padding-left: 4px !important; }
+}
+.messageListItem .checkboxMessage { width: 28px; height: 28px; }
+
+/* tabs (address book, identity…): a quiet line under the row, the open one underlined in the accent colour */
+.tabs:not(#V-PopupsCompose *) > label {
+	background: transparent !important; border: 0 !important; border-radius: 0 !important; opacity: 1 !important;
+	box-shadow: inset 0 -1px 0 var(--fm-line); margin: 0 0 18px !important; padding: 10px 8px !important;
+	color: var(--fm-muted); font-size: 14px; font-weight: 500;
+}
+.tabs:not(#V-PopupsCompose *) > label:hover { color: var(--fm-ink); }
+.tabs:not(#V-PopupsCompose *) > [id^="tab"]:checked + label { color: var(--fm-primary); font-weight: 600; box-shadow: inset 0 -2px 0 var(--fm-primary); }
+.tabs:not(#V-PopupsCompose *) .tab-content { border: 0 !important; }
+
+/* address book: plain icon buttons in the bar; the list's foot and the card's foot on one line */
+#V-PopupsContacts .btn-toolbar > .btn.fontastic, #contacts-more-dropdown-id {
+	width: 38px; height: 34px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center;
+	background: var(--fm-surface) !important; border-color: var(--fm-line) !important; color: var(--fm-ink-2) !important;
+}
+#V-PopupsContacts .btn-toolbar > .btn.fontastic:hover, #contacts-more-dropdown-id:hover { background: var(--fm-surface-2) !important; color: var(--fm-ink) !important; }
+#V-PopupsContacts .btn-toolbar > .btn.disabled { opacity: .4; }
+#V-PopupsContacts .btn-toolbar > .btn[data-bind*="newContact"] { height: 34px; display: inline-flex; align-items: center; }
+#V-PopupsContacts .modal-body > .left, #V-PopupsContacts .modal-body > .right { margin: 0 !important; padding-bottom: 0 !important; }
+#V-PopupsContacts .b-list-footer-toolbar, #V-PopupsContacts .b-view-content-toolbar {
+	box-sizing: border-box; height: 58px; margin: 0 !important; padding: 0 14px !important; display: flex; align-items: center;
+	border-top: 1px solid var(--fm-line); position: static;
+}
+#V-PopupsContacts .b-view-content-toolbar { justify-content: flex-end; gap: 8px; }
+#V-PopupsContacts .b-view-content { flex: 1; min-height: 0; overflow-y: auto; }
+#V-PopupsContacts label.iconsize24 { color: var(--fm-muted); }
+
+/* the column: New message fits beside the address book (its icon is hidden, the column a little wider) */
+.b-folders .b-toolbar { padding-left: 10px !important; padding-right: 10px !important; }
+.b-folders .b-toolbar .buttonCompose { min-width: 0; padding: 0 10px !important; }
+.b-folders .b-toolbar .buttonContacts { width: 40px; flex: none; }
+.b-folders .b-toolbar .buttonCompose > i { display: none !important; }
+.b-folders .b-toolbar .buttonCompose .buttonComposeText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media screen and (min-width: 1024px) {
+	html:not(.rl-left-panel-disabled) #rl-left { min-width: 232px; }
+}
+
+/* settings on a computer: the menu always open (folding it only cut the names), "Back" as the first row of the menu */
+@media screen and (min-width: 1024px) {
+	#V-SettingsMenu .toggleLeft { display: none !important; }
+	html.rl-left-panel-disabled #rl-left:has(#V-SettingsMenu:not([hidden])) { width: 232px !important; }
+	html.rl-left-panel-disabled #rl-left:has(#V-SettingsMenu:not([hidden])) .b-content { opacity: 1; }
+	#V-SettingsMenu > .b-toolbar { padding: 12px 10px 8px !important; margin: 0 0 6px; border-bottom: 1px solid var(--fm-line); }
+	#V-SettingsMenu > .b-toolbar .btn[data-icon] {
+		display: flex; align-items: center; width: 100%; height: auto; padding: 10px 12px !important; margin: 0 !important;
+		border: 0 !important; background: transparent !important; color: var(--fm-ink-2); font-size: 14px; justify-content: flex-start;
+	}
+	#V-SettingsMenu > .b-toolbar .btn[data-icon]::before { width: 18px; height: 18px; margin-right: 12px; }
+	#V-SettingsMenu > .b-toolbar .btn[data-icon]:hover { background: var(--fm-surface-2) !important; color: var(--fm-ink); }
+	#V-SettingsMenu nav { padding-top: 0; gap: 4px; }
+	#V-SettingsMenu nav a { min-height: 40px; box-sizing: border-box; padding: 0 12px !important; }
+}
+/* admin: the menu with icons, like the settings */
+#V-AdminMenu nav a { display: flex !important; align-items: center; gap: 12px; }
+/* extensions: the installed version beside the name as a quiet label; the version column is the one on offer */
+#V-AdminPane .package-installed { font-size: 12px; color: var(--fm-muted); }
+#V-AdminPane .package-installed:not(:empty)::before { content: "v"; }
+#V-AdminPane .package-configure { color: var(--fm-ink-2); cursor: pointer; }
+#V-AdminPane .table td > div:first-child { display: flex; align-items: center; gap: 10px; }
+#V-AdminPane .table td > div:first-child .package-name { margin-right: auto; }
+#V-AdminPane .table td:last-child { white-space: nowrap; }
+#V-AdminPane .table td:last-child a { color: var(--fm-ink-2); cursor: pointer; }
+#V-PopupsContacts .tab-content .btn.fontastic { width: 36px; height: 32px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+/* page numbers (under the list, in the address book): small quiet buttons, the current one tinted */
+.b-footer:has(> .e-paginator), .b-list-footer-toolbar .footer-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.e-paginator { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 0; }
+.e-paginator:empty { display: none; }
+.e-paginator a {
+	display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; box-sizing: border-box; padding: 0 8px !important;
+	border-radius: 8px; font-size: 13px !important; font-weight: 500; line-height: 1; opacity: 1 !important; color: var(--fm-ink-2); text-decoration: none;
+}
+.e-paginator a:hover { background: var(--fm-surface-2); color: var(--fm-ink); }
+.e-paginator a.current { background: var(--fm-primary-soft); color: var(--fm-primary); font-weight: 700; font-size: 13px !important; }
+.messageList > .b-footer { padding: 0 12px; border-top: 1px solid var(--fm-line); }
+.messageList > .b-footer:not(:has(.e-paginator a)):not(:has(.e-quota)) { display: none; }
+.messageList > .b-footer .e-quota { margin-right: auto; font-size: 12px; color: var(--fm-muted); }
+/* the browser's own tick boxes (admin Config, plugin settings…): drawn like the others */
+input[type="checkbox"]:not(.e-checkbox input) {
+	-webkit-appearance: none; appearance: none; box-sizing: border-box; width: 18px; height: 18px; margin: 0 6px 0 0; flex-shrink: 0; vertical-align: -4px;
+	border: 1.5px solid var(--fm-muted); border-radius: 5px; background: var(--fm-surface) center / 12px no-repeat; cursor: pointer;
+	transition: background-color .12s, border-color .12s;
+}
+input[type="checkbox"]:not(.e-checkbox input):hover { border-color: var(--fm-primary); }
+input[type="checkbox"]:not(.e-checkbox input):checked {
+	border-color: var(--fm-primary); background-color: var(--fm-primary);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+}
+input[type="checkbox"]:not(.e-checkbox input):focus-visible { outline: 2px solid var(--fm-primary); outline-offset: 2px; }
+input[type="checkbox"]:not(.e-checkbox input):disabled { opacity: .5; cursor: not-allowed; }
+/* phone: the page numbers on the left of the bottom row, the floating New message on its right, never over them */
+@media screen and (max-width: 1023px) {
+	.messageList > .b-footer:has(.e-paginator a) {
+		justify-content: flex-start; box-sizing: border-box; min-height: calc(76px + env(safe-area-inset-bottom));
+		padding: 0 140px env(safe-area-inset-bottom) 10px;
+	}
+	.messageList > .b-footer:has(.e-paginator a) .e-paginator { justify-content: flex-start; }
+	.messageList > .b-footer:has(.e-paginator a) .e-paginator a { min-width: 36px; height: 36px; font-size: 14px !important; }
+	.messageList:has(> .b-footer .e-paginator a) .b-content { padding-bottom: 16px; }
+}
+/* the column's address book button: the address book's icon (as in the account menu), not two people */
+.b-folders .buttonContacts::before { width: 18px !important; height: 18px !important; flex-shrink: 0; -webkit-mask: var(--qi-book) center / contain no-repeat !important; mask: var(--qi-book) center / contain no-repeat !important; }
+@media screen and (max-width: 1023px) {
+	/* on a phone as tall as New message, between it and the account button (which floats top right, over the column) */
+	#rl-left .b-folders .b-toolbar .buttonContacts { height: 36px; width: 40px; margin: 0 44px 0 0 !important; align-self: center; }
+	#rl-left .b-folders .buttonCompose:has(+ .buttonContacts:not([style*="none"])) { margin-right: 0 !important; }
+}
+/* ---------- Filters: the script and the filter dialogs laid out like the other dialogs ---------- */
+/* the list of scripts: the column for "Are you sure?" takes room only while it shows (the name wrapped on a phone) */
+#V-Settings-Filters .list-table col:not(:first-child) { width: auto !important; }
+/* fields as wide as the dialog, as tall as everywhere else */
+#V-PopupsFilter .modal-body input[type="text"], #V-PopupsFilter .modal-body select, #V-PopupsFilter .modal-body textarea, #V-PopupsSieveScript .modal-body input[type="text"], #V-PopupsSieveScript .modal-body textarea { width: 100% !important; max-width: none !important; height: 40px; box-sizing: border-box; margin: 0 !important; }
+#V-PopupsFilter .modal-body textarea { height: 110px !important; padding: 10px 12px; }
+#V-PopupsFilter .modal-body .control-group, #V-PopupsSieveScript .modal-body .control-group { margin: 0 0 10px !important; }
+/* Conditions, Actions: section titles as in the rest of the theme, no rule under them */
+#V-PopupsFilter .legend { font-size: 15px !important; font-weight: 700; letter-spacing: -0.01em; color: var(--fm-ink); border: 0 !important; margin: 22px 0 10px !important; padding: 0 !important; line-height: 1.3; }
+#V-PopupsFilter .control-group:has(> [data-i18n="POPUPS_FILTER/ALL_INCOMING_MESSAGES_DESC"]), #V-PopupsFilter [data-i18n="POPUPS_FILTER/ALL_INCOMING_MESSAGES_DESC"] { color: var(--fm-muted); font-size: 14px; }
+/* a condition: what, how and the words in one row (on a phone the words under the other two), the bin beside it */
+#V-PopupsFilter .modal-body .control-group[style*="flex"] { align-items: flex-start; gap: 6px; }
+#V-PopupsFilter .modal-body .control-group[style*="flex"] + .control-group[style*="flex"] { padding-top: 10px; border-top: 1px solid var(--fm-line); }
+#V-PopupsFilter .control-group[style*="flex"] > div { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; font-size: 0; }
+#V-PopupsFilter .control-group[style*="flex"] > div > :is(select, input) { flex: 1 1 140px; width: auto !important; min-width: 0; font-size: 14px; }
+:is(#V-PopupsFilter .button-delete, #V-PopupsSieveScript .delete-filter) {
+	display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 40px; margin: 0 !important;
+	font-size: 0 !important; color: var(--fm-muted); cursor: pointer; border-radius: 8px;
+}
+:is(#V-PopupsFilter .button-delete, #V-PopupsSieveScript .delete-filter)::before {
+	content: ""; width: 18px; height: 18px; background-color: currentColor; -webkit-mask: var(--qi-trash) center / contain no-repeat; mask: var(--qi-trash) center / contain no-repeat;
+}
+:is(#V-PopupsFilter .button-delete, #V-PopupsSieveScript .delete-filter):hover { color: var(--fm-danger); background: var(--fm-surface-2); }
+/* the action, then its folder (or address, or text) under it, then the switches each on its own row */
+#V-PopupsFilter .modal-body > select { margin: 0 0 8px !important; }
+#V-PopupsFilter .control-group div:has(> .e-checkbox) { padding: 12px 0; border-top: 1px solid var(--fm-line); }
+#V-PopupsFilter .control-group div:has(> .e-checkbox):last-child { padding-bottom: 0; }
+#V-PopupsFilter .e-checkbox { margin: 0 !important; padding: 0 !important; }
+/* the script dialog written by hand: what the server understands as small sections that open, one card; the text in a
+   typewriter font, with room but not most of the screen */
+#V-PopupsSieveScript details { margin: 0; padding: 0 12px; background: var(--fm-surface); border: 1px solid var(--fm-line); border-top-width: 0; }
+#V-PopupsSieveScript details:first-of-type { border-top-width: 1px; border-radius: 10px 10px 0 0; }
+#V-PopupsSieveScript details:last-of-type { border-radius: 0 0 10px 10px; }
+#V-PopupsSieveScript details > summary {
+	display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer;
+	min-height: 38px; font-size: 13px; font-weight: 600; color: var(--fm-ink-2);
+}
+#V-PopupsSieveScript details > summary::-webkit-details-marker { display: none; }
+#V-PopupsSieveScript details > summary::after {
+	content: ""; width: 6px; height: 6px; margin-right: 4px; border: solid var(--fm-muted); border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translateY(-2px); transition: transform .15s;
+}
+#V-PopupsSieveScript details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+#V-PopupsSieveScript details[open] { padding-bottom: 10px; }
+#V-PopupsSieveScript details > pre {
+	margin: 0; padding: 8px 10px; max-height: 140px; overflow: auto; white-space: pre-wrap; word-break: normal;
+	font-size: 12px; line-height: 1.5; color: var(--fm-ink-2); background: var(--fm-surface-2); border: 0; border-radius: 8px;
+}
+#V-PopupsSieveScript .modal-body textarea {
+	display: block; height: 45vh !important; min-height: 220px; margin: 12px 0 0 !important; padding: 12px 14px; resize: vertical;
+	font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* the filters of the simple script: a card, a row each, the description in grey, nothing beyond the dialog's edge */
+#V-PopupsSieveScript .filters-list { width: 100%; margin: 0 0 12px !important; border-collapse: separate; border-spacing: 0; }
+#V-PopupsSieveScript .filters-list:has(td) { border: 1px solid var(--fm-line); border-radius: 12px; }
+#V-PopupsSieveScript .filters-list col { width: auto !important; }
+#V-PopupsSieveScript .filters-list td { padding: 8px 6px !important; vertical-align: middle; border: 0 !important; border-top: 1px solid var(--fm-line) !important; }
+#V-PopupsSieveScript .filters-list tr:first-child td { border-top: 0 !important; }
+#V-PopupsSieveScript .filters-list td:first-child { padding-left: 12px !important; width: 1px; }
+#V-PopupsSieveScript .filters-list td.drag-handle { width: 1px; color: var(--fm-muted); cursor: grab; }
+#V-PopupsSieveScript .filters-list td:has(> .button-confirm-delete:not(.delete-access)) { width: 0; padding: 0 !important; }
+#V-PopupsSieveScript .filters-list td:has(> .button-confirm-delete:not(.delete-access)) > .btn { display: none; }
+#V-PopupsSieveScript .filters-list .e-action { overflow-wrap: anywhere; }
+#V-PopupsSieveScript .filters-list .filter-sub-name { color: var(--fm-muted); font-size: 13px; }
+/* the button that shows the script as text: a button like the others, coloured while it's on */
+#V-PopupsSieveScript footer .btn:not(.buttonSave) { display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 44px; padding: 0 12px; box-sizing: border-box; }
+#V-PopupsSieveScript footer .btn:not(.buttonSave) > i { font-size: 0; }
+#V-PopupsSieveScript footer .btn:not(.buttonSave) > i::before {
+	content: ""; display: block; width: 18px; height: 18px; background-color: currentColor; -webkit-mask: var(--qi-code) center / contain no-repeat; mask: var(--qi-code) center / contain no-repeat;
+}
+#V-PopupsSieveScript footer .btn.active:not(.buttonSave) { background: var(--fm-primary-soft) !important; border-color: transparent !important; color: var(--fm-primary) !important; }
+/* ---------- windows and plugin pages the first pass left as SnappyMail drew them ---------- */
+/* windows with labels above the fields: e-mail, password and search fields as wide as the text ones (they were half) */
+dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .modal-body.form-horizontal .control-group input[type="password"], dialog .modal-body.form-horizontal .control-group input[type="search"], dialog .modal-body.form-horizontal .control-group input[type="number"] { width: 100% !important; max-width: none !important; height: 40px; box-sizing: border-box; }
+/* Identity: labels above full-width fields on a computer too (a narrow column of fields in a wide window) */
+#V-PopupsIdentity .tab-content.form-horizontal .control-group { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+#V-PopupsIdentity .tab-content.form-horizontal .control-group > label { float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; font-size: 13px; font-weight: 600; color: var(--fm-ink-2); }
+#V-PopupsIdentity .tab-content.form-horizontal .control-group > div, #V-PopupsIdentity .tab-content.form-horizontal .control-group > input, #V-PopupsIdentity .tab-content.form-horizontal .control-group > div > input, #V-PopupsIdentity .tab-content.form-horizontal .control-group textarea { margin-left: 0 !important; width: 100% !important; max-width: none !important; box-sizing: border-box; }
+#V-PopupsIdentity .tab-content.form-horizontal .control-group input { height: 40px; }
+/* OpenPGP / S/MIME import: the search beside its button, the key box inside the window, in a typewriter font */
+#V-PopupsOpenPgpImport .control-group:has(> input[type="search"]) { display: flex; gap: 8px; }
+#V-PopupsOpenPgpImport .control-group > input[type="search"] { flex: 1; min-width: 0; height: 40px; margin: 0 !important; box-sizing: border-box; }
+#V-PopupsOpenPgpImport .control-group > .btn { height: 40px; margin: 0 !important; }
+#V-PopupsOpenPgpImport textarea, #V-PopupsSMimeImport textarea {
+	display: block; width: 100% !important; max-width: none !important; box-sizing: border-box; margin: 0 !important; padding: 10px 12px;
+	font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+#V-PopupsOpenPgpImport .control-group div:has(> .e-checkbox) { padding: 8px 0; }
+/* a folder's properties: size and unread as rows with the value on the right; the access list as a list */
+#V-PopupsFolder .control-group:has(> span) { flex-direction: row !important; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+#V-PopupsFolder .control-group:has(> span) > label { margin-right: auto !important; font-size: 14px; font-weight: 400; color: var(--fm-ink); }
+#V-PopupsFolder .control-group > span { width: auto !important; color: var(--fm-ink-2); }
+#V-PopupsFolder .control-group > label.fontastic, #V-PopupsFolder .control-group > label.icon-check-mark-circle-two { display: none; }
+#V-PopupsFolder .control-group table { width: 100% !important; margin: 0; }
+#V-PopupsFolder .control-group table td { padding: 6px 0 !important; border: 0 !important; border-top: 1px solid var(--fm-line) !important; vertical-align: middle; }
+#V-PopupsFolder .control-group table tr:first-child td { border-top: 0 !important; }
+#V-PopupsFolder .control-group table td:last-child { text-align: right; white-space: nowrap; }
+#V-PopupsFolder .control-group table .btn { height: 32px; min-width: 32px; padding: 0 8px; margin-left: 4px !important; }
+/* Two-step sign-in (two-factor-auth): the secret, its QR code and the backup codes one under the other inside the card,
+   the buttons as wide as their words (the QR code went past the card, on a phone the page three screens wide) */
+#V-SettingsPane .b-settings-two-factor .control-group > .controls { margin: 0 !important; padding-top: 0 !important; min-width: 0; }
+#V-SettingsPane .b-settings-two-factor .control-group:has(pre) { flex-direction: column; align-items: stretch; gap: 8px; }
+#V-SettingsPane .b-settings-two-factor .control-group:has(pre) > label { flex: none; }
+#V-SettingsPane .b-settings-two-factor .control-group:has(pre) > .controls { display: block; width: 100%; }
+#V-SettingsPane .b-settings-two-factor .controls > br { display: none; }
+#V-SettingsPane .b-settings-two-factor .controls > strong { overflow-wrap: anywhere; margin-right: 10px; }
+#V-SettingsPane .b-settings-two-factor blockquote { margin: 10px 0 !important; padding: 0 0 0 12px !important; border-left: 3px solid var(--fm-line-strong) !important; }
+#V-SettingsPane .b-settings-two-factor blockquote p { width: auto !important; margin: 0 !important; font-size: 13px; line-height: 1.5; color: var(--fm-muted); }
+#V-SettingsPane .b-settings-two-factor pre { width: max-content !important; max-width: 100%; box-sizing: border-box; overflow-x: auto; margin: 0 !important; padding: 10px 12px; border: 1px solid var(--fm-line); border-radius: 8px; background: var(--fm-surface-2); font-size: 13px; }
+#V-SettingsPane .b-settings-two-factor pre[data-bind*="viewQRCode"] { background: #fff; color: #000; }   /* a QR code reads dark on light, also in the dark mode */
+#V-SettingsPane .b-settings-two-factor .control-group:first-child > .controls { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
+#V-SettingsPane .b-settings-two-factor .control-group:first-child > .controls > div { flex: 1 1 auto; }
+#V-SettingsPane .b-settings-two-factor > .btn { align-self: flex-start; margin-top: 12px; }
+/* Change password: the fields as wide as other settings' (the plugin's 460px row went past a phone's edge, which shrank
+   the whole page), the strength bar under the new password, the button on the left */
+#V-SettingsPane form.change-password .row, #V-SettingsPane form.change-password .span6 { display: block; width: auto !important; margin: 0 !important; float: none !important; }
+#V-SettingsPane form.change-password .span6 > .control-group:first-child { border-top-width: 1px; border-radius: 12px 12px 0 0; }
+#V-SettingsPane form.change-password .control-label { width: auto !important; }
+#V-SettingsPane form.change-password .control-group > .controls { display: block; margin: 0 !important; flex: 0 1 260px; min-width: 0; }
+#V-SettingsPane form.change-password .controls > br { display: none; }
+#V-SettingsPane form.change-password .control-group input[type="password"] { width: 100% !important; height: 38px; box-sizing: border-box; margin: 0 !important; }
+#V-SettingsPane form.change-password .new-password-meter { display: block; width: 100% !important; height: 6px; margin-top: 6px; }
+#V-SettingsPane form.change-password .control-group:has(button) > .controls { flex: 1 1 100%; }
+#V-SettingsPane form.change-password .alert { width: auto !important; margin: 10px 0 0 !important; float: none !important; }
+@media screen and (max-width: 1023px) { #V-SettingsPane form.change-password .control-group > .controls { flex: 1 1 100%; } }
+/* Search filters: the list (or "none yet") in a card */
+#V-SettingsPane .form-horizontal > div:has(> [data-i18n="SFILTERS/NO_FILTERS"]) { padding: 14px 16px; background: var(--fm-surface); border: 1px solid var(--fm-line); border-radius: 12px; color: var(--fm-muted); font-size: 14px; }
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label {
+	display: block; float: none !important; width: auto !important; text-align: left !important; margin: 0 !important; padding: 12px 16px !important;
+	background: var(--fm-surface); border: 1px solid var(--fm-line); border-top-width: 0; font-size: 14px; line-height: 1.5; color: var(--fm-ink);
+}
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label:first-of-type { border-top-width: 1px; border-radius: 12px 12px 0 0; }
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label:last-of-type { border-radius: 0 0 12px 12px; }
+#V-SettingsPane .form-horizontal:has(> .legend [data-i18n="SFILTERS/THE_FOLLOWING_FILTERS_ARE_APPLIED"]) > label.control-label:only-of-type { border-radius: 12px; }
+/* Have I been pwned: its Check button like the theme's buttons */
+#V-Settings-Security details > button:not(.btn) {
+	height: 36px; padding: 0 14px; margin: 0 0 4px; border: 1px solid var(--fm-line); border-radius: 8px;
+	background: var(--fm-surface); color: var(--fm-ink-2); font: inherit; font-size: 14px; cursor: pointer;
+}
+#V-Settings-Security details > button:not(.btn):hover { background: var(--fm-surface-2); color: var(--fm-ink); }
+/* admin, a plugin's settings: its groups (Lookup…) as sections that open, like the theme's others */
+#V-PopupsPlugin details > summary {
+	display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer;
+	margin: 12px 0 6px !important; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid var(--fm-line) !important;
+	font-size: 15px !important; font-weight: 700; color: var(--fm-ink);
+}
+#V-PopupsPlugin details > summary::-webkit-details-marker { display: none; }
+#V-PopupsPlugin details > summary::after {
+	content: ""; width: 6px; height: 6px; margin-right: 4px; border: solid var(--fm-muted); border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translateY(-2px); transition: transform .15s;
+}
+#V-PopupsPlugin details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+/* admin, a domain on a phone: the fields of each row wrap and share the width (they were narrow and crammed) */
+@media screen and (max-width: 1023px) {
+	#V-PopupsDomain .row { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 0 !important; }
+	#V-PopupsDomain .row > [class*="span"] { float: none !important; margin: 0 !important; width: auto !important; flex: 1 1 140px; min-width: 0; }
+	#V-PopupsDomain .row > [class*="span"] input, #V-PopupsDomain .row > [class*="span"] select { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+	/* Limits: a field under its label, as wide as the window (authserv-id's box was 530px, past the edge) */
+	#V-PopupsDomain .tab-content .control-group:has(> input, > textarea, > select) { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+	#V-PopupsDomain .tab-content .control-group > label { float: none !important; width: auto !important; text-align: left !important; padding: 0 !important; }
+	#V-PopupsDomain .tab-content .control-group > :is(input, textarea, select) { width: 100% !important; max-width: none !important; margin: 0 !important; box-sizing: border-box; }
+}
+/* windows with tabs in the admin (a domain, a plugin's settings): only the open tab takes room (SnappyMail keeps the
+   others hidden but as tall, so a short tab scrolled over the empty height of the longest) */
+#V-PopupsDomain .tabs > .tab-content, #V-PopupsPlugin .tabs > .tab-content { display: none; }
+#V-PopupsDomain .tabs > [id^="tab"]:checked + label + .tab-content, #V-PopupsPlugin .tabs > [id^="tab"]:checked + label + .tab-content { display: block; }

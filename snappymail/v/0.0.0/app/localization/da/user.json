@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Ikke uønsket",
 		"USERNAME": "Brugernavn",
 		"PASSWORD": "Adgangskode",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Svar til",
 		"SAVE": "Gem",
 		"SAVE_CHANGES": "Save changes?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Du bruger <strong>%SIZE% (%PROC%%)<\/strong> af <strong>%LIMIT%<\/strong>",
 		"SORT": "Sort",
 		"NO_SORT": "Mail server does not support sorting",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "Date ascending",
 		"SORT_DATE_DESC": "Date descending",
 		"SORT_SIZE_ASC": "Size ascending",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Rediger",
 		"BUTTON_UNSUBSCRIBE": "Frameld liste",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Svar",
 		"BUTTON_REPLY_ALL": "Svar alle",
 		"BUTTON_FORWARD": "Videresend",
@@ -175,7 +181,8 @@
 		"TAGS": "Tags",
 		"NEW_TAG": "New tag",
 		"ENABLE_TRACKING_LINKS": "Enable tracking links",
-		"TRACKING_ENABLED": "Links are now tracked when clicked!"
+		"TRACKING_ENABLED": "Links are now tracked when clicked!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Important",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Fjern søgning",
 		"CONTACT_VIEW_DESC": "Vælg kontakt i oversigten for visning.",
 		"LABEL_BIRTHDAY": "Fødselsdag",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Indtast kaldenavn",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Indtast efternavn",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Indtast fornavn(e)",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Indtast kaldenavn",
+		"DISPLAY_NAME": "Kaldenavn",
+		"LAST_NAME": "Efternavn",
+		"FIRST_NAME": "Fornavn(e)",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "Kaldenavn",
 		"LABEL_READ_ONLY": "Skrivebeskyttet",
 		"ADD_MENU_LABEL": "Tilføj",
 		"ADD_MENU_NICKNAME": "Kaldenavn",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Advarsels! Ikke alle vedhæftninger er overført.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Overførsel af vedhæftninger igang.",
 		"ALLOW_SPELLCHECK": "Enable browser spelling checker",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Gem kladde automatisk",
 		"BUTTON_REQUEST_READ_RECEIPT": "Bed om kvittering for læsning",
 		"BUTTON_MARK_AS_IMPORTANT": "Markér som vigtig",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Change passphrase",
 		"CURRENT_PASS": "Current passphrase",
 		"NEW_PASS": "New passphrase",
-		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data"
+		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data",
+		"NO_SIGNING_KEY": "Ingen signeringsnøgle for denne identitet",
+		"NO_KEY_FOR": "Ingen offentlig nøgle for %EMAIL%",
+		"NO_RECIPIENTS": "Tilføj en modtager først",
+		"SIGN_METHOD": "Signeringsmetode",
+		"ENCRYPT_METHOD": "Krypteringsmetode",
+		"ASK_FALLBACK": "%FAILED% mislykkedes. Brug %NEXT% i stedet?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importer OpenPGP nøgle",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Import S\/MIME certificate",
 		"CERTIFICATE": "Certificate",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "S\/MIME Certificates",
 		"SIGNED_MESSAGE": "S\/MIME signeret meddelelse",
 		"ENCRYPTED_MESSAGE": "S\/MIME krypteret meddelelse",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Sikkerhed",
 		"LABEL_AUTOLOGOUT": "Automatisk log ud",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
-		"NEVER": "Aldrig"
+		"NEVER": "Aldrig",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Sprog",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Blokeret af browseren)",
 		"COLLAPSE_BLOCKQUOTES": "Collapse quoted text",
 		"MAX_QUOTE_LEVEL": "Maximum visible quoted text levels",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Show inline attachments in list",
 		"LIST_SIMPLE_ATTACHMENTS": "Simple attachments list",
 		"LIST_MESSAGES_GROUPED": "List messages grouped (when sorting by date or from)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Privat",
 		"TITLE_PUBLIC": "Offentlig",
-		"GET_MAILVELOPE": "Get Mailvelope browser add-on."
+		"GET_MAILVELOPE": "Get Mailvelope browser add-on.",
+		"IMPORT_NONE_FOUND": "Der er ingen OpenPGP-nøgler gemt på serveren.",
+		"IMPORT_ADDED": "%COUNT% nøgle(r) importeret.",
+		"IMPORT_ALL_KNOWN": "Alle %COUNT% nøgle(r) på serveren findes allerede i din nøglering."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Hjælp til tasteturgenveje",

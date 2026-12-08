@@ -48,6 +48,9 @@ const
 		sieveType: 0,
 		sieveTimeout: 10,
 		sieveAuthLiteral: true,
+		// SSL
+		sieveSslVerify_peer: false,
+		sieveSslAllow_self_signed: false,
 
 		smtpHost: '',
 		smtpPort: 25,
@@ -80,6 +83,7 @@ const
 				verify_peer_name: !!oDomain.imapSslVerify_peer(),
 				allow_self_signed: !!oDomain.imapSslAllow_self_signed()
 			},
+			authserv_ids: oDomain.imapAuthserv_ids(),
 			disabled_capabilities:  oDomain.imapDisabled_capabilities(),
 			folder_list_limit: pInt(oDomain.imapFolder_list_limit()),
 			message_list_limit: pInt(oDomain.imapMessage_list_limit()),
@@ -121,9 +125,9 @@ const
 			shortLogin: !!oDomain.imapShortLogin(),
 			lowerLogin: !!oDomain.imapLowerLogin(),
 			ssl: {
-				verify_peer: !!oDomain.imapSslVerify_peer(),
-				verify_peer_name: !!oDomain.imapSslVerify_peer(),
-				allow_self_signed: !!oDomain.imapSslAllow_self_signed()
+				verify_peer: !!oDomain.sieveSslVerify_peer(),
+				verify_peer_name: !!oDomain.sieveSslVerify_peer(),
+				allow_self_signed: !!oDomain.sieveSslAllow_self_signed()
 			}
 		},
 		whiteList: oDomain.whiteList
@@ -149,8 +153,11 @@ export class DomainPopupView extends AbstractViewPopup {
 			sieveHostFocus: false,
 			smtpHostFocus: false,
 
-			detectingConfig: false
+			detectingConfig: false,
+
+			authserv_ids: ''
 		});
+		this.imapAuthserv_ids = ko.observableArray();
 		this.imapDisabled_capabilities = ko.observableArray();
 		this.imapCapabilities = ko.observableArray();
 
@@ -188,6 +195,9 @@ export class DomainPopupView extends AbstractViewPopup {
 		});
 
 		addSubscribablesTo(this, {
+			authserv_ids: value => this.imapAuthserv_ids(value.split(/[\s,;]+/gs).validUnique()),
+			imapAuthserv_ids: value => this.authserv_ids(value.join('\n')),
+
 			// smart form improvements
 			imapHostFocus: value =>
 				value && this.name() && !this.imapHost() && this.imapHost(this.name().replace(/[.]?[*][.]?/g, '')),
@@ -384,6 +394,7 @@ export class DomainPopupView extends AbstractViewPopup {
 			this.aliasName(IDN.toUnicode(this.aliasName()));
 			this.imapCapabilities(this.imapCapabilities.concat(this.imapDisabled_capabilities()).unique());
 			this.enableSmartPorts(true);
+//			this.authserv_ids(this.imapAuthserv_ids().join('\n'));
 		}
 	}
 }

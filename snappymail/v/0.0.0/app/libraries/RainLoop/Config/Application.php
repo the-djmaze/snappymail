@@ -14,9 +14,13 @@ class Application extends \RainLoop\Config\AbstractConfig
 			APP_CONFIGURATION_NAME);
 	}
 
-	public function Load() : bool
+	public function Load(): bool
 	{
 		$bResult = parent::Load();
+
+		if (!$bResult) {
+			return $bResult;
+		}
 
 		$max = \floatval($this->Get('security', 'max_sys_getloadavg', 0));
 		if ($max && \is_callable('sys_getloadavg')) {
@@ -64,17 +68,12 @@ class Application extends \RainLoop\Config\AbstractConfig
 		return $bResult;
 	}
 
-	/**
-	 * @param mixed $mDefault = null
-	 *
-	 * @return mixed
-	 */
-	public function Get(string $sSection, string $sName, $mDefault = null)
+	public function Get(string $sSection, string $sName, mixed $mDefault = null): mixed
 	{
 		$mResult = parent::Get($sSection, $sName, $mDefault);
 		if ($this->aReplaceEnv && \is_string($mResult)) {
 			$sKey = \strtolower($sSection.'.'.$sName);
-			if (\in_array($sKey, $this->aReplaceEnv) && false !== strpos($mResult, '$')) {
+			if (\in_array($sKey, $this->aReplaceEnv) && \str_contains($mResult, '$')) {
 				$mResult = \preg_replace_callback('/\$([^\s]+)/', function($aMatch) {
 					if (!empty($aMatch[0]) && !empty($aMatch[1])) {
 						if (!empty($_ENV[$aMatch[1]])) {
@@ -92,7 +91,7 @@ class Application extends \RainLoop\Config\AbstractConfig
 		return $mResult;
 	}
 
-	public function Set(string $sSectionKey, string $sParamKey, $mParamValue) : void
+	public function Set(string $sSectionKey, string $sParamKey, mixed $mParamValue): void
 	{
 		// Workarounds for the changed application structure
 		if ('webmail' === $sSectionKey) {
@@ -143,17 +142,17 @@ class Application extends \RainLoop\Config\AbstractConfig
 		parent::Set($sSectionKey, $sParamKey, $mParamValue);
 	}
 
-	public function SetPassword(\SnappyMail\SensitiveString $oPassword) : void
+	public function SetPassword(\SnappyMail\SensitiveString $oPassword): void
 	{
-		$this->Set('security', 'admin_password', \password_hash($oPassword, PASSWORD_DEFAULT));
+		$this->Set('security', 'admin_password', \password_hash($oPassword->getValue(), PASSWORD_DEFAULT));
 	}
 
-	public function ValidatePassword(\SnappyMail\SensitiveString $oPassword) : bool
+	public function ValidatePassword(\SnappyMail\SensitiveString $oPassword): bool
 	{
-		return \strlen($oPassword) && \password_verify($oPassword, $this->Get('security', 'admin_password', ''));
+		return $oPassword->length() && \password_verify($oPassword->getValue(), $this->Get('security', 'admin_password', ''));
 	}
 
-	public function Save() : bool
+	public function Save(): bool
 	{
 		$this->Set('version', 'current', APP_VERSION);
 		$this->Set('version', 'saved', \gmdate('r'));
@@ -161,7 +160,7 @@ class Application extends \RainLoop\Config\AbstractConfig
 		return parent::Save();
 	}
 
-	protected function defaultValues() : array
+	protected function defaultValues(): array
 	{
 		$value = \ini_get('upload_max_filesize');
 		$upload_max_filesize = \intval($value);
@@ -235,6 +234,7 @@ Warning: only enable when server does not do this, else double compression error
 				'admin_login'             => array('admin', 'Login and password for web admin panel'),
 				'admin_password'          => array(''),
 				'admin_totp'              => array(''),
+				'insecure_cryptkey'       => array(false, 'Use email address instead of login password for encrypting sensitive data (like account passwords)'),
 
 				'force_https'             => array(false),
 				'hide_x_mailer_header'    => array(true),
@@ -296,7 +296,7 @@ When this value is gethostname, the gethostname() value is used.
 				'determine_user_language' => array(true, 'Detect language from browser header `Accept-Language`'),
 				'determine_user_domain' => array(false, 'Like default_domain but then HTTP_HOST/SERVER_NAME without www.'),
 
-				'sign_me_auto' => array(\RainLoop\Enumerations\SignMeType::DefaultOff,
+				'sign_me_auto' => array(\RainLoop\Enumerations\SignMeType::DefaultOff->value,
 					'This option allows webmail to remember the logged in user
 once they closed the browser window.
 
@@ -391,6 +391,10 @@ Examples:
 				'auth_logging_format' => array('[{date:Y-m-d H:i:s}] Auth failed: ip={request:ip} user={imap:login} host={imap:host} port={imap:port}'),
 				'auth_syslog' => array(false, 'Enable auth logging to syslog for fail2ban'),
 
+				'syslog_ident' => array('snappymail', 'Name this instance reports to syslog and authpriv.
+Set it per instance when more than one runs on a host, otherwise their entries are
+indistinguishable. Also the name a fail2ban filter matches on.'),
+
 				'json_response_write_limit' => array(300),
 			),
 
@@ -440,9 +444,9 @@ Enables caching in the system'),
 				'folders_spec_limit' => array(50),
 				'curl_proxy' => array(''),
 				'curl_proxy_auth' => array(''),
+				'curl_verify_peer' => array(true),
 				'custom_login_link' => array(''),
 				'custom_logout_link' => array(''),
-				'http_client_ip_check_proxy' => array(false),
 				'use_local_proxy_for_external_images' => array(true),
 				'image_exif_auto_rotate' => array(false),
 				'cookie_default_path' => array(''),

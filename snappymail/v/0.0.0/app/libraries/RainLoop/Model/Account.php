@@ -23,38 +23,48 @@ abstract class Account implements \JsonSerializable
 
 	private ?Domain $oDomain = null;
 
-	public function Email() : string
+	public function Email(): string
 	{
 		return $this->sEmail;
 	}
 
-	public function Name() : string
+	public function EmailAscii(): string
+	{
+		return \SnappyMail\IDN::emailToAscii($this->sEmail);
+	}
+
+	public function EmailUtf8(): string
+	{
+		return \SnappyMail\IDN::emailToUtf8($this->sEmail);
+	}
+
+	public function Name(): string
 	{
 		return $this->sName;
 	}
 
-	public function ImapUser() : string
+	public function ImapUser(): string
 	{
 		return $this->sImapUser;
 	}
 
-	public function ImapPass() : string
+	public function ImapPass(): string
 	{
 		return $this->oImapPass ? $this->oImapPass->getValue() : '';
 	}
 
-	public function SmtpUser() : string
+	public function SmtpUser(): string
 	{
 		return $this->sSmtpUser ?: ($this->oDomain ? $this->oDomain->SmtpSettings()->fixUsername($this->sEmail) : '');
 //		return $this->sSmtpUser ?: $this->sEmail ?: $this->sImapUser;
 	}
 
-	public function Domain() : ?Domain
+	public function Domain(): ?Domain
 	{
 		return $this->oDomain;
 	}
 
-	public function Hash() : string
+	public function Hash(): string
 	{
 		return \sha1(\implode(APP_SALT, [
 			$this->sEmail,
@@ -64,28 +74,28 @@ abstract class Account implements \JsonSerializable
 		]));
 	}
 
-	public function setImapUser(string $sImapUser) : void
+	public function setImapUser(string $sImapUser): void
 	{
 		$this->sImapUser = $sImapUser;
 	}
 
-	public function setImapPass(SensitiveString $oPassword) : void
+	public function setImapPass(SensitiveString $oPassword): void
 	{
 		$this->oImapPass = $oPassword;
 	}
 
-	public function setSmtpUser(string $sSmtpUser) : void
+	public function setSmtpUser(string $sSmtpUser): void
 	{
 		$this->sSmtpUser = $sSmtpUser;
 	}
 
-	public function setSmtpPass(SensitiveString $oPassword) : void
+	public function setSmtpPass(SensitiveString $oPassword): void
 	{
 		$this->oSmtpPass = $oPassword;
 	}
 
-	#[\ReturnTypeWillChange]
-	public function jsonSerialize()
+//	public function jsonSerialize(): array
+	public function jsonSerialize(): mixed
 	{
 		$result = [
 			'email' => $this->sEmail,
@@ -122,7 +132,7 @@ abstract class Account implements \JsonSerializable
 	/**
 	 * Converts old numeric array to new associative array
 	 */
-	public static function convertArray(array $aAccount) : array
+	public static function convertArray(array $aAccount): array
 	{
 		if (isset($aAccount['email'])) {
 			return $aAccount;
@@ -144,28 +154,35 @@ abstract class Account implements \JsonSerializable
 	{
 		$oAccount = null;
 		$aAccountHash = static::convertArray($aAccountHash);
-		if (!empty($aAccountHash['email']) && !empty($aAccountHash['login']) && !empty($aAccountHash['pass'])) {
-			try {
-				$oDomain = $oActions->DomainProvider()->getByEmailAddress($aAccountHash['email']);
-				if ($oDomain) {
-//					$aAccountHash['email'] = $oDomain->ImapSettings()->fixUsername($aAccountHash['email'], false);
-//					$aAccountHash['login'] = $oDomain->ImapSettings()->fixUsername($aAccountHash['login']);
-					$oAccount = new static;
-					$oAccount->sEmail = \SnappyMail\IDN::emailToAscii($aAccountHash['email']);
-					$oAccount->sImapUser = \SnappyMail\IDN::emailToAscii($aAccountHash['login']);
-					$oAccount->setImapPass(new SensitiveString($aAccountHash['pass']));
-					$oAccount->oDomain = $oDomain;
-					$oActions->Plugins()->RunHook('filter.account', array($oAccount));
-					if ($bThrowExceptionOnFalse && !$oAccount) {
-						throw new ClientException(Notifications::AccountFilterError);
-					}
-				}
-			} catch (\Throwable $e) {
-				if ($bThrowExceptionOnFalse) {
-					throw $e;
-				}
+		try {
+/*
+			if (empty($aAccountHash['email'])) {
+				throw new ClientException(Notifications::InvalidToken, null, 'TokenArray missing email');
 			}
-			if ($oAccount) {
+			if (empty($aAccountHash['login'])) {
+				throw new ClientException(Notifications::InvalidToken, null, 'TokenArray missing login');
+			}
+			if (empty($aAccountHash['pass'])) {
+				throw new ClientException(Notifications::InvalidToken, null, 'TokenArray missing pass');
+			}
+*/
+			if (empty($aAccountHash['email']) || empty($aAccountHash['login']) || empty($aAccountHash['pass'])) {
+				throw new \RuntimeException("Invalid TokenArray");
+			}
+			$oDomain = $oActions->DomainProvider()->getByEmailAddress($aAccountHash['email']);
+			if ($oDomain) {
+//				$aAccountHash['email'] = $oDomain->ImapSettings()->fixUsername($aAccountHash['email'], false);
+//				$aAccountHash['login'] = $oDomain->ImapSettings()->fixUsername($aAccountHash['login']);
+				$oAccount = new static;
+				$oAccount->sEmail = \SnappyMail\IDN::emailToAscii($aAccountHash['email']);
+//				$oAccount->sImapUser = \SnappyMail\IDN::emailToAscii($aAccountHash['login']);
+				$oAccount->sImapUser = $aAccountHash['login'];
+				$oAccount->setImapPass(new SensitiveString($aAccountHash['pass']));
+				$oAccount->oDomain = $oDomain;
+				$oActions->Plugins()->RunHook('filter.account', array($oAccount));
+				if (!$oAccount) {
+					throw new ClientException(Notifications::AccountFilterError);
+				}
 				if (isset($aAccountHash['name'])) {
 					$oAccount->sName = $aAccountHash['name'];
 				}
@@ -177,11 +194,19 @@ abstract class Account implements \JsonSerializable
 					$oAccount->setSmtpPass(new SensitiveString($aAccountHash['smtp']['pass']));
 				}
 			}
+		} catch (\Throwable $e) {
+			\SnappyMail\Log::debug('ACCOUNT', $e->getMessage());
+			if ($bThrowExceptionOnFalse) {
+				throw $e;
+			}
+			// The account may already exist when e.g. a filter.account hook
+			// refused it: that refusal must not be lost by returning it anyway.
+			$oAccount = null;
 		}
 		return $oAccount;
 	}
 
-	public function ImapConnectAndLogin(\RainLoop\Plugins\Manager $oPlugins, \MailSo\Imap\ImapClient $oImapClient, \RainLoop\Config\Application $oConfig) : bool
+	public function ImapConnectAndLogin(\RainLoop\Plugins\Manager $oPlugins, \MailSo\Imap\ImapClient $oImapClient, \RainLoop\Config\Application $oConfig): bool
 	{
 		$oSettings = $this->Domain()->ImapSettings();
 		$oSettings->timeout = \max($oSettings->timeout, (int) $oConfig->Get('imap', 'timeout', $oSettings->timeout));
@@ -206,7 +231,7 @@ abstract class Account implements \JsonSerializable
 		return $this->netClientLogin($oImapClient, $oPlugins);
 	}
 
-	public function SmtpConnectAndLogin(\RainLoop\Plugins\Manager $oPlugins, \MailSo\Smtp\SmtpClient $oSmtpClient) : bool
+	public function SmtpConnectAndLogin(\RainLoop\Plugins\Manager $oPlugins, \MailSo\Smtp\SmtpClient $oSmtpClient): bool
 	{
 		$oSettings = $this->Domain()->SmtpSettings();
 		$oSettings->username = $this->SmtpUser();
@@ -245,7 +270,7 @@ abstract class Account implements \JsonSerializable
 		return $this->netClientLogin($oSieveClient, $oPlugins);
 	}
 
-	private function netClientLogin(\MailSo\Net\NetClient $oClient, \RainLoop\Plugins\Manager $oPlugins) : bool
+	private function netClientLogin(\MailSo\Net\NetClient $oClient, \RainLoop\Plugins\Manager $oPlugins): bool
 	{
 /*
 		$encrypted = !empty(\stream_get_meta_data($oClient->ConnectionResource())['crypto']);
@@ -268,29 +293,9 @@ abstract class Account implements \JsonSerializable
 
 /*
 	// Stores settings in AdditionalAccount else MainAccount
-	public function settingsLocal() : \RainLoop\Settings
+	public function settingsLocal(): \RainLoop\Settings
 	{
 		return \RainLoop\Api::Actions()->SettingsProvider(true)->Load($this);
 	}
 */
-
-	/**
-	 * @deprecated
-	 */
-	public function IncLogin() : string
-	{
-		return $this->ImapUser();
-	}
-	public function IncPassword() : string
-	{
-		return $this->ImapPass();
-	}
-	public function OutLogin() : string
-	{
-		return $this->SmtpUser();
-	}
-	public function SetPassword(SensitiveString $oPassword) : void
-	{
-		$this->oImapPass = $oPassword;
-	}
 }

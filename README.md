@@ -38,7 +38,7 @@ And don't forget to read the whole [Wiki](https://github.com/the-djmaze/snappyma
 **GNU AFFERO GENERAL PUBLIC LICENSE Version 3 (AGPL)**.
 http://www.gnu.org/licenses/agpl-3.0.html
 
-Copyright (c) 2020 - 2024 SnappyMail
+Copyright (c) 2020 - 2026 SnappyMail
 Copyright (c) 2013 - 2022 RainLoop
 
 ## Modifications
@@ -50,7 +50,7 @@ This fork of RainLoop has the following changes:
 * Auth failed attempts written to syslog
 * Added Fail2ban instructions
 * ES2020
-* PHP 7.4+ required
+* PHP 8.2+ required
 * PHP mbstring extension required
 * PHP replaced pclZip with PharData and ZipArchive
 * Dark mode
@@ -66,7 +66,7 @@ This fork of RainLoop has the following changes:
 * CRLF => LF line endings
 * Embed boot.js and boot.css into index.html
 * Removal of old JavaScript code (things are native these days)
-* Added modified [Squire](https://github.com/neilj/Squire) HTML editor as replacement for CKEditor
+* Added modified [Squire](https://github.com/the-djmaze/Squire/tree/snappymail) HTML editor as replacement for CKEditor
 * Updated [Sabre/VObject](https://github.com/sabre-io/vobject)
 * Split Admin specific JavaScript code from User code
 * Split Sieve specific JavaScript code from User code
@@ -93,8 +93,8 @@ This fork of RainLoop has the following changes:
 This fork uses downsized/simplified versions of scripts and has no support for Internet Explorer nor Edge Legacy.
 Supported are:
 
-* Chrome 80+
-* Edge 80+
+* Chrome 85+
+* Edge 85+
 * Firefox 78+
 * Opera 67+
 * Safari 13.1+
@@ -140,28 +140,27 @@ RainLoop 1.17 vs SnappyMail
 
 |js/*           	|RainLoop 	|Snappy   	|
 |---------------	|--------:	|--------:	|
-|admin.js        	|2.170.153	|   84.203	|
-|app.js          	|4.207.787	|  446.887	|
-|boot.js         	|  868.735	|    4.343	|
-|libs.js         	|  658.812	|  236.059	|
-|sieve.js         	|        0	|   84.571	|
-|polyfills.js    	|  334.608	|        0	|
-|serviceworker.js	|        0	|      285	|
-|TOTAL           	|8.240.095	|  856.348	|
+|admin.js        	|2.170.153	|   88.847	|
+|app.js          	|4.207.787	|  471.473	|
+|boot.js         	|  868.735	|    4.510	|
+|libs.js         	|  658.812	|  241.104	|
+|sieve.js         	|         	|   91.424	|
+|polyfills.js    	|  334.608	|         	|
+|TOTAL           	|8.240.095	|  897.643	|
 
-|js/min/*       	|RainLoop 	|Snappy   	|RL gzip	|SM gzip	|RL brotli	|SM brotli	|
-|---------------	|--------:	|--------:	|------:	|------:	|--------:	|--------:	|
-|admin.min.js    	|  256.831	|   41.256	| 73.606	| 13.940	| 60.877  	| 12.493	|
-|app.min.js      	|  515.367	|  201.917	|139.456	| 68.450	|110.485  	| 58.321	|
-|boot.min.js     	|   84.659	|    2.231	| 26.998	|  1.271	| 23.643  	|  1.067	|
-|libs.min.js     	|  584.772	|  111.742	|180.901	| 39.882	|155.182  	| 35.584	|
-|sieve.min.js     	|        0	|   41.288	|      0	| 10.327	|      0  	|  9.318	|
-|polyfills.min.js	|   32.837	|        0	| 11.406	|      0	| 10.175  	|      0	|
-|TOTAL user      	|1.217.635	|  315.890	|358.761	|109.603	|299.485  	| 94.972	|
-|TOTAL user+sieve	|1.217.635	|  357.178	|358.761	|119.930	|299.485  	|104.290	|
-|TOTAL admin     	|  959.099	|  155.229	|292.911	| 55.093	|249.877  	| 49.144	|
+|js/min/*       	|RainLoop 	|Tachyon	|Snappy   	|SM gzip	|SM brotli	|
+|---------------	|--------:	|--------:	|--------:	|------:	|--------:	|
+|admin.min.js    	|  256.831	|   47.567	|   43.262	| 14.547	| 13.045	|
+|app.min.js      	|  515.367	|  234.162	|  209.564	| 70.975	| 60.561	|
+|boot.min.js     	|   84.659	|    2.273	|    2.269	|       	|       	|
+|libs.min.js     	|  584.772	|  113.032	|  113.697	| 40.376	| 35.986	|
+|sieve.min.js     	|         	|   45.377	|   45.380	| 11.095	|  9.909	|
+|polyfills.min.js	|   32.837	|         	|         	|       	|       	|
+|TOTAL user      	|1.217.635	|  349.467	|  323.261	|111.351	| 96.547	|
+|TOTAL user+sieve	|1.217.635	|  394.844	|  368.641	|122.446	|106.456	|
+|TOTAL admin     	|  959.099	|  182.872	|  156.959	| 54.923	| 49.031	|
 
-For a user it is around 67% smaller and faster than traditional RainLoop.
+For a user it is much smaller and faster than traditional RainLoop.
 
 ### CSS changes
 
@@ -186,14 +185,14 @@ For a user it is around 67% smaller and faster than traditional RainLoop.
 * Removed gulp-autoprefixer
 
 
-|css/*       	|RainLoop	|Snappy   	|RL gzip	|SM gzip	|SM brotli	|
-|------------	|-------:	|------:	|------:	|------:	|--------:	|
-|app.css     	| 340.331	| 84.850	| 46.946	| 17.710	| 15.161	|
-|app.min.css 	| 274.947	| 68.192	| 39.647	| 15.602	| 13.626	|
-|boot.css    	|       	|  1.326	|       	|    664	|    545	|
-|boot.min.css	|       	|  1.071	|       	|    590	|    474	|
-|admin.css    	|       	| 30.761	|       	|  7.038	|  6.118	|
-|admin.min.css	|       	| 24.857	|       	|  6.360	|  5.598	|
+|css/*       	|RainLoop	|Snappy   	|SM gzip	|SM brotli	|
+|------------	|-------:	|------:	|------:	|--------:	|
+|app.css     	| 340.331	| 92.953	| 19.328	| 16.410	|
+|app.min.css 	| 274.947	| 72.986	| 16.365	| 14.243	|
+|boot.css    	|       	|  2.386	|       	|       	|
+|boot.min.css	|       	|  2.107	|       	|       	|
+|admin.css    	|       	| 34.442	|  7.716	|  6.691	|
+|admin.min.css	|       	| 26.151	|  6.574	|  5.791	|
 
 ### PGP
 RainLoop uses the old OpenPGP.js v2
@@ -207,12 +206,12 @@ See https://github.com/the-djmaze/openpgpjs for development
 
 |OpenPGP        	|RainLoop 	|Snappy   	|RL gzip	|SM gzip	|RL brotli	|SM brotli	|
 |---------------	|--------:	|--------:	|------:	|-------:	|--------:	|--------:	|
-|openpgp.min.js 	|  330.742	|  546.165	|102.388	| 169.207	| 84.241  	|  138.688	|
+|openpgp.min.js 	|  330.742	|  545.121	|102.388	| 168.745	| 84.241  	|  138.302	|
 |openpgp.worker 	|    1.499	|         	|    824	|        	|    695 	|        	|
 
 
 ### Squire vs CKEditor
-The [Squire](https://github.com/neilj/Squire) implementation is not 100% compatible yet, but it shows the massive overhead of CKEditor.
+The [Squire](https://github.com/the-djmaze/Squire/tree/snappymail) implementation is not 100% compatible yet, but it shows the massive overhead of CKEditor.
 
 Still TODO:
 
@@ -224,3 +223,25 @@ Still TODO:
 |ckeditor	|       ?	| 520.035	|      ?	|  155.916	|
 
 CKEditor including the 7 asset requests (css,language,plugins,icons) is 633.46 KB / 180.47 KB (gzip).
+
+## Integrations
+
+Integrations with Cloudron, cPanel, FreeBSD, HestiaCP, Nextcloud, NixOS, YunoHost. QNAP, etc. can be read at
+https://github.com/the-djmaze/snappymail/wiki/Installation-instructions#integrations
+
+### Developer
+To create a distribution, you must built a release.
+You can do that with: `cli/release.php`
+After that the package is at `build/dist/releases/webmail/*`
+
+Other options:
+`cli/compile.php --knockout`
+`cli/compile.php --squire`
+`cli/compile.php --openpgp`
+`cli/compile.php --readme`
+`cli/compile.php --source`
+`cli/release.php --plugins`
+`cli/release.php --debian`
+`cli/release.php --nextcloud`
+`cli/release.php --cpanel`
+`cli/release.php --debian --nextcloud --cpanel`

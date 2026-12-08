@@ -3,10 +3,22 @@ if (defined('APP_VERSION_ROOT_PATH')) {
 	return;
 }
 
-// PHP 8
-if (PHP_VERSION_ID < 80000) {
-	require __DIR__ . '/app/libraries/polyfill/php8.php';
+/*
+// PHP 8.3
+if (PHP_VERSION_ID < 80300) {
+	require __DIR__ . '/app/libraries/polyfill/php83.php';
 }
+*/
+// PHP 8.4
+if (PHP_VERSION_ID < 80400) {
+	require __DIR__ . '/app/libraries/polyfill/php84.php';
+}
+/*
+// PHP 8.5
+if (PHP_VERSION_ID < 80500) {
+	require __DIR__ . '/app/libraries/polyfill/php85.php';
+}
+*/
 
 if (!extension_loaded('ctype')) {
 	require __DIR__ . '/app/libraries/polyfill/ctype.php';
@@ -30,12 +42,23 @@ if (!defined('APP_INDEX_ROOT_PATH')) {
 // revoke permissions
 umask(0077);
 
-ini_set('register_globals', '0');
 ini_set('xdebug.max_nesting_level', '500');
 
 define('APP_VERSION_ROOT_PATH', __DIR__ . DIRECTORY_SEPARATOR);
 
 date_default_timezone_set('UTC');
+
+if (empty($_SERVER['SERVER_NAME'])) {
+	$_SERVER['SERVER_NAME'] = $_SERVER['HOSTNAME'] ?? $_SERVER['HOST'] ?? '';
+//	if (empty($_SERVER['SERVER_NAME']) {
+//		$_SERVER['SERVER_NAME'] = \gethostname();
+//		$_SERVER['SERVER_NAME'] = \php_uname('n');
+//		$_SERVER['SERVER_NAME'] = 'localhost';
+//	}
+}
+if (empty($_SERVER['HTTP_HOST'])) {
+	$_SERVER['HTTP_HOST'] = $_SERVER['SERVER_NAME'];
+}
 
 $sCustomDataPath = '';
 $sCustomConfiguration = '';
@@ -46,7 +69,7 @@ if (is_file(APP_INDEX_ROOT_PATH.'include.php')) {
 
 $sPrivateDataFolderInternalName = '';
 if (defined('MULTIDOMAIN')) {
-	$sPrivateDataFolderInternalName = strtolower(trim(empty($_SERVER['HTTP_HOST']) ? (empty($_SERVER['SERVER_NAME']) ? '' : $_SERVER['SERVER_NAME']) : $_SERVER['HTTP_HOST']));
+	$sPrivateDataFolderInternalName = strtolower(trim($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME']));
 	$sPrivateDataFolderInternalName = 'www.' === substr($sPrivateDataFolderInternalName, 0, 4) ? substr($sPrivateDataFolderInternalName, 4) : $sPrivateDataFolderInternalName;
 	$sPrivateDataFolderInternalName = preg_replace('/^.+@/', '', preg_replace('/(.+\\..+):[\d]+$/', '$1', $sPrivateDataFolderInternalName));
 	$sPrivateDataFolderInternalName = in_array($sPrivateDataFolderInternalName, array('', '127.0.0.1', '::1')) ? 'localhost' : $sPrivateDataFolderInternalName;
@@ -92,6 +115,15 @@ if (!defined('SNAPPYMAIL_LIBRARIES_PATH')) {
 			include_once $file;
 		}
 	});
+/*
+	spl_autoload_register(function($sClassName){
+		if (str_starts_with($sClassName, 'Tachyon\Util')) {
+			class_alias(str_replace('Tachyon\Util', 'SnappyMail', $sClassName), $sClassName);
+		} else if (str_starts_with($sClassName, 'Tachyon')) {
+			class_alias(str_replace('Tachyon', 'RainLoop', $sClassName), $sClassName);
+		}
+	});
+*/
 }
 
 // installation checking data folder
@@ -121,7 +153,9 @@ if (!isset($_SERVER['HTTP_USER_AGENT'])) {
 if (empty($_SERVER['HTTPS']) || 'off' === $_SERVER['HTTPS']) {
 	unset($_SERVER['HTTPS']);
 }
-if (isset($_SERVER['REQUEST_SCHEME']) && 'https' === $_SERVER['REQUEST_SCHEME']) {
+if ((isset($_SERVER['REQUEST_SCHEME']) && 'https' === $_SERVER['REQUEST_SCHEME'])
+ || (isset($_SERVER['SERVER_PORT']) && '443' === $_SERVER['SERVER_PORT'])
+) {
 	$_SERVER['HTTPS'] = 'on';
 }
 if (isset($_SERVER['HTTPS']) && !headers_sent()) {

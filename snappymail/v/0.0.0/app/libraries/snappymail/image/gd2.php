@@ -29,7 +29,7 @@ class GD2 implements \SnappyMail\Image
 		return $this->getImageBlob();
 	}
 
-	public function valid() : bool
+	public function valid(): bool
 	{
 		return $this->img && 0 < \imagesx($this->img);
 	}
@@ -67,24 +67,24 @@ class GD2 implements \SnappyMail\Image
 		return static::createFromString($data);
 	}
 
-	public function getOrientation() : int
+	public function getOrientation(): int
 	{
 		return $this->orientation;
 	}
 
-	public function rotate(float $degrees) : bool
+	public function rotate(float $degrees): bool
 	{
 		return $this->rotateImage(0, $degrees);
 	}
 
-	public function show(?string $format = null) : void
+	public function show(?string $format = null): void
 	{
 		$format && $this->setImageFormat($format);
 		\header('Content-Type: ' . $this->getImageMimeType());
 		$this->store_image(null);
 	}
 
-	private function store_image(?string $filename) : bool
+	private function store_image(?string $filename): bool
 	{
 		switch ($this->format)
 		{
@@ -198,7 +198,7 @@ class GD2 implements \SnappyMail\Image
 		return \ob_get_clean();
 	}
 
-	public function getImageMimeType() : string
+	public function getImageMimeType(): string
 	{
 		switch ($this->format)
 		{

@@ -3,11 +3,11 @@
 /*
 https://imapsync.lamiral.info/README
 imapsync.php \
-  --host1 test1.snappymail.eu \
-  --user1 test1               \
-  --password1 "secret1"       \
-  --host2 test2.snappymail.eu \
-  --user2 test2               \
+  --host1 test1.example.com \
+  --user1 test1             \
+  --password1 "secret1"     \
+  --host2 test2.example.com \
+  --user2 test2             \
   --password2 "secret2"
 */
 
@@ -183,7 +183,7 @@ function getImapClient(int $host)
 
 	$oImapClient = new \MailSo\Imap\ImapClient;
 //	$oAccount = new \RainLoop\Model\Account;
-	$oImapClient->SetLogger(\RainLoop\API::Logger());
+	$oImapClient->SetLogger(\RainLoop\Api::Logger());
 //	$oPlugins->RunHook('imap.before-connect', array($oAccount, $oImapClient, $ImapSettings));
 	$oImapClient->Connect($ImapSettings);
 //	$oPlugins->RunHook('imap.after-connect', array($oAccount, $oImapClient, $ImapSettings));

@@ -7,7 +7,7 @@ trait Raw
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function RawViewAsPlain() : bool
+	public function RawViewAsPlain(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 		$sRawKey = $this->GetActionParam('RawKey', '');
@@ -33,22 +33,22 @@ trait Raw
 		return false;
 	}
 
-	public function RawDownload() : bool
+	public function RawDownload(): bool
 	{
 		return $this->rawSmart(true);
 	}
 
-	public function RawView() : bool
+	public function RawView(): bool
 	{
 		return $this->rawSmart(false);
 	}
 
-	public function RawViewThumbnail() : bool
+	public function RawViewThumbnail(): bool
 	{
 		return $this->rawSmart(false, true);
 	}
 
-	public function RawUserBackground() : bool
+	public function RawUserBackground(): bool
 	{
 		$sRawKey = (string) $this->GetActionParam('RawKey', '');
 		$this->verifyCacheByKey($sRawKey);
@@ -92,7 +92,7 @@ trait Raw
 	/**
 	 * Message, Message Attachment or Zip
 	 */
-	private function rawSmart(bool $bDownload, bool $bThumbnail = false) : bool
+	private function rawSmart(bool $bDownload, bool $bThumbnail = false): bool
 	{
 		$sRawKey = (string) $this->GetActionParam('RawKey', '');
 
@@ -212,6 +212,21 @@ trait Raw
 						}
 					}
 
+					// The type comes from the message: whoever sent the mail decides it.
+					// Viewed inline under this origin, text/html (or SVG, XML, ...)
+					// becomes a page of the sender's choosing; the CSP stops scripts
+					// but not forms, meta refresh or remote styles. Only a few types
+					// are shown inline as declared.
+					if (!$bDownload) {
+						$sInlineType = static::inlineContentType($sContentType);
+						if (null === $sInlineType) {
+							$bDownload = true;
+							$sContentType = 'application/octet-stream';
+						} else {
+							$sContentType = $sInlineType;
+						}
+					}
+
 					if (!\headers_sent()) {
 						\header('Content-Type: '.$sContentType);
 						\MailSo\Base\Http::setContentDisposition($bDownload ? 'attachment' : 'inline', ['filename' => $sFileName]);
@@ -219,14 +234,21 @@ trait Raw
 						\header('Content-Transfer-Encoding: binary');
 					}
 
+					// https://github.com/the-djmaze/snappymail/security/advisories/GHSA-cjq6-6gwv-qxjj
+					$bSVG = ('image/svg+xml' === $sContentType) || ('.svg' === \substr($sFileName, -4));
+
 					$sLoadedData = null;
-					if ($bIsRangeRequest || !$bDownload) {
+					if ($bIsRangeRequest || !$bDownload || $bSVG) {
 						$sLoadedData = \stream_get_contents($rResource);
 					}
 
 					\MailSo\Base\Utils::ResetTimeLimit();
 
 					if ($sLoadedData) {
+						if ($bSVG) {
+							$sLoadedData = \str_replace('foreignObject' ,'foreign-Object', $sLoadedData);
+						}
+
 						if ($bIsRangeRequest && (\strlen($sRangeStart) || \strlen($sRangeEnd))) {
 							$iFullContentLength = \strlen($sLoadedData);
 
@@ -262,7 +284,28 @@ trait Raw
 		);
 	}
 
-	private static function loadImage($resource, bool $bDetectImageOrientation = false, int $iThumbnailBoxSize = 0) : \SnappyMail\Image
+	/**
+	 * The Content-Type to view an attachment inline with, or null to make it a
+	 * download. Raster images, PDF, audio, video and plain text are shown as
+	 * declared; any other text/* is shown as text/plain, so an HTML attachment
+	 * displays its source instead of rendering as a page on this origin.
+	 */
+	public static function inlineContentType(string $sContentType): ?string
+	{
+		$sType = \strtolower(\trim(\explode(';', $sContentType, 2)[0]));
+		if (\in_array($sType, ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp',
+			'application/pdf', 'text/plain'], true)
+		 || \preg_match('#^(audio|video)/[a-z0-9.+-]+$#', $sType)
+		) {
+			return $sType;
+		}
+		if (\str_starts_with($sType, 'text/')) {
+			return 'text/plain';
+		}
+		return null;
+	}
+
+	private static function loadImage($resource, bool $bDetectImageOrientation = false, int $iThumbnailBoxSize = 0): \SnappyMail\Image
 	{
 		if (\extension_loaded('gmagick'))      { $handler = 'gmagick'; }
 		else if (\extension_loaded('imagick')) { $handler = 'imagick'; }

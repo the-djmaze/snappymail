@@ -14,6 +14,8 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 
 	private string $sFileHeader;
 
+	private bool $bReadFailed = false;
+
 	public function __construct(string $sFileName, string $sFileHeader = '', string $sAdditionalFileName = '')
 	{
 		$this->sFile = \APP_PRIVATE_DATA.'configs/'.\trim($sFileName);
@@ -21,7 +23,7 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 		$sAdditionalFileName = \trim($sAdditionalFileName);
 		if ($sAdditionalFileName) {
 			$sAdditionalFileName = \APP_PRIVATE_DATA.'configs/'.$sAdditionalFileName;
-			if (\file_exists($this->sAdditionalFile)) {
+			if (\file_exists($sAdditionalFileName)) {
 				$this->sAdditionalFile = $sAdditionalFileName;
 			}
 		}
@@ -29,60 +31,46 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 		$this->sFileHeader = $sFileHeader;
 		$this->aData = $this->defaultValues();
 
-		$this->bUseApcCache = defined('APP_USE_APCU_CACHE') && APP_USE_APCU_CACHE &&
+		$this->bUseApcCache = \defined('APP_USE_APCU_CACHE') && APP_USE_APCU_CACHE &&
 			\MailSo\Base\Utils::FunctionsCallable(array('apcu_fetch', 'apcu_store'));
 	}
 
-	public function offsetExists($offset) : bool
+	public function offsetExists(mixed $offset): bool
 	{
 	}
 
-	#[\ReturnTypeWillChange]
-	public function offsetGet($offset)
+	public function offsetGet(mixed $offset): mixed
 	{
 		$offset = \explode('/', $offset, 2);
 		$this->Get($offset[0], $offset[1]);
 	}
 
-	public function offsetSet($offset, $value) : void
+	public function offsetSet(mixed $offset, mixed $value): void
 	{
 		$offset = \explode('/', $offset, 2);
 		$this->Set($offset[0], $offset[1], $value);
 	}
 
-	public function offsetUnset($offset) : void
+	public function offsetUnset(mixed $offset): void
 	{
 	}
 
-	protected abstract function defaultValues() : array;
+	protected abstract function defaultValues(): array;
 
-	public function IsInited() : bool
+//	public function jsonSerialize(): array
+	public function jsonSerialize(): mixed
 	{
-		return \is_array($this->aData) && \count($this->aData);
+		return $this->aData;
 	}
 
-	#[\ReturnTypeWillChange]
-	public function jsonSerialize()
-	{
-		return $this->aData;;
-	}
-
-	/**
-	 * @param mixed $mDefault = null
-	 *
-	 * @return mixed
-	 */
-	public function Get(string $sSection, string $sName, $mDefault = null)
+	public function Get(string $sSection, string $sName, mixed $mDefault = null): mixed
 	{
 		return isset($this->aData[$sSection][$sName][0])
 			? $this->aData[$sSection][$sName][0]
 			: $mDefault;
 	}
 
-	/**
-	 * @param mixed $mParamValue
-	 */
-	public function Set(string $sSectionKey, string $sParamKey, $mParamValue) : void
+	public function Set(string $sSectionKey, string $sParamKey, mixed $mParamValue): void
 	{
 		if (isset($this->aData[$sSectionKey][$sParamKey][0])) {
 			if (!\is_scalar($mParamValue)) {
@@ -109,7 +97,7 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 		}
 	}
 
-	public function getDecrypted(string $sSection, string $sName, $mDefault = null)
+	public function getDecrypted(string $sSection, string $sName, mixed $mDefault = null)
 	{
 		// $salt = \basename($this->sFile) not possible due to RainLoop\Plugins\Property
 		if (!empty($this->aData[$sSection][$sName][0])) try {
@@ -119,19 +107,19 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 		return $mDefault;
 	}
 
-	public function setEncrypted(string $sSectionKey, string $sParamKey, $mParamValue) : void
+	public function setEncrypted(string $sSectionKey, string $sParamKey, mixed $mParamValue): void
 	{
 		// $salt = \basename($this->sFile) not possible due to RainLoop\Plugins\Property
 		$mParamValue = \SnappyMail\Crypt::EncryptToJSON($mParamValue, \APP_SALT);
 		$this->Set($sSectionKey, $sParamKey, $mParamValue);
 	}
 
-	private function cacheKey() : string
+	private function cacheKey(): string
 	{
 		return 'config:'.\sha1($this->sFile).':'.\sha1($this->sAdditionalFile).':';
 	}
 
-	private function loadDataFromCache() : bool
+	private function loadDataFromCache(): bool
 	{
 		if ($this->bUseApcCache) {
 			$iMTime = \filemtime($this->sFile);
@@ -157,7 +145,7 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 		return false;
 	}
 
-	private function storeDataToCache() : bool
+	private function storeDataToCache(): bool
 	{
 		if ($this->bUseApcCache) {
 			$iMTime = \filemtime($this->sFile);
@@ -179,7 +167,7 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 		return false;
 	}
 
-	private function clearCache() : bool
+	private function clearCache(): bool
 	{
 		if ($this->bUseApcCache) {
 			$sKey = $this->cacheKey();
@@ -193,7 +181,7 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 		return false;
 	}
 
-	public function Load() : bool
+	public function Load(): bool
 	{
 		$sFile = $this->sFile;
 		if (!\file_exists($sFile) && \str_ends_with($sFile, '.json')) {
@@ -204,12 +192,8 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 				return true;
 			}
 
-			if (\str_ends_with($sFile, '.json')) {
-				$aData = \json_decode(\file_get_contents($sFile), true);
-			} else {
-				$aData = \parse_ini_file($sFile, true);
-			}
-			if ($aData && \count($aData)) {
+			$aData = $this->loadFile($sFile);
+			if (null !== $aData) {
 				foreach ($aData as $sSectionKey => $aSectionValue) {
 					if (\is_array($aSectionValue)) {
 						foreach ($aSectionValue as $sParamKey => $mParamValue) {
@@ -245,14 +229,46 @@ abstract class AbstractConfig implements \ArrayAccess, \JsonSerializable
 			}
 		}
 
+		// An unreadable file used to fall through to Save() below, which wrote the
+		// defaults over it. Another request saving at that moment was enough, and
+		// the non-default settings were lost.
+		// Hard to detect this race condition
+		if (\file_exists($sFile)) {
+			$this->bReadFailed = true;
+			\error_log("SnappyMail Config failed loading {$this->sFile}");
+			return false;
+		}
+
 		return $this->Save();
 	}
 
-	public function Save() : bool
+	/**
+	 * Empty or unparsable can be a write in progress elsewhere: on a file mounted
+	 * on its own the save is not atomic. So, attempt to read again a few times.
+	 */
+	private function loadFile(string $sFile): ?array
 	{
-		if (\file_exists($this->sFile) && !\is_writable($this->sFile)) {
+		$bJson = \str_ends_with($sFile, '.json');
+		for ($i = 0; $i < 5; ++$i) {
+			$i && \usleep(20000);
+			$sData = @\file_get_contents($sFile);
+			if (false !== $sData && \strlen($sData)) {
+				$aData = $bJson ? \json_decode($sData, true) : @\parse_ini_string($sData, true);
+				if (\is_array($aData)) {
+					return $aData;
+				}
+			}
+		}
+		return null;
+	}
+
+	public function Save(): bool
+	{
+		if ($this->bReadFailed || (\file_exists($this->sFile) && !\is_writable($this->sFile))) {
 			return false;
 		}
+
+		\SnappyMail\Log::info('Config', "Save {$this->sFile}");
 
 		if (\str_ends_with($this->sFile, '.json')) {
 			$this->clearCache();

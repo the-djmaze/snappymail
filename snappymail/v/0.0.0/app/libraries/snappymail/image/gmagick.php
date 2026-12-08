@@ -14,7 +14,7 @@ class GMagick extends \Gmagick implements \SnappyMail\Image
 		$this->clear();
 	}
 
-	public function valid() : bool
+	public function valid(): bool
 	{
 		return 0 < $this->getImageWidth();
 	}
@@ -47,24 +47,24 @@ class GMagick extends \Gmagick implements \SnappyMail\Image
 		return $gmagick;
 	}
 
-	public function getOrientation() : int
+	public function getOrientation(): int
 	{
 		return $this->orientation;
 	}
 
-	public function rotate(float $degrees) : bool
+	public function rotate(float $degrees): bool
 	{
 		return $this->rotateImage(new \GmagickPixel(), $degrees);
 	}
 
-	public function show(?string $format = null) : void
+	public function show(?string $format = null): void
 	{
 		$format && $this->setImageFormat($format);
 		\header('Content-Type: ' . $this->getImageMimeType());
 		echo $this;
 	}
 
-	public function getImageMimeType() : string
+	public function getImageMimeType(): string
 	{
 		switch (\strtolower(parent::getImageFormat()))
 		{

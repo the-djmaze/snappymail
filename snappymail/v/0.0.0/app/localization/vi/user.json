@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Không phải thư rác",
 		"USERNAME": "Tên tài khoản",
 		"PASSWORD": "Mật khẩu",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Nhận thư phản hồi về",
 		"SAVE": "Lưu",
 		"SAVE_CHANGES": "Save changes?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Đang sử dụng <strong>%SIZE% (%PROC%%)<\/strong> trong mức <strong>%LIMIT%<\/strong> của bạn",
 		"SORT": "Sắp xếp thư",
 		"NO_SORT": "Mail server does not support sorting",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "Thư mới hiện trước",
 		"SORT_DATE_DESC": "Thư cũ hiện trước",
 		"SORT_SIZE_ASC": "Kích cỡ thư nhỏ đến lớn",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Chỉnh sửa",
 		"BUTTON_UNSUBSCRIBE": "Bỏ theo dõi danh sách này",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Phản hồi",
 		"BUTTON_REPLY_ALL": "Phản hồi tất cả",
 		"BUTTON_FORWARD": "Chuyển tiếp",
@@ -175,7 +181,8 @@
 		"TAGS": "Thẻ",
 		"NEW_TAG": "New tag",
 		"ENABLE_TRACKING_LINKS": "Enable tracking links",
-		"TRACKING_ENABLED": "Links are now tracked when clicked!"
+		"TRACKING_ENABLED": "Links are now tracked when clicked!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Quan trọng",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Xóa bỏ tìm kiếm",
 		"CONTACT_VIEW_DESC": "Chọn một tên liên hệ trong danh sách để hiển thị chi tiết ở đây.",
 		"LABEL_BIRTHDAY": "Ngày sinh",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Nhập tên hiển thị",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Nhập họ",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Nhập tên",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Nhập nickname",
+		"DISPLAY_NAME": "Tên hiển thị",
+		"LAST_NAME": "Họ",
+		"FIRST_NAME": "Tên",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "Nickname",
 		"LABEL_READ_ONLY": "Chỉ cho phép đọc",
 		"ADD_MENU_LABEL": "Thêm vào",
 		"ADD_MENU_NICKNAME": "Nickname",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Cảnh báo! Các tập tin đính kèm chưa được tải lên hết.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Các tập tin đính kèm chưa được tải lên hết.",
 		"ALLOW_SPELLCHECK": "Enable browser spelling checker",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Tự động lưu nháp",
 		"BUTTON_REQUEST_READ_RECEIPT": "Yêu cầu thông báo khi người nhận đã đọc thư",
 		"BUTTON_MARK_AS_IMPORTANT": "Đánh dấu thư quan trọng",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Change passphrase",
 		"CURRENT_PASS": "Current passphrase",
 		"NEW_PASS": "New passphrase",
-		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data"
+		"ASK_CRYPTKEY_PASS": "Your login passphrase has changed. Please fill in your old login passphrase to decrypt data",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Nhập mật mã OpenPGP",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Import S\/MIME certificate",
 		"CERTIFICATE": "Certificate",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "S\/MIME Certificates",
 		"SIGNED_MESSAGE": "Thư đã được ký xác nhận bằng mã S\/MIME",
 		"ENCRYPTED_MESSAGE": "Thư đã được mã hóa bởi S\/MIME",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "An ninh",
 		"LABEL_AUTOLOGOUT": "Tự động đăng xuất",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
-		"NEVER": "Không tự động đăng xuất"
+		"NEVER": "Không tự động đăng xuất",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Ngôn ngữ",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Đang bị chặn bởi trình duyệt web)",
 		"COLLAPSE_BLOCKQUOTES": "Collapse quoted text",
 		"MAX_QUOTE_LEVEL": "Maximum visible quoted text levels",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Show inline attachments in list",
 		"LIST_SIMPLE_ATTACHMENTS": "Simple attachments list",
 		"LIST_MESSAGES_GROUPED": "List messages grouped (when sorting by date or from)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Mã lưu riêng",
 		"TITLE_PUBLIC": "Mã chia sẻ công cộng",
-		"GET_MAILVELOPE": "Tải về tiện ích trình duyệt cài thêm tên Mailvelope."
+		"GET_MAILVELOPE": "Tải về tiện ích trình duyệt cài thêm tên Mailvelope.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Hỗ trợ phím tắt",

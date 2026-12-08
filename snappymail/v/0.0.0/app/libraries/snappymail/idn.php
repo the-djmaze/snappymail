@@ -12,7 +12,7 @@ abstract class IDN
 	 * When the '@' is in, only the part after is changed
 	 * Like: '📧.SnappyMail.EU' to 'xn--du8h.snappymail.eu'
 	 */
-	public static function toAscii(string $value) : string
+	public static function toAscii(string $value): string
 	{
 		$local = \explode('@', $value);
 		$domain = static::domain(\array_pop($local), true);
@@ -25,7 +25,7 @@ abstract class IDN
 	 * Like: 'Smile😀@📧.SnappyMail.eu' to 'Smile😀@xn--du8h.snappymail.eu'
 	 * When the '@' is missing, it does nothing
 	 */
-	public static function emailToAscii(string $address) : string
+	public static function emailToAscii(string $address): string
 	{
 		return static::emailAddress($address, true);
 	}
@@ -35,16 +35,29 @@ abstract class IDN
 	 * Like: 'Smile😀@xn--du8h.SnappyMail.eu' to 'Smile😀@📧.SnappyMail.eu'
 	 * When the '@' is missing, it does nothing
 	 */
-	public static function emailToUtf8(string $address) : string
+	public static function emailToUtf8(string $address): string
 	{
 		return static::emailAddress($address, false);
 	}
 
-	private static function domain(string $domain, bool $toAscii) : string
+	private static function domain(string $domain, bool $toAscii): string
 	{
 //		if ($toAscii && \preg_match('/[^\x20-\x7E]/', $domain)) {
 //		if (!$toAscii && \preg_match('/(^|\\.)xn--/i', $domain)) {
-		return $toAscii ? \strtolower(\idn_to_ascii($domain)) : \idn_to_utf8($domain);
+		// A draft holds whatever was typed, so the domain is often empty or not a
+		// domain at all. PHP 8.4 throws a ValueError for an empty one, which took
+		// down the whole message list as it was being serialised (#122); earlier
+		// versions return false, which concatenated into an address with its
+		// domain silently removed. Neither is a conversion worth attempting.
+		if ('' === $domain) {
+			return $domain;
+		}
+		$converted = $toAscii ? \idn_to_ascii($domain) : \idn_to_utf8($domain);
+		// Still false for anything the converter rejects. Keep what we were given.
+		if (false === $converted) {
+			$converted = $domain;
+		}
+		return $toAscii ? \strtolower($converted) : $converted;
 /*
 		$domain = \explode('.', $domain);
 		foreach ($domain as $k => $v) {
@@ -55,7 +68,7 @@ abstract class IDN
 */
 	}
 
-	private static function emailAddress(string $address, bool $toAscii) : string
+	private static function emailAddress(string $address, bool $toAscii): string
 	{
 		if (!\str_contains($address, '@')) {
 //			throw new \RuntimeException("Invalid email address: {$address}");
@@ -66,7 +79,7 @@ abstract class IDN
 		return \implode('@', $local) . '@' . $domain;
 	}
 
-	private static function uri(string $address, bool $toAscii) : string
+	private static function uri(string $address, bool $toAscii): string
 	{
 		$parsed = \parse_url($address);
 		if (isset($parsed['host'])) {

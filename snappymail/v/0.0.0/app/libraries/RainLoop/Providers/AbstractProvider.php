@@ -6,5 +6,5 @@ abstract class AbstractProvider
 {
 	use \MailSo\Log\Inherit;
 
-	abstract public function IsActive() : bool;
+	abstract public function IsActive(): bool;
 }

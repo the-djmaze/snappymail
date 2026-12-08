@@ -8,7 +8,7 @@
 
 // Core
 .btn {
-  border-radius: 3px;
+  border-radius: var(--btn-border-radius, 3px);
 
   display: inline-block;
   padding: 0 12px;
@@ -60,7 +60,7 @@
   padding: 9px 14px;
   font-size: 121%;
   line-height: normal;
-  border-radius: 5px;
+  border-radius: calc(var(--btn-border-radius, 3px) * 2);
 }
 
 // Small
@@ -90,17 +90,17 @@
 
 // Warning appears are orange
 .btn-warning {
-  color: #fff;
-  background-color: #fbb450;
+  color: var(--btn-warning-clr, #fff);
+  background-color: var(--btn-warning-bg-clr, #fbb450);
 }
 // Danger and error appear as red
 .btn-danger {
-  color: #fff;
+  color: var(--btn-danger-clr, #fff);
   background-color: var(--btn-danger-bg-clr, #ee5f5b);
 }
 // Success appears as green
 .btn-success {
   background-color: var(--btn-success-bg-clr, #84AB04);
-  color: #fff;
+  color: var(--btn-success-clr, #fff);
   text-shadow: 0 -1px 0 rgba(0,0,0,.25);
 }

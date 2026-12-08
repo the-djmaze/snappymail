@@ -6,11 +6,10 @@ use SnappyMail\HTTP\Response;
 
 class CURL extends \SnappyMail\HTTP\Request
 {
-	private
-		$response_headers = array(),
-		$response_body = '';
+	private array $response_headers = array();
+	private string $response_body = '';
 
-	public function supportsSSL() : bool
+	public function supportsSSL(): bool
 	{
 		$v = \curl_version();
 		if (\is_array($v)) {
@@ -19,7 +18,7 @@ class CURL extends \SnappyMail\HTTP\Request
 		return \is_string($v) ? !!\preg_match('/OpenSSL/i', $v) : false;
 	}
 
-	protected function __doRequest(string &$method, string &$request_url, &$body, array $extra_headers) : Response
+	protected function __doRequest(string &$method, string &$request_url, &$body, array $extra_headers): Response
 	{
 		$c = \curl_init();
 		if (false === $c) {
@@ -45,7 +44,11 @@ class CURL extends \SnappyMail\HTTP\Request
 			\curl_setopt($c, CURLOPT_NOSIGNAL, true);
 		}
 		if ($this->ca_bundle) {
-			\curl_setopt($c, CURLOPT_CAINFO, $this->ca_bundle);
+			// Mirror the socket transport, which accepts either: CAINFO wants a
+			// file and silently fails on a directory, which is what capath is.
+			\curl_setopt($c,
+				\is_dir($this->ca_bundle) ? CURLOPT_CAPATH : CURLOPT_CAINFO,
+				$this->ca_bundle);
 		}
 		if ($extra_headers) {
 			\curl_setopt($c, CURLOPT_HTTPHEADER, $extra_headers);
@@ -94,13 +97,12 @@ class CURL extends \SnappyMail\HTTP\Request
 			}
 			return new Response($request_url, $code, $this->response_headers, $this->response_body);
 		} finally {
-			\curl_close($c);
 			$this->response_headers = array();
 			$this->response_body = '';
 		}
 	}
 
-	protected function fetchHeader($ch, $header)
+	protected function fetchHeader($ch, string $header): int
 	{
 		static $headers = [];
 		if (!\strlen(\rtrim($header))) {
@@ -112,7 +114,7 @@ class CURL extends \SnappyMail\HTTP\Request
 		return \strlen($header);
 	}
 
-	protected function fetchData($ch, $data)
+	protected function fetchData($ch, string $data): int
 	{
 		if ($this->max_response_kb) {
 			$data = \substr($data, 0, \min(\strlen($data), ($this->max_response_kb*1024) - \strlen($this->response_body)));
@@ -121,7 +123,7 @@ class CURL extends \SnappyMail\HTTP\Request
 		return \strlen($data);
 	}
 
-	protected function streamData($ch, $data)
+	protected function streamData($ch, string $data): int
 	{
 		return \fwrite($this->stream, $data);
 	}

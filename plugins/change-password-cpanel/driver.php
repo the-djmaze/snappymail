@@ -22,12 +22,12 @@ class ChangePasswordCPanelDriver
 		$this->oLogger = $oLogger;
 	}
 
-	public static function isSupported() : bool
+	public static function isSupported(): bool
 	{
 		return !empty($_ENV['CPANEL']) && \is_readable('/usr/local/cpanel/php/cpanel.php');
 	}
 
-	public static function configMapping() : array
+	public static function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('cpanel_host')->SetLabel('cPanel Host')
@@ -50,7 +50,7 @@ class ChangePasswordCPanelDriver
 		);
 	}
 
-	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword) : bool
+	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword): bool
 	{
 		if (!\RainLoop\Plugins\Helper::ValidateWildcardValues($oAccount->Email(), $this->oConfig->Get('plugin', 'cpanel_allowed_emails', ''))) {
 			return false;
@@ -68,7 +68,7 @@ class ChangePasswordCPanelDriver
 		$sPassword = $this->oConfig->Get('plugin', 'cpanel_pass', '');
 
 		if (empty($sHost) || 1 > $iPort || !\strlen($sUser) || !\strlen($sPassword)) {
-			$this->oLogger->Write('CPANEL: Incorrent configuration data', \MailSo\Log\Enumerations\Type::ERROR);
+			$this->oLogger->Write('CPANEL: Incorrent configuration data', \LOG_ERR);
 			return false;
 		}
 
@@ -79,7 +79,7 @@ class ChangePasswordCPanelDriver
 		$sHost = \str_replace('{user:domain}', $sEmailDomain, $sHost);
 		$sUser = \str_replace('{user:email}', $sEmail, $sUser);
 		$sUser = \str_replace('{user:login}', $sEmailUser, $sUser);
-		$sPassword = \str_replace('{user:password}', (string) $oPrevPassword, $sPassword);
+		$sPassword = \str_replace('{user:password}', $oPrevPassword->getValue(), $sPassword);
 
 		$bResult = false;
 		try
@@ -95,12 +95,12 @@ class ChangePasswordCPanelDriver
 			$aArgs = array(
 				'email' => $sEmailUser,
 				'domain' => $sEmailDomain,
-				'password' => $sNewPassword
+				'password' => $oNewPassword->getValue()
 			);
 
 			$sResult = $oJSONApi->api2_query($sUser, 'Email', 'passwdpop', $aArgs);
 			if ($sResult) {
-				$this->oLogger->Write('CPANEL: '.$sResult, \MailSo\Log\Enumerations\Type::INFO);
+				$this->oLogger->Write('CPANEL: '.$sResult, \LOG_INFO);
 
 				$aResult = \json_decode($sResult, true);
 				$bResult = isset($aResult['cpanelresult']['data'][0]['result']) &&
@@ -108,7 +108,7 @@ class ChangePasswordCPanelDriver
 			}
 
 			if (!$bResult) {
-				$this->oLogger->Write('CPANEL: '.$sResult, \MailSo\Log\Enumerations\Type::ERROR);
+				$this->oLogger->Write('CPANEL: '.$sResult, \LOG_ERR);
 			}
 		}
 		catch (\Exception $oException)

@@ -37,7 +37,7 @@ class Memcache implements \MailSo\Cache\DriverInterface
 		}
 	}
 
-	public function setPrefix(string $sKeyPrefix) : void
+	public function setPrefix(string $sKeyPrefix): void
 	{
 		$sKeyPrefix = \rtrim(\trim($sKeyPrefix), '\\/');
 		$this->sKeyPrefix = empty($sKeyPrefix)
@@ -45,7 +45,7 @@ class Memcache implements \MailSo\Cache\DriverInterface
 			: \preg_replace('/[^a-zA-Z0-9_]/', '_', $sKeyPrefix).'/';
 	}
 
-	public function Set(string $sKey, string $sValue) : bool
+	public function Set(string $sKey, string $sValue): bool
 	{
 		if ($this->oMem instanceof \Memcache) {
 			return $this->oMem->set($this->generateCachedKey($sKey), $sValue, 0, $this->iExpire);
@@ -53,23 +53,23 @@ class Memcache implements \MailSo\Cache\DriverInterface
 		return $this->oMem ? $this->oMem->set($this->generateCachedKey($sKey), $sValue, $this->iExpire) : false;
 	}
 
-	public function Exists(string $sKey) : bool
+	public function Exists(string $sKey): bool
 	{
 		return $this->oMem && false !== $this->oMem->get($this->generateCachedKey($sKey));
 	}
 
-	public function Get(string $sKey) : ?string
+	public function Get(string $sKey): ?string
 	{
 		$sValue = $this->oMem ? $this->oMem->get($this->generateCachedKey($sKey)) : null;
 		return \is_string($sValue) ? $sValue : null;
 	}
 
-	public function Delete(string $sKey) : void
+	public function Delete(string $sKey): void
 	{
 		$this->oMem && $this->oMem->delete($this->generateCachedKey($sKey));
 	}
 
-	public function GC(int $iTimeToClearInHours = 24) : bool
+	public function GC(int $iTimeToClearInHours = 24): bool
 	{
 		if (0 === $iTimeToClearInHours && $this->oMem) {
 			return $this->oMem->flush();
@@ -77,7 +77,7 @@ class Memcache implements \MailSo\Cache\DriverInterface
 		return false;
 	}
 
-	private function generateCachedKey(string $sKey) : string
+	private function generateCachedKey(string $sKey): string
 	{
 		return $this->sKeyPrefix.\sha1($sKey);
 	}

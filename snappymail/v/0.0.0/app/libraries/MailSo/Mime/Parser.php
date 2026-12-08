@@ -25,7 +25,7 @@ abstract class Parser
 
 	private static array $LineParts = [];
 
-	protected static function writeBody(Part $oPart, string $sBuffer) : void
+	protected static function writeBody(Part $oPart, string $sBuffer): void
 	{
 		if (null === $oPart->Body) {
 			$oPart->Body = \MailSo\Base\ResourceRegistry::CreateMemoryResource();
@@ -38,7 +38,7 @@ abstract class Parser
 	/**
 	 * @param resource $rStreamHandle
 	 */
-	public static function parseStream($rStreamHandle) : ?Part
+	public static function parseStream($rStreamHandle): ?Part
 	{
 		if (!\is_resource($rStreamHandle)) {
 			return null;

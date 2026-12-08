@@ -20,7 +20,7 @@ abstract class HtmlUtils
 	/**
 	 * Used by DoSaveMessage() and DoSendMessage()
 	 */
-	public static function BuildHtml(string $sHtml, array &$aFoundCids, array &$aFoundDataURL, array &$aFoundContentLocationUrls) : string
+	public static function BuildHtml(string $sHtml, array &$aFoundCids, array &$aFoundDataURL, array &$aFoundContentLocationUrls): string
 	{
 		$bState = \libxml_use_internal_errors(true);
 
@@ -82,7 +82,7 @@ abstract class HtmlUtils
 
 		$oDoc->normalizeDocument();
 
-		if (\MailSo\Base\Utils::FunctionCallable('libxml_clear_errors')) {
+		if (\function_exists('libxml_clear_errors')) {
 			\libxml_clear_errors();
 		}
 
@@ -160,12 +160,19 @@ abstract class HtmlUtils
 
 		// Remove all remaining data-* attributes
 		foreach ($xpath->query('//*[@*[starts-with(name(), "data-")]]') as $oElement) {
-			$sTagNameLower = \strtolower($oElement->nodeName);
 			if ($oElement->hasAttributes()) {
+				// DOMNamedNodeMap is live: removing the attribute the foreach is
+				// currently on ends the iteration, so exactly one data-* was
+				// removed per element however many it carried. Collect the
+				// names first, then remove.
+				$aNames = [];
 				foreach ($oElement->attributes as $oAttr) {
 					if ('data-' === \substr(\strtolower($oAttr->nodeName), 0, 5)) {
-						$oElement->removeAttribute($oAttr->nodeName);
+						$aNames[] = $oAttr->nodeName;
 					}
+				}
+				foreach ($aNames as $sName) {
+					$oElement->removeAttribute($sName);
 				}
 			}
 		}
@@ -185,7 +192,7 @@ abstract class HtmlUtils
 			. $oDoc->saveHTML($oBody) . '</html>';
 	}
 
-	public static function ConvertHtmlToPlain(string $sText) : string
+	public static function ConvertHtmlToPlain(string $sText): string
 	{
 		$sText = \MailSo\Base\Utils::StripSpaces($sText);
 

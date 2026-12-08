@@ -1,5 +1,6 @@
 import { AbstractViewPopup } from 'Knoin/AbstractViews';
 import { addObservablesTo } from 'External/ko';
+import { FolderUserStore } from 'Stores/User/Folder';
 import Remote from 'Remote/User/Fetch';
 
 export class FolderACLPopupView extends AbstractViewPopup {
@@ -16,7 +17,12 @@ export class FolderACLPopupView extends AbstractViewPopup {
 
 	submitForm(/*form*/) {
 		if (!this.mine()) {
-			const rights = this.rights();
+			let rights = this.rights().join('');
+			if (/[TEXK]/.test(FolderUserStore.getCapabilityValue('RIGHTS'))) {
+				rights = rights.replace(/[^alrswipkxte]g/, '');
+			} else {
+				rights = rights.replace(/[kx]/, 'c').replace(/[te]/, 'd').replace(/[^alrswipcd]/g, '');
+			}
 			Remote.request('FolderSetACL',
 				(iError, data) => {
 					if (!iError && data.Result) {
@@ -24,12 +30,12 @@ export class FolderACLPopupView extends AbstractViewPopup {
 						if (!acl.identifier) {
 							this.folder.ACL.push(acl);
 						}
-						acl.rights = rights;
+						acl.rights(rights);
 					}
 				}, {
 					folder: this.folderName(),
 					identifier: this.identifier(),
-					rights: rights.join('')
+					rights: rights
 				}
 			);
 		}
@@ -41,6 +47,8 @@ export class FolderACLPopupView extends AbstractViewPopup {
 		this.create(!acl.identifier());
 		this.mine(acl.mine());
 		this.acl = acl;
+		this.folderName(folder.fullName);
+		this.identifier(acl.identifier());
 /*
 		this.ACLAllowed && Remote.request('FolderIdentifierRights', (iError, data) => {
 			if (!iError && data.Result) {
@@ -51,8 +59,16 @@ export class FolderACLPopupView extends AbstractViewPopup {
 			identifier: acl.identifier
 		});
 */
-		this.folderName(folder.fullName);
-		this.identifier(acl.identifier());
-		this.rights(acl.rights());
+		// The "RIGHTS=" capability MUST NOT include any of the rights defined in RFC 2086.
+		// So is like "RIGHTS=TEXK"
+		// old = new: c = k + x, d = t + e
+		// That way we know it supports RFC 4314
+		let rights = acl.rights();
+		if (/[TEXK]/.test(FolderUserStore.getCapabilityValue('RIGHTS'))) {
+			rights = rights.replace(/[^alrswipkxte]/g, '');
+		} else {
+			rights = rights.replace(/[^alrswipcd]/g, '').replace('c', 'kx').replace('d', 'te');
+		}
+		this.rights(rights.split(''));
 	}
 }

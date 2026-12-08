@@ -2,15 +2,16 @@ import ko from 'ko';
 
 import { i18n } from 'Common/Translator';
 
-import { doc, elementById, SettingsGet } from 'Common/Globals';
+import { doc, mailRoute, elementById, SettingsGet } from 'Common/Globals';
 import { encodeHtml, plainToHtml, htmlToPlain, cleanHtml } from 'Common/Html';
 import { forEachObjectEntry, b64EncodeJSONSafe } from 'Common/Utils';
-import { serverRequestRaw, proxy } from 'Common/Links';
+import { serverRequestRaw, proxy, mailBox } from 'Common/Links';
 import { addObservablesTo, addComputablesTo } from 'External/ko';
 
 import { FolderUserStore } from 'Stores/User/Folder';
 import { SettingsUserStore } from 'Stores/User/Settings';
 
+import { getFolderHashFromCacheList } from 'Common/Cache';
 import { FileInfo, RFC822 } from 'Common/File';
 import { AttachmentCollectionModel } from 'Model/AttachmentCollection';
 import { EmailCollectionModel } from 'Model/EmailCollection';
@@ -23,6 +24,10 @@ import { LanguageStore } from 'Stores/Language';
 import Remote from 'Remote/User/Fetch';
 
 import { MimeToMessage } from 'Mime/Utils';
+
+import { PgpUserStore } from 'Stores/User/Pgp';
+import { IdentityUserStore } from 'Stores/User/Identity';
+import { Passphrases } from 'Storage/Passphrases';
 
 const
 	PreviewHTML = `<html>
@@ -117,13 +122,14 @@ export class MessageModel extends AbstractModel {
 			folder: '',
 			uid: 0,
 			hash: '',
+//			author: new EmailCollectionModel,
 			from: new EmailCollectionModel,
 			to: new EmailCollectionModel,
 			cc: new EmailCollectionModel,
 			bcc: new EmailCollectionModel,
 			sender: new EmailCollectionModel,
 			replyTo: new EmailCollectionModel,
-			deliveredTo: new EmailCollectionModel,
+			deliveredTo: null, // new EmailModel
 			body: null,
 			draftInfo: [],
 			dkim: [],
@@ -143,6 +149,7 @@ export class MessageModel extends AbstractModel {
 			size: 0,
 			readReceipt: '',
 			preview: null,
+			unsubscribeOneClick: false,
 
 			attachments: ko.observableArray(new AttachmentCollectionModel),
 			threads: ko.observableArray(),
@@ -263,6 +270,15 @@ export class MessageModel extends AbstractModel {
 		});
 	}
 
+	get urlHash() {
+		return mailBox(
+			getFolderHashFromCacheList(this.folder),
+			mailRoute.page(),
+			mailRoute.search(),
+			mailRoute.threadUid(),
+			this.uid);
+	}
+
 	toggleTag(keyword) {
 		toggleTag(this, keyword);
 	}
@@ -330,6 +346,9 @@ export class MessageModel extends AbstractModel {
 				this.unsubsribeLinks(value.split(',').map(
 					link => link.replace(/^[ <>]+|[ <>]+$/g, '')
 				));
+				// RFC 8058
+				this.unsubscribeOneClick = /List-Unsubscribe\s*=\s*One-Click/i.test(headers.valueByName('List-Unsubscribe-Post'))
+					&& this.unsubsribeLinks().some(link => link.toLowerCase().startsWith('https:'));
 			}
 
 			if (headers.valueByName('X-Virus')) {
@@ -566,14 +585,17 @@ export class MessageModel extends AbstractModel {
 				src, useProxy = !!SettingsGet('proxyExternalImages');
 			body.querySelectorAll('img[' + attr + ']').forEach(node => {
 				src = node.getAttribute(attr);
-				if (isValid(src)) {
+				// cid: is kept in data-x-src for Compose, it is not an external image
+				if (!src.startsWith('cid:') && isValid(src)) {
 					node.src = useProxy ? proxy(src) : src;
 				}
 			});
 
 			body.querySelectorAll('[data-x-style-url]').forEach(node => {
 				JSON.parse(node.dataset.xStyleUrl).forEach(data => {
-					if (isValid(data[1])) {
+					// cid: is an inline attachment, not an external image
+					// (check this url, not the leftover src of the img loop above, which may be undefined)
+					if (!data[1].startsWith('cid:') && isValid(data[1])) {
 						node.style[data[0]] = "url('" + (useProxy ? proxy(data[1]) : data[1]) + "')"
 					}
 				});
@@ -598,4 +620,149 @@ export class MessageModel extends AbstractModel {
 		return result.html || plainToHtml(this.plain());
 	}
 
+	async decrypt() {
+		const msg = this;
+		if (msg.pgpEncrypted() && !msg.pgpDecrypted()) {
+			return await msg.pgpDecrypt().then(()=>msg.pgpDecrypted());
+		}
+		if (msg.smimeEncrypted() && !msg.smimeDecrypted()) {
+			return await msg.smimeDecrypt().then(()=>msg.smimeDecrypted());
+		}
+		return true;
+	}
+/*
+	async decrypted() {
+		return msg.pgpDecrypted() || msg.smimeDecrypted());
+	}
+*/
+	async pgpDecrypt() {
+		const oMessage = this,
+			data = oMessage.pgpEncrypted();
+		delete data.error;
+		await PgpUserStore.decrypt(oMessage).then(result => {
+			if (!result) {
+				// TODO: translate
+				throw Error('Decryption failed, canceled or not possible');
+			}
+			oMessage.pgpDecrypted(true);
+			if (result.data) {
+				MimeToMessage(result.data, oMessage);
+				oMessage.html() ? oMessage.viewHtml() : oMessage.viewPlain();
+				if (result.signatures?.length) {
+					oMessage.pgpSigned({
+						signatures: result.signatures,
+						success: !!result.signatures.length
+					});
+				}
+			}
+		})
+		.catch(e => {
+			console.error(e);
+			data.error = e.message;
+		})
+		.finally(() => {
+			oMessage.pgpEncrypted(data);
+		});
+	}
+
+	pgpVerify(/*self, event*/) {
+		const oMessage = this;
+		PgpUserStore.verify(oMessage).then(result => {
+			if (result) {
+				oMessage.pgpSigned({
+					...oMessage.pgpSigned(),
+					...result
+				});
+			} else {
+				alert('Verification failed or no valid public key found');
+			}
+/*
+			if (result?.success) {
+				i18n('CRYPTO/GOOD_SIGNATURE', {
+					USER: validKey.user + ' (' + validKey.id + ')'
+				});
+				message.getText()
+			} else {
+				const keyIds = arrayLength(signingKeyIds) ? signingKeyIds : null,
+					additional = keyIds
+						? keyIds.map(item => item?.toHex?.()).filter(v => v).join(', ')
+						: '';
+
+				i18n('CRYPTO/ERROR', {
+					TYPE: 'OpenPGP',
+					ERROR: 'message'
+				}) + (additional ? ' (' + additional + ')' : '');
+			}
+*/
+		});
+	}
+
+	async smimeDecrypt() {
+		const message = this;
+		const addresses = message.from.concat(message.to, message.cc, message.bcc).map(item => item.email),
+			identity = IdentityUserStore.find(item => addresses.includes(item.email)),
+			data = message.smimeEncrypted(); // { partId: "1" }
+		if (data && identity) {
+			delete data.error;
+			let pass, params = { ...data }; // clone
+			params.folder = message.folder;
+			params.uid = message.uid;
+//			params.bodyPart = params.bodyPart?.raw;
+			params.certificate = identity.smimeCertificate();
+			params.privateKey = identity.smimeKey();
+			if (identity.smimeKeyEncrypted()) {
+				pass = await Passphrases.ask(identity,
+					i18n('SMIME/PRIVATE_KEY_OF', {EMAIL: identity.email}),
+					'CRYPTO/DECRYPT'
+				);
+				if (!pass) {
+					return;
+				}
+				params.passphrase = pass?.password;
+			}
+			await Remote.post('SMimeDecryptMessage', null, params).then(response => {
+				if (response?.Result?.data) {
+					message.smimeDecrypted(true);
+					// Sent base64 so the raw MIME bytes survive the JSON response,
+					// which would otherwise replace anything that is not valid UTF-8.
+					// atob gives a byte-per-character string, which is what the MIME
+					// parser wants before it applies each part's declared charset.
+					MimeToMessage(atob(response.Result.data), message);
+					message.html() ? message.viewHtml() : message.viewPlain();
+					pass && pass.remember && Passphrases.handle(identity, pass.password);
+					if ('signed' in response.Result) {
+						message.smimeSigned(response.Result.signed);
+					}
+				}
+			}).catch(e => {
+				data.error = e.message
+			})
+			.finally(() => {
+				message.smimeEncrypted(data);
+			});
+		}
+	}
+
+	smimeVerify(/*self, event*/) {
+		const message = this,
+			data = message.smimeSigned(); // { partId: "1", micAlg: "pgp-sha256" }
+		if (data) {
+			const params = { ...data }; // clone
+			params.folder = message.folder;
+			params.uid = message.uid;
+			params.bodyPart = data.bodyPart?.raw;
+			params.sigPart = data.sigPart?.bodyRaw;
+			Remote.post('SMimeVerifyMessage', null, params).then(response => {
+				if (response?.Result) {
+					if (response.Result.body) {
+						// base64, as with decrypt above
+						MimeToMessage(atob(response.Result.body), message);
+						message.html() ? message.viewHtml() : message.viewPlain();
+					}
+					data.success = response.Result.success;
+					message.smimeSigned(data);
+				}
+			});
+		}
+	}
 }

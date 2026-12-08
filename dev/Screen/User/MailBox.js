@@ -1,7 +1,7 @@
 import { ScopeMessageList } from 'Common/Enums';
-import { doc, createElement, Settings } from 'Common/Globals';
+import { doc, mailRoute, createElement, Settings } from 'Common/Globals';
 import { pString, pInt } from 'Common/Utils';
-import { moveAction } from 'Common/UtilsUser';
+import { moveAction, setRouteMessage } from 'Common/UtilsUser';
 import { getFolderFromHashMap, getFolderInboxName } from 'Common/Cache';
 import { i18n, initOnStartOrLangChange } from 'Common/Translator';
 
@@ -9,6 +9,7 @@ import { AppUserStore } from 'Stores/User/App';
 import { AccountUserStore } from 'Stores/User/Account';
 import { FolderUserStore } from 'Stores/User/Folder';
 import { MessagelistUserStore } from 'Stores/User/Messagelist';
+import { MessageUserStore } from 'Stores/User/Message';
 
 import { SystemDropDownUserView } from 'View/User/SystemDropDown';
 import { MailFolderList } from 'View/User/MailBox/FolderList';
@@ -16,9 +17,6 @@ import { MailMessageList } from 'View/User/MailBox/MessageList';
 import { MailMessageView } from 'View/User/MailBox/MessageView';
 
 import { AbstractScreen } from 'Knoin/AbstractScreen';
-
-import { MessageModel } from 'Model/Message';
-import { populateMessageBody } from 'Common/UtilsUser';
 
 export class MailBoxUserScreen extends AbstractScreen {
 	constructor() {
@@ -67,22 +65,40 @@ export class MailBoxUserScreen extends AbstractScreen {
 	 * @returns {void}
 	 */
 	onRoute(folderHash, page, search, messageUid) {
+		messageUid = pInt(messageUid);
+		page = Math.max(1, pInt(page));
+		mailRoute.folder(folderHash.replace(/~([\d]+)$/, ''));
+		// Thread UID is in the folder name after the tilde like "folder~1"
+		mailRoute.threadUid(pInt(folderHash.substr(mailRoute.folder().length + 1)));
+		mailRoute.page(page);
+		mailRoute.search(search);
+		mailRoute.uid(messageUid);
+
 		// Only works when FolderUserStore.folderList() is loaded
-		const folder = getFolderFromHashMap(folderHash.replace(/~([\d]+)$/, ''));
+		const folder = getFolderFromHashMap(mailRoute.folder());
 		if (folder) {
-			FolderUserStore.currentFolder(folder);
-			MessagelistUserStore.page(1 > page ? 1 : page);
-			MessagelistUserStore.listSearch(search);
-			if (messageUid) {
-				let message = new MessageModel;
-				message.folder = folderHash;
-				message.uid = messageUid;
-				populateMessageBody(message);
+			if (FolderUserStore.currentFolder() !== folder
+				|| MessagelistUserStore.page() !== page
+				|| MessagelistUserStore.listSearch() !== search
+				|| MessagelistUserStore.threadUid() !== mailRoute.threadUid()
+				// Settings → General empties the list when threads are turned on/off: load it again
+				|| (!MessagelistUserStore().length && !MessagelistUserStore.isLoading())
+			) {
+				// A mailbox is selected, load everything
+				FolderUserStore.currentFolder(folder);
+				MessagelistUserStore.page(mailRoute.page());
+				MessagelistUserStore.listSearch(mailRoute.search());
+				MessagelistUserStore.threadUid(mailRoute.threadUid());
+				MessagelistUserStore.reload(false, false, setRouteMessage);
 			} else {
-				let threadUid = folderHash.replace(/^.+~(\d+)$/, '$1');
-				MessagelistUserStore.threadUid((folderHash === threadUid) ? 0 : pInt(threadUid));
+				// A message in the current mailbox might be selected
+				const current = MessageUserStore.message();
+				if (!messageUid || !current || current.uid != messageUid || current.folder !== folder.fullName) {
+					setRouteMessage();
+				}
 			}
-			MessagelistUserStore.reload();
+		} else {
+			console.warn('FolderUserStore not yet loaded');
 		}
 	}
 
@@ -122,19 +138,22 @@ export class MailBoxUserScreen extends AbstractScreen {
 			folder = (request, vals) => request ? pString(vals[0]) : getFolderInboxName(),
 			fNormS = (request, vals) => [folder(request, vals), request ? pInt(vals[1]) : 1, decodeURI(pString(vals[2]))];
 
+		// {folder} is a fullNameHash: only # ~ / are encoded in it (FolderCollection.js), and hasher
+		// decodes the hash before routing, so it can hold spaces, accents, & ( ) ' etc. Anything
+		// but "/" is accepted, as in the Folder route, or such folders had no message/page/search link.
 		return [
 			// Folder: INBOX | INBOX.sub | Sent | fullNameHash
 			[/^([^/]*)$/, { normalize_: fNormS }],
 			// Search: {folder}/{string}
-			[/^([a-zA-Z0-9.~_-]+)\/(.+)\/?$/, { normalize_: (request, vals) =>
+			[/^([^/]+)\/(.+)\/?$/, { normalize_: (request, vals) =>
 				[folder(request, vals), 1, decodeURI(pString(vals[1]))]
 			}],
-			// Message: {folder}/m{uid}(/{search})?
-			[/^([a-zA-Z0-9.~_-]+)\/m([1-9][0-9]*)(?:\/(.+))?$/, { normalize_: (request, vals) =>
-				[folder(request, vals), 1, pString(vals[2]), pString(vals[1])]
+			// Message: {folder}/m{uid}(/p{int})?(/{search})?
+			[/^([^/]+)\/m([1-9][0-9]*)(?:\/p([1-9][0-9]*))?(?:\/(.+))?$/, { normalize_: (request, vals) =>
+				[folder(request, vals), pInt(vals[2]), decodeURI(pString(vals[3])), pInt(vals[1])]
 			}],
 			// Page: {folder}/p{int}(/{search})?
-			[/^([a-zA-Z0-9.~_-]+)\/p([1-9][0-9]*)(?:\/(.+))?$/, { normalize_: fNormS }]
+			[/^([^/]+)\/p([1-9][0-9]*)(?:\/(.+))?$/, { normalize_: fNormS }]
 		];
 	}
 }

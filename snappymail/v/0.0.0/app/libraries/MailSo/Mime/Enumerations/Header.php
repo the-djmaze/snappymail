@@ -16,6 +16,7 @@ namespace MailSo\Mime\Enumerations;
  * @package Mime
  * @subpackage Enumerations
  */
+//enum Header: string
 abstract class Header
 {
 	const
@@ -24,13 +25,22 @@ abstract class Header
 
 		SUBJECT = 'Subject',
 
-		TO_ = 'To',
+		// @depracated
 		FROM_ = 'From',
+		TO_ = 'To',
+
+		TO = 'To',
+		FROM = 'From',
 		CC = 'Cc',
 		BCC = 'Bcc',
 		REPLY_TO = 'Reply-To',
 		SENDER = 'Sender',
 		RETURN_PATH = 'Return-Path',
+
+		// RFC 9057
+		AUTHOR = 'Author',
+
+		// RFC 9228
 		DELIVERED_TO = 'Delivered-To',
 
 		MESSAGE_ID = 'Message-ID',
@@ -99,5 +109,7 @@ abstract class Header
 		// https://www.ietf.org/archive/id/draft-brand-indicators-for-message-identification-04.html#bimi-selector
 		BIMI_SELECTOR = 'BIMI-Selector',
 
-		LIST_UNSUBSCRIBE = 'List-Unsubscribe';
+		LIST_UNSUBSCRIBE = 'List-Unsubscribe',
+		// https://datatracker.ietf.org/doc/html/rfc8058
+		LIST_UNSUBSCRIBE_POST = 'List-Unsubscribe-Post';
 }

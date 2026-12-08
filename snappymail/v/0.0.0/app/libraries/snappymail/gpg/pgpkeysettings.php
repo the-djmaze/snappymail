@@ -29,10 +29,12 @@ class PGPKeySettings
 
 		$name = '',
 		$email = '',
-		$comment = '',
+		$comment = '';
+
+	public SnappyMail\SensitiveString
 		$passphrase;
 
-	public function algo() : string
+	public function algo(): string
 	{
 		if ($this->curve) {
 			return $this->curve;
@@ -40,7 +42,7 @@ class PGPKeySettings
 		return $this->type . ($this->length ?: '');
 	}
 
-	public function uid() : string
+	public function uid(): string
 	{
 		$result = '';
 		if (\strlen($this->name)) {
@@ -55,7 +57,7 @@ class PGPKeySettings
 		return \trim($result);
 	}
 
-	public function useDefault() : void
+	public function useDefault(): void
 	{
 		$this->type   = 'default';
 		$this->curve  = null;
@@ -67,7 +69,7 @@ class PGPKeySettings
 	/**
 	 * https://www.gnupg.org/documentation/manuals/gnupg/Unattended-GPG-key-generation.html
 	 */
-	public function asUnattendedData() : string
+	public function asUnattendedData(): string
 	{
 		$keyParams = [
 			"Key-Type: {$this->type}"
@@ -113,7 +115,7 @@ class PGPKeySettings
 		}
 
 		if (\strlen($this->passphrase)) {
-			$keyParams[] = "Passphrase: {$this->passphrase}";
+			$keyParams[] = "Passphrase: {$this->passphrase->getValue()}";
 		} else {
 			$keyParams[] = '%no-protection';
 		}

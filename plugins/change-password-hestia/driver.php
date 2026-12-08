@@ -1,5 +1,7 @@
 <?php
 
+use MailSo\Log\Logger;
+use RainLoop\Config\Plugin;
 use SnappyMail\SensitiveString;
 
 class ChangePasswordHestiaDriver
@@ -8,28 +10,22 @@ class ChangePasswordHestiaDriver
 		NAME        = 'Hestia',
 		DESCRIPTION = 'Change passwords in Hestia.';
 
-	/**
-	 * @var \RainLoop\Config\Plugin
-	 */
-	private $oConfig = null;
+	private Plugin $oConfig;
 
-	/**
-	 * @var \MailSo\Log\Logger
-	 */
-	protected $oLogger = null;
+	protected Logger $oLogger;
 
-	function __construct(\RainLoop\Config\Plugin $oConfig, \MailSo\Log\Logger $oLogger)
+	function __construct(Plugin $oConfig, Logger $oLogger)
 	{
 		$this->oConfig = $oConfig;
 		$this->oLogger = $oLogger;
 	}
 
-	public static function isSupported() : bool
+	public static function isSupported(): bool
 	{
 		return true;
 	}
 
-	public static function configMapping() : array
+	public static function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('hestia_host')->SetLabel('Hestia Host')
@@ -41,7 +37,7 @@ class ChangePasswordHestiaDriver
 		);
 	}
 
-	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword) : bool
+	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword): bool
 	{
 		if (!\RainLoop\Plugins\Helper::ValidateWildcardValues($oAccount->Email(), $this->oConfig->Get('plugin', 'hestia_allowed_emails', ''))) {
 			return false;
@@ -55,8 +51,8 @@ class ChangePasswordHestiaDriver
 		$HTTP = \SnappyMail\HTTP\Request::factory();
 		$postvars = array(
 			'email'    => $oAccount->Email(),
-			'password' => (string) $oPrevPassword,
-			'new'      => (string) $oNewPassword,
+			'password' => $oPrevPassword->getValue(),
+			'new'      => $oNewPassword->getValue(),
 		);
 		$response = $HTTP->doRequest('POST', 'https://'.$sHost.':'.$sPort.'/reset/mail/', \http_build_query($postvars));
 		if (!$response) {

@@ -9,6 +9,8 @@ ScopeMessageList = 'MessageList',
 ScopeFolderList = 'FolderList',
 ScopeMessageView = 'MessageView',
 ScopeSettings = 'Settings',
+ScopeMenu = 'Menu',
+ScopeCompose = 'Compose',
 
 /**
  * @enum {number}

@@ -69,6 +69,7 @@ trait Accounts
 	}
 
 	/**
+	 * Add/Edit additional account
 	 * @throws \MailSo\RuntimeException
 	 */
 	public function DoAccountSetup(): array
@@ -80,11 +81,11 @@ trait Accounts
 		$oMainAccount = $this->getMainAccountFromToken();
 		$aAccounts = $this->GetAccounts($oMainAccount);
 
-		$sEmail = \trim($this->GetActionParam('email', ''));
+		$sEmail = IDN::emailToAscii(\trim($this->GetActionParam('email', '')));
 		$oPassword = new \SnappyMail\SensitiveString($this->GetActionParam('password', ''));
 		$bNew = !empty($this->GetActionParam('new', 1));
 
-		if ($bNew || \strlen($oPassword)) {
+		if ($bNew || $oPassword->length()) {
 			$oNewAccount = $this->LoginProcess($sEmail, $oPassword, false);
 			$sEmail = $oNewAccount->Email();
 			$aAccount = $oNewAccount->asTokenArray($oMainAccount);
@@ -175,8 +176,7 @@ trait Accounts
 			return $this->FalseResponse();
 		}
 
-		$sEmailToDelete = \trim($this->GetActionParam('emailToDelete', ''));
-		$sEmailToDelete = IDN::emailToAscii($sEmailToDelete);
+		$sEmailToDelete = IDN::emailToAscii(\trim($this->GetActionParam('emailToDelete', '')));
 
 		$aAccounts = $this->GetAccounts($oMainAccount);
 
@@ -209,6 +209,7 @@ trait Accounts
 			'mainEmail' => \RainLoop\Api::Actions()->getMainAccountFromToken()->Email(),
 			'contactsAllowed' => $this->AddressBookProvider($oAccount)->IsActive(),
 			'HideUnsubscribed' => false,
+			'defaultSort' => '',
 			'useThreads' => (bool) $oConfig->Get('defaults', 'mail_use_threads', false),
 			'threadAlgorithm' => '',
 			'ReplySameFolder' => (bool) $oConfig->Get('defaults', 'mail_reply_same_folder', false),
@@ -225,6 +226,7 @@ trait Accounts
 			$aResult['TrashFolder'] = (string) $oSettingsLocal->GetConf('TrashFolder', '');
 			$aResult['ArchiveFolder'] = (string) $oSettingsLocal->GetConf('ArchiveFolder', '');
 			$aResult['HideUnsubscribed'] = (bool) $oSettingsLocal->GetConf('HideUnsubscribed', $aResult['HideUnsubscribed']);
+			$aResult['defaultSort'] = (string) $oSettingsLocal->GetConf('defaultSort', $aResult['defaultSort']);
 			$aResult['useThreads'] = (bool) $oSettingsLocal->GetConf('UseThreads', $aResult['useThreads']);
 			$aResult['threadAlgorithm'] = (string) $oSettingsLocal->GetConf('threadAlgorithm', $aResult['threadAlgorithm']);
 			$aResult['ReplySameFolder'] = (bool) $oSettingsLocal->GetConf('ReplySameFolder', $aResult['ReplySameFolder']);
@@ -249,7 +251,7 @@ trait Accounts
 	 */
 	public function DoAccountSwitch(): array
 	{
-		if ($this->switchAccount(\trim($this->GetActionParam('Email', '')))) {
+		if ($this->switchAccount(new \MailSo\Mime\Email($this->GetActionParam('Email', '')))) {
 			$oAccount = $this->getAccountFromToken();
 			$aResult = $this->getAccountData($oAccount);
 //			$this->Plugins()->InitAppData($bAdmin, $aResult, $oAccount);
@@ -332,7 +334,7 @@ trait Accounts
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoAccountsAndIdentities(): array
+	public function getAccountsAndIdentities(): array
 	{
 		// https://github.com/the-djmaze/snappymail/issues/571
 		return $this->DefaultResponse(array(

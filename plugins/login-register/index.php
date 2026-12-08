@@ -10,14 +10,14 @@ class LoginRegisterPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Login',
 		DESCRIPTION = 'Links on login screen for registration and forgotten password';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 		$this->addJs('LoginRegister.js');
 		$this->addHook('filter.app-data', 'FilterAppData');
 	}
 
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		return [
 			\RainLoop\Plugins\Property::NewInstance("forgot_password_link_url")

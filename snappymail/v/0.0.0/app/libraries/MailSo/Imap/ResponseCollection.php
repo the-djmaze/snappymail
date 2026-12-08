@@ -18,19 +18,19 @@ namespace MailSo\Imap;
  */
 class ResponseCollection extends \MailSo\Base\Collection
 {
-	public function append($oResponse, bool $bToTop = false) : void
+	public function append($oResponse, bool $bToTop = false): void
 	{
 		assert($oResponse instanceof Response);
 		parent::append($oResponse, $bToTop);
 	}
 
-	public function getLast() : ?Response
+	public function getLast(): ?Response
 	{
 		$iLast = \count($this);
 		return $iLast ? $this[$iLast-1] : null;
 	}
 
-	public function validate() : self
+	public function validate(): self
 	{
 		$oItem = $this->getLast();
 		if (!$oItem) {
@@ -38,18 +38,18 @@ class ResponseCollection extends \MailSo\Base\Collection
 		}
 
 		if ($oItem->ResponseType !== Enumerations\ResponseType::CONTINUATION) {
-			if (!$oItem->IsStatusResponse) {
+			if (!$oItem->ResponseStatus) {
 				throw new Exceptions\InvalidResponseException($this);
 			}
 
-			if (Enumerations\ResponseStatus::OK !== $oItem->StatusOrIndex) {
+			if (Enumerations\ResponseStatus::OK !== $oItem->ResponseStatus) {
 				throw new Exceptions\NegativeResponseException($this);
 			}
 		}
 		return $this;
 	}
 
-	public function getCapabilityResult() : ?array
+	public function getCapabilityResult(): ?array
 	{
 		foreach ($this as $oResponse) {
 			$aList = null;

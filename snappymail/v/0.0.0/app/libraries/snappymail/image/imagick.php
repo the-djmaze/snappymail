@@ -11,7 +11,7 @@ class IMagick extends \Imagick implements \SnappyMail\Image
 		$this->clear();
 	}
 
-	public function valid() : bool
+	public function valid(): bool
 	{
 		return 0 < $this->getImageWidth();
 	}
@@ -41,17 +41,17 @@ class IMagick extends \Imagick implements \SnappyMail\Image
 */
 	}
 
-	public function getOrientation() : int
+	public function getOrientation(): int
 	{
 		return $this->getImageOrientation();
 	}
 
-	public function rotate(float $degrees) : bool
+	public function rotate(float $degrees): bool
 	{
 		return $this->rotateImage(new \ImagickPixel(), $degrees);
 	}
 
-	public function show(?string $format = null) : void
+	public function show(?string $format = null): void
 	{
 		$format && $this->setImageFormat($format);
 		\header('Content-Type: ' . $this->getImageMimeType());

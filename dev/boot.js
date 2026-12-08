@@ -16,12 +16,14 @@ const
 		toggle(div);
 	},
 
-	loadScript = src => src ? new Promise((resolve, reject) => {
+	loadScript = (src, integrity) => src ? new Promise((resolve, reject) => {
 			const script = doc.createElement('script');
 			script.onload = () => resolve();
 			script.onerror = () => reject('Failed loading ' + src);
 			script.src = src;
 //			script.async = true;
+//			script.crossorigin = ''; // same as 'anonymous'
+			if (integrity) { script.integrity = integrity; }
 			doc.head.append(script);
 		}) : Promise.reject('src is empty');
 
@@ -60,7 +62,7 @@ window.rl = {
 
 	loadScript: loadScript,
 
-	fetch: (resource, init, postData) => {
+	fetch: (url, init, postData) => {
 		init = Object.assign({
 			mode: 'same-origin',
 			cache: 'no-cache',
@@ -100,17 +102,17 @@ window.rl = {
 		}
 		XToken && (init.headers['X-SM-Token'] = XToken);
 //		init.headers = new Headers(init.headers);
-		return fetch(resource, init);
+		return fetch(url, init);
 	},
 
-	fetchJSON: (resource, init, postData) => {
+	fetchJSON: (url, init, postData) => {
 		init = Object.assign({ headers: {} }, init);
 		init.headers.Accept = mimeJSON;
-		return rl.fetch(resource, init, postData).then(response => {
+		return rl.fetch(url, init, postData).then(response => {
 			if (response.ok) {
 				const ct = response.headers.get('Content-Type');
 				if (!ct.startsWith(mimeJSON)) {
-					return Promise.reject(new Error(`Invalid Content-Type '${ct}' for url '${resource}'`));
+					return Promise.reject(new Error(`Invalid Content-Type '${ct}' for url '${url}'`));
 				}
 				/* TODO: use this for non-developers?
 				response.clone()
@@ -146,8 +148,8 @@ if (!navigator.cookieEnabled) {
 		RL_APP_DATA = appData;
 		const url = appData.StaticLibsJs,
 			cb = () => rl.app.bootstart();
-		loadScript(url)
-			.then(() => loadScript(url.replace('/libs.', `/${admin?'admin':'app'}.`)))
+		loadScript(url, appData.StaticLibsJsSri)
+			.then(() => loadScript(url.replace('/libs.', `/${admin?'admin':'app'}.`), appData.StaticAppJsSri))
 			.then(() => appData.PluginsLink ? loadScript(qUri(appData.PluginsLink)) : Promise.resolve())
 			.then(() => rl.app
 				? cb()

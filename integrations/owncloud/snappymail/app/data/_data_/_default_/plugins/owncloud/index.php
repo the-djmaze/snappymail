@@ -8,17 +8,17 @@ class OwnCloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Integrations',
 		DESCRIPTION = 'Plugin that adds functionality to integrate with OwnCloud.';
 
-	private static function IsOwnCloud() : bool
+	private static function IsOwnCloud(): bool
 	{
 		return !empty($_ENV['SNAPPYMAIL_OWNCLOUD']) && \class_exists('OC');
 	}
 
-	private static function IsOwnCloudLoggedIn() : bool
+	private static function IsOwnCloudLoggedIn(): bool
 	{
 		return static::IsOwnCloud() && \class_exists('OCP\User') && \OCP\User::isLoggedIn();
 	}
 
-	public function Init() : void
+	public function Init(): void
 	{
 		if (static::IsOwnCloud()) {
 			$this->addHook('main.fabrica', 'MainFabrica');
@@ -40,7 +40,7 @@ class OwnCloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		if (!static::IsOwnCloud()) {
 			return 'OwnCloud not found to use this plugin';
@@ -53,7 +53,7 @@ class OwnCloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 	{
 		if ('owncloud' === $data->action) {
 			if (static::IsOwnCloudLoggedIn() && \class_exists('OCP\Files')) {
-				$oFiles = \OCP\Files::getStorage('files');
+				$oFiles = \OC_App::getStorage('files');
 				if ($oFiles && $data->filesProvider->IsActive() && \method_exists($oFiles, 'file_put_contents')) {
 					$sSaveFolder = $this->Config()->Get('plugin', 'save_folder', '') ?: 'Attachments';
 					$oFiles->is_dir($sSaveFolder) || $oFiles->mkdir($sSaveFolder);
@@ -167,7 +167,7 @@ class OwnCloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('save_folder')->SetLabel('Save Folder')

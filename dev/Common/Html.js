@@ -7,8 +7,9 @@ const
 
 	turndown = new TurndownService(),
 
-	htmlre = /[&<>"']/g,
-	httpre = /^(https?:)?\/\//i,
+	html_re = /[&<>"']/g,
+	http_re = /^(https?:)?\/\//i,
+	schemes_re = /^(http|https|geo|irc|nntp|mailto|sms|tel|intent|itms-apps|msteams|slack|spotify|steam|zoommtg):/i,
 	htmlmap = {
 		'&': '&amp;',
 		'<': '&lt;',
@@ -17,13 +18,57 @@ const
 		"'": '&#x27;'
 	},
 
-	keepTagContent = 'form,button,data', // font
+	getSize = (oElement, property) => {
+		let unit,
+			// Common desktop monitor is 110 PPI
+			ppi = 110,
+			value = (oElement.style[property] || '').toLowerCase(),
+			size = value.match(/([0-9.]+)\s*([a-z%]*)?/);
+		if (size) {
+			unit = size[2];
+			size = parseFloat(size[1]);
+			switch (unit)
+			{
+			case 'px':
+			case '':
+				return size;
+			case 'em':
+			case 'rem':
+			case '%':
+				// Just take a default of a 14px font
+				return size * 14;
+			case 'mm': size *= 10; // fallthrough
+			case 'cm': size *= 2.54; // fallthrough
+			case 'in':
+				return size * ppi;
+			case 'pt': size *= 12; // fallthrough
+			case 'pc':
+				return size * 6 * ppi;
+			case 'vw':
+			case 'vh':
+			case 'vmin':
+			case 'vmax':
+				// the most common minimum CSS viewport
+				return size * 320;
+			}
+		}
+		// font-size: math, xx-small=60%, x-small=75%, small=89%, medium=100%
+//		if ('auto' === value) {
+		return 14;
+/*
+		let size = getComputedStyle(oElement)[property];
+		console.log('CSS ' + property + ': ' + size);
+		return parseFloat(size);
+*/
+	},
+
+	keepTagContent = ['FORM','BUTTON','DATA'], // FONT
 
 	allowedTags = [
 		// Structural Elements:
 		'blockquote','br','div','figcaption','figure','h1','h2','h3','h4','h5','h6','hgroup','hr','p','wbr',
 		'article','aside','header','footer','main','section',
-		'details','summary',
+		'details','summary','nav',
 		// List Elements
 		'dd','dl','dt','li','ol','ul',
 		// Text Formatting Elements
@@ -32,7 +77,7 @@ const
 		'span','strong','sub','sup','time','u','var',
 		// Deprecated by HTML Standard
 		'acronym','big','center','dir','font','marquee',
-		'nobr','noembed','noframes','plaintext','rb','rtc','strike','tt',
+		'nobr','plaintext','rb','rtc','strike','tt',
 		// Media Elements
 		'img',//'picture','source',
 		// Table Elements
@@ -169,8 +214,9 @@ const
 				// strip comments
 				.replace(/\/\*[\s\S]*?\*\//gi, '')
 				// strip MS Word comments
-				.replace(/<!--[\s\S]*?-->/gi, '');
-				// strip HTML
+				.replace(/<!--[\s\S]*?-->/gi, '')
+				// strip HTML, as < is no CSS combinator anyway
+				.replace(/<[\s\S]*/gi, '');
 //				.replace(/<\/?[a-z][\s\S]*?>/gi, '');
 
 			// unified regex to match css & media queries together
@@ -217,7 +263,7 @@ export const
 	 * @param {string} text
 	 * @returns {string}
 	 */
-	encodeHtml = text => (text?.toString?.() || '' + text).replace(htmlre, m => htmlmap[m]),
+	encodeHtml = text => (text?.toString?.() || '' + text).replace(html_re, m => htmlmap[m]),
 
 	/**
 	 * Clears the Message Html for viewing
@@ -231,12 +277,15 @@ export const
 			detectHiddenImages = true, // !!SettingsGet('try_to_detect_hidden_images'),
 
 			bqLevel = parseInt(SettingsUserStore.maxBlockquotesLevel()),
+			minFontSize = parseInt(SettingsUserStore.minFontSize()),
 
 			result = {
 				hasExternals: false,
 				tracking: false,
 				linkedData: []
 			},
+
+			isMsg = !!msgId,
 
 			findAttachmentByCid = cId => oAttachments.findByCid(cId),
 			findLocationByCid = cId => {
@@ -254,6 +303,15 @@ export const
 				rightmargin: (value, node) => node.style.marginRight = pInt(value) + 'px'
 			},
 			allowedAttributes = [
+				// SnappyMail
+//				'data-x-href-broken',
+//				'data-x-href-tracking',
+				'data-x-src',
+//				'data-x-src-hidden',
+//				'data-x-src-tracking',
+//				'data-x-src-broken',
+//				'data-x-style-url',
+//				'data-x-style-broken-urls',
 				// defaults
 				'name',
 				'dir', 'lang', 'style', 'title',
@@ -270,7 +328,11 @@ export const
 				// hr
 				'noshade',
 				// img
-				'hspace', 'sizes', 'srcset', 'vspace',
+				// srcset and sizes are not allowed: only src goes through the
+				// remote content consent and proxy rewrite below, so a srcset
+				// URL loaded without asking (directly, or relative to this
+				// origin through ?/ProxyExternal as a read receipt).
+				'hspace', 'vspace',
 				// meter
 				'low', 'high', 'optimum', 'value',
 				// ol
@@ -281,6 +343,8 @@ export const
 				'abbr', 'scope',
 				// td
 				'colspan', 'rowspan', 'headers'
+				// others
+				//'class', 'id', 'target'
 			];
 
 		if (SettingsUserStore.allowStyles()) {
@@ -294,8 +358,13 @@ export const
 			// Not supported by <template> element
 //			.replace(/<!doctype[^>]*>/gi, '')
 //			.replace(/<\?xml[^>]*\?>/gi, '')
+			// https://github.com/the-djmaze/snappymail/issues/1860
+			.replace(/<(\/?)x-html(\s[^>]*)?>/gi, '')
 			.replace(/<(\/?)head(\s[^>]*)?>/gi, '')
-			.replace(/<(\/?)body(\s[^>]*)?>/gi, '<$1div class="mail-body"$2>')
+//			.replace(/<body(\s[^>]*)?>/i, '<article class="mail-body"$1>')
+//			.replace(/<\/?body(\s[^>]*)?>.*?$/gi, '<$1article$2>')
+			.replace(/<body(\s[^>]*)?>/i, '<div class="mail-body"$1>')
+			.replace(/<(\/?)body(\s[^>]*)?>/gi, '<$1div$2>')
 //			.replace(/<\/?(html|head)[^>]*>/gi, '')
 			// Fix Reddit https://github.com/the-djmaze/snappymail/issues/540
 			.replace(/<span class="preview-text"[\s\S]+?<\/span>/, '')
@@ -304,7 +373,7 @@ export const
 			// https://github.com/the-djmaze/snappymail/issues/1415
 			.replace(/<br>\s*<\/p>/gi,'</p>')
 			.trim();
-		html = '';
+		html = ''; // eslint-disable-line
 
 		// Strip all comments
 		const nodeIterator = document.createNodeIterator(tmpl.content, NodeFilter.SHOW_COMMENT);
@@ -327,11 +396,21 @@ export const
 			}
 		});
 
-		// https://github.com/the-djmaze/snappymail/issues/1125
-		tmpl.content.querySelectorAll(keepTagContent).forEach(oElement => replaceWithChildren(oElement));
+		tmpl.content.querySelectorAll('*').forEach(oElement =>
+			oElement instanceof HTMLElement
+			// https://github.com/the-djmaze/snappymail/issues/1125
+			&& (keepTagContent.includes(oElement.tagName)
+				// An element the parser does not know, like <root> or <my-tag>, is inert,
+				// so drop only the tag: removing it took everything inside it along.
+				// https://github.com/kimusan/Tachyon/issues/191
+				|| oElement instanceof HTMLUnknownElement || oElement.tagName.includes('-'))
+			// <xml> is Outlook's settings block, whose content is noise.
+			&& 'XML' !== oElement.tagName
+			&& replaceWithChildren(oElement)
+		);
 
 		tmpl.content.querySelectorAll(
-			':not('+allowedTags+')'
+			':not('+allowedTags+'),a:empty,span:empty'
 			+ (0 < bqLevel ? ',' + (new Array(1 + bqLevel).fill('blockquote').join(' ')) : '')
 		).forEach(oElement => oElement.remove());
 /*		// Is this slower or faster?
@@ -341,18 +420,6 @@ export const
 				node = oElement;
 			}
 		});
-*/
-
-		// https://github.com/the-djmaze/snappymail/issues/1641
-		let body = tmpl.content.querySelector('.mail-body');
-		[...tmpl.content.querySelectorAll('.mail-body + .mail-body')]
-			.forEach(oElement => body.append(...oElement.childNodes));
-/*
-			.forEach(oElement => {
-				let bq = createElement('blockquote');
-				bq.append(...oElement.childNodes);
-				body.replaceWith(bq);
-			});
 */
 
 		[...tmpl.content.querySelectorAll('*')].forEach(oElement => {
@@ -453,6 +520,9 @@ export const
 				if (!/^([a-z]+):/i.test(value)) {
 					setAttribute('data-x-href-broken', value);
 					delAttribute('href');
+				} else if (!schemes_re.test(value)) {
+					setAttribute('data-x-href-disallowed', value);
+					delAttribute('href');
 				} else {
 					oElement.href = stripTracking(value);
 					if (oElement.href != value) {
@@ -480,70 +550,72 @@ export const
 			*/
 
 			let skipStyle = false;
-			value = delAttribute('src');
-			if (value) {
-				if ('IMG' === name) {
-					oElement.loading = 'lazy';
-					let attachment;
-					if (value.startsWith('cid:'))
-					{
-						value = value.slice(4);
-						setAttribute('data-x-src-cid', value);
-						attachment = findAttachmentByCid(value);
-						if (attachment?.download) {
-							oElement.src = attachment.linkPreview();
-							oElement.title += ' ('+attachment.fileName+')';
-							attachment.isInline(true);
-							attachment.isLinked(true);
+			if (isMsg) {
+				value = isMsg && delAttribute('src');
+				if (value) {
+					if ('IMG' === name) {
+						oElement.loading = 'lazy';
+						let attachment;
+						if (value.startsWith('cid:'))
+						{
+							setAttribute('data-x-src', value);
+							value = value.slice(4);
+							attachment = findAttachmentByCid(value);
+							if (attachment?.download) {
+								oElement.src = attachment.linkPreview();
+//								oElement.title || (oElement.title = '+attachment.fileName);
+								attachment.isInline(true);
+								attachment.isLinked(true);
+							}
 						}
-					}
-					else if ((attachment = findLocationByCid(value)))
-					{
-						if (attachment.download) {
-							oElement.src = attachment.linkPreview();
-							attachment.isLinked(true);
+						else if ((attachment = findLocationByCid(value)))
+						{
+							if (attachment.download) {
+								oElement.src = attachment.linkPreview();
+								attachment.isLinked(true);
+							}
 						}
-					}
-					else if (detectHiddenImages
-						&& ((oStyle.maxHeight && 3 > pInt(oStyle.maxHeight)) // TODO: issue with 'in'
-							|| (oStyle.maxWidth && 3 > pInt(oStyle.maxWidth)) // TODO: issue with 'in'
-							|| (oStyle.width && 2 > pInt(oStyle.width))
-							|| [
-								'email.microsoftemail.com/open',
-								'github.com/notifications/beacon/',
-								'/track/open', // mandrillapp.com list-manage.com
-								'google-analytics.com'
-							].filter(uri => value.toLowerCase().includes(uri)).length
-					)) {
-						skipStyle = true;
-						oStyle.display = 'none';
-//						setAttribute('style', 'display:none');
-						setAttribute('data-x-src-hidden', value);
-//						result.tracking = true;
-					}
-					else if (httpre.test(value))
-					{
-						let src = stripTracking(value);
-						if (src != value) {
-							result.tracking = true;
-							setAttribute('data-x-src-tracking', value);
+						else if (detectHiddenImages
+							&& ((oStyle.maxHeight && 3 > getSize(oElement, 'maxHeight'))
+								|| (oStyle.maxWidth && 3 > getSize(oElement, 'maxWidth'))
+								|| (oStyle.width && 2 > getSize(oElement, 'width'))
+								|| [
+									'email.microsoftemail.com/open',
+									'github.com/notifications/beacon/',
+									'/track/open', // mandrillapp.com list-manage.com
+									'google-analytics.com'
+								].filter(uri => value.toLowerCase().includes(uri)).length
+						)) {
+							skipStyle = true;
+							oStyle.display = 'none';
+	//						setAttribute('style', 'display:none');
+							setAttribute('data-x-src-hidden', value);
+	//						result.tracking = true;
 						}
-						setAttribute('data-x-src', src);
-						result.hasExternals = true;
-						oElement.alt || (oElement.alt = src.replace(/^.+\/([^/?]+).*$/, '$1').slice(-20));
-					}
-					else if (value.startsWith('data:image/'))
-					{
-						oElement.src = value;
+						else if (http_re.test(value))
+						{
+							let src = stripTracking(value);
+							if (src != value) {
+								result.tracking = true;
+								setAttribute('data-x-src-tracking', value);
+							}
+							setAttribute('data-x-src', src);
+							result.hasExternals = true;
+							oElement.alt || (oElement.alt = src.replace(/^.+\/([^/?]+).*$/, '$1').slice(-20));
+						}
+						else if (value.startsWith('data:image/'))
+						{
+							oElement.src = value;
+						}
+						else
+						{
+							setAttribute('data-x-src-broken', value);
+						}
 					}
 					else
 					{
 						setAttribute('data-x-src-broken', value);
 					}
-				}
-				else
-				{
-					setAttribute('data-x-src-broken', value);
 				}
 			}
 
@@ -557,6 +629,19 @@ export const
 
 			if (hasAttribute('color')) {
 				oStyle.color = delAttribute('color');
+			}
+
+			// Only the three properties below go through the remote content and
+			// cid: handling. A url() in any other property (border-image-source,
+			// mask-image, filter, ...) would load without consent, a relative one
+			// through ?/ProxyExternal on this origin, so drop those outright.
+			let i = oStyle.length;
+			while (i--) {
+				const property = oStyle[i];
+				if (!['background-image', 'list-style-image', 'content'].includes(property)
+				 && /url\s*\(/i.test(oStyle.getPropertyValue(property))) {
+					oStyle.removeProperty(property);
+				}
 			}
 
 			if (!skipStyle) {
@@ -587,7 +672,7 @@ export const
 									attachment.isInline(true);
 									attachment.isLinked(true);
 								}
-							} else if (httpre.test(lowerUrl)) {
+							} else if (http_re.test(lowerUrl)) {
 								result.hasExternals = true;
 								urls_remote.push([property, found]);
 							} else if (lowerUrl.startsWith('data:image/')) {
@@ -607,12 +692,13 @@ export const
 				if (urls_broken.length) {
 					setAttribute('data-x-style-broken-urls', JSON.stringify(urls_broken));
 				}
-/*
+
 				// https://github.com/the-djmaze/snappymail/issues/1082
-				if (11 > pInt(oStyle.fontSize)) {
-					oStyle.removeProperty('font-size');
+				if (oStyle.fontSize && minFontSize > getSize(oElement, 'fontSize')) {
+					oStyle.fontSize = minFontSize + "px";
+//					oStyle.setProperty('font-size', minFontSize + "px");
 				}
-*/
+
 				// Removes background and color
 				// Many e-mails incorrectly only define one, not both
 				// And in dark theme mode this kills the readability
@@ -630,7 +716,7 @@ export const
 			}
 		});
 
-		blockquoteSwitcher();
+		isMsg && blockquoteSwitcher();
 
 //		return tmpl.content.firstChild;
 		result.html = tmpl.innerHTML.trim();
@@ -766,7 +852,7 @@ export const
 			aNextText = [],
 			aText = plain.split('\n');
 
-		do {
+		while (bDo) {
 			bDo = false;
 			aNextText = [];
 			aText.forEach(sLine => {
@@ -797,16 +883,22 @@ export const
 			}
 
 			aText = aNextText;
-		} while (bDo);
+		}
 
 		tmpl.innerHTML = aText.join('\n')
 			// .replace(/~~~\/blockquote~~~\n~~~blockquote~~~/g, '\n')
 			.replace(/&/g, '&amp;')
 			.replace(/>/g, '&gt;')
 			.replace(/</g, '&lt;')
-			.replace(urlRegExp, (...m) => {
-				m[0] = stripTracking(m[0]);
-				return `<a href="${m[0]}" target="_blank">${m[0]}</a>`;
+			.replace(urlRegExp, url => {
+				// Strip trailing unmatched closing brackets (e.g. URL wrapped in parentheses)
+				for (const [open, close] of [['(', ')'], ['[', ']'], ['<', '>']]) {
+					while (url.endsWith(close) && (url.split(open).length - 1) < (url.split(close).length - 1)) {
+						url = url.slice(0, -1);
+					}
+				}
+				url = stripTracking(url);
+				return `<a href="${url}" target="_blank">${url}</a>`;
 			})
 			.replace(email, '$1<a href="mailto:$2">$2</a>')
 			.replace(tel, '<a href="$1">$1</a>')
@@ -818,6 +910,7 @@ export const
 	};
 
 rl.Utils = {
+	cleanHtml: cleanHtml,
 	htmlToPlain: htmlToPlain,
 	plainToHtml: plainToHtml,
 	htmlToMarkdown: htmlToMarkdown

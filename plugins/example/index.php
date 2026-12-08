@@ -24,7 +24,7 @@ class ExamplePlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = '';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('main.fabrica', 'MainFabrica');
 /*
@@ -404,25 +404,25 @@ class ExamplePlugin extends \RainLoop\Plugins\AbstractPlugin
 	{
 	}
 
-	public function Config() : \RainLoop\Config\Plugin
-	public function Description() : string
-	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig) : void
-	public function Hash() : string
-	public function Manager() : \RainLoop\Plugins\Manager
-	public function Name() : string
-	public function Path() : string
-	public function SetName(string $sName) : self
-	public function SetPath(string $sPath) : self
-	public function SetPluginConfig(\RainLoop\Config\Plugin $oPluginConfig) : self
-	public function SetPluginManager(\RainLoop\Plugins\Manager $oPluginManager) : self
-	public function SetVersion(string $sVersion) : self
-	public function Supported() : string
-	public function UseLangs(?bool $bLangs = null) : bool
-	public function getUserSettings() : array
+	public function Config(): \RainLoop\Config\Plugin
+	public function Description(): string
+	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig): void
+	public function Hash(): string
+	public function Manager(): \RainLoop\Plugins\Manager
+	public function Name(): string
+	public function Path(): string
+	public function SetName(string $sName): self
+	public function SetPath(string $sPath): self
+	public function SetPluginConfig(\RainLoop\Config\Plugin $oPluginConfig): self
+	public function SetPluginManager(\RainLoop\Plugins\Manager $oPluginManager): self
+	public function SetVersion(string $sVersion): self
+	public function Supported(): string
+	public function UseLangs(?bool $bLangs = null): bool
+	public function getUserSettings(): array
 	public function jsonParam(string $sKey, $mDefault = null)
-	public function saveUserSettings(array $aSettings) : bool
+	public function saveUserSettings(array $aSettings): bool
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	protected function jsonResponse(string $sFunctionName, $mData)
 
 	$this->Manager()
@@ -456,6 +456,6 @@ class ExamplePlugin extends \RainLoop\Plugins\AbstractPlugin
 	$this->Manager()->IsEnabled() : bool
 	$this->Manager()->Count() : int
 	$this->Manager()->WriteLog(string $sDesc, int $iType = \LOG_INFO) : void
-	$this->Manager()->WriteException(string $sDesc, int $iType = \LOG_INFO) : void
+	$this->Manager()->WriteException(\Throwable $oException, int $iType = \LOG_NOTICE) : void
 */
 }

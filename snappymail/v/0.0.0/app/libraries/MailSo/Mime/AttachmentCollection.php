@@ -17,7 +17,7 @@ namespace MailSo\Mime;
  */
 class AttachmentCollection extends \MailSo\Base\Collection
 {
-	public function append($oAttachment, bool $bToTop = false) : void
+	public function append($oAttachment, bool $bToTop = false): void
 	{
 		assert($oAttachment instanceof Attachment);
 		parent::append($oAttachment, $bToTop);

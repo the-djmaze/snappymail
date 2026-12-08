@@ -10,17 +10,17 @@ use SnappyMail\Repository;
 trait AdminExtensions
 {
 
-	public function DoAdminPackagesList() : array
+	public function getAdminPackagesList(): array
 	{
 		return $this->DefaultResponse(Repository::getPackagesList());
 	}
 
-	public function DoAdminPackageDelete() : array
+	public function DoAdminPackageDelete(): array
 	{
 		return $this->DefaultResponse(Repository::deletePackage($this->GetActionParam('id', '')));
 	}
 
-	public function DoAdminPackageInstall() : array
+	public function DoAdminPackageInstall(): array
 	{
 		$sType = $this->GetActionParam('type', '');
 		$bResult = Repository::installPackage(
@@ -32,7 +32,7 @@ trait AdminExtensions
 			('plugin' !== $sType ? array('Reload' => true) : true) : false);
 	}
 
-	public function DoAdminPluginDisable() : array
+	public function DoAdminPluginDisable(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -54,7 +54,7 @@ trait AdminExtensions
 		return $this->DefaultResponse(Repository::enablePackage($sId, !$bDisable));
 	}
 
-	public function DoAdminPluginLoad() : array
+	public function DoAdminPluginLoad(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -69,29 +69,39 @@ trait AdminExtensions
 					'id' => $sId,
 					'name' => $oPlugin->Name(),
 					'readme' => $oPlugin->Description(),
-					'config' => array()
+					'config' => array(),
+
+					'author' => $oPlugin::AUTHOR,
+					'url' => $oPlugin::URL,
+					'version' => $oPlugin::VERSION,
+					'released' => $oPlugin::RELEASE
+/*
+					$oPlugin::NAME
+					$oPlugin::REQUIRED
+					$oPlugin::DEPRECATED
+					$oPlugin::CATEGORY
+					$oPlugin::LICENSE
+					$oPlugin::DESCRIPTION
+*/
 				);
 
 				$aMap = $oPlugin->ConfigMap();
 				if (\is_array($aMap)) {
 					$oConfig = $oPlugin->Config();
+					$SetValue = fn($oItem) => $oItem->SetValue(
+						PluginPropertyType::PASSWORD === $oItem->Type()
+							? static::APP_DUMMY
+							: $oConfig->Get('plugin', $oItem->Name(), $oItem->DefaultValue())
+					);
 					foreach ($aMap as $oItem) {
 						if ($oItem) {
 							if ($oItem instanceof \RainLoop\Plugins\Property) {
-								if (PluginPropertyType::PASSWORD === $oItem->Type()) {
-									$oItem->SetValue(static::APP_DUMMY);
-								} else {
-									$oItem->SetValue($oConfig->Get('plugin', $oItem->Name(), ''));
-								}
+								$SetValue($oItem);
 								$mResult['config'][] = $oItem;
 							} else if ($oItem instanceof \RainLoop\Plugins\PropertyCollection) {
 								foreach ($oItem as $oSubItem) {
 									if ($oSubItem && $oSubItem instanceof \RainLoop\Plugins\Property) {
-										if (PluginPropertyType::PASSWORD === $oSubItem->Type()) {
-											$oSubItem->SetValue(static::APP_DUMMY);
-										} else {
-											$oSubItem->SetValue($oConfig->Get('plugin', $oSubItem->Name(), ''));
-										}
+										$SetValue($oSubItem);
 									}
 								}
 								$mResult['config'][] = $oItem;
@@ -105,7 +115,7 @@ trait AdminExtensions
 		return $this->DefaultResponse($mResult);
 	}
 
-	public function DoAdminPluginSettingsUpdate() : array
+	public function DoAdminPluginSettingsUpdate(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -115,21 +125,18 @@ trait AdminExtensions
 			$oPlugin = $this->Plugins()->CreatePluginByName($sId);
 			if ($oPlugin) {
 				$oConfig = $oPlugin->Config();
-				$aMap = $oPlugin->ConfigMap(true);
-				if (\is_array($aMap)) {
-					$aSettings = (array) $this->GetActionParam('settings', []);
-					foreach ($aMap as $oItem) {
-						$sKey = $oItem->Name();
-						$mValue = $aSettings[$sKey] ?? $oConfig->Get('plugin', $sKey);
-						if (PluginPropertyType::PASSWORD !== $oItem->Type() || static::APP_DUMMY !== $mValue) {
-							$oItem->SetValue($mValue);
-							$mValue = $oItem->Value();
-							if (null !== $mValue) {
-								if ($oItem->encrypted) {
-									$oConfig->setEncrypted('plugin', $sKey, $mValue);
-								} else {
-									$oConfig->Set('plugin', $sKey, $mValue);
-								}
+				$aSettings = (array) $this->GetActionParam('settings', []);
+				foreach ($oPlugin->ConfigProperties() as $oItem) {
+					$sKey = $oItem->Name();
+					$mValue = $aSettings[$sKey] ?? $oConfig->Get('plugin', $sKey);
+					if (PluginPropertyType::PASSWORD !== $oItem->Type() || static::APP_DUMMY !== $mValue) {
+						$oItem->SetValue($mValue);
+						$mValue = $oItem->Value();
+						if (null !== $mValue) {
+							if ($oItem->encrypted) {
+								$oConfig->setEncrypted('plugin', $sKey, $mValue);
+							} else {
+								$oConfig->Set('plugin', $sKey, $mValue);
 							}
 						}
 					}

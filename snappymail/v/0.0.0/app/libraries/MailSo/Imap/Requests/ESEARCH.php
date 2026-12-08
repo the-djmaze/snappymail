@@ -62,7 +62,7 @@ class ESEARCH extends Request
 		parent::__construct($oImapClient);
 	}
 
-	public function SendRequest() : string
+	public function SendRequest(): string
 	{
 		$sCmd = 'SEARCH';
 		$aRequest = array();
@@ -91,8 +91,8 @@ class ESEARCH extends Request
 				$this->oImapClient->writeLogException(new \MailSo\RuntimeException('MULTISEARCH is not supported'), \LOG_ERR);
 			}
 			$sCmd = 'ESEARCH';
-			$aReques[] = 'IN';
-			$aReques[] = $aFolders;
+			$aRequest[] = 'IN';
+			$aRequest[] = $aFolders;
 		}
 
 		if (\strlen($this->sCharset)) {

@@ -8,7 +8,7 @@ abstract class MimeType
 {
 	protected static $finfo = null;
 
-	protected static function initFInfo() : void
+	protected static function initFInfo(): void
 	{
 		if (null === self::$finfo) {
 //			if (!\getenv('MAGIC')) { \putenv('MAGIC='.__DIR__.'/magic.mime'.(WINDOWS_OS?'.win32':'')); } # /usr/share/misc/magic
@@ -16,7 +16,7 @@ abstract class MimeType
 		}
 	}
 
-	protected static function detectDeeper(string $mime, string $name = '') : string
+	protected static function detectDeeper(string $mime, string $name = ''): string
 	{
 		if ('application/ogg' === $mime
 		 || 'application/vnd.ms-office' === $mime
@@ -27,7 +27,7 @@ abstract class MimeType
 		return $mime;
 	}
 
-	public static function fromFile(string $filename, string $name = '') : ?string
+	public static function fromFile(string $filename, string $name = ''): ?string
 	{
 		$mime = null;
 		if (\is_file($filename)) {
@@ -43,21 +43,24 @@ abstract class MimeType
 				\fclose($fp);
 			}
 			if ('application/zip' === \str_replace('/x-', '/', $mime)) {
-				$zip = new \ZipArchive();
-				if ($zip->open($filename, \ZIPARCHIVE::RDONLY)) {
-					if (false !== $zip->locateName('word/_rels/document.xml.rels')) {
-						return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-					}
-					if (false !== $zip->locateName('xl/_rels/workbook.xml.rels')) {
-						return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+				if (\class_exists('ZipArchive')) {
+					$zip = new \ZipArchive();
+					if ($zip->open($filename, \ZIPARCHIVE::RDONLY)) {
+						if (false !== $zip->locateName('word/_rels/document.xml.rels')) {
+							return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+						}
+						if (false !== $zip->locateName('xl/_rels/workbook.xml.rels')) {
+							return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+						}
 					}
 				}
+				$mime = \str_replace('/x-', '/', $mime);
 			}
 		}
 		return $mime ? static::detectDeeper($mime, $name ?: $filename) : null;
 	}
 
-	public static function fromStream($stream, string $name = '') : ?string
+	public static function fromStream($stream, string $name = ''): ?string
 	{
 		if (\is_resource($stream) && \stream_get_meta_data($stream)['seekable']) {
 			$pos = \ftell($stream);
@@ -74,7 +77,7 @@ abstract class MimeType
 		return null;
 	}
 
-	public static function fromString(string &$str, string $name = '') : ?string
+	public static function fromString(string &$str, string $name = ''): ?string
 	{
 		static::initFInfo();
 		$mime = self::$finfo
@@ -83,9 +86,9 @@ abstract class MimeType
 		return $mime ? static::detectDeeper($mime, $name) : null;
 	}
 
-	protected static function getFromData(string $str) : ?string
+	protected static function getFromData(string $str): ?string
 	{
-		if (\str_contains($str, '-----BEGIN PGP SIGNATURE-----')) {
+		if (\SnappyMail\PGP\Signature::validate($str)) {
 			return 'application/pgp-signature';
 		}
 		if (\preg_match('/-----BEGIN PGP (PUBLIC|PRIVATE) KEY BLOCK-----/', $str)) {
@@ -99,7 +102,7 @@ abstract class MimeType
 		return $c ? $str : null;
 	}
 
-	public static function fromFilename(string $filename) : ?string
+	public static function fromFilename(string $filename): ?string
 	{
 		$filename = \strtolower($filename);
 		if ('winmail.dat' === $filename) {
@@ -113,7 +116,7 @@ abstract class MimeType
 	/**
 	 * Issue with 'text/plain'
 	 */
-	public static function toExtension(string $mime, bool $include_dot = true) : ?string
+	public static function toExtension(string $mime, bool $include_dot = true): ?string
 	{
 		$mime = \strtolower($mime);
 		if ('application/pgp-signature' === $mime || 'application/pgp-keys' === $mime) {
@@ -131,8 +134,12 @@ abstract class MimeType
 	protected static $types = [
 		'7z' => 'application/x-7z-compressed',
 		'ai' => 'application/postscript',
+//		'asc' => 'application/pgp-encrypted',
 //		'asc' => 'application/pgp-signature',
 //		'asc' => 'application/pgp-keys',
+//		'pgp' => 'application/pgp-encrypted',
+//		'pgp' => 'application/pgp-signature',
+//		'pgp' => 'application/pgp-keys',
 		'bat' => 'application/x-msdownload',
 		'bz' => 'application/x-bzip',
 		'bz2' => 'application/x-bzip2',

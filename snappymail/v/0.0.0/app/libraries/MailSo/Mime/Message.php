@@ -23,7 +23,7 @@ class Message extends Part
 		Enumerations\Header::CC => '',
 		Enumerations\Header::DATE => '',
 		Enumerations\Header::DISPOSITION_NOTIFICATION_TO => '',
-		Enumerations\Header::FROM_ => '',
+		Enumerations\Header::FROM => '',
 		Enumerations\Header::IN_REPLY_TO => '',
 		Enumerations\Header::MESSAGE_ID => '',
 		Enumerations\Header::MIME_VERSION => '',
@@ -31,7 +31,7 @@ class Message extends Part
 		Enumerations\Header::REPLY_TO => '',
 		Enumerations\Header::SENDER => '',
 		Enumerations\Header::SUBJECT => '',
-		Enumerations\Header::TO_ => '',
+		Enumerations\Header::TO => '',
 		Enumerations\Header::X_CONFIRM_READING_TO => '',
 		Enumerations\Header::X_DRAFT_INFO => '',
 		Enumerations\Header::X_MAILER => '',
@@ -58,65 +58,65 @@ class Message extends Part
 			: null;
 	}
 
-	public function DoesNotAddDefaultXMailer() : void
+	public function DoesNotAddDefaultXMailer(): void
 	{
 		$this->bAddDefaultXMailer = false;
 	}
 
-	public function MessageId() : string
+	public function MessageId(): string
 	{
 		return $this->getHeaderValue(Enumerations\Header::MESSAGE_ID) ?: '';
 	}
 
-	public function SetMessageId(string $sMessageId) : void
+	public function SetMessageId(string $sMessageId): void
 	{
 		$this->aHeadersValue[Enumerations\Header::MESSAGE_ID] = $sMessageId;
 	}
 
-	public function RegenerateMessageId(string $sHostName = '') : void
+	public function RegenerateMessageId(string $sHostName = ''): void
 	{
 		$this->SetMessageId($this->generateNewMessageId($sHostName));
 	}
 
-	public function Attachments() : AttachmentCollection
+	public function Attachments(): AttachmentCollection
 	{
 		return $this->oAttachmentCollection;
 	}
 
-	public function GetSubject() : string
+	public function GetSubject(): string
 	{
 		return $this->getHeaderValue(Enumerations\Header::SUBJECT) ?: '';
 	}
 
-	public function GetFrom() : ?Email
+	public function GetFrom(): ?Email
 	{
-		$value = $this->getHeaderValue(Enumerations\Header::FROM_);
+		$value = $this->getHeaderValue(Enumerations\Header::FROM);
 		return ($value instanceof Email) ? $value : null;
 	}
 
-	public function GetTo() : ?EmailCollection
+	public function GetTo(): ?EmailCollection
 	{
-		$value = $this->getHeaderValue(Enumerations\Header::TO_);
+		$value = $this->getHeaderValue(Enumerations\Header::TO);
 		return ($value instanceof EmailCollection) ? $value->Unique() : null;
 	}
 
-	public function GetCc() : ?EmailCollection
+	public function GetCc(): ?EmailCollection
 	{
 		$value = $this->getHeaderValue(Enumerations\Header::CC);
 		return ($value instanceof EmailCollection) ? $value->Unique() : null;
 	}
 
-	public function GetBcc() : ?EmailCollection
+	public function GetBcc(): ?EmailCollection
 	{
 		$value = $this->getHeaderValue(Enumerations\Header::BCC);
 		return ($value instanceof EmailCollection) ? $value->Unique() : null;
 	}
 
-	public function GetRcpt() : EmailCollection
+	public function GetRcpt(): EmailCollection
 	{
 		$oResult = new EmailCollection;
 
-		$headers = array(Enumerations\Header::TO_, Enumerations\Header::CC, Enumerations\Header::BCC);
+		$headers = array(Enumerations\Header::TO, Enumerations\Header::CC, Enumerations\Header::BCC);
 		foreach ($headers as $header) {
 			$value = $this->getHeaderValue($header);
 			if ($value instanceof EmailCollection) {
@@ -128,7 +128,7 @@ class Message extends Part
 
 /*
 		$aReturn = array();
-		$headers = array(Enumerations\Header::TO_, Enumerations\Header::CC, Enumerations\Header::BCC);
+		$headers = array(Enumerations\Header::TO, Enumerations\Header::CC, Enumerations\Header::BCC);
 		foreach ($headers as $header) {
 			$value = $this->getHeaderValue($header);
 			if ($value instanceof EmailCollection) {
@@ -147,7 +147,7 @@ class Message extends Part
 		return $oResult->Unique();
 	}
 
-	public function SetCustomHeader(string $sHeaderName, string $sValue) : self
+	public function SetCustomHeader(string $sHeaderName, string $sValue): self
 	{
 		$sHeaderName = \trim($sHeaderName);
 		if (\strlen($sHeaderName)) {
@@ -157,20 +157,20 @@ class Message extends Part
 		return $this;
 	}
 
-	public function SetAutocrypt(array $aValue) : self
+	public function SetAutocrypt(array $aValue): self
 	{
 		$this->aHeadersValue['Autocrypt'] = $aValue;
 		return $this;
 	}
 
-	public function SetSubject(string $sSubject) : self
+	public function SetSubject(string $sSubject): self
 	{
 		$this->aHeadersValue[Enumerations\Header::SUBJECT] = $sSubject;
 
 		return $this;
 	}
 
-	public function SetInReplyTo(string $sInReplyTo) : self
+	public function SetInReplyTo(string $sInReplyTo): self
 	{
 		$sInReplyTo = \trim($sInReplyTo);
 		if (\strlen($sInReplyTo)) {
@@ -179,7 +179,7 @@ class Message extends Part
 		return $this;
 	}
 
-	public function SetReferences(string $sReferences) : self
+	public function SetReferences(string $sReferences): self
 	{
 		$sReferences = \MailSo\Base\Utils::StripSpaces($sReferences);
 		if (\strlen($sReferences)) {
@@ -188,7 +188,7 @@ class Message extends Part
 		return $this;
 	}
 
-	public function SetReadReceipt(string $sEmail) : self
+	public function SetReadReceipt(string $sEmail): self
 	{
 		$this->aHeadersValue[Enumerations\Header::DISPOSITION_NOTIFICATION_TO] = $sEmail;
 		$this->aHeadersValue[Enumerations\Header::X_CONFIRM_READING_TO] = $sEmail;
@@ -196,59 +196,42 @@ class Message extends Part
 		return $this;
 	}
 
-	public function SetPriority(int $iValue) : self
+	public function SetPriority(Enumerations\MessagePriority $eValue): self
 	{
-		$sResult = '';
-		switch ($iValue)
-		{
-			case Enumerations\MessagePriority::HIGH:
-				$sResult = Enumerations\MessagePriority::HIGH.' (Highest)';
-				break;
-			case Enumerations\MessagePriority::NORMAL:
-				$sResult = Enumerations\MessagePriority::NORMAL.' (Normal)';
-				break;
-			case Enumerations\MessagePriority::LOW:
-				$sResult = Enumerations\MessagePriority::LOW.' (Lowest)';
-				break;
-		}
-
-		if (\strlen($sResult)) {
-			$this->aHeadersValue[Enumerations\Header::X_PRIORITY] = $sResult;
-		}
-
+		$this->aHeadersValue[Enumerations\Header::X_PRIORITY] = $eValue->toMIME();
 		return $this;
 	}
 
-	public function SetXMailer(string $sXMailer) : self
+	public function SetXMailer(string $sXMailer): self
 	{
 		$this->aHeadersValue[Enumerations\Header::X_MAILER] = $sXMailer;
 
 		return $this;
 	}
 
-	public function SetFrom(Email $oEmail) : self
+	public function SetFrom(Email $oEmail): self
 	{
-		$this->aHeadersValue[Enumerations\Header::FROM_] = $oEmail;
+		$this->aHeadersValue[Enumerations\Header::FROM] = $oEmail;
 
 		return $this;
 	}
 
-	public function SetTo(EmailCollection $oEmails) : self
+	public function SetTo(EmailCollection $oEmails): self
 	{
 		if ($oEmails->count()) {
-			$this->aHeadersValue[Enumerations\Header::TO_] = $oEmails;
+			$this->aHeadersValue[Enumerations\Header::TO] = $oEmails;
 		}
 		return $this;
 	}
 
-	public function SetDate(int $iDateTime) : self
+	public function SetDate(int $iDateTime): self
 	{
 		$this->aHeadersValue[Enumerations\Header::DATE] = \gmdate('r', $iDateTime);
 
 		return $this;
 	}
 
-	public function SetReplyTo(EmailCollection $oEmails) : self
+	public function SetReplyTo(EmailCollection $oEmails): self
 	{
 		if ($oEmails->count()) {
 			$this->aHeadersValue[Enumerations\Header::REPLY_TO] = $oEmails;
@@ -256,7 +239,7 @@ class Message extends Part
 		return $this;
 	}
 
-	public function SetCc(EmailCollection $oEmails) : self
+	public function SetCc(EmailCollection $oEmails): self
 	{
 		if ($oEmails->count()) {
 			$this->aHeadersValue[Enumerations\Header::CC] = $oEmails;
@@ -264,7 +247,7 @@ class Message extends Part
 		return $this;
 	}
 
-	public function SetBcc(EmailCollection $oEmails) : self
+	public function SetBcc(EmailCollection $oEmails): self
 	{
 		if ($oEmails->count()) {
 			$this->aHeadersValue[Enumerations\Header::BCC] = $oEmails;
@@ -272,14 +255,14 @@ class Message extends Part
 		return $this;
 	}
 
-	public function SetSender(Email $oEmail) : self
+	public function SetSender(Email $oEmail): self
 	{
 		$this->aHeadersValue[Enumerations\Header::SENDER] = $oEmail;
 
 		return $this;
 	}
 
-	public function SetDraftInfo(string $sType, int $iUid, string $sFolder) : self
+	public function SetDraftInfo(string $sType, int $iUid, string $sFolder): self
 	{
 		$this->aHeadersValue[Enumerations\Header::X_DRAFT_INFO] = (new ParameterCollection)
 			->Add(new Parameter('type', $sType))
@@ -290,13 +273,13 @@ class Message extends Part
 		return $this;
 	}
 
-	private function generateNewMessageId(string $sHostName = '') : string
+	private function generateNewMessageId(string $sHostName = ''): string
 	{
 		if (!\strlen($sHostName)) {
-			$sHostName = isset($_SERVER['SERVER_NAME']) ? $_SERVER['SERVER_NAME'] : '';
+			$sHostName = $_SERVER['SERVER_NAME'];
 		}
 
-		if (empty($sHostName) && \MailSo\Base\Utils::FunctionCallable('php_uname')) {
+		if (empty($sHostName) && \function_exists('php_uname')) {
 			$sHostName = \php_uname('n');
 		}
 
@@ -306,10 +289,10 @@ class Message extends Part
 
 		return '<'.
 			\MailSo\Base\Utils::Sha1Rand($sHostName.
-				(\MailSo\Base\Utils::FunctionCallable('getmypid') ? \getmypid() : '')).'@'.$sHostName.'>';
+				(\function_exists('getmypid') ? \getmypid() : '')).'@'.$sHostName.'>';
 	}
 
-	public function GetRootPart() : Part
+	public function GetRootPart(): Part
 	{
 		if (!\count($this->SubParts)) {
 			if ($this->bAddEmptyTextPart) {
@@ -435,7 +418,7 @@ class Message extends Part
 		return $resource;
 	}
 /*
-	public function ToString(bool $bWithoutBcc = false) : string
+	public function ToString(bool $bWithoutBcc = false): string
 	{
 		return \stream_get_contents($this->ToStream($bWithoutBcc));
 	}

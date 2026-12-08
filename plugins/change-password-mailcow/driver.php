@@ -21,12 +21,12 @@ class ChangePasswordMailcowDriver
         $this->sApiToken = $oConfig->Get('plugin', 'mailcow_api_token', '');
     }
 
-    public static function isSupported() : bool
+    public static function isSupported(): bool
     {
         return true;
     }
 
-    public static function configMapping() : array
+    public static function configMapping(): array
     {
         return array(
             \RainLoop\Plugins\Property::NewInstance('mailcow_api_hostname')
@@ -37,7 +37,7 @@ class ChangePasswordMailcowDriver
         );
     }
 
-    public function ChangePassword(\RainLoop\Model\Account $oAccount, string $sPrevPassword, string $sNewPassword) : bool
+    public function ChangePassword(\RainLoop\Model\Account $oAccount, string $sPrevPassword, string $sNewPassword): bool
     {
         $url = 'https://'.$this->sHostName.'/api/v1/edit/mailbox';
         $headers = [
@@ -60,7 +60,6 @@ class ChangePasswordMailcowDriver
         curl_setopt($ch, CURLOPT_HTTPHEADER, array_map(function($k, $v) {return "$k: $v";}, array_keys($headers), $headers));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         $result = curl_exec($ch);
-        curl_close($ch);
 
         $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 

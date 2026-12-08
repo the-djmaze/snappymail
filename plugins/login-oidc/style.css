@@ -1,0 +1,13 @@
+/* login-oidc: the button under the sign-in form, and Settings → Sign-in */
+.login-oidc { margin-top: 16px; }
+.login-oidc-or { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; opacity: .7; font-size: 13px; }
+.login-oidc-or::before, .login-oidc-or::after { content: ""; flex: 1; border-top: 1px solid currentColor; opacity: .3; }
+.login-oidc-button { display: flex !important; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; }
+.login-oidc-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.login-oidc-list ul { list-style: none; margin: 0; padding: 0; }
+.login-oidc-list li:first-child { border-top: 0; padding-top: 0; }
+.login-oidc-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 0; border-top: 1px solid rgba(128,128,128,.25); }
+.login-oidc-list li small { opacity: .7; }
+.login-oidc-list li a { margin-left: auto; }
+.login-oidc-pairing small { display: block; opacity: .7; margin-top: 4px; }
+.login-oidc-note { font-size: 13px; opacity: .85; }

@@ -94,7 +94,15 @@ const
 							i18nToNodes(vmDom);
 							visiblePopups.add(vm);
 							vmDom.style.zIndex = 3001 + (visiblePopups.size * 2);
-							vmDom.showModal();
+							// The dialog is only closed on transitionend, so reopening
+							// during the fade out finds it still open, and showModal on
+							// an open dialog throws. That threw out of this subscriber
+							// and out of modalVisible(true), so showScreenPopup never
+							// reached vm.onShow and the popup kept the previous item's
+							// values until it was closed and opened again.
+							// A floating popup (the composer) is not modal: no backdrop
+							// and the screen behind it stays usable
+							vmDom.open || (vm.floating?.() ? vmDom.show() : vmDom.showModal());
 							if (vmDom.backdrop) {
 								vmDom.backdrop.style.zIndex = 3000 + (visiblePopups.size * 2);
 							}
@@ -167,7 +175,8 @@ const
 		if (screenName && fireEvent('sm-show-screen', screenName + (subPart ?  '/' + subPart : ''), 1)) {
 			// Close all popups
 			for (let vm of visiblePopups) {
-				vm.tryToClose();
+				// A floating popup stays open while browsing the screen behind it
+				vm.floating?.() || vm.tryToClose();
 			}
 
 			let vmScreen = screen(screenName);
@@ -175,7 +184,7 @@ const
 				vmScreen = screen(defaultScreenName);
 				if (vmScreen) {
 					subPart = screenName + '/' + subPart;
-					screenName = defaultScreenName;
+//					screenName = defaultScreenName;
 				}
 			}
 

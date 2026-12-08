@@ -29,7 +29,7 @@ trait Folders
 	/**
 	 * @throws \InvalidArgumentException
 	 */
-	public function FolderClear(string $sFolderFullName) : void
+	public function FolderClear(string $sFolderFullName): void
 	{
 		if (0 < $this->FolderSelect($sFolderFullName)->MESSAGES) {
 			$this->MessageStoreFlag(new SequenceSet('1:*', false),
@@ -46,7 +46,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderCreate(string $sFolderName, bool $bSubscribe = false) : void
+	public function FolderCreate(string $sFolderName, bool $bSubscribe = false): void
 	{
 		$this->SendRequestGetResponse('CREATE', array(
 			$this->EscapeFolderName($sFolderName)
@@ -61,7 +61,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderDelete(string $sFolderName) : void
+	public function FolderDelete(string $sFolderName): void
 	{
 		if (!$sFolderName || 'INBOX' === $sFolderName) {
 			throw new \ValueError;
@@ -98,7 +98,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderSubscribe(string $sFolderName) : void
+	public function FolderSubscribe(string $sFolderName): void
 	{
 		$this->SendRequestGetResponse('SUBSCRIBE', [$this->EscapeFolderName($sFolderName)]);
 	}
@@ -109,7 +109,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderUnsubscribe(string $sFolderName) : void
+	public function FolderUnsubscribe(string $sFolderName): void
 	{
 		$this->SendRequestGetResponse('UNSUBSCRIBE', [$this->EscapeFolderName($sFolderName)]);
 	}
@@ -120,7 +120,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderRename(string $sOldFolderName, string $sNewFolderName) : void
+	public function FolderRename(string $sOldFolderName, string $sNewFolderName): void
 	{
 		$this->SendRequestGetResponse('RENAME', [
 			$this->EscapeFolderName($sOldFolderName),
@@ -128,7 +128,7 @@ trait Folders
 		]);
 	}
 
-	private function FolderStatusItems() : array
+	private function FolderStatusItems(): array
 	{
 		$aStatusItems = array(
 			FolderStatus::MESSAGES,
@@ -167,7 +167,7 @@ trait Folders
 	 *
 	 * https://datatracker.ietf.org/doc/html/rfc9051#section-6.3.11
 	 */
-	public function FolderStatus(string $sFolderName, bool $bSelect = false) : FolderInformation
+	public function FolderStatus(string $sFolderName, bool $bSelect = false): FolderInformation
 	{
 		$oFolderInfo = $this->oCurrentFolderInfo;
 		$bReselect = false;
@@ -221,7 +221,7 @@ trait Folders
 		return $oInfo;
 	}
 
-	public function FolderStatusAndSelect(string $sFolderName) : FolderInformation
+	public function FolderStatusAndSelect(string $sFolderName): FolderInformation
 	{
 		return $this->FolderStatus($sFolderName, true);
 	}
@@ -231,7 +231,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderCheck() : void
+	public function FolderCheck(): void
 	{
 		if ($this->IsSelected()) {
 			$this->SendRequestGetResponse('CHECK');
@@ -244,7 +244,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderClose() : int
+	public function FolderClose(): int
 	{
 		if ($this->IsSelected()) {
 			$this->SendRequestGetResponse('CLOSE');
@@ -260,7 +260,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderUnselect() : void
+	public function FolderUnselect(): void
 	{
 		if ($this->IsSelected()) {
 			if ($this->hasCapability('UNSELECT')) {
@@ -285,7 +285,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderExpunge(?SequenceSet $oUidRange = null) : void
+	public function FolderExpunge(?SequenceSet $oUidRange = null): void
 	{
 		$sCmd = 'EXPUNGE';
 		$aArguments = array();
@@ -307,7 +307,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderHierarchyDelimiter(string $sFolderName = '') : ?string
+	public function FolderHierarchyDelimiter(string $sFolderName = ''): ?string
 	{
 		$oResponse = $this->SendRequestGetResponse('LIST', ['""', $this->EscapeFolderName($sFolderName)]);
 		return ('LIST' === $oResponse[0]->ResponseList[1]) ? $oResponse[0]->ResponseList[3] : null;
@@ -319,7 +319,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderSelect(string $sFolderName, bool $bForceReselect = false) : FolderInformation
+	public function FolderSelect(string $sFolderName, bool $bForceReselect = false): FolderInformation
 	{
 		return $this->selectOrExamineFolder($sFolderName, true, $bForceReselect);
 	}
@@ -335,7 +335,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderExamine(string $sFolderName, bool $bForceReselect = false) : FolderInformation
+	public function FolderExamine(string $sFolderName, bool $bForceReselect = false): FolderInformation
 	{
 		return $this->selectOrExamineFolder($sFolderName, $this->Settings->force_select, $bForceReselect);
 	}
@@ -349,7 +349,7 @@ trait Folders
 	 * REQUIRED IMAP4rev2 untagged responses:  FLAGS, EXISTS, LIST
 	 * REQUIRED IMAP4rev2 OK untagged responses:  PERMANENTFLAGS, UIDNEXT, UIDVALIDITY
 	 */
-	protected function selectOrExamineFolder(string $sFolderName, bool $bIsWritable, bool $bForceReselect) : FolderInformation
+	protected function selectOrExamineFolder(string $sFolderName, bool $bIsWritable, bool $bForceReselect): FolderInformation
 	{
 		if (!$bForceReselect
 		  && $this->oCurrentFolderInfo
@@ -408,7 +408,7 @@ trait Folders
 					$key = $oResponse->OptionalResponse[0];
 					if (\count($oResponse->OptionalResponse) > 1) {
 						if ('PERMANENTFLAGS' === $key && \is_array($oResponse->OptionalResponse[1])) {
-							$oResult->PermanentFlags = \array_map('\\MailSo\\Base\\Utils::Utf7ModifiedToUtf8', $oResponse->OptionalResponse[1]);
+							$oResult->PermanentFlags = \array_map('\\MailSo\\Imap\\Flag::decode', $oResponse->OptionalResponse[1]);
 						}
 					} else if ('READ-ONLY' === $key) {
 						$oResult->IsWritable = false;
@@ -424,7 +424,7 @@ trait Folders
 				 && 'FLAGS' === $oResponse->ResponseList[1]
 				 && \is_array($oResponse->ResponseList[2])) {
 					// These could be not permanent, so we don't use them
-//					$oResult->Flags = \array_map('\\MailSo\\Base\\Utils::Utf7ModifiedToUtf8', $oResponse->ResponseList[2]);
+//					$oResult->Flags = \array_map('\\MailSo\\Imap\\Flag::decode', $oResponse->ResponseList[2]);
 				}
 			}
 		}
@@ -447,7 +447,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderList(string $sParentFolderName, string $sListPattern, bool $bIsSubscribeList = false, bool $bUseListStatus = false) : FolderCollection
+	public function FolderList(string $sParentFolderName, string $sListPattern, bool $bIsSubscribeList = false, bool $bUseListStatus = false): FolderCollection
 	{
 		$sCmd = 'LIST';
 
@@ -599,7 +599,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderSubscribeList(string $sParentFolderName, string $sListPattern) : FolderCollection
+	public function FolderSubscribeList(string $sParentFolderName, string $sListPattern): FolderCollection
 	{
 		return $this->FolderList($sParentFolderName, $sListPattern, true);
 	}
@@ -609,7 +609,7 @@ trait Folders
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderStatusList(string $sParentFolderName, string $sListPattern) : FolderCollection
+	public function FolderStatusList(string $sParentFolderName, string $sListPattern): FolderCollection
 	{
 		return $this->FolderList($sParentFolderName, $sListPattern, false, true);
 	}

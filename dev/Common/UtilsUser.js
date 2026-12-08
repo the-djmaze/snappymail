@@ -1,6 +1,6 @@
 import { Notifications } from 'Common/Enums';
 import { MessageSetAction, ComposeType/*, FolderType*/ } from 'Common/EnumsUser';
-import { doc, createElement, elementById, dropdowns, dropdownVisibility, SettingsGet, leftPanelDisabled } from 'Common/Globals';
+import { doc, mailRoute, createElement, elementById, dropdowns, dropdownVisibility, SettingsGet, leftPanelDisabled } from 'Common/Globals';
 import { plainToHtml } from 'Common/Html';
 import { getNotification } from 'Common/Translator';
 import { EmailCollectionModel } from 'Model/EmailCollection';
@@ -10,11 +10,13 @@ import { SettingsUserStore } from 'Stores/User/Settings';
 import * as Local from 'Storage/Client';
 import { ThemeStore } from 'Stores/Theme';
 import Remote from 'Remote/User/Fetch';
-import { attachmentDownload } from 'Common/Links';
+import { attachmentDownload, mailBox } from 'Common/Links';
 
 import { AccountModel } from 'Model/Account';
 import { IdentityModel } from 'Model/Identity';
+import { MessageModel } from 'Model/Message';
 import { AccountUserStore } from 'Stores/User/Account';
+import { FolderUserStore } from 'Stores/User/Folder';
 import { IdentityUserStore } from 'Stores/User/Identity';
 import { isArray } from 'Common/Utils';
 
@@ -37,7 +39,7 @@ loadAccountsAndIdentities = () => {
 	AccountUserStore.loading(true);
 	IdentityUserStore.loading(true);
 
-	Remote.request('AccountsAndIdentities', (iError, oData) => {
+	Remote.fetch('AccountsAndIdentities', (iError, oData) => {
 		AccountUserStore.loading(false);
 		IdentityUserStore.loading(false);
 
@@ -47,7 +49,11 @@ loadAccountsAndIdentities = () => {
 				? items.map(oValue => new AccountModel(oValue.email, oValue.name))
 				: []
 			);
-			AccountUserStore.unshift(new AccountModel(SettingsGet('mainEmail'), '', false));
+			// mainAccountName is the login identity's display name, resolved by
+			// the server against the main account. It cannot be read from
+			// IdentityUserStore here, which holds the active account's identities.
+			AccountUserStore.unshift(new AccountModel(SettingsGet('mainEmail'),
+				SettingsGet('mainAccountName') || '', false));
 
 			items = oData.Result.Identities;
 			IdentityUserStore(isArray(items)
@@ -128,8 +134,8 @@ computedPaginatorHelper = (koCurrentPage, koPageCount) => {
 				push ? result.push(data) : result.unshift(data);
 			};
 
-		let prev = 0,
-			next = 0,
+		let prev,
+			next,
 			limit = 2;
 
 		if (1 < pageCount) {
@@ -248,7 +254,7 @@ setLayoutResizer = (source, sClientSideKeyName, mode) =>
 					(value == SettingsGet('Resizer' + prop)) || save({['Resizer' + prop]: value});
 				},
 				cssint = s => {
-					let value = getComputedStyle(source, null)[s].replace('px', '');
+					let value = getComputedStyle(source)[s].replace('px', '');
 					if (value.includes('%')) {
 						value = source.parentElement['offset'+resizer.mode]
 							* value.replace('%', '') / 100;
@@ -328,6 +334,38 @@ viewMessage = (oMessage, popup) => {
 			);
 		}
 	}
+},
+
+setRouteMessage = () => {
+	const messageUid = mailRoute.uid();
+	if (messageUid) {
+		let message = MessagelistUserStore.find(message => messageUid == message.uid);
+		if (!message) {
+			console.log('Message not found in list');
+//			const folder = FolderUserStore.currentFolder() || getFolderFromHashMap(mailRoute.folder());
+			message = new MessageModel;
+			message.folder = FolderUserStore.currentFolder().fullName;
+			message.uid = messageUid;
+		}
+		populateMessageBody(message);
+	} else {
+		MessageUserStore.message(null);
+	}
+},
+
+unrouteMessage = () => {
+	MessageUserStore.message(null);
+	// The address bar still named the message that just closed, so a reload
+	// or a shared link would have reopened it. Replace rather than push: the
+	// entry this is undoing was pushed when the message opened, so Back still
+	// goes back to wherever the reader came from.
+	const folder = FolderUserStore.currentFolder();
+	folder && hasher.replaceHash(mailBox(
+		folder.fullNameHash,
+		mailRoute.page(),
+		mailRoute.search(),
+		mailRoute.threadUid()
+	));
 },
 
 populateMessageBody = (oMessage, popup) => {

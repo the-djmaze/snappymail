@@ -27,12 +27,12 @@ class SieveClient extends \MailSo\Net\NetClient
 
 	private array $aModules = array();
 
-	public function hasCapability(string $sCapa) : bool
+	public function hasCapability(string $sCapa): bool
 	{
 		return isset($this->aCapa[\strtoupper($sCapa)]);
 	}
 
-	public function Modules() : array
+	public function Modules(): array
 	{
 		return $this->aModules;
 	}
@@ -43,7 +43,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function Connect(\MailSo\Net\ConnectSettings $oSettings) : void
+	public function Connect(\MailSo\Net\ConnectSettings $oSettings): void
 	{
 		parent::Connect($oSettings);
 
@@ -56,7 +56,7 @@ class SieveClient extends \MailSo\Net\NetClient
 		}
 	}
 
-	private function StartTLS() : void
+	private function StartTLS(): void
 	{
 		if ($this->hasCapability('STARTTLS')) {
 			$this->sendRequestWithCheck('STARTTLS');
@@ -70,7 +70,7 @@ class SieveClient extends \MailSo\Net\NetClient
 		}
 	}
 
-	public function supportsAuthType(string $sasl_type) : bool
+	public function supportsAuthType(string $sasl_type): bool
 	{
 		return \in_array(\strtoupper($sasl_type), $this->aAuth);
 	}
@@ -81,7 +81,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function Login(Settings $oSettings) : self
+	public function Login(Settings $oSettings): self
 	{
 		if ($this->bIsLoggined) {
 			return $this;
@@ -181,7 +181,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function Logout() : void
+	public function Logout(): void
 	{
 		if ($this->bIsLoggined) {
 			try {
@@ -199,7 +199,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function ListScripts() : array
+	public function ListScripts(): array
 	{
 		$this->sendRequest('LISTSCRIPTS');
 		$aResponse = $this->parseResponse();
@@ -219,7 +219,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function Capability(bool $force = false) : array
+	public function Capability(bool $force = false): array
 	{
 		if (!$this->aCapa || $force) {
 			$this->sendRequest('CAPABILITY');
@@ -234,7 +234,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function Noop() : self
+	public function Noop(): self
 	{
 		$this->sendRequestWithCheck('NOOP');
 
@@ -246,10 +246,9 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function GetScript(string $sScriptName) : string
+	public function GetScript(string $sScriptName): string
 	{
-		$sScriptName = \addcslashes($sScriptName, '"\\');
-		$this->sendRequest('GETSCRIPT "'.$sScriptName.'"');
+		$this->sendRequest('GETSCRIPT '.self::quoteName($sScriptName));
 		$aResponse = $this->parseResponse();
 
 		$sScript = '';
@@ -273,11 +272,10 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function PutScript(string $sScriptName, string $sScriptSource) : self
+	public function PutScript(string $sScriptName, string $sScriptSource): self
 	{
-		$sScriptName = \addcslashes($sScriptName, '"\\');
 		$sScriptSource = \preg_replace('/\r?\n/', "\r\n", $sScriptSource);
-		$this->sendRequest('PUTSCRIPT "'.$sScriptName.'" {'.\strlen($sScriptSource).'+}');
+		$this->sendRequest('PUTSCRIPT '.self::quoteName($sScriptName).' {'.\strlen($sScriptSource).'+}');
 		$this->sendRequestWithCheck($sScriptSource);
 
 		return $this;
@@ -288,7 +286,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function CheckScript(string $sScriptSource) : self
+	public function CheckScript(string $sScriptSource): self
 	{
 		$sScriptSource = \preg_replace('/\r?\n/', "\r\n", $sScriptSource);
 		$this->sendRequest('CHECKSCRIPT {'.\strlen($sScriptSource).'+}');
@@ -302,10 +300,9 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function SetActiveScript(string $sScriptName) : self
+	public function SetActiveScript(string $sScriptName): self
 	{
-		$sScriptName = \addcslashes($sScriptName, '"\\');
-		$this->sendRequestWithCheck('SETACTIVE "'.$sScriptName.'"');
+		$this->sendRequestWithCheck('SETACTIVE '.self::quoteName($sScriptName));
 
 		return $this;
 	}
@@ -315,10 +312,9 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function DeleteScript(string $sScriptName) : self
+	public function DeleteScript(string $sScriptName): self
 	{
-		$sScriptName = \addcslashes($sScriptName, '"\\');
-		$this->sendRequestWithCheck('DELETESCRIPT "'.$sScriptName.'"');
+		$this->sendRequestWithCheck('DELETESCRIPT '.self::quoteName($sScriptName));
 
 		return $this;
 	}
@@ -328,16 +324,38 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	public function RenameScript(string $sOldName, string $sNewName) : self
+	public function RenameScript(string $sOldName, string $sNewName): self
 	{
-		$sOldName = \addcslashes($sOldName, '"\\');
-		$sNewName = \addcslashes($sNewName, '"\\');
-		$this->sendRequestWithCheck('RENAMESCRIPT "'.$sOldName.'" "'.$sNewName.'"');
+		$this->sendRequestWithCheck('RENAMESCRIPT '.self::quoteName($sOldName).' '.self::quoteName($sNewName));
 
 		return $this;
 	}
 
-	private function parseLine(string $sLine) : ?array
+	/**
+	 * https://www.rfc-editor.org/info/rfc5804/#section-1.6
+	 * sieve-name            = string
+	 * string                = quoted / literal-c2s / literal-s2c
+	 * quoted                = DQUOTE *1024QUOTED-CHAR DQUOTE
+	 * literal-c2s           = "{" number "+}" CRLF *OCTET
+	 * literal-s2c           = "{" number "}" CRLF *OCTET
+	 * QUOTED-CHAR           = SAFE-UTF8-CHAR / "\" QUOTED-SPECIALS
+	 * SAFE-UTF8-CHAR        = SAFE-CHAR / UTF8-2 / UTF8-3 / UTF8-4
+	 * SAFE-CHAR             = %x01-09 / %x0B-0C / %x0E-21 / %x23-5B / %x5D-7F
+	 *
+	 * @throws \ValueError
+	 */
+	private static function quoteName(string $sScriptName): string
+	{
+		if (1024 < \strlen($sScriptName)
+		 || !\MailSo\Base\Utils::IsUtf8($sScriptName)
+		 || \preg_match('/[\r\n\x00]/u', $sScriptName)
+		) {
+			throw new \ValueError('Invalid sieve script name');
+		}
+		return '"' . \addcslashes($sScriptName, '"\\') . '"';
+	}
+
+	private function parseLine(string $sLine): ?array
 	{
 		if (!\in_array(\substr($sLine, 0, 2), array('OK', 'NO'))) {
 			$aResult = array();
@@ -353,7 +371,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\RuntimeException
 	 * @throws \MailSo\Net\Exceptions\*
 	 */
-	private function parseStartupResponse(array $aResponse) : void
+	private function parseStartupResponse(array $aResponse): void
 	{
 		$this->aCapa = [];
 		foreach ($aResponse as $sLine) {
@@ -383,7 +401,7 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\RuntimeException
 	 * @throws \MailSo\Net\Exceptions\*
 	 */
-	private function sendRequest(string $sRequest) : void
+	private function sendRequest(string $sRequest): void
 	{
 		if (!\strlen(\trim($sRequest))) {
 			$this->writeLogException(new \InvalidArgumentException, \LOG_ERR);
@@ -399,13 +417,13 @@ class SieveClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Sieve\Exceptions\*
 	 */
-	private function sendRequestWithCheck(string $sRequest) : void
+	private function sendRequestWithCheck(string $sRequest): void
 	{
 		$this->sendRequest($sRequest);
 		$this->parseResponse();
 	}
 
-	private function parseResponse() : array
+	private function parseResponse(): array
 	{
 		$aResult = array();
 		while (true) {
@@ -442,7 +460,7 @@ class SieveClient extends \MailSo\Net\NetClient
 		return $aResult;
 	}
 
-	public function getLogName() : string
+	public function getLogName(): string
 	{
 		return 'SIEVE';
 	}

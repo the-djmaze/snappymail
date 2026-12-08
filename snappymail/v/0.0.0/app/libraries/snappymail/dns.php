@@ -2,6 +2,11 @@
 
 namespace SnappyMail;
 
+// Sockets extension not loaded?
+if (!\defined('AF_INET6')) {
+	\define('AF_INET6', true);
+}
+
 abstract class DNS
 {
 	/**
@@ -9,7 +14,7 @@ abstract class DNS
 	 * $selector = 'default'
 	 * Then a TXT lookup is done on 'default._bimi.bimigroup.org'
 	 */
-	public static function BIMI(string $domain, string $selector = 'default') : string
+	public static function BIMI(string $domain, string $selector = 'default'): string
 	{
 		$selector = \trim($selector) ?: 'default';
 		$oCache = \RainLoop\Api::Actions()->Cacher();
@@ -29,10 +34,10 @@ abstract class DNS
 			if ($values) {
 				foreach ($values as $value) {
 					if (\str_starts_with($value['txt'], 'v=BIMI1')) {
-						$BIMI = \preg_replace('/^.+l=([^;]+)(;.*)?$/D', '$1', $value['txt']);
+						$BIMI = \preg_replace('/^.+;\s*l=([^;]*)(;.*)?$/D', '$1', $value['txt']);
 						$oCache->Set($sCacheKey, \json_encode([
 							$BIMI,
-							time() + $value['ttl']
+							\time() + $value['ttl']
 						]));
 						break;
 					}
@@ -42,21 +47,18 @@ abstract class DNS
 				// Don't lookup for 24 hours
 				$oCache->Set($sCacheKey, \json_encode([
 					$BIMI,
-					time() + 86400
+					\time() + 86400
 				]));
 			}
 		}
 		return $BIMI;
 	}
 
-	public static function MX(string $domain) : array
+	public static function MX(string $domain): array
 	{
 		$mxhosts = array();
-		$values = \dns_get_record($domain, \DNS_MX);
-		if ($values) {
-			foreach ($values as $record) {
-				$mxhosts[$record['pri']] = $record['target'];
-			}
+		foreach (\dns_get_record($host, \DNS_MX) ?: array() as $record) {
+			$mxhosts[$record['pri']] = $record['target'];
 		}
 		if (!$mxhosts) {
 			\getmxrr($domain, $mxhosts);
@@ -65,16 +67,30 @@ abstract class DNS
 		return \array_values($mxhosts);
 	}
 
-	public static function SRV(string $domain) : array
+	public static function SRV(string $domain): array
 	{
 		$result = array();
-		$values = \dns_get_record($domain, \DNS_SRV);
-		if ($values) {
-			foreach ($values as $record) {
-				$result[$record['pri']] = $record;
-			}
+		foreach (\dns_get_record($domain, \DNS_SRV) ?: array() as $record) {
+			$result[$record['pri']] = $record;
 		}
 		\ksort($result);
 		return \array_values($result);
+	}
+
+	public static function IP(string $domain): array
+	{
+		$ips = array();
+		foreach (\dns_get_record($domain, \DNS_A | (\AF_INET6 ? \DNS_AAAA : 0)) ?: array() as $record) {
+			if (!empty($record['ip'])) {
+				$ips[] = $record['ip'];
+			}
+			if (!empty($record['ipv6'])) {
+				$ips[] = $record['ipv6'];
+			}
+		}
+		if (!$ips) {
+			$ips = \gethostbynamel($host);
+		}
+		return $ips ?: array();
 	}
 }

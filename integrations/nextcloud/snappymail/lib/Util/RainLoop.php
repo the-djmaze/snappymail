@@ -13,11 +13,10 @@ class RainLoop
 	 * skips: /data/rainloop-storage/INSTALLED
 	 * skips: /data/rainloop-storage/index.php
 	 */
-	public static function import() : array
+	public static function import(): array
 	{
-		$dir = \rtrim(\trim(\OC::$server->getSystemConfig()->getValue('datadirectory', '')), '\\/');
-		$dir_snappy = $dir . '/appdata_snappymail/';
-		$dir_rainloop = $dir . '/rainloop-storage';
+		$dir_snappy = SnappyMailHelper::getAppDataFolder();
+		$dir_rainloop = SnappyMailHelper::getDataDirectory() . '/rainloop-storage';
 		$result = [];
 		$rainloop_plugins = [];
 		if (\is_dir($dir_rainloop)) {

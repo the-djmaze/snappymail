@@ -16,7 +16,7 @@ trait Messages
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoMessageList() : array
+	public function DoMessageList(): array
 	{
 //		\sleep(1);
 //		throw new ClientException(Notifications::CantGetMessageList);
@@ -102,7 +102,7 @@ trait Messages
 		}
 	}
 
-	public function DoSaveMessage() : array
+	public function DoSaveMessage(): array
 	{
 		$oAccount = $this->initMailClientConnection();
 
@@ -154,7 +154,7 @@ trait Messages
 		return $this->DefaultResponse($mResult);
 	}
 
-	public function DoSendMessage() : array
+	public function DoSendMessage(): array
 	{
 		$oAccount = $this->initMailClientConnection();
 /*
@@ -335,7 +335,7 @@ trait Messages
 				$oToCollection = $oMessage->GetTo();
 				if ($oToCollection) {
 					foreach ($oToCollection as /* @var $oEmail \MailSo\Mime\Email */ $oEmail) {
-						$aArrayToFrec[$oEmail->GetEmail(true)] = $oEmail->ToString(false, true);
+						$aArrayToFrec[$oEmail->GetEmailUtf8()] = $oEmail->ToString(false, true);
 					}
 				}
 
@@ -357,7 +357,7 @@ trait Messages
 		return $this->TrueResponse();
 	}
 
-	public function DoSendReadReceiptMessage() : array
+	public function DoSendReadReceiptMessage(): array
 	{
 		$oAccount = $this->initMailClientConnection();
 
@@ -416,12 +416,12 @@ trait Messages
 		return $this->TrueResponse();
 	}
 
-	public function DoMessageSetSeen() : array
+	public function DoMessageSetSeen(): array
 	{
 		return $this->messageSetFlag(MessageFlag::SEEN);
 	}
 
-	public function DoMessageSetSeenToAll() : array
+	public function DoMessageSetSeenToAll(): array
 	{
 		$this->initMailClientConnection();
 
@@ -444,25 +444,72 @@ trait Messages
 		return $this->TrueResponse();
 	}
 
-	public function DoMessageSetFlagged() : array
+	public function DoMessageSetFlagged(): array
 	{
 		return $this->messageSetFlag(MessageFlag::FLAGGED, true);
 	}
 
-	public function DoMessageSetDeleted() : array
+	public function DoMessageSetDeleted(): array
 	{
 		return $this->messageSetFlag(MessageFlag::DELETED, true);
 	}
 
-	public function DoMessageSetKeyword() : array
+	public function DoMessageSetKeyword(): array
 	{
 		return $this->messageSetFlag($this->GetActionParam('keyword', ''), true);
 	}
 
 	/**
+	 * One-click unsubscribe (RFC 8058): the server sends the POST the sender asks for.
+	 * The headers are read again from the mailbox, never taken from the request.
+	 * Result false: the message does not allow it, or the sender did not answer 2xx.
+	 */
+	public function DoMessageUnsubscribe(): array
+	{
+		$this->initMailClientConnection();
+
+		try {
+			$oHeaders = $this->MailClient()->Message(
+				(string) $this->GetActionParam('folder', ''),
+				(int) $this->GetActionParam('uid', 0)
+			)?->Headers;
+		} catch (\Throwable $oException) {
+			throw new ClientException(Notifications::MailServerError, $oException);
+		}
+
+		$sUrl = '';
+		if ($oHeaders && \preg_match('/List-Unsubscribe\s*=\s*One-Click/i',
+			$oHeaders->ValueByName(\MailSo\Mime\Enumerations\Header::LIST_UNSUBSCRIBE_POST))
+		) {
+			\preg_match_all('/<\s*(https:[^>\s]+)\s*>/i',
+				$oHeaders->ValueByName(\MailSo\Mime\Enumerations\Header::LIST_UNSUBSCRIBE), $aMatches);
+			$sUrl = $aMatches[1][0] ?? '';
+		}
+		if (!$sUrl) {
+			return $this->FalseResponse();
+		}
+
+		try {
+			$oHTTP = \SnappyMail\HTTP\Request::factory();
+			$oHTTP->timeout = 20;
+			// the address is written by whoever sent the message
+			$oHTTP->block_private_ips = true;
+			$oHTTP->verify_peer = true;
+			$oResponse = $oHTTP->doRequest('POST', $sUrl, 'List-Unsubscribe=One-Click',
+				array('Content-Type: application/x-www-form-urlencoded'));
+			$iStatus = $oResponse ? (int) $oResponse->status : 0;
+		} catch (\Throwable $oException) {
+			$this->logException($oException);
+			$iStatus = 0;
+		}
+
+		return $this->DefaultResponse(200 <= $iStatus && 300 > $iStatus);
+	}
+
+	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoMessage() : array
+	public function DoMessage(): array
 	{
 		$aValues = $this->decodeRawKey((string) $this->GetActionParam('RawKey', ''));
 		if ($aValues && 2 <= \count($aValues)) {
@@ -585,7 +632,7 @@ trait Messages
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoMessageDelete() : array
+	public function DoMessageDelete(): array
 	{
 		$this->initMailClientConnection();
 
@@ -609,7 +656,7 @@ trait Messages
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoMessageMove() : array
+	public function DoMessageMove(): array
 	{
 		$this->initMailClientConnection();
 
@@ -666,7 +713,7 @@ trait Messages
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoMessageCopy() : array
+	public function DoMessageCopy(): array
 	{
 		$this->initMailClientConnection();
 
@@ -690,7 +737,7 @@ trait Messages
 		return $this->DefaultResponse($sHash ? array($sToFolder, $sHash) : array($sToFolder));
 	}
 
-	public function DoMessageUploadAttachments() : array
+	public function DoMessageUploadAttachments(): array
 	{
 		$oAccount = $this->initMailClientConnection();
 
@@ -797,8 +844,11 @@ trait Messages
 			$oAccount->SmtpConnectAndLogin($this->Plugins(), $oSmtpClient);
 
 			if ($oSmtpClient->Settings->usePhpMail) {
-				if (!$sFrom || !\MailSo\Base\Utils::FunctionCallable('mail')) {
+				if (!$sFrom || !\function_exists('mail')) {
 					throw new ClientException(Notifications::CantSendMessage);
+				}
+				if ($bDsn) {
+					$this->Logger()->Write('DSN was requested but PHP mail() cannot request one', \LOG_WARNING);
 				}
 				$oToCollection = $oMessage->GetTo();
 				if (!$oToCollection) {
@@ -818,7 +868,7 @@ trait Messages
 
 				if ($this->Config()->Get('labs', 'mail_func_clear_headers', true)) {
 					$sMailHeaders = \MailSo\Base\Utils::RemoveHeaderFromHeaders($sMailHeaders, array(
-						MimeEnumHeader::TO_,
+						MimeEnumHeader::TO,
 						MimeEnumHeader::SUBJECT
 					));
 				}
@@ -839,7 +889,7 @@ trait Messages
 				}
 
 				if (!empty($sFrom)) {
-					$oSmtpClient->MailFrom($sFrom, 0, $bDsn, $bRequireTLS);
+					$oSmtpClient->MailFrom($sFrom, 0, $bDsn, $bRequireTLS, ($bDsn ? $oMessage->MessageId() : ''));
 				}
 
 				foreach ($oRcpt as /* @var $oEmail \MailSo\Mime\Email */ $oEmail) {
@@ -879,7 +929,7 @@ trait Messages
 		}
 	}
 
-	private function messageSetFlag(string $sMessageFlag, bool $bSkipUnsupportedFlag = false) : array
+	private function messageSetFlag(string $sMessageFlag, bool $bSkipUnsupportedFlag = false): array
 	{
 		$this->initMailClientConnection();
 
@@ -901,7 +951,7 @@ trait Messages
 		return $this->TrueResponse();
 	}
 
-	private function deleteMessageAttachments(Account $oAccount) : void
+	private function deleteMessageAttachments(Account $oAccount): void
 	{
 		$aAttachments = $this->GetActionParam('attachments', null);
 
@@ -914,7 +964,7 @@ trait Messages
 		}
 	}
 
-	private function buildReadReceiptMessage(Account $oAccount) : \MailSo\Mime\Message
+	private function buildReadReceiptMessage(Account $oAccount): \MailSo\Mime\Message
 	{
 		$sReadReceipt = $this->GetActionParam('readReceipt', '');
 		$sSubject = $this->GetActionParam('subject', '');
@@ -971,7 +1021,7 @@ trait Messages
 	/**
 	 * called by DoSaveMessage and DoSendMessage
 	 */
-	private function buildMessage(Account $oAccount, bool $bWithDraftInfo = true) : \MailSo\Mime\Message
+	private function buildMessage(Account $oAccount, bool $bWithDraftInfo = true): \MailSo\Mime\Message
 	{
 		$oMessage = new \MailSo\Mime\Message();
 
@@ -1012,7 +1062,7 @@ trait Messages
 		}
 
 		if (!empty($this->GetActionParam('markAsImportant', 0))) {
-			$oMessage->SetPriority(\MailSo\Mime\Enumerations\MessagePriority::HIGH);
+			$oMessage->SetPriority(\MailSo\Mime\Enumerations\MessagePriority::Highest);
 		}
 
 		$oMessage->SetSubject($this->GetActionParam('subject', ''));
@@ -1143,7 +1193,7 @@ trait Messages
 
 					$oMessage->Attachments()->append(
 						new \MailSo\Mime\Attachment($rResource, $sFileName, $iFileSize, $bIsInline,
-							\in_array(trim(trim($sCID), '<>'), $aFoundCids),
+							\in_array(\trim(\trim($sCID), '<>'), $aFoundCids),
 							$sCID, array(), $sContentLocation, $sMimeType
 						)
 					);
@@ -1255,6 +1305,7 @@ trait Messages
 			$oPart->SubParts->append($oSignaturePart);
 		} else {
 			$sCertificate = $this->GetActionParam('signCertificate', '');
+			$sCertificateChain = $this->GetActionParam('signCertificateChain', '');
 			$sPrivateKey = $this->GetActionParam('signPrivateKey', '');
 			if ('S/MIME' === $this->GetActionParam('sign', '')) {
 				$sID = $this->GetActionParam('identityID', '');
@@ -1263,6 +1314,7 @@ trait Messages
 					 && ($oIdentity->Id() === $sID || $oIdentity->Email() === $oFrom->GetEmail())
 					) {
 						$sCertificate = $oIdentity->smimeCertificate;
+						$sCertificateChain = $oIdentity->smimeCertificateChain;
 						$sPrivateKey = $oIdentity->smimeKey;
 						break;
 					}
@@ -1303,6 +1355,7 @@ trait Messages
 
 				$SMIME = $this->SMIME();
 				$SMIME->setCertificate($sCertificate);
+				$SMIME->setCertificateChain($sCertificateChain);
 				$SMIME->setPrivateKey($sPrivateKey, $oPassphrase);
 				$sSignature = $SMIME->sign($tmp, $detached);
 

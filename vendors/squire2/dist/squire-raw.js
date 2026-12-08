@@ -45,6 +45,7 @@
   // source/Constants.ts
   var ELEMENT_NODE = 1;
   var TEXT_NODE = 3;
+  var COMMENT_NODE = 8;
   var DOCUMENT_FRAGMENT_NODE = 11;
   var ZWS = "\u200B";
   var ua = navigator.userAgent;
@@ -55,10 +56,10 @@
   var isWebKit = /WebKit\//.test(ua);
   var ctrlKey = isMac || isIOS ? "Meta-" : "Ctrl-";
   var cantFocusEmptyTextNodes = isWebKit;
-  var notWS = /[^ \t\r\n]/;
+  var notWS = /[^ \t\r\n\u200B]/;
 
   // source/node/Category.ts
-  var inlineNodeNames = /^(?:#text|A(?:BBR|CRONYM)?|B(?:R|D[IO])?|C(?:ITE|ODE)|D(?:ATA|EL|FN)|EM|FONT|HR|I(?:FRAME|MG|NPUT|NS)?|KBD|Q|R(?:P|T|UBY)|S(?:AMP|MALL|PAN|TR(?:IKE|ONG)|U[BP])?|TIME|U|VAR|WBR)$/;
+  var inlineNodeNames = /^(?:#text|A(?:BBR|CRONYM)?|B(?:R|D[IO])?|C(?:ITE|ODE)|D(?:ATA|EL|FN)|EM|FONT|HR|I(?:MG|NS)?|KBD|Q|R(?:P|T|UBY)|S(?:AMP|MALL|PAN|TR(?:IKE|ONG)|U[BP])?|TIME|U|VAR|WBR)$/;
   var leafNodeNames = /* @__PURE__ */ new Set(["BR", "HR", "IMG"]);
   var UNKNOWN = 0;
   var INLINE = 1;
@@ -71,6 +72,7 @@
   var isLeaf = (node) => leafNodeNames.has(node.nodeName);
   var getNodeCategory = (node) => {
     switch (node.nodeType) {
+      case COMMENT_NODE:
       case TEXT_NODE:
         return INLINE;
       case ELEMENT_NODE:
@@ -198,7 +200,7 @@
     // okay if data is 'undefined' here.
     notWS.test(node.data)
   );
-  var isLineBreak = (br, isLBIfEmptyBlock) => {
+  var isLineBreak = (br) => {
     let block = br.parentNode;
     while (isInline(block)) {
       block = block.parentNode;
@@ -209,7 +211,7 @@
       notWSTextNode
     );
     walker.currentNode = br;
-    return !!walker.nextNode() || isLBIfEmptyBlock && !walker.previousNode();
+    return !!walker.nextNode();
   };
   var removeZWS = (root, keepNode) => {
     const walker = createTreeWalker(root, SHOW_TEXT);
@@ -252,11 +254,12 @@
       return nodeStartAfterStart && nodeEndBeforeEnd;
     }
   };
+  var canDescendInto = (node) => node instanceof Text || node.nodeType === ELEMENT_NODE && !isLeaf(node);
   var moveRangeBoundariesDownTree = (range) => {
     let { startContainer, startOffset, endContainer, endOffset } = range;
     while (!(startContainer instanceof Text)) {
       let child = startContainer.childNodes[startOffset];
-      if (!child || isLeaf(child)) {
+      if (!child || !canDescendInto(child)) {
         if (startOffset) {
           child = startContainer.childNodes[startOffset - 1];
           if (child instanceof Text) {
@@ -267,7 +270,7 @@
               textChild = prev;
             }
             startContainer = textChild;
-            startOffset = textChild.data.length;
+            startOffset = textChild.length;
           }
         }
         break;
@@ -278,8 +281,8 @@
     if (endOffset) {
       while (!(endContainer instanceof Text)) {
         const child = endContainer.childNodes[endOffset - 1];
-        if (!child || isLeaf(child)) {
-          if (child && child.nodeName === "BR" && !isLineBreak(child, false)) {
+        if (!child || !canDescendInto(child)) {
+          if (child && child.nodeName === "BR" && !isLineBreak(child)) {
             --endOffset;
             continue;
           }
@@ -291,7 +294,7 @@
     } else {
       while (!(endContainer instanceof Text)) {
         const child = endContainer.firstChild;
-        if (!child || isLeaf(child)) {
+        if (!child || !canDescendInto(child)) {
           break;
         }
         endContainer = child;
@@ -323,7 +326,7 @@
       if (endContainer === endMax || endContainer === root) {
         break;
       }
-      if (endContainer.nodeType !== TEXT_NODE && endContainer.childNodes[endOffset] && endContainer.childNodes[endOffset].nodeName === "BR" && !isLineBreak(endContainer.childNodes[endOffset], false)) {
+      if (endContainer.nodeType !== TEXT_NODE && endContainer.childNodes[endOffset] && endContainer.childNodes[endOffset].nodeName === "BR" && !isLineBreak(endContainer.childNodes[endOffset])) {
         ++endOffset;
       }
       if (endOffset !== getLength(endContainer)) {
@@ -349,67 +352,238 @@
     return range;
   };
 
-  // source/node/MergeSplit.ts
-  var fixCursor = (node) => {
-    let fixer = null;
-    if (node instanceof Text) {
-      return node;
+  // source/Clean.ts
+  var styleToSemantic = {
+    "font-weight": {
+      regexp: /^bold|^700/i,
+      replace() {
+        return createElement("B");
+      }
+    },
+    "font-style": {
+      regexp: /^italic/i,
+      replace() {
+        return createElement("I");
+      }
+    },
+    "font-family": {
+      regexp: notWS,
+      replace(classNames, family) {
+        return createElement("SPAN", {
+          class: classNames.fontFamily,
+          style: { fontFamily: family }
+        });
+      }
+    },
+    "font-size": {
+      regexp: notWS,
+      replace(classNames, size) {
+        return createElement("SPAN", {
+          class: classNames.fontSize,
+          style: { fontSize: size }
+        });
+      }
+    },
+    "text-decoration": {
+      regexp: /^underline/i,
+      replace() {
+        return createElement("U");
+      }
     }
-    if (isInline(node)) {
-      let child = node.firstChild;
-      if (cantFocusEmptyTextNodes) {
-        while (child && child instanceof Text && !child.data) {
-          node.removeChild(child);
-          child = node.firstChild;
+  };
+  var replaceStyles = (node, _, config) => {
+    const style = node.style;
+    let newTreeBottom;
+    let newTreeTop;
+    for (const attr in styleToSemantic) {
+      const converter = styleToSemantic[attr];
+      const css = style.getPropertyValue(attr);
+      if (css && converter.regexp.test(css)) {
+        const el = converter.replace(config.classNames, css);
+        if (el.nodeName === node.nodeName && el.className === node.className) {
+          continue;
         }
-      }
-      if (!child) {
-        if (cantFocusEmptyTextNodes) {
-          fixer = document.createTextNode(ZWS);
-        } else {
-          fixer = document.createTextNode("");
+        if (!newTreeTop) {
+          newTreeTop = el;
         }
+        if (newTreeBottom) {
+          newTreeBottom.append(el);
+        }
+        newTreeBottom = el;
+        node.style.removeProperty(attr);
       }
-    } else if ((node instanceof Element || node instanceof DocumentFragment) && !node.querySelector("BR")) {
-      fixer = createElement("BR");
-      let parent = node;
-      let child;
-      while ((child = parent.lastElementChild) && !isInline(child)) {
-        parent = child;
-      }
-      node = parent;
     }
-    if (fixer) {
-      try {
-        node.appendChild(fixer);
-      } catch (error) {
+    if (newTreeTop && newTreeBottom) {
+      newTreeBottom.append(empty(node));
+      if (node.style.cssText) {
+        node.append(newTreeTop);
+      } else {
+        replaceWith(node, newTreeTop);
+      }
+    }
+    return newTreeBottom || node;
+  };
+  var replaceWithTag = (tag) => {
+    return (node, parent) => {
+      const el = createElement(tag);
+      const attributes = node.attributes;
+      for (let i = 0, l = attributes.length; i < l; ++i) {
+        const attribute = attributes[i];
+        el.setAttribute(attribute.name, attribute.value);
+      }
+      parent.replaceChild(el, node);
+      el.append(empty(node));
+      return el;
+    };
+  };
+  var fontSizes = {
+    "1": "x-small",
+    "2": "small",
+    "3": "medium",
+    "4": "large",
+    "5": "x-large",
+    "6": "xx-large",
+    "7": "xxx-large",
+    "-1": "smaller",
+    "+1": "larger"
+  };
+  var stylesRewriters = {
+    STRONG: replaceWithTag("B"),
+    EM: replaceWithTag("I"),
+    INS: replaceWithTag("U"),
+    STRIKE: replaceWithTag("S"),
+    SPAN: replaceStyles,
+    FONT: (node, parent, config) => {
+      const font = node;
+      const face = font.face;
+      const size = font.size;
+      let color = font.color;
+      let newTag = createElement("SPAN");
+      let css = newTag.style;
+      newTag.style.cssText = node.style.cssText;
+      if (face) {
+        css.fontFamily = face;
+      }
+      if (size) {
+        css.fontSize = fontSizes[size];
+      }
+      if (color && /^#?([\dA-F]{3}){1,2}$/i.test(color)) {
+        if (color.charAt(0) !== "#") {
+          color = "#" + color;
+        }
+        css.color = color;
+      }
+      replaceWith(node, newTag);
+      newTag.append(empty(node));
+      return newTag;
+    },
+    TT: (node, parent, config) => {
+      const el = createElement("SPAN", {
+        class: config.classNames.fontFamily,
+        style: 'font-family:menlo,consolas,"courier new",monospace'
+      });
+      replaceWith(node, el);
+      el.append(empty(node));
+      return el;
+    }
+  };
+  var allowedBlock = /^(?:A(?:DDRESS|RTICLE|SIDE|UDIO)|BLOCKQUOTE|CAPTION|D(?:[DLT]|IV)|F(?:IGURE|IGCAPTION|OOTER)|H[1-6]|HEADER|L(?:ABEL|EGEND|I)|O(?:L|UTPUT)|P(?:RE)?|SECTION|T(?:ABLE|BODY|D|FOOT|H|HEAD|R)|COL(?:GROUP)?|UL)$/;
+  var blacklist = /* @__PURE__ */ new Set(["HEAD", "META", "STYLE"]);
+  var cleanTree = (node, config, preserveWS, wsCache = { before: /* @__PURE__ */ new WeakMap(), after: /* @__PURE__ */ new WeakMap() }) => {
+    const children = node.childNodes;
+    let nonInlineParent = node;
+    while (isInline(nonInlineParent)) {
+      nonInlineParent = nonInlineParent.parentNode;
+    }
+    const walker = createTreeWalker(
+      nonInlineParent,
+      SHOW_ELEMENT_OR_TEXT
+    );
+    let i = children.length;
+    while (i--) {
+      let child = children[i];
+      const nodeName = child.nodeName;
+      if (child instanceof HTMLElement) {
+        const childLength = child.childNodes.length;
+        if (stylesRewriters[nodeName]) {
+          child = stylesRewriters[nodeName](child, node, config);
+        } else if (blacklist.has(nodeName)) {
+          child.remove();
+          continue;
+        } else if (!allowedBlock.test(nodeName) && !isInline(child)) {
+          i += childLength;
+          replaceWith(child, empty(child));
+          continue;
+        }
+        if (childLength) {
+          cleanTree(
+            child,
+            config,
+            preserveWS || nodeName === "PRE",
+            wsCache
+          );
+        }
       }
     }
     return node;
   };
-  var fixContainer = (container, root) => {
+  var removeEmptyInlines = (node) => {
+    const children = node.childNodes;
+    let l = children.length;
+    while (l--) {
+      const child = children[l];
+      if (child instanceof Element && !isLeaf(child)) {
+        removeEmptyInlines(child);
+        if (isInline(child) && !child.firstChild) {
+          node.removeChild(child);
+        }
+      } else if (child instanceof Text && !child.length) {
+        node.removeChild(child);
+      }
+    }
+  };
+  var cleanupBRs = (node) => {
+    const brs = node.querySelectorAll("BR:last-child");
+    let l = brs.length;
+    while (l--) {
+      const br = brs[l], parent = br.parentElement;
+      if (!br.nextSibling && 1 === parent.children.length && parent.textContent.trim().length) {
+        br.remove();
+      }
+    }
+  };
+  var escapeHTML = (text) => {
+    return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  };
+
+  // source/node/MergeSplit.ts
+  var fixCursor = (node) => {
+    if ((node instanceof Element || node instanceof DocumentFragment) && !isInline(node) && !node.children.length && !node.textContent.length) {
+      node.appendChild(createElement("BR"));
+    }
+    return node;
+  };
+  var fixContainer = (container) => {
     let wrapper = null;
+    if (/^(?:TABLE|TBODY|TR|TH|TD|P)/.test(container.nodeName)) {
+      return container;
+    }
     [...container.childNodes].forEach((child) => {
-      const isBR = child.nodeName === "BR";
-      if (!isBR && child.parentNode == root && isInline(child)) {
+      if (isInline(child)) {
         wrapper || (wrapper = createElement("DIV"));
         wrapper.append(child);
-      } else if (isBR || wrapper) {
-        wrapper || (wrapper = createElement("DIV"));
-        fixCursor(wrapper);
-        if (isBR) {
-          child.replaceWith(wrapper);
-        } else {
-          container.insertBefore(wrapper, child);
-        }
+      } else if (wrapper) {
+        (wrapper.children.length || wrapper.textContent.trim().length) && container.insertBefore(wrapper, child);
         wrapper = null;
       }
-      isContainer(child) && fixContainer(child, root);
     });
     wrapper && container.append(fixCursor(wrapper));
     return container;
   };
   var split = (node, offset, stopNode, root) => {
+    if (!stopNode.contains(node)) {
+      throw new Error("split: stopNode does not contain node");
+    }
     if (node instanceof Text && node !== stopNode) {
       if (typeof offset !== "number") {
         throw new Error("Offset must be a number to split text node!");
@@ -537,222 +711,13 @@
       detach(node);
       const needsFix = !isContainer(node);
       prev.append(empty(node));
-      needsFix && fixContainer(prev, root);
+      needsFix && fixContainer(prev);
       first && mergeContainers(first, root);
     } else if (isListItem) {
       const block = createElement("DIV");
       node.insertBefore(block, first);
       fixCursor(block);
     }
-  };
-
-  // source/Clean.ts
-  var styleToSemantic = {
-    "font-weight": {
-      regexp: /^bold|^700/i,
-      replace() {
-        return createElement("B");
-      }
-    },
-    "font-style": {
-      regexp: /^italic/i,
-      replace() {
-        return createElement("I");
-      }
-    },
-    "font-family": {
-      regexp: notWS,
-      replace(classNames, family) {
-        return createElement("SPAN", {
-          class: classNames.fontFamily,
-          style: "font-family:" + family
-        });
-      }
-    },
-    "font-size": {
-      regexp: notWS,
-      replace(classNames, size) {
-        return createElement("SPAN", {
-          class: classNames.fontSize,
-          style: "font-size:" + size
-        });
-      }
-    },
-    "text-decoration": {
-      regexp: /^underline/i,
-      replace() {
-        return createElement("U");
-      }
-    }
-  };
-  var replaceStyles = (node, _, config) => {
-    const style = node.style;
-    let newTreeBottom;
-    let newTreeTop;
-    for (const attr in styleToSemantic) {
-      const converter = styleToSemantic[attr];
-      const css = style.getPropertyValue(attr);
-      if (css && converter.regexp.test(css)) {
-        const el = converter.replace(config.classNames, css);
-        if (el.nodeName === node.nodeName && el.className === node.className) {
-          continue;
-        }
-        if (!newTreeTop) {
-          newTreeTop = el;
-        }
-        if (newTreeBottom) {
-          newTreeBottom.append(el);
-        }
-        newTreeBottom = el;
-        node.style.removeProperty(attr);
-      }
-    }
-    if (newTreeTop && newTreeBottom) {
-      newTreeBottom.append(empty(node));
-      if (node.style.cssText) {
-        node.append(newTreeTop);
-      } else {
-        replaceWith(node, newTreeTop);
-      }
-    }
-    return newTreeBottom || node;
-  };
-  var replaceWithTag = (tag) => {
-    return (node, parent) => {
-      const el = createElement(tag);
-      const attributes = node.attributes;
-      for (let i = 0, l = attributes.length; i < l; ++i) {
-        const attribute = attributes[i];
-        el.setAttribute(attribute.name, attribute.value);
-      }
-      parent.replaceChild(el, node);
-      el.append(empty(node));
-      return el;
-    };
-  };
-  var fontSizes = {
-    "1": "x-small",
-    "2": "small",
-    "3": "medium",
-    "4": "large",
-    "5": "x-large",
-    "6": "xx-large",
-    "7": "xxx-large",
-    "-1": "smaller",
-    "+1": "larger"
-  };
-  var stylesRewriters = {
-    STRONG: replaceWithTag("B"),
-    EM: replaceWithTag("I"),
-    INS: replaceWithTag("U"),
-    STRIKE: replaceWithTag("S"),
-    SPAN: replaceStyles,
-    FONT: (node, parent, config) => {
-      const font = node;
-      const face = font.face;
-      const size = font.size;
-      let color = font.color;
-      let newTag = createElement("SPAN");
-      let css = newTag.style;
-      newTag.style.cssText = node.style.cssText;
-      if (face) {
-        css.fontFamily = face;
-      }
-      if (size) {
-        css.fontSize = fontSizes[size];
-      }
-      if (color && /^#?([\dA-F]{3}){1,2}$/i.test(color)) {
-        if (color.charAt(0) !== "#") {
-          color = "#" + color;
-        }
-        css.color = color;
-      }
-      replaceWith(node, newTag);
-      newTag.append(empty(node));
-      return newTag;
-    },
-    TT: (node, parent, config) => {
-      const el = createElement("SPAN", {
-        class: config.classNames.fontFamily,
-        style: 'font-family:menlo,consolas,"courier new",monospace'
-      });
-      replaceWith(node, el);
-      el.append(empty(node));
-      return el;
-    }
-  };
-  var allowedBlock = /^(?:A(?:DDRESS|RTICLE|SIDE|UDIO)|BLOCKQUOTE|CAPTION|D(?:[DLT]|IV)|F(?:IGURE|IGCAPTION|OOTER)|H[1-6]|HEADER|L(?:ABEL|EGEND|I)|O(?:L|UTPUT)|P(?:RE)?|SECTION|T(?:ABLE|BODY|D|FOOT|H|HEAD|R)|COL(?:GROUP)?|UL)$/;
-  var blacklist = /* @__PURE__ */ new Set(["HEAD", "META", "STYLE"]);
-  var cleanTree = (node, config, preserveWS) => {
-    const children = node.childNodes;
-    let nonInlineParent = node;
-    while (isInline(nonInlineParent)) {
-      nonInlineParent = nonInlineParent.parentNode;
-    }
-    const walker = createTreeWalker(
-      nonInlineParent,
-      SHOW_ELEMENT_OR_TEXT
-    );
-    let i = children.length;
-    while (i--) {
-      let child = children[i];
-      const nodeName = child.nodeName;
-      if (child instanceof HTMLElement) {
-        const childLength = child.childNodes.length;
-        if (stylesRewriters[nodeName]) {
-          child = stylesRewriters[nodeName](child, node, config);
-        } else if (blacklist.has(nodeName)) {
-          child.remove();
-          continue;
-        } else if (!allowedBlock.test(nodeName) && !isInline(child)) {
-          i += childLength;
-          replaceWith(child, empty(child));
-          continue;
-        }
-        if (childLength) {
-          cleanTree(child, config, preserveWS || nodeName === "PRE");
-        }
-      }
-    }
-    return node;
-  };
-  var removeEmptyInlines = (node) => {
-    const children = node.childNodes;
-    let l = children.length;
-    while (l--) {
-      const child = children[l];
-      if (child instanceof Element && !isLeaf(child)) {
-        removeEmptyInlines(child);
-        if (isInline(child) && !child.firstChild) {
-          node.removeChild(child);
-        }
-      } else if (child instanceof Text && !child.data) {
-        node.removeChild(child);
-      }
-    }
-  };
-  var cleanupBRs = (node, root, keepForBlankLine) => {
-    const brs = node.querySelectorAll("BR");
-    const brBreaksLine = [];
-    let l = brs.length;
-    for (let i = 0; i < l; ++i) {
-      brBreaksLine[i] = isLineBreak(brs[i], keepForBlankLine);
-    }
-    while (l--) {
-      const br = brs[l];
-      const parent = br.parentNode;
-      if (!parent) {
-        continue;
-      }
-      if (!brBreaksLine[l]) {
-        detach(br);
-      } else if (!isInline(parent)) {
-        fixContainer(parent, root);
-      }
-    }
-  };
-  var escapeHTML = (text) => {
-    return text.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
   };
 
   // source/node/Block.ts
@@ -1022,7 +987,7 @@
     const iterator = createTreeWalker(root, SHOW_ELEMENT_OR_TEXT);
     let afterNode = startContainer;
     let afterOffset = startOffset;
-    if (!(afterNode instanceof Text) || afterOffset === afterNode.data.length) {
+    if (!(afterNode instanceof Text) || afterOffset === afterNode.length) {
       afterNode = getAdjacentInlineNode(iterator, "nextNode", afterNode);
       afterOffset = 0;
     }
@@ -1035,7 +1000,7 @@
         afterNode || (startContainer instanceof Text ? startContainer : startContainer.childNodes[startOffset] || startContainer)
       );
       if (beforeNode instanceof Text) {
-        beforeOffset = beforeNode.data.length;
+        beforeOffset = beforeNode.length;
       }
     }
     let node = null;
@@ -1059,7 +1024,7 @@
   var insertTreeFragmentIntoRange = (range, frag, root) => {
     const firstInFragIsInline = frag.firstChild && isInline(frag.firstChild);
     let node;
-    fixContainer(frag, root);
+    fixContainer(frag);
     node = frag;
     while (node = getNextBlock(node, root)) {
       fixCursor(node);
@@ -1069,7 +1034,7 @@
     }
     moveRangeBoundariesDownTree(range);
     range.collapse(false);
-    const stopPoint = getClosest(range.endContainer, root, "BLOCKQUOTE") || root;
+    let stopPoint = getClosest(range.endContainer, root, "BLOCKQUOTE") || root;
     let block = getStartBlockOfRange(range, root);
     let blockContentsAfterSplit = null;
     const firstBlockInFrag = getNextBlock(frag, frag);
@@ -1080,7 +1045,7 @@
       range.collapse(true);
       let container = range.endContainer;
       let offset = range.endOffset;
-      cleanupBRs(block, root, false);
+      cleanupBRs(block);
       if (isInline(container)) {
         const nodeAfterSplit = split(
           container,
@@ -1103,17 +1068,28 @@
         }
       }
       mergeWithBlock(container, firstBlockInFrag, range, root);
-      offset = Array.from(container.parentNode.childNodes).indexOf(
-        container
-      ) + 1;
-      container = container.parentNode;
-      range.setEnd(container, offset);
+      if (container === root) {
+        range.setEnd(root, getLength(root));
+      } else {
+        offset = Array.from(container.parentNode.childNodes).indexOf(
+          container
+        ) + 1;
+        container = container.parentNode;
+        range.setEnd(container, offset);
+      }
     }
     if (getLength(frag)) {
       if (replaceBlock && block) {
         range.setEndBefore(block);
         range.collapse(false);
         detach(block);
+      }
+      if (!stopPoint.contains(range.endContainer)) {
+        if (!root.contains(range.endContainer)) {
+          range.setEnd(root, getLength(root));
+          range.collapse(false);
+        }
+        stopPoint = getClosest(range.endContainer, root, "BLOCKQUOTE") || root;
       }
       moveRangeBoundariesUpTree(range, stopPoint, stopPoint, root);
       let nodeAfterSplit = split(
@@ -1198,29 +1174,25 @@
 
   // source/Clipboard.ts
   var indexOf = Array.prototype.indexOf;
-  var extractRangeToClipboard = (event, range, root, removeRangeFromDocument, toCleanHTML, toPlainText, plainTextOnly) => {
-    const clipboardData = event.clipboardData;
-    if (!clipboardData) {
-      return false;
-    }
+  var extractRange = (range, root, removeRangeFromDocument, toCleanHTML, toPlainText) => {
     let text = toPlainText ? "" : getTextContentsOfRange(range);
     const startBlock = getStartBlockOfRange(range, root);
     const endBlock = getEndBlockOfRange(range, root);
+    let parent = range.commonAncestorContainer;
     let copyRoot = root;
-    if (startBlock === endBlock && startBlock?.contains(range.commonAncestorContainer)) {
+    if (startBlock === endBlock && startBlock?.contains(parent)) {
       copyRoot = startBlock;
     }
     let contents;
     if (removeRangeFromDocument) {
       contents = deleteContentsOfRange(range, root);
+      if (!parent.isConnected) {
+        parent = range.commonAncestorContainer;
+      }
     } else {
-      range = range.cloneRange();
-      moveRangeBoundariesDownTree(range);
-      moveRangeBoundariesUpTree(range, copyRoot, copyRoot, root);
       contents = range.cloneContents();
     }
-    let parent = range.commonAncestorContainer;
-    if (parent instanceof Text) {
+    while (parent && !(parent instanceof Element)) {
       parent = parent.parentNode;
     }
     while (parent && parent !== copyRoot) {
@@ -1232,7 +1204,7 @@
     let html;
     if (contents.childNodes.length === 1 && contents.childNodes[0] instanceof Text) {
       text = contents.childNodes[0].data.replace(/ /g, " ");
-      plainTextOnly = true;
+      html = void 0;
     } else {
       const node = createElement("DIV");
       node.append(contents);
@@ -1244,15 +1216,34 @@
     if (toPlainText && html !== void 0) {
       text = toPlainText(html);
     }
+    if (text === html) {
+      html = void 0;
+    }
     if (isWin) {
       text = text.replace(/\r?\n/g, "\r\n");
     }
-    if (!plainTextOnly && html && text !== html) {
+    if (html) {
       html = "<!-- squire -->" + html;
+    }
+    return [text, html];
+  };
+  var extractRangeToClipboard = (event, range, root, removeRangeFromDocument, toCleanHTML, toPlainText, plainTextOnly) => {
+    const clipboardData = event.clipboardData;
+    if (!clipboardData) {
+      return false;
+    }
+    let [text, html] = extractRange(
+      range,
+      root,
+      removeRangeFromDocument,
+      toCleanHTML,
+      toPlainText
+    );
+    event.preventDefault();
+    if (!plainTextOnly && html) {
       clipboardData.setData("text/html", html);
     }
     clipboardData.setData("text/plain", text);
-    event.preventDefault();
     return true;
   };
   var _onCut = function(event) {
@@ -1300,7 +1291,11 @@
   var _onPaste = function(event) {
     const clipboardData = event.clipboardData;
     const items = clipboardData.items;
-    const choosePlain = this._isShiftDown;
+    const choosePlain = this._isShiftDown || !!getNearest(
+      this.getSelection().commonAncestorContainer,
+      this._root,
+      "PRE"
+    );
     let hasRTF = false;
     let hasImage = false;
     let plainItem = null;
@@ -1319,7 +1314,7 @@
         hasImage = true;
       }
     }
-    if (hasImage && !(hasRTF && htmlItem)) {
+    if (hasImage && !(hasRTF && htmlItem) && !plainItem) {
       event.preventDefault();
       this.fireEvent("pasteImage", {
         clipboardData
@@ -1333,42 +1328,122 @@
       });
     } else if (plainItem) {
       plainItem.getAsString((text) => {
-        let isLink = false;
         const range = this.getSelection();
         if (!range.collapsed && notWS.test(range.toString())) {
           const match = this.linkRegExp.exec(text);
-          isLink = !!match && match[0].length === text.length;
+          const isLink = !!match && match[0].length === text.length;
+          if (isLink) {
+            const href = match[1] ? /^(?:ht|f)tps?:/i.test(match[1]) ? match[1] : "http://" + match[1] : "mailto:" + match[0];
+            this.makeLink(href);
+            return;
+          }
         }
-        if (isLink) {
-          this.makeLink(text);
-        } else {
-          this.insertPlainText(text, true);
-        }
+        this.insertPlainText(text, true);
       });
     }
   };
+  var _onDragStart = function() {
+    const range = this.getSelection();
+    if (range && !range.collapsed && this._root.contains(range.commonAncestorContainer)) {
+      this._dragRange = range.cloneRange();
+    } else {
+      this._dragRange = null;
+    }
+  };
+  var _onDragEnd = function() {
+    this._dragRange = null;
+  };
+  var getCaretRangeFromPoint = (x, y, root) => {
+    let range = null;
+    const doc = document;
+    if (doc.caretPositionFromPoint) {
+      const pos = doc.caretPositionFromPoint(x, y);
+      if (pos) {
+        range = document.createRange();
+        range.setStart(pos.offsetNode, pos.offset);
+        range.collapse(true);
+      }
+    } else if (doc.caretRangeFromPoint) {
+      range = doc.caretRangeFromPoint(x, y);
+    }
+    if (range && !root.contains(range.commonAncestorContainer)) {
+      return null;
+    }
+    return range;
+  };
+  var pointIsWithinRange = (point, source) => {
+    return point.compareBoundaryPoints(Range.START_TO_START, source) >= 0 && point.compareBoundaryPoints(Range.END_TO_END, source) <= 0;
+  };
   var _onDrop = function(event) {
-    if (!event.dataTransfer) {
+    const dataTransfer = event.dataTransfer;
+    if (!dataTransfer) {
       return;
     }
-    const types = event.dataTransfer.types;
-    let l = types.length;
+    const types = dataTransfer.types;
     let hasPlain = false;
     let hasHTML = false;
-    while (l--) {
-      switch (types[l]) {
+    for (let i = 0, l = types.length; i < l; i += 1) {
+      switch (types[i]) {
         case "text/plain":
           hasPlain = true;
           break;
         case "text/html":
           hasHTML = true;
           break;
-        default:
-          return;
       }
     }
-    if (hasHTML || hasPlain && this.saveUndoState) {
-      this.saveUndoState();
+    if (!hasPlain && !hasHTML) {
+      return;
+    }
+    event.preventDefault();
+    const root = this._root;
+    let dropRange = getCaretRangeFromPoint(event.clientX, event.clientY, root);
+    const dragRange = this._dragRange;
+    this._dragRange = null;
+    if (!dropRange) {
+      return;
+    }
+    let text, html;
+    if (dragRange) {
+      if (pointIsWithinRange(dropRange, dragRange)) {
+        return;
+      }
+      this._recordUndoState(dragRange, this._isInUndoState);
+      const bookmark = document.createComment("");
+      dropRange.insertNode(bookmark);
+      this._getRangeAndRemoveBookmark(dragRange);
+      [text, html] = extractRange(
+        dragRange,
+        root,
+        dataTransfer.dropEffect !== "copy",
+        this._config.willCutCopy,
+        this._config.toPlainText
+      );
+      bookmark.replaceWith(
+        createElement("INPUT", {
+          id: this.startSelectionId,
+          type: "hidden"
+        }),
+        createElement("INPUT", {
+          id: this.endSelectionId,
+          type: "hidden"
+        })
+      );
+      this._getRangeAndRemoveBookmark(dropRange);
+      resetNodeCategoryCache();
+    } else {
+      this.saveUndoState(dropRange);
+      if (hasHTML) {
+        html = dataTransfer.getData("text/html");
+      } else {
+        text = dataTransfer.getData("text/plain");
+      }
+    }
+    this.setSelection(dropRange);
+    if (html !== void 0) {
+      this.insertHTML(html, true);
+    } else if (text !== void 0) {
+      this.insertPlainText(text, true);
     }
   };
 
@@ -1480,7 +1555,7 @@
         return;
       }
       let current = startBlock;
-      fixContainer(current.parentNode, root);
+      fixContainer(current.parentNode);
       const previous = getPreviousBlock(current, root);
       if (previous) {
         if (!previous.isContentEditable) {
@@ -1547,7 +1622,7 @@
       if (!current) {
         return;
       }
-      fixContainer(current.parentNode, root);
+      fixContainer(current.parentNode);
       next = getNextBlock(current, root);
       if (next) {
         if (!next.isContentEditable) {
@@ -1620,8 +1695,6 @@
         const text = block.textContent?.trimEnd().replace(ZWS, "");
         if (text === "*" || text === "1.") {
           event.preventDefault();
-          self.insertPlainText(" ", false);
-          self._docWasChanged();
           self.saveUndoState(range);
           const walker = createTreeWalker(block, SHOW_TEXT);
           let textNode;
@@ -1688,8 +1761,9 @@
     }
     key = modifiers + key;
     const range = this.getSelection();
-    if (this._keyHandlers[key]) {
-      this._keyHandlers[key](this, event, range);
+    const handler = this._keyHandlers[key];
+    if (handler) {
+      handler(this, event, range);
     } else if (!range.collapsed && !event.ctrlKey && !event.metaKey && key.length === 1) {
       this.saveUndoState(range);
       deleteContentsOfRange(range, this._root);
@@ -1716,7 +1790,7 @@
         do {
           if (node.nodeName === "CODE") {
             let next = node.nextSibling;
-            if (!(next instanceof Text)) {
+            if (!(next instanceof Text) || next.length === 0) {
               const textNode = document.createTextNode("\xA0");
               node.parentNode.insertBefore(textNode, next);
               next = textNode;
@@ -1810,6 +1884,7 @@
 
   // source/Editor.ts
   var Squire = class {
+    //    _imageResizer: ImageResizer;
     constructor(root, config) {
       /**
        * Subscribing to these events won't automatically add a listener to the
@@ -1843,13 +1918,15 @@
                   'www\\d{0,3}[.]' +
                   // or
                   '|' +
-                  // foo90.com/
-                  '[a-z0-9][a-z0-9.\\-]*[.][a-z]{2,}\\/' +
+                  // foo90.com/ (bounded by the 253-character limit on
+                  // domain names, so a long dotted run can't make every
+                  // boundary in it rescan the rest)
+                  '[a-z0-9][a-z0-9.\\-]{0,252}[.][a-z]{2,}\\/' +
               ')' +
               // Then we get one or more:
               '(?:' +
-                  // Run of non-spaces, non ()<>
-                  '[^\\s()<>]+' +
+                  // Non-space, non ()<>
+                  '[^\\s()<>]' +
                   // or
                   '|' +
                   // balanced parentheses (one level deep only)
@@ -1866,8 +1943,9 @@
               ')' +
           // Capture group 2: Emails
           ')|(' +
-              // Add links to emails
-              '[\\w\\-.%+]+@(?:[\\w\\-]+\\.)+[a-z]{2,}\\b' +
+              // Add links to emails (local part bounded by the 64-character
+              // limit, for the same reason as the domain above)
+              '[\\w\\-.%+]{1,64}@(?:[\\w\\-]+\\.)+[a-z]{2,}\\b' +
               // Allow query parameters in the mailto: style
               '(?:' +
                   '[?][^&?\\s]+=[^\\s?&`!()\\[\\]{};:\'".,<>«»“”‘’]+' +
@@ -1877,7 +1955,7 @@
           'i'
       );
       */
-      this.linkRegExp = /\b(?:((?:(?:ht|f)tps?:\/\/|www\d{0,3}[.]|[a-z0-9][a-z0-9.\-]*[.][a-z]{2,}\/)(?:[^\s()<>]+|\([^\s()<>]+\))+(?:[^\s?&`!()\[\]{};:'".,<>«»“”‘’]|\([^\s()<>]+\)))|([\w\-.%+]+@(?:[\w\-]+\.)+[a-z]{2,}\b(?:[?][^&?\s]+=[^\s?&`!()\[\]{};:'".,<>«»“”‘’]+(?:&[^&?\s]+=[^\s?&`!()\[\]{};:'".,<>«»“”‘’]+)*)?))/i;
+      this.linkRegExp = /\b(?:((?:(?:ht|f)tps?:\/\/|www\d{0,3}[.]|[a-z0-9][a-z0-9.\-]{0,252}[.][a-z]{2,}\/)(?:[^\s()<>]|\([^\s()<>]+\))+(?:[^\s?&`!()\[\]{};:'".,<>«»“”‘’]|\([^\s()<>]+\)))|([\w\-.%+]{1,64}@(?:[\w\-]+\.)+[a-z]{2,}\b(?:[?][^&?\s]+=[^\s?&`!()\[\]{};:'".,<>«»“”‘’]+(?:&[^&?\s]+=[^\s?&`!()\[\]{};:'".,<>«»“”‘’]+)*)?))/i;
       this.tagAfterSplit = {
         DT: "DD",
         DD: "DT",
@@ -1892,6 +1970,7 @@
       this._mayHaveZWS = false;
       this._lastAnchorNode = null;
       this._lastFocusNode = null;
+      this._lastPathRange = null;
       this._path = "";
       this._events = /* @__PURE__ */ new Map();
       this._undoIndex = -1;
@@ -1910,6 +1989,9 @@
       this.addEventListener("cut", _onCut);
       this.addEventListener("copy", _onCopy);
       this.addEventListener("paste", _onPaste);
+      this._dragRange = null;
+      this.addEventListener("dragstart", _onDragStart);
+      this.addEventListener("dragend", _onDragEnd);
       this.addEventListener("drop", _onDrop);
       this.addEventListener(
         "keydown",
@@ -1945,8 +2027,6 @@
     _makeConfig(userConfig) {
       const config = {
         blockTag: "DIV",
-        blockAttributes: null,
-        tagAttributes: {},
         classNames: {
           color: "color",
           fontFamily: "font",
@@ -2014,7 +2094,7 @@
           event.preventDefault();
           this.bold();
           break;
-        case "formaItalic":
+        case "formatItalic":
           event.preventDefault();
           this.italic();
           break;
@@ -2208,9 +2288,11 @@
     }
     _getRangeAndRemoveBookmark(range) {
       const root = this._root;
-      const start = root.querySelector("#" + this.startSelectionId);
-      const end = root.querySelector("#" + this.endSelectionId);
-      if (start && end) {
+      const starts = root.querySelectorAll("#" + this.startSelectionId);
+      const ends = root.querySelectorAll("#" + this.endSelectionId);
+      const start = starts[0];
+      const end = ends[0];
+      if (start && end && !!(start.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING)) {
         let startContainer = start.parentNode;
         let endContainer = end.parentNode;
         const startOffset = Array.from(startContainer.childNodes).indexOf(
@@ -2244,6 +2326,12 @@
             }
           }
         }
+      }
+      for (let i = 0; i < starts.length; i += 1) {
+        starts[i].remove();
+      }
+      for (let i = 0; i < ends.length; i += 1) {
+        ends[i].remove();
       }
       return range || null;
     }
@@ -2330,10 +2418,23 @@
     }
     _updatePathOnEvent() {
       if (this._isFocused) {
-        this._updatePath(this.getSelection());
+        const lastPathRange = this._lastPathRange;
+        const selection = this.getSelection();
+        if (!lastPathRange || !lastPathRange.commonAncestorContainer.isConnected || selection.compareBoundaryPoints(
+          0,
+          // Range.START_TO_START,
+          lastPathRange
+        ) !== 0 || selection.compareBoundaryPoints(
+          2,
+          //Range.END_TO_END
+          lastPathRange
+        ) !== 0) {
+          this._updatePath(selection);
+        }
       }
     }
     _updatePath(range, force) {
+      this._lastPathRange = range.cloneRange();
       const anchor = range.startContainer;
       const focus = range.endContainer;
       let newPath;
@@ -2473,9 +2574,16 @@
       return this;
     }
     saveUndoState(range) {
-      range || (range = this.getSelection());
+      let rangeIsFromSelection = false;
+      if (!range) {
+        range = this.getSelection();
+        rangeIsFromSelection = true;
+      }
       this._recordUndoState(range, this._isInUndoState);
       this._getRangeAndRemoveBookmark(range);
+      if (rangeIsFromSelection) {
+        this.setSelection(range);
+      }
       return this;
     }
     undo() {
@@ -2535,22 +2643,34 @@
     }
     getHTML(withBookmark) {
       let range;
-      if (withBookmark) {
-        range = this.getSelection();
-        this._saveRangeToBookmark(range);
-      }
-      const html = this._getRawHTML().replace(/\u200B/g, "");
-      if (withBookmark) {
-        this._getRangeAndRemoveBookmark(range);
-      }
+      let html = "";
+      this.modifyDocument(() => {
+        if (withBookmark) {
+          range = this.getSelection();
+          this._saveRangeToBookmark(range);
+        }
+        const resizeContainer = this._root.querySelector(
+          ".squire-image-resize-container"
+        );
+        if (resizeContainer) {
+          resizeContainer.remove();
+        }
+        html = this._getRawHTML().replace(/\u200B/g, "");
+        if (resizeContainer) {
+          this._root.append(resizeContainer);
+        }
+        if (withBookmark) {
+          this._getRangeAndRemoveBookmark(range);
+        }
+      });
       return html;
     }
     setHTML(html) {
       const frag = this._config.sanitizeToDOMFragment(html, this);
       const root = this._root;
       cleanTree(frag, this._config);
-      cleanupBRs(frag, root, false);
-      fixContainer(frag, root);
+      cleanupBRs(frag);
+      fixContainer(frag);
       let node = frag;
       let child = node.firstChild;
       if (!child || child.nodeName === "BR") {
@@ -2596,7 +2716,7 @@
           this.addDetectedLinks(frag, frag);
         }
         cleanTree(frag, this._config);
-        cleanupBRs(frag, root, false);
+        cleanupBRs(frag);
         removeEmptyInlines(frag);
         frag.normalize();
         let node = frag;
@@ -2691,20 +2811,6 @@
     insertPlainText(plainText, isPaste) {
       const range = this.getSelection();
       if (range.collapsed && getClosest(range.startContainer, this._root, "PRE")) {
-        const startContainer = range.startContainer;
-        let offset = range.startOffset;
-        let textNode;
-        if (!startContainer || !(startContainer instanceof Text)) {
-          const text = document.createTextNode("");
-          startContainer.insertBefore(
-            text,
-            startContainer.childNodes[offset]
-          );
-          textNode = text;
-          offset = 0;
-        } else {
-          textNode = startContainer;
-        }
         let doInsert = true;
         if (isPaste) {
           const event = new CustomEvent("willPaste", {
@@ -2718,6 +2824,27 @@
           doInsert = !event.defaultPrevented;
         }
         if (doInsert) {
+          this.saveUndoState(range);
+          const startContainer = range.startContainer;
+          let offset = range.startOffset;
+          let textNode;
+          if (startContainer instanceof Text) {
+            textNode = startContainer;
+          } else {
+            let nodeBeforeCursor = offset ? startContainer.childNodes[offset - 1] : null;
+            if (nodeBeforeCursor instanceof Text) {
+              textNode = nodeBeforeCursor;
+              offset = textNode.length;
+            } else {
+              const text = document.createTextNode("");
+              startContainer.insertBefore(
+                text,
+                startContainer.childNodes[offset]
+              );
+              textNode = text;
+              offset = 0;
+            }
+          }
           textNode.insertData(offset, plainText);
           range.setStart(textNode, offset + plainText.length);
           range.collapse(true);
@@ -2728,13 +2855,8 @@
       const lines = plainText.split("\n");
       const config = this._config;
       const tag = config.blockTag;
-      const attributes = config.blockAttributes;
       const closeBlock = "</" + tag + ">";
-      let openBlock = "<" + tag;
-      for (const attr in attributes) {
-        openBlock += " " + attr + '="' + escapeHTML(attributes[attr]) + '"';
-      }
-      openBlock += ">";
+      const openBlock = "<" + tag + ">";
       for (let i = 0, l = lines.length; i < l; ++i) {
         let line = lines[i];
         line = escapeHTML(line).replace(/ (?=(?: |$))/g, "&nbsp;");
@@ -3034,7 +3156,6 @@
         {
           href: url
         },
-        this._config.tagAttributes.a,
         attributes
       );
       return this.changeFormat(
@@ -3065,7 +3186,6 @@
         (node2) => !getClosest(node2, root || this._root, "A")
       );
       const linkRegExp = this.linkRegExp;
-      const defaultAttributes = this._config.tagAttributes.a;
       let node;
       while (node = walker.nextNode()) {
         const parent = node.parentNode;
@@ -3082,12 +3202,9 @@
           }
           const child = createElement(
             "A",
-            Object.assign(
-              {
-                href: match[1] ? /^(?:ht|f)tps?:/i.test(match[1]) ? match[1] : "http://" + match[1] : "mailto:" + match[0]
-              },
-              defaultAttributes
-            )
+            {
+              href: match[1] ? /^(?:ht|f)tps?:/i.test(match[1]) ? match[1] : "http://" + match[1] : "mailto:" + match[0]
+            }
           );
           child.textContent = data.slice(index, endIndex);
           parent.insertBefore(child, node);
@@ -3099,15 +3216,18 @@
     // --- Block formatting
     _ensureBottomLine() {
       const root = this._root;
-      const last = root.lastElementChild;
-      if (!last || last.nodeName !== this._config.blockTag || !isBlock(last)) {
+      let last = root;
+      do {
+        last = last.lastElementChild;
+      } while (last && isContainer(last));
+      if (!last || !isBlock(last)) {
         root.append(this.createDefaultBlock());
       }
     }
     createDefaultBlock(children) {
       const config = this._config;
       return fixCursor(
-        createElement(config.blockTag, config.blockAttributes, children)
+        createElement(config.blockTag, null, children)
       );
     }
     splitBlock(lineBreakOnly, range) {
@@ -3137,10 +3257,11 @@
       if (block && (parent = getClosest(block, root, "PRE"))) {
         moveRangeBoundariesDownTree(range);
         node = range.startContainer;
-        const offset2 = range.startOffset;
+        let offset2 = range.startOffset;
         if (!(node instanceof Text)) {
           node = document.createTextNode("");
           parent.insertBefore(node, parent.firstChild);
+          offset2 = 0;
         }
         if (!lineBreakOnly && node instanceof Text && (node.data.charAt(offset2 - 1) === "\n" || rangeDoesStartAtBlockBoundary(range, root)) && (node.data.charAt(offset2) === "\n" || rangeDoesEndAtBlockBoundary(range, root))) {
           node.deleteData(offset2 && offset2 - 1, offset2 ? 2 : 1);
@@ -3162,7 +3283,9 @@
           range.setStart(node, 0);
         } else {
           node.insertData(offset2, "\n");
-          fixCursor(parent);
+          if (!node.nextSibling) {
+            parent.append(createElement("BR"));
+          }
           if (node.length === offset2 + 1) {
             range.setStartAfter(node);
           } else {
@@ -3197,21 +3320,15 @@
       }
       node = range.startContainer;
       const offset = range.startOffset;
-      let splitTag = this.tagAfterSplit[block.nodeName];
+      let splitTag = this.tagAfterSplit[block.nodeName] || this._config.blockTag;
       nodeAfterSplit = split(
         node,
         offset,
         block.parentNode,
         this._root
       );
-      const config = this._config;
-      let splitProperties = null;
-      if (!splitTag) {
-        splitTag = config.blockTag;
-        splitProperties = config.blockAttributes;
-      }
-      if (!hasTagAttributes(nodeAfterSplit, splitTag, splitProperties)) {
-        block = createElement(splitTag, splitProperties);
+      if (!hasTagAttributes(nodeAfterSplit, splitTag)) {
+        block = createElement(splitTag);
         if (nodeAfterSplit.dir) {
           block.dir = nodeAfterSplit.dir;
         }
@@ -3231,7 +3348,7 @@
           nodeAfterSplit = child;
           break;
         }
-        while (child && child instanceof Text && !child.data) {
+        while (child && child instanceof Text && !child.length) {
           next = child.nextSibling;
           if (!next || next.nodeName === "BR") {
             break;
@@ -3376,11 +3493,9 @@
       this._recordUndoState(range, this._isInUndoState);
       const type = list.nodeName;
       let newParent = startLi.previousSibling;
-      let listAttrs;
       let next;
       if (newParent.nodeName !== type) {
-        listAttrs = this._config.tagAttributes[type.toLowerCase()];
-        newParent = createElement(type, listAttrs);
+        newParent = createElement(type);
         list.insertBefore(newParent, startLi);
       }
       do {
@@ -3450,9 +3565,6 @@
     }
     _makeList(frag, type) {
       const walker = getBlockWalker(frag, this._root);
-      const tagAttributes = this._config.tagAttributes;
-      const listAttrs = tagAttributes[type.toLowerCase()];
-      const listItemAttrs = tagAttributes.li;
       let node;
       while (node = walker.nextNode()) {
         if (node.parentNode instanceof HTMLLIElement) {
@@ -3460,7 +3572,7 @@
           walker.currentNode = node.lastChild;
         }
         if (!(node instanceof HTMLLIElement)) {
-          const newLi = createElement("LI", listItemAttrs);
+          const newLi = createElement("LI");
           if (node.dir) {
             newLi.dir = node.dir;
           }
@@ -3469,7 +3581,7 @@
             prev.append(newLi);
             detach(node);
           } else {
-            replaceWith(node, createElement(type, listAttrs, [newLi]));
+            replaceWith(node, createElement(type, null, [newLi]));
           }
           newLi.append(empty(node));
           walker.currentNode = newLi;
@@ -3479,7 +3591,7 @@
           if (tag !== type && /^[OU]L$/.test(tag)) {
             replaceWith(
               node,
-              createElement(type, listAttrs, [empty(node)])
+              createElement(type, null, [empty(node)])
             );
           }
         }
@@ -3502,7 +3614,7 @@
         for (let i = 0, l = lists.length; i < l; ++i) {
           const list = lists[i];
           const listFrag = empty(list);
-          fixContainer(listFrag, root);
+          fixContainer(listFrag);
           replaceWith(list, listFrag);
         }
         for (let i = 0, l = items.length; i < l; ++i) {
@@ -3510,7 +3622,7 @@
           if (isBlock(item)) {
             replaceWith(item, this.createDefaultBlock([empty(item)]));
           } else {
-            fixContainer(item, root);
+            fixContainer(item);
             replaceWith(item, empty(item));
           }
         }
@@ -3523,7 +3635,7 @@
       this.modifyBlocks(
         (frag) => createElement(
           "BLOCKQUOTE",
-          this._config.tagAttributes.blockquote,
+          null,
           [frag]
         ),
         range
@@ -3582,7 +3694,7 @@
             const brBreaksLine = [];
             let l = nodes.length;
             for (let i = 0; i < l; ++i) {
-              brBreaksLine[i] = isLineBreak(nodes[i], false);
+              brBreaksLine[i] = isLineBreak(nodes[i]);
             }
             while (l--) {
               const br = nodes[l];
@@ -3608,7 +3720,7 @@
           }
           output.normalize();
           return fixCursor(
-            createElement("PRE", this._config.tagAttributes.pre, [
+            createElement("PRE", null, [
               output
             ])
           );
@@ -3618,7 +3730,7 @@
         this.changeFormat(
           {
             tag: "CODE",
-            attributes: this._config.tagAttributes.code
+            attributes: null
           },
           null,
           range
@@ -3654,7 +3766,7 @@
               node.parentNode.insertBefore(contents, node);
               node.data = value;
             }
-            fixContainer(pre, root);
+            fixContainer(pre);
             replaceWith(pre, empty(pre));
           }
           return frag;
@@ -3723,9 +3835,9 @@
       this._updatePath(range, true);
     }
     setConfig(config) {
-      this._config = mergeObjects({
+      this._config = Object.assign({
         addLinks: true
-      }, config, true);
+      }, config);
       return this;
     }
   };

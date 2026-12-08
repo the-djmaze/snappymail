@@ -26,7 +26,10 @@
 		"NOT_SPAM": "非垃圾郵件",
 		"USERNAME": "使用者名稱",
 		"PASSWORD": "密碼",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "記住",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "回覆",
 		"SAVE": "儲存",
 		"SAVE_CHANGES": "是否要儲存變更？",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "已使用  <strong>%LIMIT%<\/strong> 中的 <strong>%SIZE% (%PROC%%)<\/strong> 儲存空間",
 		"SORT": "排序",
 		"NO_SORT": "郵件伺服器不支援排序",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "日期遞增",
 		"SORT_DATE_DESC": "日期遞減",
 		"SORT_SIZE_ASC": "大小遞增",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "編輯",
 		"BUTTON_UNSUBSCRIBE": "取消訂閱此清單",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "回覆",
 		"BUTTON_REPLY_ALL": "全部回覆",
 		"BUTTON_FORWARD": "轉發",
@@ -175,7 +181,8 @@
 		"TAGS": "標籤",
 		"NEW_TAG": "新增標籤",
 		"ENABLE_TRACKING_LINKS": "啓用跟蹤鏈接",
-		"TRACKING_ENABLED": "點擊鏈接時會被追蹤！"
+		"TRACKING_ENABLED": "點擊鏈接時會被追蹤！",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "重要",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "清除搜尋",
 		"CONTACT_VIEW_DESC": "選取聯絡人以在清單中檢視。",
 		"LABEL_BIRTHDAY": "生日",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "顯示名稱",
-		"PLACEHOLDER_ENTER_LAST_NAME": "姓",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "名",
-		"PLACEHOLDER_ENTER_NICK_NAME": "暱稱",
+		"DISPLAY_NAME": "顯示名稱",
+		"LAST_NAME": "姓",
+		"FIRST_NAME": "名",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "暱稱",
 		"LABEL_READ_ONLY": "唯讀",
 		"ADD_MENU_LABEL": "新增",
 		"ADD_MENU_NICKNAME": "暱稱",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "警告! 並非全部附件皆已上傳完畢。",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "並非全部附件皆已上傳完畢",
 		"ALLOW_SPELLCHECK": "啟用瀏覽器拼字檢查程式",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "自動儲存草稿",
 		"BUTTON_REQUEST_READ_RECEIPT": "請求已讀回條",
 		"BUTTON_MARK_AS_IMPORTANT": "標示為重要",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "改變密碼",
 		"CURRENT_PASS": "現有密碼",
 		"NEW_PASS": "新密碼",
-		"ASK_CRYPTKEY_PASS": "台端之登入密碼業已改變。請鍵入舊密碼，以便解鎖資料。"
+		"ASK_CRYPTKEY_PASS": "台端之登入密碼業已改變。請鍵入舊密碼，以便解鎖資料。",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "匯入 OpenPGP 金鑰",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "匯入 S\/MIME 證書",
 		"CERTIFICATE": "證書",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "S\/MIME 證書",
 		"SIGNED_MESSAGE": "已透過 S\/MIME 簽署郵件",
 		"ENCRYPTED_MESSAGE": "已透過 S\/MIME 加密郵件",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "安全性",
 		"LABEL_AUTOLOGOUT": "自動登出",
 		"FORGET_KEY_PASS": "忘記私鑰密碼",
-		"NEVER": "永不"
+		"NEVER": "永不",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "語言",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(遭瀏覽器封鎖)",
 		"COLLAPSE_BLOCKQUOTES": "摺疊引文",
 		"MAX_QUOTE_LEVEL": "最大化顯示引文",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "在清單中顯示內嵌附件",
 		"LIST_SIMPLE_ATTACHMENTS": "簡易附件清單",
 		"LIST_MESSAGES_GROUPED": "郵件清單已分組 (當以日期或寄件者排序)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "從伺服器匯入",
 		"TITLE_PRIVATE": "私密",
 		"TITLE_PUBLIC": "公開",
-		"GET_MAILVELOPE": "取得 Mailvelope 瀏覽器擴充功能"
+		"GET_MAILVELOPE": "取得 Mailvelope 瀏覽器擴充功能",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "鍵盤快速鍵協助",

@@ -6,19 +6,19 @@ abstract class SASL
 {
 	public bool $base64 = true;
 
-	abstract public function authenticate(string $authcid, string $passphrase, ?string $authzid = null) : string;
+	abstract public function authenticate(string $authcid, string $passphrase, ?string $authzid = null): string;
 
-	public function challenge(string $challenge) : ?string
+	public function challenge(string $challenge): ?string
 	{
 		return null;
 	}
 
-	public function hasChallenge() : bool
+	public function hasChallenge(): bool
 	{
 		return false;
 	}
 
-	public function verify(string $data) : void
+	public function verify(string $data): void
 	{
 	}
 
@@ -33,7 +33,7 @@ abstract class SASL
 		throw new \ValueError("Unsupported SASL mechanism type: {$type}");
 	}
 
-	public static function isSupported(string $type) : bool
+	public static function isSupported(string $type): bool
 	{
 		if (\preg_match('/^([A-Z2]+)(?:-(.+))?$/Di', $type, $m)) {
 			$class = __CLASS__ . "\\{$m[1]}";
@@ -42,12 +42,12 @@ abstract class SASL
 		return false;
 	}
 
-	final protected function decode(string $data) : string
+	final protected function decode(string $data): string
 	{
 		return $this->base64 ? \base64_decode($data) : $data;
 	}
 
-	final protected function encode(string $data) : string
+	final protected function encode(string $data): string
 	{
 		return $this->base64 ? \base64_encode($data) : $data;
 	}

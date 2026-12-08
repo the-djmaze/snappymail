@@ -11,7 +11,9 @@ import { doc,
 	addShortcut, registerShortcut, formFieldFocused
 } from 'Common/Globals';
 import { arrayLength } from 'Common/Utils';
-import { computedPaginatorHelper, showMessageComposer, populateMessageBody, downloadZip, moveAction } from 'Common/UtilsUser';
+import { computedPaginatorHelper, showMessageComposer, populateMessageBody,
+	downloadZip, moveAction, unrouteMessage
+} from 'Common/UtilsUser';
 import { FileInfo, RFC822 } from 'Common/File';
 import { isFullscreen, toggleFullscreen } from 'Common/Fullscreen';
 
@@ -41,8 +43,6 @@ import { FolderClearPopupView } from 'View/Popup/FolderClear';
 import { AdvancedSearchPopupView } from 'View/Popup/AdvancedSearch';
 import { ComposePopupView } from 'View/Popup/Compose';
 
-import { MessageModel } from 'Model/Message';
-
 import { LayoutSideView, ClientSideKeyNameMessageListSize } from 'Common/EnumsUser';
 import { setLayoutResizer } from 'Common/UtilsUser';
 
@@ -68,23 +68,7 @@ const
 	},
 
 	pad2 = v => 10 > v ? '0' + v : '' + v,
-	Ymd = dt => dt.getFullYear() + pad2(1 + dt.getMonth()) + pad2(dt.getDate()),
-
-	setMessage = msg => {
-		populateMessageBody(msg);
-/* This will replace url hash, and then load message
- * It's working properly yet
-//		let hash = msg.href;
-		let hash = mailBox(
-			msg.folder,
-			MessagelistUserStore.page(),
-			MessagelistUserStore.listSearch(),
-			MessagelistUserStore.threadUid(),
-			msg.uid
-		);
-		MessageUserStore.message() ? hasher.replaceHash(hash) : hasher.setHash(hash);
-*/
-	};
+	Ymd = dt => dt.getFullYear() + pad2(1 + dt.getMonth()) + pad2(dt.getDate());
 
 
 let
@@ -93,8 +77,6 @@ let
 export class MailMessageList extends AbstractViewRight {
 	constructor() {
 		super();
-
-		this.allowDangerousActions = SettingsCapa('DangerousActions');
 
 		this.messageList = MessagelistUserStore;
 		this.archiveAllowed = MessagelistUserStore.archiveAllowed;
@@ -147,6 +129,8 @@ export class MailMessageList extends AbstractViewRight {
 				read: MessagelistUserStore.mainSearch,
 				write: value => sLastSearchValue = value
 			},
+
+			allowDangerousActions: () => SettingsCapa('DangerousActions') || MessagelistUserStore.isTrashFolder(),
 
 			isIncompleteChecked: () => {
 				const c = MessagelistUserStore.listChecked().length;
@@ -213,15 +197,19 @@ export class MailMessageList extends AbstractViewRight {
 
 			sortText: () => {
 				let mode = FolderUserStore.sortMode(),
-					desc = '' === mode || mode.includes('REVERSE');
+					has = w => mode.includes(w),
+					desc = '' === mode || has('REVERSE');
 				mode = mode.split(/\s+/);
-				if (mode.includes('FROM')) {
+				if (has('FROM')) {
 					 return '@' + (desc ? '⬆' : '⬇');
 				}
-				if (mode.includes('SUBJECT')) {
+				if (has('SUBJECT')) {
 					 return '𝐒' + (desc ? '⬆' : '⬇');
 				}
-				return (mode.includes('SIZE') ? '✉' : '📅') + (desc ? '⬇' : '⬆');
+				if (has('SIZE')) {
+					 return '✉' + (desc ? '⬇' : '⬆');
+				}
+				return (has('ARRIVAL') ? '📨' : '📅') + (desc ? '⬇' : '⬆');
 			},
 
 			downloadAsZipAllowed: () => this.attachmentsActions.includes('zip')
@@ -237,8 +225,9 @@ export class MailMessageList extends AbstractViewRight {
 
 		this.selector.on('ItemSelect', message => {
 			if (message) {
-//				setMessage(message.clone());
-				setMessage(message);
+				console.log('ItemSelect setHash');
+//				message.selected(true);
+				hasher.setHash(message.urlHash);
 			} else {
 				MessageUserStore.message(null);
 			}
@@ -292,34 +281,6 @@ export class MailMessageList extends AbstractViewRight {
 			e => this.selector.newSelectPosition('ArrowUp', false, e.detail)
 		);
 
-		addEventListener('mailbox.message.show', e => {
-			const sFolder = e.detail.folder, iUid = e.detail.uid;
-
-			const message = MessagelistUserStore.find(
-				item => sFolder === item?.folder && iUid == item?.uid
-			);
-
-			if ('INBOX' === sFolder) {
-				hasher.setHash(mailBox(sFolder));
-			}
-
-			if (message) {
-				this.selector.selectMessageItem(message);
-			} else {
-				if ('INBOX' !== sFolder) {
-					hasher.setHash(mailBox(sFolder));
-				}
-				if (sFolder && iUid) {
-					let message = new MessageModel;
-					message.folder = sFolder;
-					message.uid = iUid;
-					setMessage(message);
-				} else {
-					MessageUserStore.message(null);
-				}
-			}
-		});
-
 		MessagelistUserStore.endHash.subscribe((() =>
 			this.selector.scrollToFocused()
 		).throttle(50));
@@ -346,17 +307,17 @@ export class MailMessageList extends AbstractViewRight {
 
 	clearListIsVisible() {
 		return (
-			!this.messageListSearchDesc()
+		    this.allowDangerousActions()
+		 && !this.messageListSearchDesc()
 		 && !MessagelistUserStore.error()
 		 && !MessagelistUserStore.endThreadUid()
 		 && MessagelistUserStore().length
 		 && (MessagelistUserStore.isSpamFolder() || MessagelistUserStore.isTrashFolder())
-		 && SettingsCapa('DangerousActions')
 		);
 	}
 
 	clear() {
-		SettingsCapa('DangerousActions')
+		this.allowDangerousActions()
 		&& showScreenPopup(FolderClearPopupView, [FolderUserStore.currentFolder()]);
 	}
 
@@ -418,6 +379,8 @@ export class MailMessageList extends AbstractViewRight {
 			);
 		} else {
 			moveMessagesToFolderType(FolderType.Trash);
+//			history.back();
+//			unrouteMessage();
 		}
 	}
 
@@ -472,7 +435,7 @@ export class MailMessageList extends AbstractViewRight {
 	}
 
 	cancelThreadUid() {
-		// history.go(-1) better?
+		// history.back() better?
 		hasher.setHash(
 			mailBox(
 				FolderUserStore.currentFolderFullNameHash(),
@@ -629,8 +592,10 @@ export class MailMessageList extends AbstractViewRight {
 				}
 			},
 			dblclick: event => {
-				let el = eqs(event, '.messageListItem');
-				el && this.gotoThread(ko.dataFor(el));
+				let msg = eqs(event, '.checkboxMessage') ? null : ko.dataFor(eqs(event, '.messageListItem'));
+				if (msg) {
+					msg.threadsLen() ? this.gotoThread(msg) : toggleFullscreen();
+				}
 			}
 		});
 

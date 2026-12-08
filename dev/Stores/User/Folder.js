@@ -146,6 +146,14 @@ FolderUserStore = new class {
 		return this.capabilities().includes(name);
 	}
 
+	/**
+	 * RFC 2086 and RFC 4314
+	 */
+	getCapabilityValue(key) {
+		key += '=';
+		return (this.capabilities().find(capa => capa.startsWith(key)) || '').substr(key.length);
+	}
+
 	allowKolab() {
 		return FolderUserStore.hasCapability('METADATA') && SettingsCapa('Kolab');
 	}

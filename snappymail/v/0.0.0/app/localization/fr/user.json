@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Acceptable",
 		"USERNAME": "Nom d'utilisateur",
 		"PASSWORD": "Mot de passe",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Se souvenir",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Répondre à",
 		"SAVE": "Enregistrer",
 		"SAVE_CHANGES": "Enregistrer les modifications?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Vous utilisez <strong>%SIZE% (%PROC%%)<\/strong> sur <strong>%LIMIT%<\/strong>",
 		"SORT": "Trier",
 		"NO_SORT": "Le serveur de messagerie ne prend pas en charge le tri",
+		"SORT_ARRIVAL_ASC": "Arrivée ascendante",
+		"SORT_ARRIVAL_DESC": "Arrivée décroissante",
 		"SORT_DATE_ASC": "Date ascendante",
 		"SORT_DATE_DESC": "Date décroissante",
 		"SORT_SIZE_ASC": "Taille ascendante",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Modifier",
 		"BUTTON_UNSUBSCRIBE": "Se désinscrire de cette liste",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Répondre",
 		"BUTTON_REPLY_ALL": "Répondre à tous",
 		"BUTTON_FORWARD": "Transférer",
@@ -175,7 +181,8 @@
 		"TAGS": "Étiquettes",
 		"NEW_TAG": "Nouvelle étiquette",
 		"ENABLE_TRACKING_LINKS": "Activer les liens de suivi",
-		"TRACKING_ENABLED": "Les liens sont désormais suivis lorsque vous cliquez dessus !"
+		"TRACKING_ENABLED": "Les liens sont désormais suivis lorsque vous cliquez dessus !",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Important",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Effacer la recherche",
 		"CONTACT_VIEW_DESC": "Sélectionner un contact dans la liste pour l'afficher ici.",
 		"LABEL_BIRTHDAY": "Anniversaire",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Entrez le nom à afficher",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Entrez votre Nom",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Entrez votre Prénom",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Entrez le pseudonyme",
+		"DISPLAY_NAME": "Nom à afficher",
+		"LAST_NAME": "Nom",
+		"FIRST_NAME": "Prénom",
+		"MIDDLE_NAME": "Deuxième Prénom",
+		"NAME_PREFIX": "Civilité",
+		"NAME_SUFFIX": "Suffix",
+		"NICK_NAME": "Pseudonyme",
 		"LABEL_READ_ONLY": "Lecture seule",
 		"ADD_MENU_LABEL": "Ajouter",
 		"ADD_MENU_NICKNAME": "Pseudonyme",
@@ -242,7 +252,7 @@
 		"DISCARD_UNSAVED_DATA": "Abandonner les données non enregistrées ?",
 		"ATTACH_FILES": "Joindre des fichiers",
 		"ATTACH_DROP_FILES_DESC": "Glisser les fichiers ici",
-		"REPLY_MESSAGE_TITLE": "%DATETIME% %EMAIL% a écrit",
+		"REPLY_MESSAGE_TITLE": "%DATETIME% %EMAIL% a écrit ",
 		"FORWARD_MESSAGE_TOP_TITLE": "-------- Message transféré -------",
 		"FORWARD_MESSAGE_TOP_SENT": "Envoyé",
 		"EMPTY_TO_ERROR_DESC": "Merci de spécifier au moins un destinataire",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Attention ! Toutes les pièces jointes n'ont pas été téléchargées.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Toutes les pièces jointes n'ont pas encore été téléchargées",
 		"ALLOW_SPELLCHECK": "Activer le vérificateur d'orthographe du navigateur",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Rédiger dans une petite fenêtre en bas à droite",
+		"BUTTON_FLOATING": "Petite fenêtre",
+		"BUTTON_FULL_SIZE": "Grande fenêtre",
 		"ALLOW_DRAFT_AUTOSAVE": "Brouillon sauvegardé automatiquement",
 		"BUTTON_REQUEST_READ_RECEIPT": "Demander une confirmation de lecture",
 		"BUTTON_MARK_AS_IMPORTANT": "Marquer comme important",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Changer la phrase secrète",
 		"CURRENT_PASS": "Phrase secrète actuelle",
 		"NEW_PASS": "Nouvelle phrase secrète",
-		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a été changé. Veuillez fournir votre ancien mot de passe de connexion pour décrypter les données"
+		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a été changé. Veuillez fournir votre ancien mot de passe de connexion pour décrypter les données",
+		"NO_SIGNING_KEY": "Aucune clé de signature pour cette identité",
+		"NO_KEY_FOR": "Aucune clé publique pour %EMAIL%",
+		"NO_RECIPIENTS": "Ajoutez d'abord un destinataire",
+		"SIGN_METHOD": "Méthode de signature",
+		"ENCRYPT_METHOD": "Méthode de chiffrement",
+		"ASK_FALLBACK": "%FAILED% a échoué. Utiliser %NEXT% à la place ?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importer la clef OpenPGP",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Importer le certificat S\/MIME",
 		"CERTIFICATE": "Certificat",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "Certificats S\/MIME",
 		"SIGNED_MESSAGE": "Message signé par S\/MIME",
 		"ENCRYPTED_MESSAGE": "Message chiffré par S\/MIME",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Sécurité",
 		"LABEL_AUTOLOGOUT": "Déconnexion automatique",
 		"FORGET_KEY_PASS": "Oublier la phrase secrète de la clé privée",
-		"NEVER": "Jamais"
+		"NEVER": "Jamais",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Langue",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Bloqué par le navigateur)",
 		"COLLAPSE_BLOCKQUOTES": "Réduire le texte cité",
 		"MAX_QUOTE_LEVEL": "Niveau maximum de texte cité visible",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Afficher les pièces jointes intégrées dans la liste",
 		"LIST_SIMPLE_ATTACHMENTS": "Liste simple des pièces jointes",
 		"LIST_MESSAGES_GROUPED": "Lister les messages groupés (lors du tri par Date ou Destinataire)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Importer depuis le serveur",
 		"TITLE_PRIVATE": "Privée",
 		"TITLE_PUBLIC": "Publique",
-		"GET_MAILVELOPE": "Obtenez le module complémentaire de navigateur Mailvelope"
+		"GET_MAILVELOPE": "Obtenez le module complémentaire de navigateur Mailvelope",
+		"IMPORT_NONE_FOUND": "Aucune clé OpenPGP n'est stockée sur le serveur.",
+		"IMPORT_ADDED": "%COUNT% clé(s) importée(s).",
+		"IMPORT_ALL_KNOWN": "Les %COUNT% clé(s) du serveur sont déjà dans votre trousseau."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Aide pour les raccourcis clavier",

@@ -47,12 +47,12 @@ abstract class NetClient
 		catch (\Throwable $oException) {}
 	}
 
-	public function GetConnectedHost() : string
+	public function GetConnectedHost(): string
 	{
 		return $this->sConnectedHost;
 	}
 
-	public function SetTimeOuts(int $iConnectTimeOut = 10) : void
+	public function SetTimeOuts(int $iConnectTimeOut = 10): void
 	{
 		$this->iConnectTimeOut = \max(5, $iConnectTimeOut);
 	}
@@ -65,7 +65,7 @@ abstract class NetClient
 		return $this->rConnect;
 	}
 
-	public function capturePhpErrorWithException(int $iErrNo, string $sErrStr, string $sErrFile, int $iErrLine) : bool
+	public function capturePhpErrorWithException(int $iErrNo, string $sErrStr, string $sErrFile, int $iErrLine): bool
 	{
 		throw new \MailSo\RuntimeException($sErrStr, $iErrNo);
 	}
@@ -76,7 +76,7 @@ abstract class NetClient
 	 * @throws \MailSo\Net\Exceptions\SocketAlreadyConnectedException
 	 * @throws \MailSo\Net\Exceptions\SocketCanNotConnectToHostException
 	 */
-	public function Connect(ConnectSettings $oSettings) : void
+	public function Connect(ConnectSettings $oSettings): void
 	{
 		$oSettings->host = \trim($oSettings->host);
 		if (!\strlen($oSettings->host) || 0 > $oSettings->port || 65535 < $oSettings->port) {
@@ -84,9 +84,16 @@ abstract class NetClient
 		}
 
 		if ($this->IsConnected()) {
-			$this->writeLogException(new Exceptions\SocketAlreadyConnectedException, \LOG_ERR, false);
-//			$this->Disconnect();
-			return;
+			$sameConnection = $this->Settings
+				&& $this->Settings->host === $oSettings->host
+				&& $this->Settings->port === $oSettings->port
+				&& $this->Settings->type === $oSettings->type
+				&& $this->Settings->username === $oSettings->username;
+			if ($sameConnection) {
+				$this->writeLogException(new Exceptions\SocketAlreadyConnectedException, \LOG_ERR, false);
+				return;
+			}
+			$this->Disconnect();
 		}
 
 		$this->Settings = $oSettings;
@@ -144,20 +151,20 @@ abstract class NetClient
 
 		$this->writeLog((\microtime(true) - $this->iStartConnectTime).' (raw connection)', \LOG_DEBUG);
 
-		if ($this->rConnect && \MailSo\Base\Utils::FunctionCallable('stream_set_timeout')) {
+		if ($this->rConnect && \function_exists('stream_set_timeout')) {
 			\stream_set_timeout($this->rConnect, \max(5, $oSettings->timeout));
 		}
 	}
 
-	public function Encrypted() : bool
+	public function Encrypted(): bool
 	{
 		return $this->rConnect && !empty(\stream_get_meta_data($this->rConnect)['crypto']);
 	}
 
-	public function EnableCrypto() : void
+	public function EnableCrypto(): void
 	{
 		$bSuccess = false;
-		if ($this->rConnect && \MailSo\Base\Utils::FunctionCallable('stream_socket_enable_crypto')) {
+		if ($this->rConnect && \function_exists('stream_socket_enable_crypto')) {
 			$crypto_method = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
 			if (\defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT') && OPENSSL_VERSION_NUMBER >= 0x10101000) {
 				$crypto_method |= STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
@@ -175,7 +182,7 @@ abstract class NetClient
 	 * @throws \MailSo\RuntimeException
 	 * @throws \MailSo\Net\Exceptions\*
 	 */
-	public function Disconnect() : void
+	public function Disconnect(): void
 	{
 		if ($this->rConnect) {
 			if (!$this->bUnreadBuffer && !$this->bRunningCallback) {
@@ -195,11 +202,11 @@ abstract class NetClient
 		}
 	}
 
-	abstract public function supportsAuthType(string $sasl_type) : bool;
-//	abstract public function Login(ConnectSettings $oSettings) : self;
-	abstract public function Logout() : void;
+	abstract public function supportsAuthType(string $sasl_type): bool;
+//	abstract public function Login(ConnectSettings $oSettings): self;
+	abstract public function Logout(): void;
 
-	public function IsConnected(bool $bThrowExceptionOnFalse = false) : bool
+	public function IsConnected(bool $bThrowExceptionOnFalse = false): bool
 	{
 		if ($this->rConnect) {
 			return true;
@@ -210,9 +217,9 @@ abstract class NetClient
 		return false;
 	}
 
-	public function StreamContextParams() : array
+	public function StreamContextParams(): array
 	{
-		return $this->rConnect && \MailSo\Base\Utils::FunctionCallable('stream_context_get_options')
+		return $this->rConnect && \function_exists('stream_context_get_options')
 			? \stream_context_get_params($this->rConnect) : false;
 	}
 
@@ -220,7 +227,7 @@ abstract class NetClient
 	 * @throws \MailSo\Net\Exceptions\SocketConnectionDoesNotAvailableException
 	 * @throws \MailSo\Net\Exceptions\SocketWriteException
 	 */
-	protected function sendRaw(string $sRaw, bool $bWriteToLog = true, string $sFakeRaw = '') : void
+	protected function sendRaw(string $sRaw, bool $bWriteToLog = true, string $sFakeRaw = ''): void
 	{
 		if ($this->bUnreadBuffer) {
 			$this->writeLogException(new Exceptions\SocketUnreadBufferException, \LOG_ERR);
@@ -246,7 +253,7 @@ abstract class NetClient
 	 * @throws \MailSo\Net\Exceptions\SocketConnectionDoesNotAvailableException
 	 * @throws \MailSo\Net\Exceptions\SocketReadException
 	 */
-	protected function getNextBuffer(?int $iReadLen = null) : ?string
+	protected function getNextBuffer(?int $iReadLen = null): ?string
 	{
 		if (null === $iReadLen) {
 			$sResponseBuffer = \fgets($this->rConnect);
@@ -289,19 +296,19 @@ abstract class NetClient
 		return $sResponseBuffer;
 	}
 
-	abstract function getLogName() : string;
+	abstract function getLogName(): string;
 
-	protected function writeLog(string $sDesc, int $iDescType = \LOG_INFO) : void
+	protected function writeLog(string $sDesc, int $iDescType = \LOG_INFO): void
 	{
 		$this->logWrite($sDesc, $iDescType, $this->getLogName());
 	}
 
-	protected function writeLogWithCrlf(string $sDesc) : void
+	protected function writeLogWithCrlf(string $sDesc): void
 	{
 		$this->logWrite($sDesc, \LOG_INFO, $this->getLogName(), true, true);
 	}
 
-	protected function writeLogException(\Throwable $oException, int $iDescType = \LOG_NOTICE, bool $bThrowException = true) : void
+	protected function writeLogException(\Throwable $oException, int $iDescType = \LOG_NOTICE, bool $bThrowException = true): void
 	{
 		if ($oException instanceof Exceptions\SocketCanNotConnectToHostException) {
 			$this->logWrite('Socket: ['.$oException->getSocketCode().'] '.$oException->getSocketMessage(), $iDescType, $this->getLogName());

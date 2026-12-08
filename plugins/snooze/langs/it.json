@@ -1,0 +1,15 @@
+{
+	"SNOOZE": {
+		"TITLE": "Posticipa",
+		"BUTTON": "Posticipa il messaggio",
+		"QUICK_TOMORROW": "Domani",
+		"QUICK_NEXT_WEEK": "La settimana prossima",
+		"QUICK_LATER": "Tra 5 ore",
+		"UNTIL": "Posticipato fino a",
+		"RETURNED": "Tornato dal posticipo",
+		"FOLDER": "Cartella dei posticipati",
+		"FOLDER_AUTO": "Automatica (Snoozed)",
+		"INVALID_DATE": "Scegli una data e un'ora nel futuro.",
+		"ERROR": "Non è stato possibile posticipare il messaggio."
+	}
+}

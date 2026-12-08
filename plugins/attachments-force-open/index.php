@@ -13,7 +13,7 @@ class AttachmentsForceOpenPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = '';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addJs('extension.js'); // add js file
 	}

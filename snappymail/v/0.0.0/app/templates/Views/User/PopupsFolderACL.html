@@ -12,64 +12,107 @@
 	</div>
 	<div class="control-group">
 		<label data-i18n="IMAP/ACL_RIGHTS"></label>
-		<table class="table table-hover table-bordered" style="width:auto"><tbody>
-		<tr title="SETACL/DELETEACL/GETACL/LISTRIGHTS">
-			<td data-i18n="IMAP/ACL_A"></td>
-			<td><input type="checkbox" value="a" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="SELECT the mailbox, perform STATUS">
-			<td data-i18n="IMAP/ACL_R"></td>
-			<td><input type="checkbox" value="r" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="Mailbox is visible to LIST/LSUB commands, SUBSCRIBE mailbox">
-			<td data-i18n="IMAP/ACL_L"></td>
-			<td><input type="checkbox" value="l" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="perform APPEND, COPY into mailbox">
-			<td data-i18n="IMAP/ACL_I"></td>
-			<td><input type="checkbox" value="i" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="set or clear \SEEN flag via STORE, also set \SEEN during APPEND/COPY/FETCH BODY[...]">
-			<td data-i18n="IMAP/ACL_S"></td>
-			<td><input type="checkbox" value="s" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="set or clear \DELETED flag via STORE, set \DELETED flag during APPEND/COPY">
-			<td data-i18n="IMAP/ACL_T"></td>
-			<td><input type="checkbox" value="t" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-<!--
-		<tr title="STORE DELETED flag, perform EXPUNGE">
-			<td data-i18n="IMAP/ACL_T">Old</td>
-			<td><input type="checkbox" value="d" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
--->
-		<tr title="set or clear flags other than \SEEN and \DELETED via STORE, also set them during APPEND/COPY">
-			<td data-i18n="IMAP/ACL_W"></td>
-			<td><input type="checkbox" value="w" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="send mail to submission address for mailbox, not enforced by IMAP4 itself">
-			<td data-i18n="IMAP/ACL_P"></td>
-			<td><input type="checkbox" value="p" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="CREATE new sub-mailboxes in any implementation-defined hierarchy, parent mailbox for the new mailbox name in RENAME">
-			<td data-i18n="IMAP/ACL_K"></td>
-			<td><input type="checkbox" value="k" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-<!--
-		<tr title="CREATE new sub-mailboxes in any implementation-defined hierarchy">
-			<td data-i18n="IMAP/ACL_K">Old</td>
-			<td><input type="checkbox" value="c" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
--->
-		<tr title="DELETE mailbox, old mailbox name in RENAME">
-			<td data-i18n="IMAP/ACL_X"></td>
-			<td><input type="checkbox" value="x" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		<tr title="perform EXPUNGE and expunge as a part of CLOSE">
-			<td data-i18n="IMAP/ACL_E"></td>
-			<td><input type="checkbox" value="e" data-bind="checked: rights, disable: mine" /></td>
-		</tr>
-		</tbody></table>
+		<div>
+			<div title="SETACL/DELETEACL/GETACL/LISTRIGHTS">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'a', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_A"></span>
+				</label>
+			</div>
+			<div title="SELECT the mailbox, perform STATUS">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'r', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_R"></span>
+				</label>
+			</div>
+			<div title="Mailbox is visible to LIST/LSUB commands, SUBSCRIBE mailbox">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'l', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_L"></span>
+				</label>
+			</div>
+			<div title="perform APPEND, COPY into mailbox">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'i', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_I"></span>
+				</label>
+			</div>
+			<div title="set or clear \SEEN flag via STORE, also set \SEEN during APPEND/COPY/FETCH BODY[...]">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 's', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_S"></span>
+				</label>
+			</div>
+			<div title="set or clear \DELETED flag via STORE, set \DELETED flag during APPEND/COPY">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 't', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_T"></span>
+				</label>
+			</div>
+			<div title="set or clear flags other than \SEEN and \DELETED via STORE, also set them during APPEND/COPY">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'w', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_W"></span>
+				</label>
+			</div>
+			<div title="send mail to submission address for mailbox, not enforced by IMAP4 itself">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'p', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_P"></span>
+				</label>
+			</div>
+			<div title="CREATE new sub-mailboxes in any implementation-defined hierarchy, parent mailbox for the new mailbox name in RENAME">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'k', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_K"></span>
+				</label>
+			</div>
+			<div title="DELETE mailbox, old mailbox name in RENAME">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'x', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_X"></span>
+				</label>
+			</div>
+			<div title="perform EXPUNGE and expunge as a part of CLOSE">
+				<label class="e-component e-checkbox material-design">
+					<div>
+						<input type="checkbox" data-bind="checked: rights, value: 'e', disable: mine"/>
+						<div role="checkbox"></div>
+					</div>
+					<span data-i18n="IMAP/ACL_E"></span>
+				</label>
+			</div>
+		</div>
 	</div>
 </form>
 <footer>

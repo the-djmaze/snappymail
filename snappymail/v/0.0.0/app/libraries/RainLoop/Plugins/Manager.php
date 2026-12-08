@@ -45,7 +45,7 @@ class Manager
 		}
 	}
 
-	public function loadPlugin(string $sName) : bool
+	public function loadPlugin(string $sName): bool
 	{
 		if (!isset($this->aPlugins[$sName])) {
 			$oPlugin = $this->CreatePluginByName($sName);
@@ -57,7 +57,7 @@ class Manager
 		return isset($this->aPlugins[$sName]);
 	}
 
-	protected static function getPluginPath(string $sName) : ?string
+	protected static function getPluginPath(string $sName): ?string
 	{
 		$sPath = APP_PLUGINS_PATH.$sName;
 		if (\is_readable("{$sPath}/index.php")) {
@@ -69,7 +69,7 @@ class Manager
 		return null;
 	}
 
-	public function CreatePluginByName(string $sName) : ?\RainLoop\Plugins\AbstractPlugin
+	public function CreatePluginByName(string $sName): ?AbstractPlugin
 	{
 		$oPlugin = null;
 
@@ -80,7 +80,7 @@ class Manager
 				->SetName($sName)
 				->SetPath(static::getPluginPath($sName))
 				->SetPluginManager($this)
-				->SetPluginConfig(new \RainLoop\Config\Plugin($sName, $oPlugin->ConfigMap(true)))
+				->SetPluginConfig(new \RainLoop\Config\Plugin($sName, [...$oPlugin->ConfigProperties()]))
 			;
 			if (\method_exists($oPlugin, 'SetLogger')) {
 				$oPlugin->SetLogger($this->oLogger);
@@ -90,7 +90,7 @@ class Manager
 		return $oPlugin;
 	}
 
-	public function InstalledPlugins() : array
+	public function InstalledPlugins(): array
 	{
 		$aList = array();
 
@@ -121,7 +121,7 @@ class Manager
 		return $aList;
 	}
 
-	public function convertPluginFolderNameToClassName(string $sFolderName) : string
+	public function convertPluginFolderNameToClassName(string $sFolderName): string
 	{
 		$aParts = \array_map('ucfirst', \array_map('strtolower',
 			\explode(' ', \preg_replace('/[^a-z0-9]+/', ' ', $sFolderName))));
@@ -129,7 +129,7 @@ class Manager
 		return \implode($aParts).'Plugin';
 	}
 
-	public function loadPluginByName(string $sName) : ?string
+	public function loadPluginByName(string $sName): ?string
 	{
 		if (\preg_match('/^[a-z0-9\\-]+$/', $sName)) {
 			$sClassName = $this->convertPluginFolderNameToClassName($sName);
@@ -148,28 +148,28 @@ class Manager
 		return null;
 	}
 
-	public function Actions() : \RainLoop\Actions
+	public function Actions(): \RainLoop\Actions
 	{
 		return $this->oActions;
 	}
 
-	public function Hash() : string
+	public function Hash(): string
 	{
 		return \md5(
 			\array_reduce($this->aPlugins, function($sResult, $oPlugin){
 				return $sResult . "|{$oPlugin->Hash()}";
 			}, APP_VERSION)
-			.implode('',$this->aJs[1]).implode('',$this->aJs[0])
-			.implode('',$this->aCss[1]).implode('',$this->aCss[0])
+			. \implode('', $this->aJs[1]) . \implode('', $this->aJs[0])
+			. \implode('', $this->aCss[1]) . \implode('', $this->aCss[0])
 		);
 	}
 
-	public function HaveJs(bool $bAdminScope = false) : bool
+	public function HaveJs(bool $bAdminScope = false): bool
 	{
 		return $this->bIsEnabled && \count($this->aJs[$bAdminScope ? 1 : 0]);
 	}
 
-	public function CompileCss(bool $bAdminScope, bool &$bLess, bool $bMinified) : string
+	public function CompileCss(bool $bAdminScope, bool &$bLess, bool $bMinified): string
 	{
 		$aResult = array();
 		if ($this->bIsEnabled) {
@@ -189,7 +189,7 @@ class Manager
 		return \implode("\n", $aResult);
 	}
 
-	public function CompileJs(bool $bAdminScope = false, bool $bMinified = false) : string
+	public function CompileJs(bool $bAdminScope = false, bool $bMinified = false): string
 	{
 		$aResult = array();
 		if ($this->bIsEnabled) {
@@ -209,7 +209,7 @@ class Manager
 		return \implode("\n", $aResult);
 	}
 
-	public function CompileTemplate(array &$aList, bool $bAdminScope = false) : void
+	public function CompileTemplate(array &$aList, bool $bAdminScope = false): void
 	{
 		if ($this->bIsEnabled) {
 			$aTemplates = $bAdminScope ? $this->aAdminTemplates : $this->aTemplates;
@@ -222,22 +222,20 @@ class Manager
 		}
 	}
 
-	public function InitAppData(bool $bAdmin, array &$aAppData, ?\RainLoop\Model\Account $oAccount = null) : self
+	public function InitAppData(bool $bAdmin, array &$aAppData, ?\RainLoop\Model\Account $oAccount = null): self
 	{
 		if ($this->bIsEnabled && isset($aAppData['Plugins']) && \is_array($aAppData['Plugins'])) {
 			$bAuth = !empty($aAppData['Auth']);
 			foreach ($this->aPlugins as $oPlugin) {
 				if ($oPlugin) {
 					$aConfig = array();
-					$aMap = $oPlugin->ConfigMap(true);
-					if (\is_array($aMap)) {
-						foreach ($aMap as /* @var $oPluginProperty \RainLoop\Plugins\Property */ $oPluginProperty) {
-							if ($oPluginProperty && $oPluginProperty->AllowedInJs()) {
-								$aConfig[$oPluginProperty->Name()] =
-									$oPlugin->Config()->Get('plugin',
-										$oPluginProperty->Name(),
-										$oPluginProperty->DefaultValue());
-							}
+					/* @var $oPluginProperty \RainLoop\Plugins\Property */
+					foreach ($oPlugin->ConfigProperties() as $oPluginProperty) {
+						if ($oPluginProperty && $oPluginProperty->AllowedInJs()) {
+							$aConfig[$oPluginProperty->Name()] =
+								$oPlugin->Config()->Get('plugin',
+									$oPluginProperty->Name(),
+									$oPluginProperty->DefaultValue());
 						}
 					}
 
@@ -255,10 +253,7 @@ class Manager
 		return $this;
 	}
 
-	/**
-	 * @param mixed $mCallbak
-	 */
-	public function AddHook(string $sHookName, $mCallbak) : self
+	public function AddHook(string $sHookName, callable $mCallbak): self
 	{
 		if ($this->bIsEnabled && \is_callable($mCallbak)) {
 			$sHookName = \strtolower($sHookName);
@@ -270,7 +265,7 @@ class Manager
 		return $this;
 	}
 
-	public function AddCss(string $sFile, bool $bAdminScope = false) : self
+	public function AddCss(string $sFile, bool $bAdminScope = false): self
 	{
 		if ($this->bIsEnabled) {
 			$this->aCss[$bAdminScope ? 1 : 0][] = $sFile;
@@ -278,7 +273,7 @@ class Manager
 		return $this;
 	}
 
-	public function AddJs(string $sFile, bool $bAdminScope = false) : self
+	public function AddJs(string $sFile, bool $bAdminScope = false): self
 	{
 		if ($this->bIsEnabled) {
 			$this->aJs[$bAdminScope ? 1 : 0][$sFile] = $sFile;
@@ -287,7 +282,7 @@ class Manager
 		return $this;
 	}
 
-	public function AddTemplate(string $sFile, bool $bAdminScope = false) : self
+	public function AddTemplate(string $sFile, bool $bAdminScope = false): self
 	{
 		if ($this->bIsEnabled) {
 			if ($bAdminScope) {
@@ -300,26 +295,51 @@ class Manager
 		return $this;
 	}
 
-	public function RunHook(string $sHookName, array $aArg = array(), bool $bLogHook = true) : self
+/*
+	private static function getCallableName(callable $callable) {
+		if (\is_string($callable)) {
+			if (\str_contains($callable, '::')) {
+				return '[static] ' . $callable;
+			}
+			return '[function] ' . $callable;
+		}
+		if (\is_array($callable)) {
+			if (\is_object($callable[0])) {
+				return '[method] ' . \get_class($callable[0])  . '->' . $callable[1];
+			}
+			return '[static] ' . $callable[0]  . '::' . $callable[1];
+		}
+		if ($callable instanceof \Closure) {
+			return '[closure]';
+		}
+		if (\is_object($callable)) {
+			return '[invokable] ' . \get_class($callable);
+		}
+		return '[unknown]';
+	}
+*/
+
+	public function RunHook(string $sHookName, array $aArg = array(), bool $bLogHook = true): self
 	{
 		if ($this->bIsEnabled) {
 			$sHookName = \strtolower($sHookName);
 			if (isset($this->aHooks[$sHookName])) {
 				if ($bLogHook) {
 					$this->WriteLog('Hook: '.$sHookName, \LOG_INFO);
+//					$this->WriteLog('Hooks: '.\implode(',', \array_map('self::getCallableName', $this->aHooks[$sHookName])), \LOG_DEBUG);
 				}
-				foreach ($this->aHooks[$sHookName] as $mCallback) {
+				foreach ($this->aHooks[$sHookName] as $mCallback) try {
 					$mCallback(...$aArg);
+				} catch (\Throwable $e) {
+//					$this->WriteLog("Hook {$sHookName} {$e->getMessage()}\n".static::getCallableName($mCallback), \LOG_ERR);
+					throw $e;
 				}
 			}
 		}
 		return $this;
 	}
 
-	/**
-	 * @param mixed $mCallbak
-	 */
-	public function AddAdditionalPartAction(string $sActionName, $mCallbak) : self
+	public function AddAdditionalPartAction(string $sActionName, callable $mCallbak): self
 	{
 		if ($this->bIsEnabled && \is_callable($mCallbak)) {
 			$sActionName = \strtolower($sActionName);
@@ -333,7 +353,7 @@ class Manager
 		return $this;
 	}
 
-	public function RunAdditionalPart(string $sActionName, array $aParts = array()) : bool
+	public function RunAdditionalPart(string $sActionName, array $aParts = array()): bool
 	{
 		$bResult = false;
 		if ($this->bIsEnabled) {
@@ -348,7 +368,7 @@ class Manager
 		return $bResult;
 	}
 
-	public function AddAdditionalJsonAction(string $sActionName, callable $mCallback) : self
+	public function AddAdditionalJsonAction(string $sActionName, callable $mCallback): self
 	{
 		$sActionName = "DoPlugin{$sActionName}";
 		if ($this->bIsEnabled && \strlen($sActionName) && !isset($this->aAdditionalJson[$sActionName])) {
@@ -357,28 +377,22 @@ class Manager
 		return $this;
 	}
 
-	public function HasAdditionalJson(string $sActionName) : bool
+	public function HasAdditionalJson(string $sActionName): bool
 	{
 		return $this->bIsEnabled && isset($this->aAdditionalJson[$sActionName]);
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function RunAdditionalJson(string $sActionName)
+	public function RunAdditionalJson(string $sActionName): mixed
 	{
-		return $this->HasAdditionalJson($sActionName) ? $this->aAdditionalJson[$sActionName]() : false;
+		return $this->HasAdditionalJson($sActionName) ? $this->aAdditionalJson[$sActionName](): false;
 	}
 
-	/**
-	 * @param mixed $mData
-	 */
-	public function JsonResponseHelper(string $sFunctionName, $mData) : array
+	public function JsonResponseHelper(string $sFunctionName, mixed $mData): array
 	{
 		return $this->oActions->DefaultResponse($mData, [], $sFunctionName);
 	}
 
-	public function GetUserPluginSettings(string $sPluginName) : array
+	public function GetUserPluginSettings(string $sPluginName): array
 	{
 		$oAccount = $this->oActions->getAccountFromToken();
 		if ($oAccount) {
@@ -394,7 +408,7 @@ class Manager
 		return array();
 	}
 
-	public function SaveUserPluginSettings(string $sPluginName, array $aSettings) : bool
+	public function SaveUserPluginSettings(string $sPluginName, array $aSettings): bool
 	{
 		$oAccount = $this->oActions->getAccountFromToken();
 		if ($oAccount) {
@@ -424,7 +438,7 @@ class Manager
 		return false;
 	}
 
-	public function ReadLang(string $sLang, array &$aLang) : void
+	public function ReadLang(string $sLang, array &$aLang): void
 	{
 		if ($this->bIsEnabled) {
 			foreach ($this->aPlugins as $oPlugin) {
@@ -464,23 +478,23 @@ class Manager
 		}
 	}
 
-	public function IsEnabled() : bool
+	public function IsEnabled(): bool
 	{
 		return $this->bIsEnabled;
 	}
 
-	public function count() : int
+	public function count(): int
 	{
 		return $this->bIsEnabled ? \count($this->aPlugins) : 0;
 	}
 
-	public function WriteLog(string $sDesc, int $iType = \LOG_INFO) : void
+	public function WriteLog(string $sDesc, int $iType = \LOG_INFO): void
 	{
 		$this->logWrite($sDesc, $iType, 'PLUGIN');
 	}
 
-	public function WriteException(string $sDesc, int $iType = \LOG_INFO) : void
+	public function WriteException(\Throwable $oException, int $iType = \LOG_NOTICE): void
 	{
-		$this->logException($sDesc, $iType, 'PLUGIN');
+		$this->logException($oException, $iType, 'PLUGIN');
 	}
 }

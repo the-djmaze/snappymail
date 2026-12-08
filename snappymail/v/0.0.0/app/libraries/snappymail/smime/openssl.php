@@ -14,23 +14,23 @@ class OpenSSL
 	private array $headers = [];
 	private int $flags = 0;
 	private int $cipher_algo = \OPENSSL_CIPHER_AES_128_CBC; // \OPENSSL_CIPHER_AES_256_CBC
-	private ?string $untrusted_certificates_filename = null;
 
 	// Used for sign and decrypt
 	private $certificate; // OpenSSLCertificate|array|string
 	private $privateKey; // OpenSSLAsymmetricKey|OpenSSLCertificate|array|string
+	private ?string $certificateChain = null;
 
 	function __construct(string $homedir)
 	{
 		$this->homedir = $homedir;
 	}
 
-	public function getCertificate(string $filename)/* : string*/
+	public function getCertificate(string $filename): string|false
 	{
 		return \file_get_contents("{$this->homedir}/{$filename}");
 	}
 
-	public function storeCertificate(string $certificate) : bool
+	public function storeCertificate(string $certificate): bool
 	{
 		$data = \openssl_x509_parse(\openssl_x509_read($certificate));
 		if (!$data) {
@@ -50,7 +50,7 @@ class OpenSSL
 		return true;
 	}
 
-	public function certificates(bool $force = false) : array
+	public function certificates(bool $force = false): array
 	{
 		$cacheFile = "{$this->homedir}/certificates.json";
 		$result = (!$force && \file_exists($cacheFile))
@@ -110,17 +110,17 @@ class OpenSSL
 		return $result;
 	}
 
-	public function privateKeys() : array
+	public function privateKeys(): array
 	{
 //		\glob("{$this->homedir}/*.key");
 	}
 
-	public static function isSupported() : bool
+	public static function isSupported(): bool
 	{
 		return \defined('PKCS7_DETACHED');
 	}
 
-	public function setCertificate(/*OpenSSLCertificate|string*/$certificate)
+	public function setCertificate(OpenSSLCertificate|string $certificate): void
 	{
 		$this->certificate = \openssl_x509_read($certificate);
 		if (!$this->certificate) {
@@ -131,11 +131,16 @@ class OpenSSL
 		}
 	}
 
-	public function setPrivateKey(/*OpenSSLAsymmetricKey|string*/$privateKey,
-		?\SnappyMail\SensitiveString $passphrase = null
-	) : void
+	public function setCertificateChain(?string $certificateChain): void
 	{
-		$this->privateKey = \openssl_pkey_get_private($privateKey, $passphrase);
+		$this->certificateChain = $certificateChain ?: null;
+	}
+
+	public function setPrivateKey(OpenSSLAsymmetricKey|string $privateKey,
+		?\SnappyMail\SensitiveString $passphrase = null
+	): void
+	{
+		$this->privateKey = \openssl_pkey_get_private($privateKey, $passphrase->getValue());
 		if (!$this->privateKey) {
 			throw new \RuntimeException('OpenSSL setPrivateKey: ' . \openssl_error_string());
 		}
@@ -154,14 +159,14 @@ class OpenSSL
 			'encrypt_key_cipher' => \OPENSSL_CIPHER_AES_256_CBC
 		];
 		$output = '';
-		if (!\openssl_pkey_export($this->privateKey, $output, $passphrase/*, $options*/)) {
+		if (!\openssl_pkey_export($this->privateKey, $output, $passphrase->getValue()/*, $options*/)) {
 			throw new \RuntimeException('OpenSSL exportPrivateKey: ' . \openssl_error_string());
 		}
 		return $output;
 	}
 
 /*
-	public function asn1parse(/*string|Temporary* / $input) : ?string
+	public function asn1parse(string|Temporary $input): ?string
 	{
 		if (\is_string($input)) {
 			$tmp = new Temporary('smimein-');
@@ -170,10 +175,10 @@ class OpenSSL
 			}
 			$input = $tmp;
 		}
-		`openssl asn1parse -in $input->filename()`
+		\shell_exec('openssl asn1parse -in $input->filename()');
 	}
 */
-	public function decrypt(/*string|Temporary*/ $input) : ?string
+	public function decrypt(string|Temporary $input): ?string
 	{
 		if (\is_string($input)) {
 			$tmp = new Temporary('smimein-');
@@ -194,7 +199,7 @@ class OpenSSL
 		return $output->getContents();
 	}
 
-	public function encrypt(/*string|Temporary*/$input, array $certificates) : ?string
+	public function encrypt(string|Temporary $input, array $certificates): ?string
 	{
 		if (\is_string($input)) {
 			$tmp = new Temporary('smimein-');
@@ -216,26 +221,10 @@ class OpenSSL
 			throw new \RuntimeException('OpenSSL encrypt: ' . \openssl_error_string());
 		}
 
-		/**
-		 * Only fetch the body part
-		 */
-		$fp = $output->fopen();
-		// Skip headers
-		while (\trim(\fgets($fp)));
-		// Fetch the body
-		$encrypted = '';
-		do {
-			$line = \fgets($fp);
-			if (!\trim($line)) {
-				return $encrypted;
-			}
-			$encrypted .= $line;
-		} while (true);
-
-		return $data;
+		return static::fetchBody($output->fopen());
 	}
 
-	public function sign(/*string|Temporary*/$input, bool $detached = true)
+	public function sign(string|Temporary $input, bool $detached = true): ?string
 	{
 		if (\is_string($input)) {
 			$tmp = new Temporary('smimein-');
@@ -243,6 +232,14 @@ class OpenSSL
 				return null;
 			}
 			$input = $tmp;
+		}
+		$certificateChain = null;
+		if (\is_string($this->certificateChain)) {
+			$tmp = new Temporary('smimechain-');
+			if (!$tmp->putContents($this->certificateChain)) {
+				return null;
+			}
+			$certificateChain = $tmp;
 		}
 		$output = new Temporary('smimeout-');
 		if (!\openssl_pkcs7_sign(
@@ -252,42 +249,25 @@ class OpenSSL
 			$this->privateKey,
 			$this->headers,
 			$detached ? \PKCS7_DETACHED | \PKCS7_BINARY : 0, // | PKCS7_NOCERTS | PKCS7_NOATTR
-			$this->untrusted_certificates_filename
+			$certificateChain
 		)) {
 			throw new \RuntimeException('OpenSSL sign: ' . \openssl_error_string());
 		}
 
-		/**
-		 * Only fetch the signed body part
-		 */
 		$fp = $output->fopen();
 		$micalg = '';
 		while (!\feof($fp)) {
 			$line = \fgets($fp);
-			$fp = $output->fopen();
-			while (!\feof($fp)) {
-				$line = \fgets($fp);
 /*
-				if (!$micalg && \str_contains($line, 'Content-Type: multipart/signed')) {
-					\preg_match('/micalg="([^"+])"/', $line, $match);
-					$micalg = $match[1];
-				}
+			if (!$micalg && \str_contains($line, 'Content-Type: multipart/signed')) {
+				\preg_match('/micalg="([^"+])"/', $line, $match);
+				$micalg = $match[1];
+			}
 */
-				if (($detached && \str_contains($line, 'Content-Type: application/x-pkcs7-signature'))
-				 || (!$detached && \str_contains($line, 'Content-Type: application/x-pkcs7-mime'))
-				) {
-					// Skip headers
-					while (\trim(\fgets($fp)));
-					// Fetch the body
-					$signature = '';
-					do {
-						$line = \fgets($fp);
-						if (!\trim($line)) {
-							return $signature;
-						}
-						$signature .= $line;
-					} while (true);
-				}
+			if (($detached && \str_contains($line, 'Content-Type: application/x-pkcs7-signature'))
+			 || (!$detached && \str_contains($line, 'Content-Type: application/x-pkcs7-mime'))
+			) {
+				return static::fetchBody($fp);
 			}
 		}
 
@@ -297,7 +277,7 @@ class OpenSSL
 	/**
 	 * $opaque = true, when the message is not detached
 	 */
-	public function verify(/*string|Temporary*/$input, ?string $signers_certificates_filename = null, bool $opaque = false)
+	public function verify(string|Temporary $input, ?string $signers_certificates_filename = null, bool $opaque = false): ?array
 	{
 		if (\is_string($input)) {
 			$tmp = new Temporary('smimein-');
@@ -307,22 +287,63 @@ class OpenSSL
 			$opaque |= \str_contains($input, 'application/pkcs7-mime') || \str_contains($input, 'application/x-pkcs7-mime');
 			$input = $tmp;
 		}
+		$certificateChain = null;
+		if (\is_string($this->certificateChain)) {
+			$tmp = new Temporary('smimechain-');
+			if (!$tmp->putContents($this->certificateChain)) {
+				return null;
+			}
+			$certificateChain = $tmp;
+		}
+		// First pass extracts the content and nothing else: PKCS7_NOSIGS skips the
+		// signature check, so a message with a broken signature can still be read.
 		$output = $opaque ? new Temporary('smimeout-') : null;
 		if (true !== \openssl_pkcs7_verify(
 			$input->filename(),
-//			$flags = 0, // \PKCS7_NOVERIFY | \PKCS7_NOCHAIN | \PKCS7_NOSIGS
 			\PKCS7_NOVERIFY | \PKCS7_NOCHAIN | \PKCS7_NOSIGS,
 			$signers_certificates_filename ?: null,
 			$ca_info = [],
-			$this->untrusted_certificates_filename,
+			$certificateChain,
 			$output ? $output->filename() : null,
 			$output_filename = null
 		)) {
 			throw new \RuntimeException('OpenSSL verify: ' . \openssl_error_string());
 		}
+		// Second pass is the verdict. It used to be the first pass returning true,
+		// which with PKCS7_NOSIGS it does for any well-formed message, so altered
+		// or forged content was reported as validly signed. This checks the
+		// signature against the signer certificate in the message. PKCS7_NOVERIFY
+		// stays: the signer's chain is not checked against any CA, so 'success'
+		// means the content is what the certificate holder signed, not that the
+		// certificate itself is trusted.
+		$verified = \openssl_pkcs7_verify(
+			$input->filename(),
+			\PKCS7_NOVERIFY,
+			null,
+			[],
+			$certificateChain
+		);
 		return [
 			'body' => $output ? $output->getContents() : null,
-			'success' => true
+			'success' => true === $verified
 		];
+	}
+
+	private static function fetchBody($fp): ?string
+	{
+		// Skip headers
+		while (\trim(\fgets($fp)));
+		// Fetch the body
+		$result = '';
+		do {
+			$line = \fgets($fp);
+//			if (!\trim($line)) {
+			if (false === $line) {
+				return $result;
+			}
+			$result .= $line;
+//		} while (true);
+		} while (!feof($fp));
+		return null;
 	}
 }

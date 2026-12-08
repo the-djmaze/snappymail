@@ -67,7 +67,7 @@ class SORT extends Request
 		parent::__construct($oImapClient);
 	}
 
-	public function SendRequest() : string
+	public function SendRequest(): string
 	{
 		if (!$this->aSortTypes) {
 			$this->oImapClient->writeLogException(new \MailSo\RuntimeException('SortTypes are missing'), \LOG_ERR);

@@ -5,13 +5,13 @@ class DemoAccountPlugin extends \RainLoop\Plugins\AbstractPlugin
 	const
 		NAME     = 'Demo Account Extension',
 		CATEGORY = 'Login',
-		REQUIRED = '2.23',
+		REQUIRED = '2.24',
 		DESCRIPTION = 'Extension to enable a demo account';
 
 	/**
 	 * @return void
 	 */
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addJs('demo.js');
 
@@ -26,7 +26,7 @@ class DemoAccountPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('email')->SetLabel('Demo Email')

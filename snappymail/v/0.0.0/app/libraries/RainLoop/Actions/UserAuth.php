@@ -2,6 +2,7 @@
 
 namespace RainLoop\Actions;
 
+use MailSo\Mime\Email;
 use RainLoop\Enumerations\Capa;
 use RainLoop\Notifications;
 use RainLoop\Utils;
@@ -21,7 +22,7 @@ trait UserAuth
 	private $oAdditionalAuthAccount = false;
 	private $oMainAuthAccount = false;
 
-	public function DoResealCryptKey() : array
+	public function DoResealCryptKey(): array
 	{
 		return $this->DefaultResponse(
 			$this->getMainAccountFromToken()->resealCryptKey(
@@ -33,9 +34,9 @@ trait UserAuth
 	/**
 	 * @throws \RainLoop\Exceptions\ClientException
 	 */
-	protected function resolveLoginCredentials(string $sEmail, SensitiveString $oPassword): array
+	protected function resolveLoginCredentials(Email $oEmail, SensitiveString $oPassword): array
 	{
-		$sEmail = \SnappyMail\IDN::emailToAscii(\MailSo\Base\Utils::Trim($sEmail));
+		$sEmail = $oEmail->GetEmail();
 
 		$sNewEmail = $sEmail;
 		$this->Plugins()->RunHook('login.credentials.step-1', array(&$sNewEmail));
@@ -131,31 +132,33 @@ trait UserAuth
 			'email' => $sNewEmail ?: $sEmail,
 			'domain' => $oDomain,
 			'imapUser' => $sNewImapUser ?: $sImapUser,
-			'smtpUser' => $sNewSmtpUser ?: $sSmtpUser,
-			'pass' => $oPassword
+			'smtpUser' => $sNewSmtpUser ?: $sSmtpUser
 		];
 	}
 
 	/**
 	 * @throws \RainLoop\Exceptions\ClientException
 	 */
+//	public function LoginProcess(Email $sEmail, SensitiveString $oPassword, bool $bMainAccount = true): Account
 	public function LoginProcess(string $sEmail, SensitiveString $oPassword, bool $bMainAccount = true): Account
 	{
-		$sCredentials = $this->resolveLoginCredentials($sEmail, $oPassword);
+		$aCredentials = $this->resolveLoginCredentials(new Email($sEmail), $oPassword);
 
-		if (!\str_contains($sCredentials['email'], '@') || !\strlen($oPassword)) {
+		if (!\str_contains($aCredentials['email'], '@') || !$oPassword->length()) {
 			throw new ClientException(Notifications::InvalidInputArgument);
 		}
+
+		$oDomain = $this->DomainProvider()->getByEmailAddress($aCredentials['email']);
 
 		$oAccount = null;
 		try {
 			$oAccount = $bMainAccount ? new MainAccount : new AdditionalAccount;
 			$oAccount->setCredentials(
-				$sCredentials['domain'],
-				$sCredentials['email'],
-				$sCredentials['imapUser'],
+				$aCredentials['domain'],
+				$aCredentials['email'],
+				$aCredentials['imapUser'],
 				$oPassword,
-				$sCredentials['smtpUser']
+				$aCredentials['smtpUser']
 //				,new SensitiveString($oPassword)
 			);
 			$this->Plugins()->RunHook('filter.account', array($oAccount));
@@ -182,14 +185,14 @@ trait UserAuth
 		return $oAccount;
 	}
 
-	public function switchAccount(string $sEmail) : bool
+	public function switchAccount(Email $oEmail): bool
 	{
+		$sEmail = $oEmail->GetEmail();
 		$this->Http()->ServerNoCache();
 		$oMainAccount = $this->getMainAccountFromToken(false);
 		if ($sEmail && $oMainAccount && $this->GetCapa(Capa::ADDITIONAL_ACCOUNTS)) {
 			$oAccount = null;
-			if ($oMainAccount->Email() !== $sEmail) {
-				$sEmail = \SnappyMail\IDN::emailToAscii($sEmail);
+			if ($oMainAccount->EmailAscii() !== $sEmail) {
 				$aAccounts = $this->GetAccounts($oMainAccount);
 				if (!isset($aAccounts[$sEmail])) {
 					throw new ClientException(Notifications::AccountDoesNotExist);
@@ -207,6 +210,7 @@ trait UserAuth
 
 				// Test the login
 				$oImapClient = new \MailSo\Imap\ImapClient;
+				$oImapClient->SetLogger($this->Logger());
 				$this->imapConnect($oAccount, false, $oImapClient);
 			}
 			$this->SetAdditionalAuthToken($oAccount);
@@ -227,7 +231,15 @@ trait UserAuth
 		$this->getMainAccountFromToken($bThrowExceptionOnFalse);
 
 		if (false === $this->oAdditionalAuthAccount && isset($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY])) {
-			$aData = Cookies::getSecure(self::AUTH_ADDITIONAL_TOKEN_KEY);
+			$reset = !empty($_COOKIE['smctoken']);
+			try {
+				$aData = Cookies::getSecure(self::AUTH_ADDITIONAL_TOKEN_KEY);
+			} catch (\Throwable $e) {
+				if ($reset) {
+					\SnappyMail\Cookies::clear(self::AUTH_ADDITIONAL_TOKEN_KEY);
+				}
+				throw $e;
+			}
 			if ($aData) {
 				$this->oAdditionalAuthAccount = AdditionalAccount::NewInstanceFromTokenArray(
 					$this,
@@ -252,7 +264,15 @@ trait UserAuth
 		if (false === $this->oMainAuthAccount) try {
 			$this->oMainAuthAccount = null;
 
-			$aData = Cookies::getSecure(self::AUTH_SPEC_TOKEN_KEY);
+			$reset = !empty($_COOKIE['smctoken']);
+			try {
+				$aData = Cookies::getSecure(self::AUTH_SPEC_TOKEN_KEY);
+			} catch (\Throwable $e) {
+				if ($reset) {
+					\SnappyMail\Cookies::clear(self::AUTH_SPEC_TOKEN_KEY);
+				}
+				throw $e;
+			}
 			if ($aData) {
 				/**
 				 * Server side control/kickout of logged in sessions
@@ -409,13 +429,18 @@ trait UserAuth
 			catch (\Throwable $oException)
 			{
 				\SnappyMail\Log::warning(self::AUTH_SIGN_ME_TOKEN_KEY, $oException->getMessage());
+				if ($oException instanceof ClientException
+				 && \in_array($oException->getCode(), [Notifications::ConnectionError, Notifications::MailServerError], true)
+				) {
+					throw $oException;
+				}
 				$this->ClearSignMeData();
 			}
 		}
 		return null;
 	}
 
-	protected function ClearSignMeData() : void
+	protected function ClearSignMeData(): void
 	{
 		$aTokenData = static::GetSignMeToken();
 		if ($aTokenData) {
@@ -428,7 +453,7 @@ trait UserAuth
 	 * Logout methods
 	 */
 
-	public function Logout(bool $bMain) : void
+	public function Logout(bool $bMain): void
 	{
 //		Cookies::clear(Utils::SESSION_TOKEN);
 		Cookies::clear(self::AUTH_ADDITIONAL_TOKEN_KEY);
@@ -448,7 +473,11 @@ trait UserAuth
 			$oAccount->ImapConnectAndLogin($this->Plugins(), $oImapClient, $this->Config());
 		} catch (ClientException $oException) {
 			throw $oException;
-		} catch (\MailSo\Net\Exceptions\ConnectionException $oException) {
+		} catch (\MailSo\Net\Exceptions\ConnectionException
+			| \MailSo\Net\Exceptions\SocketReadException
+			| \MailSo\Net\Exceptions\SocketReadTimeoutException
+			| \MailSo\Net\Exceptions\SocketWriteException $oException
+		) {
 			throw new ClientException(Notifications::ConnectionError, $oException);
 		} catch (\MailSo\Imap\Exceptions\LoginBadCredentialsException $oException) {
 			if ($bAuthLog) {
@@ -460,6 +489,8 @@ trait UserAuth
 			} else {
 				throw new ClientException(Notifications::AuthError, $oException);
 			}
+		} catch (\MailSo\Imap\Exceptions\NegativeResponseException $oException) {
+			throw new ClientException(Notifications::MailServerError, $oException);
 		} catch (\Throwable $oException) {
 			throw new ClientException(Notifications::AuthError, $oException);
 		}

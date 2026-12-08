@@ -4,7 +4,7 @@ namespace RainLoop\Pdo;
 
 abstract class Schema
 {
-	public static function mysql() : array
+	public static function mysql(): array
 	{
 		return [
 			'CREATE TABLE IF NOT EXISTS rainloop_system (
@@ -21,7 +21,7 @@ UNIQUE KEY ui_rainloop_users_email (rl_email)
 		];
 	}
 
-	public static function pgsql() : array
+	public static function pgsql(): array
 	{
 		return [
 			'CREATE TABLE rainloop_system (
@@ -38,7 +38,7 @@ rl_email varchar(254) NOT NULL DEFAULT \'\'
 		];
 	}
 
-	public static function sqlite() : array
+	public static function sqlite(): array
 	{
 		return [
 			'CREATE TABLE rainloop_system (
@@ -54,7 +54,7 @@ rl_email text NOT NULL DEFAULT \'\'
 		];
 	}
 
-	public static function getForDbType(string $sDbType) : array
+	public static function getForDbType(string $sDbType): array
 	{
 		switch ($sDbType)
 		{

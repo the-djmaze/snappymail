@@ -70,26 +70,26 @@ class PdoAddressBook
 		return \in_array($sType, static::getAvailableDrivers()) ? $sType : 'sqlite';
 	}
 
-	public function IsSupported() : bool
+	public function IsSupported(): bool
 	{
 		$aDrivers = static::getAvailableDrivers();
 		return \is_array($aDrivers) && \in_array($this->settings->driver, $aDrivers);
 	}
 
-	public function SetEmail(string $sEmail) : bool
+	public function SetEmail(string $sEmail): bool
 	{
 		$this->iUserID = $this->getUserId($sEmail);
 		return 0 < $this->iUserID;
 	}
 
-	private function flushDeletedContacts() : bool
+	private function flushDeletedContacts(): bool
 	{
 		return !!$this->prepareAndExecute('DELETE FROM rainloop_ab_contacts WHERE id_user = :id_user AND deleted = 1', array(
 			':id_user' => array($this->iUserID, \PDO::PARAM_INT)
 		));
 	}
 
-	private function prepareDatabaseSyncData() : array
+	private function prepareDatabaseSyncData(): array
 	{
 		$aResult = array();
 		$oStmt = $this->prepareAndExecute('SELECT id_contact, id_contact_str, changed, deleted, etag
@@ -100,36 +100,40 @@ class PdoAddressBook
 		);
 
 		if ($oStmt) {
-			$aFetch = $oStmt->fetchAll(\PDO::FETCH_ASSOC);
-			if (\is_array($aFetch) && \count($aFetch)) {
-				foreach ($aFetch as $aItem) {
-					if ($aItem && isset($aItem['id_contact'], $aItem['id_contact_str'], $aItem['changed'], $aItem['deleted'], $aItem['etag']) &&
-						!empty($aItem['id_contact_str'])) {
-						$sKeyID = $aItem['id_contact_str'];
+			while ($aItem = $oStmt->fetch(\PDO::FETCH_ASSOC)) {
+				if ($aItem && isset($aItem['id_contact'], $aItem['id_contact_str'], $aItem['changed'], $aItem['deleted'], $aItem['etag']) &&
+					!empty($aItem['id_contact_str'])) {
+					$sKeyID = $aItem['id_contact_str'];
 
-						$aResult[$sKeyID] = array(
-							'deleted' => !empty($aItem['deleted']),
-							'id_contact' => $aItem['id_contact'],
-							'uid' => $sKeyID,
-							'etag' => $aItem['etag'],
-							'changed' => (int) $aItem['changed']
-						);
-					}
+					$aResult[$sKeyID] = array(
+						'deleted' => !empty($aItem['deleted']),
+						'id_contact' => $aItem['id_contact'],
+						'uid' => $sKeyID,
+						'etag' => $aItem['etag'],
+						'changed' => (int) $aItem['changed']
+					);
 				}
 			}
+			$oStmt->closeCursor();
 		}
 
 		return $aResult;
 	}
 
-	public function Sync() : bool
+	public function Sync(): bool
 	{
 		if (1 > $this->iUserID) {
 			\SnappyMail\Log::warning('PdoAddressBook', 'Sync() invalid $iUserID');
 			return false;
 		}
 
-		$oClient = $this->getDavClient();
+		try {
+			$oClient = $this->getDavClient();
+		} catch (\Throwable $e) {
+			\SnappyMail\Log::error('DAV', $e->getMessage());
+//			$this->logException($oException);
+			return false;
+		}
 		if (!$oClient) {
 			\SnappyMail\Log::warning('PdoAddressBook', 'Sync() invalid DavClient');
 			return false;
@@ -155,6 +159,31 @@ class PdoAddressBook
 
 		$bReadWrite = $this->isDAVReadWrite();
 
+		/**
+		 * An empty list on either side is far more often a fault than a real
+		 * "delete everything": a fresh or rebuilt local store, a DAV listing
+		 * that failed to parse, a stale server-side index. Acting on it
+		 * destroys data the other side still holds, so skip the deletions in
+		 * that direction and let the following import/export reconcile.
+		 */
+		$iLocalLive = 0;
+		foreach ($aLocalSyncData as $aGuardData) {
+			if (empty($aGuardData['deleted'])) {
+				++$iLocalLive;
+			}
+		}
+		$iRemoteCount = \count($aRemoteSyncData);
+		$bProtectRemote = (0 === $iLocalLive && 0 < $iRemoteCount);
+		$bProtectLocal  = (0 === $iRemoteCount && 0 < $iLocalLive);
+		if ($bProtectRemote) {
+			\SnappyMail\Log::warning('PdoAddressBook', "Sync() local store is empty while remote holds"
+				. " {$iRemoteCount} contacts: importing only, no remote deletions");
+		}
+		if ($bProtectLocal) {
+			\SnappyMail\Log::warning('PdoAddressBook', "Sync() remote listing is empty while local holds"
+				. " {$iLocalLive} contacts: keeping local, no local deletions");
+		}
+
 		// Delete remote when Mode = read + write
 		if ($bReadWrite) {
 			\SnappyMail\Log::info('PdoAddressBook', 'Sync() is import and export');
@@ -163,7 +192,7 @@ class PdoAddressBook
 				if ($aData['deleted']) {
 					++$iCount;
 					unset($aLocalSyncData[$sKey]);
-					if (isset($aRemoteSyncData[$sKey], $aRemoteSyncData[$sKey]['vcf'])) {
+					if (!$bProtectRemote && isset($aRemoteSyncData[$sKey], $aRemoteSyncData[$sKey]['vcf'])) {
 						\SnappyMail\HTTP\Stream::JSON(['messsage'=>"Delete remote {$sKey}"]);
 						$this->davClientRequest($oClient, 'DELETE', $sPath.$aRemoteSyncData[$sKey]['vcf']);
 					}
@@ -178,9 +207,11 @@ class PdoAddressBook
 
 		// Delete local
 		$aIdsForDeletion = array();
-		foreach ($aLocalSyncData as $sKey => $aData) {
-			if (!empty($aData['etag']) && !isset($aRemoteSyncData[$sKey])) {
-				$aIdsForDeletion[] = $aData['id_contact'];
+		if (!$bProtectLocal) {
+			foreach ($aLocalSyncData as $sKey => $aData) {
+				if (!empty($aData['etag']) && !isset($aRemoteSyncData[$sKey])) {
+					$aIdsForDeletion[] = $aData['id_contact'];
+				}
 			}
 		}
 		if (\count($aIdsForDeletion)) {
@@ -218,7 +249,8 @@ class PdoAddressBook
 							if (!empty($sEtag)) {
 								$iChanged = empty($sDate) ? \time() : \MailSo\Base\DateTimeHelper::ParseRFC2822DateString($sDate);
 								$this->prepareAndExecute('UPDATE rainloop_ab_contacts SET changed = :changed, etag = :etag '.
-									'WHERE id_user = :id_user AND id_contact = :id_contact', array(
+									'WHERE id_user = :id_user AND id_contact = :id_contact',
+									array(
 										':id_user' => array($this->iUserID, \PDO::PARAM_INT),
 										':id_contact' => array($mID, \PDO::PARAM_INT),
 										':changed' => array($iChanged, \PDO::PARAM_INT),
@@ -297,7 +329,7 @@ class PdoAddressBook
 		return true;
 	}
 
-	public function Export(string $sType = 'vcf') : bool
+	public function Export(string $sType = 'vcf'): bool
 	{
 		if (1 > $this->iUserID) {
 			\SnappyMail\Log::warning('PdoAddressBook', 'Export() invalid $iUserID');
@@ -332,7 +364,7 @@ class PdoAddressBook
 		return true;
 	}
 
-	public function ContactSave(Contact $oContact) : bool
+	public function ContactSave(Contact $oContact): bool
 	{
 		if (1 > $this->iUserID) {
 			\SnappyMail\Log::warning('PdoAddressBook', 'ContactSave() invalid $iUserID');
@@ -432,7 +464,7 @@ class PdoAddressBook
 		return 0 < $iIdContact;
 	}
 
-	public function DeleteContacts(array $aContactIds) : bool
+	public function DeleteContacts(array $aContactIds): bool
 	{
 		if (1 > $this->iUserID) {
 			\SnappyMail\Log::warning('PdoAddressBook', 'DeleteContacts() invalid $iUserID');
@@ -461,7 +493,7 @@ class PdoAddressBook
 		return true;
 	}
 
-	public function DeleteAllContacts(string $sEmail) : bool
+	public function DeleteAllContacts(string $sEmail): bool
 	{
 		$iUserID = $this->getUserId($sEmail);
 
@@ -473,149 +505,46 @@ class PdoAddressBook
 		return true;
 	}
 
-	protected function getContactsFromPDO(?\PDOStatement $oStmt) : array
+	protected function getContactsFromPDO(?\PDOStatement $oStmt): array
 	{
+		$aContacts = array();
 		if ($oStmt) {
-			$aFetch = $oStmt->fetchAll(\PDO::FETCH_ASSOC);
-
-			$aContacts = array();
 			$aIdContacts = array();
-			if (\is_array($aFetch) && \count($aFetch)) {
-				foreach ($aFetch as $aItem) {
-					$iIdContact = $aItem && isset($aItem['id_contact']) ? (int) $aItem['id_contact'] : 0;
-					if (0 < $iIdContact) {
-						$oContact = new Contact();
-						$oContact->id = (string) $iIdContact;
-						$oContact->IdContactStr = (string) $aItem['id_contact_str'];
-//						$oContact->Display = (string) $aItem['display'];
-						$oContact->Changed = (int) $aItem['changed'];
-						$oContact->Etag = (int) $aItem['etag'];
-						if (!empty($aItem['jcard'])) {
-							$oContact->setVCard(
-								\Sabre\VObject\Reader::readJson($aItem['jcard'])
-							);
-//							$oContact->vCard->FN = (string) $aItem['display'];
-//							$oContact->vCard->REV = \gmdate('Ymd\\THis\\Z', $oContact->Changed);
-						} else {
-							$aIdContacts[] = $iIdContact;
-						}
-						$aContacts[$iIdContact] = $oContact;
+			while ($aItem = $oStmt->fetch(\PDO::FETCH_ASSOC)) {
+				$iIdContact = $aItem && isset($aItem['id_contact']) ? (int) $aItem['id_contact'] : 0;
+				if (0 < $iIdContact) {
+					$oContact = new Contact();
+					$oContact->id = (string) $iIdContact;
+					$oContact->IdContactStr = (string) $aItem['id_contact_str'];
+//					$oContact->Display = (string) $aItem['display'];
+					$oContact->Changed = (int) $aItem['changed'];
+					$oContact->Etag = (int) $aItem['etag'];
+					if (!empty($aItem['jcard'])) {
+						$oContact->setVCard(
+							\Sabre\VObject\Reader::readJson($aItem['jcard'])
+						);
+//						$oContact->vCard->FN = (string) $aItem['display'];
+//						$oContact->vCard->REV = \gmdate('Ymd\\THis\\Z', $oContact->Changed);
+					} else {
+						$aIdContacts[] = $iIdContact;
 					}
+					$aContacts[$iIdContact] = $oContact;
 				}
 			}
-
-			unset($aFetch);
+			$oStmt->closeCursor();
 
 			// Build vCards using old RainLoop data (missing jCard)
 			if (\count($aIdContacts)) {
-				$oStmt->closeCursor();
-
 				$oStmt = $this->prepareAndExecute('SELECT * FROM rainloop_ab_properties
 				WHERE id_contact IN ('.\implode(',', $aIdContacts).')
 				ORDER BY id_contact ASC');
-				if ($oStmt) {
-					$aFetch = $oStmt->fetchAll(\PDO::FETCH_ASSOC);
-					if (\is_array($aFetch) && \count($aFetch)) {
-						$aVCards = array();
-						$sUid = $sFirstName = $sLastName = $sMiddleName = $sSuffix = $sPrefix = '';
-						$iPrevId = 0;
-						foreach ($aFetch as $aItem) {
-							if ($aItem && isset($aItem['id_prop'], $aItem['id_contact'], $aItem['prop_type'], $aItem['prop_value'])) {
-								$iId = (int) $aItem['id_contact'];
-								if (0 < $iId) {
-									if ($iPrevId != $iId) {
-										if ($iPrevId) {
-											$aVCards[$iPrevId]->UID = $sUid ?: \SnappyMail\UUID::generate();
-											$aVCards[$iPrevId]->N = array($sLastName, $sFirstName, $sMiddleName, $sPrefix, $sSuffix);
-										}
-										$sUid = $sFirstName = $sLastName = $sMiddleName = $sSuffix = $sPrefix = '';
-										$iPrevId = $iId;
-									}
-									if (isset($aVCards[$iId])) {
-										$oVCard = $aVCards[$iId];
-									} else {
-										$oVCard = new VCard;
-//										$oVCard = $oVCard->convert(VCard::VCARD40);
-										$oVCard->VERSION = '4.0';
-										$oVCard->PRODID = 'SnappyMail-'.APP_VERSION;
-										$aVCards[$iId] = $oVCard;
-									}
-									$oVCard = $aVCards[$iId];
-									$sPropValue = (string) $aItem['prop_value'];
-									$aTypes = array();
-									if (!empty($aItem['prop_type_str'])) {
-										$aTypes = \explode(',', \preg_replace('/[\s]+/', '', $aItem['prop_type_str']));
-									}
-									switch ((int) $aItem['prop_type'])
-									{
-										case PropertyType::JCARD:
-											break;
-
-										case PropertyType::FULLNAME:
-											$oVCard->FN = $sPropValue;
-											break;
-										case PropertyType::NICK_NAME:
-											$oVCard->NICKNAME = $sPropValue;
-											break;
-										case PropertyType::NOTE:
-											$oVCard->NOTE = $sPropValue;
-											break;
-										case PropertyType::UID:
-											$sUid = $sPropValue;
-											break;
-										case PropertyType::FIRST_NAME:
-											$sFirstName = $sPropValue;
-											break;
-										case PropertyType::LAST_NAME:
-											$sLastName = $sPropValue;
-											break;
-										case PropertyType::MIDDLE_NAME:
-											$sMiddleName = $sPropValue;
-											break;
-										case PropertyType::NAME_SUFFIX:
-											$sSuffix = $sPropValue;
-											break;
-										case PropertyType::NAME_PREFIX:
-											$sPrefix = $sPropValue;
-											break;
-
-										case PropertyType::EMAIl:
-											$oVCard->add('EMAIL', $sPropValue, \is_array($aTypes) && \count($aTypes) ? array('TYPE' => $aTypes) : null);
-											break;
-
-										case PropertyType::WEB_PAGE:
-											$oVCard->add('URL', $sPropValue, \is_array($aTypes) && \count($aTypes) ? array('TYPE' => $aTypes) : null);
-											break;
-
-										case PropertyType::PHONE:
-											$oVCard->add('TEL', $sPropValue, \is_array($aTypes) && \count($aTypes) ? array('TYPE' => $aTypes) : null);
-											break;
-									}
-								}
-							}
-						}
-						if ($iPrevId) {
-							$aVCards[$iPrevId]->UID = $sUid ?: \SnappyMail\UUID::generate();
-							$aVCards[$iPrevId]->N = array($sLastName, $sFirstName, $sMiddleName, $sPrefix, $sSuffix);
-						}
-
-						foreach ($aVCards as $iId => $oVCard) {
-							$oVCard->REV = \gmdate('Ymd\\THis\\Z', $aContacts[$iId]->Changed);
-							$aContacts[$iId]->setVCard($oVCard);
-						}
-					}
-
-					unset($aFetch);
-				}
+				$oStmt && Legacy::PropertiesToVCard($aContacts, $oStmt);
 			}
-
-			return \array_values($aContacts);
 		}
-
-		return [];
+		return \array_values($aContacts);
 	}
 
-	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0) : array
+	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0): array
 	{
 		if (1 > $this->iUserID) {
 			return [];
@@ -651,6 +580,7 @@ class PdoAddressBook
 						$aSearchIds[] = (int) $aItem[0];
 					}
 				}
+				$oStmt->closeCursor();
 				$iResultCount = \count($aSearchIds);
 			}
 		} else {
@@ -694,10 +624,7 @@ class PdoAddressBook
 		return [];
 	}
 
-	/**
-	 * @param mixed $mID
-	 */
-	public function GetContactByEmail(string $sEmail) : ?Contact
+	public function GetContactByEmail(string $sEmail): ?Contact
 	{
 		$sLowerSearch = $this->specialConvertSearchValueLower($sEmail);
 
@@ -705,33 +632,38 @@ class PdoAddressBook
 			DISTINCT id_contact
 		FROM rainloop_ab_properties
 		WHERE id_user = :id_user
-		 AND prop_type = '.PropertyType::JCARD.'
+		 AND prop_type = :prop_type
 		 AND ('.
 			'prop_value LIKE :search ESCAPE \'=\''
 				. (\strlen($sLowerSearch) ? ' OR (prop_value_lower <> \'\' AND prop_value_lower LIKE :search_lower ESCAPE \'=\')' : '').
-			')';
+			')
+		LIMIT 1';
 		$aParams = array(
 			':id_user' => array($this->iUserID, \PDO::PARAM_INT),
+			':prop_type' => array(PropertyType::JCARD, \PDO::PARAM_INT),
 			':search' => array($this->specialConvertSearchValue($sEmail, '='), \PDO::PARAM_STR)
 		);
 		if (\strlen($sLowerSearch)) {
 			$aParams[':search_lower'] = array($sLowerSearch, \PDO::PARAM_STR);
 		}
 
-		$oContact = null;
-		$iIdContact = 0;
+		// This query selects id_contact only, so it must not be handed to
+		// getContactsFromPDO(), which unconditionally reads id_contact_str,
+		// changed, etag and jcard from every row. Look the contact up by id
+		// instead: GetContactByID() selects those columns, so the Contact it
+		// returns carries a real etag and changed value rather than 0.
+		$oStmt = $this->prepareAndExecute($sSql, $aParams);
+		if ($oStmt) {
+			$aItem = $oStmt->fetch(\PDO::FETCH_ASSOC);
+			if (!empty($aItem['id_contact'])) {
+				return $this->GetContactByID((int) $aItem['id_contact']);
+			}
+		}
 
-		$aContacts = $this->getContactsFromPDO(
-			$this->prepareAndExecute($sSql, $aParams)
-		);
-
-		return $aContacts ? $aContacts[0] : null;
+		return null;
 	}
 
-	/**
-	 * @param mixed $mID
-	 */
-	public function GetContactByID($mID, bool $bIsStrID = false) : ?Contact
+	public function GetContactByID(mixed $mID, bool $bIsStrID = false): ?Contact
 	{
 		$mID = \trim($mID);
 
@@ -774,7 +706,7 @@ class PdoAddressBook
 	/**
 	 * @throws \ValueError
 	 */
-	public function GetSuggestions(string $sSearch, int $iLimit = 20) : array
+	public function GetSuggestions(string $sSearch, int $iLimit = 20): array
 	{
 		if (1 > $this->iUserID) {
 			return [];
@@ -793,21 +725,18 @@ class PdoAddressBook
 			'WHERE (id_user = :id_user) AND prop_type IN ('.$sTypes.') AND ('.
 			'prop_value LIKE :search ESCAPE \'=\''.
 (\strlen($sLowerSearch) ? ' OR (prop_value_lower <> \'\' AND prop_value_lower LIKE :search_lower ESCAPE \'=\')' : '').
-			')'
-		;
+			')
+			ORDER BY prop_frec DESC
+			LIMIT :limit';
 
 		$aParams = array(
 			':id_user' => array($this->iUserID, \PDO::PARAM_INT),
 			':limit' => array($iLimit, \PDO::PARAM_INT),
 			':search' => array($this->specialConvertSearchValue($sSearch, '='), \PDO::PARAM_STR)
 		);
-
 		if (\strlen($sLowerSearch)) {
 			$aParams[':search_lower'] = array($sLowerSearch, \PDO::PARAM_STR);
 		}
-
-		$sSql .= ' ORDER BY prop_frec DESC';
-		$sSql .= ' LIMIT :limit';
 
 		$aResult = array();
 
@@ -817,34 +746,28 @@ class PdoAddressBook
 			$aIdProps = array();
 			$aContactAllAccess = array();
 
-			$aFetch = $oStmt->fetchAll(\PDO::FETCH_ASSOC);
-			if (\is_array($aFetch) && \count($aFetch)) {
-				foreach ($aFetch as $aItem) {
-					$iIdContact = $aItem && isset($aItem['id_contact']) ? (int) $aItem['id_contact'] : 0;
-					$iIdProp = $aItem && isset($aItem['id_prop']) ? (int) $aItem['id_prop'] : 0;
-					$iType = $aItem && isset($aItem['prop_type']) ? (int) $aItem['prop_type'] : 0;
+			while ($aItem = $oStmt->fetch(\PDO::FETCH_ASSOC)) {
+				$iIdContact = $aItem && isset($aItem['id_contact']) ? (int) $aItem['id_contact'] : 0;
+				$iIdProp = $aItem && isset($aItem['id_prop']) ? (int) $aItem['id_prop'] : 0;
+				$iType = $aItem && isset($aItem['prop_type']) ? (int) $aItem['prop_type'] : 0;
 
-					if (0 < $iIdContact && 0 < $iIdProp) {
-						$aIdContacts[$iIdContact] = $iIdContact;
-						$aIdProps[$iIdProp] = $iIdProp;
+				if (0 < $iIdContact && 0 < $iIdProp) {
+					$aIdContacts[$iIdContact] = $iIdContact;
+					$aIdProps[$iIdProp] = $iIdProp;
 
-						if (\in_array($iType, array(PropertyType::LAST_NAME, PropertyType::FIRST_NAME, PropertyType::NICK_NAME))) {
-							if (!isset($aContactAllAccess[$iIdContact])) {
-								$aContactAllAccess[$iIdContact] = array();
-							}
-
-							$aContactAllAccess[$iIdContact][] = $iType;
+					if (\in_array($iType, array(PropertyType::LAST_NAME, PropertyType::FIRST_NAME, PropertyType::NICK_NAME))) {
+						if (!isset($aContactAllAccess[$iIdContact])) {
+							$aContactAllAccess[$iIdContact] = array();
 						}
+
+						$aContactAllAccess[$iIdContact][] = $iType;
 					}
 				}
 			}
-
-			unset($aFetch);
+			$oStmt->closeCursor();
 
 			$aIdContacts = \array_values($aIdContacts);
 			if (\count($aIdContacts)) {
-				$oStmt->closeCursor();
-
 				$sTypes = \implode(',', static::$aSearchInFields);
 
 				$sSql = 'SELECT id_prop, id_contact, prop_type, prop_value FROM rainloop_ab_properties '.
@@ -852,94 +775,88 @@ class PdoAddressBook
 
 				$oStmt = $this->prepareAndExecute($sSql);
 				if ($oStmt) {
-					$aFetch = $oStmt->fetchAll(\PDO::FETCH_ASSOC);
-					if (\is_array($aFetch) && \count($aFetch)) {
-						$aNames = array();
-						$aEmails = array();
+					$aNames = array();
+					$aEmails = array();
 
-						foreach ($aFetch as $aItem) {
-							if ($aItem && isset($aItem['id_prop'], $aItem['id_contact'], $aItem['prop_type'], $aItem['prop_value'])) {
-								$iIdContact = (int) $aItem['id_contact'];
-								$iIdProp = (int) $aItem['id_prop'];
-								$iType = (int) $aItem['prop_type'];
+					while ($aItem = $oStmt->fetch(\PDO::FETCH_ASSOC)) {
+						if ($aItem && isset($aItem['id_prop'], $aItem['id_contact'], $aItem['prop_type'], $aItem['prop_value'])) {
+							$iIdContact = (int) $aItem['id_contact'];
+							$iIdProp = (int) $aItem['id_prop'];
+							$iType = (int) $aItem['prop_type'];
 
-								if (PropertyType::NICK_NAME === $iType) {
-									$aNicks[$iIdContact] = $aItem['prop_value'];
-								}
-								else if (\in_array($iType, array(PropertyType::LAST_NAME, PropertyType::FIRST_NAME))) {
-									if (!isset($aNames[$iIdContact])) {
-										$aNames[$iIdContact] = array('', '');
-									}
-
-									$aNames[$iIdContact][PropertyType::FIRST_NAME === $iType ? 0 : 1] = $aItem['prop_value'];
-								}
-								else if ((isset($aIdProps[$iIdProp]) || isset($aContactAllAccess[$iIdContact])) &&
-									PropertyType::EMAIl === $iType) {
-									if (!isset($aEmails[$iIdContact])) {
-										$aEmails[$iIdContact] = array();
-									}
-
-									$aEmails[$iIdContact][] = $aItem['prop_value'];
-								}
+							if (PropertyType::NICK_NAME === $iType) {
+								$aNicks[$iIdContact] = $aItem['prop_value'];
 							}
-						}
-
-						foreach ($aEmails as $iId => $aItems) {
-							if (isset($aContactAllAccess[$iId])) {
-								$bName = \in_array(PropertyType::FIRST_NAME, $aContactAllAccess[$iId]) || \in_array(PropertyType::LAST_NAME, $aContactAllAccess[$iId]);
-								$bNick = \in_array(PropertyType::NICK_NAME, $aContactAllAccess[$iId]);
-
-								$aNameItem = isset($aNames[$iId]) && \is_array($aNames[$iId]) ? $aNames[$iId] : array('', '');
-								$sNameItem = \trim($aNameItem[0].' '.$aNameItem[1]);
-
-								$sNickItem = isset($aNicks[$iId]) ? $aNicks[$iId] : '';
-
-								foreach ($aItems as $sEmail) {
-									if ($sEmail) {
-										if ($bName) {
-											$aResult[] = array($sEmail, $sNameItem);
-										}
-										else if ($bNick) {
-											$aResult[] = array($sEmail, $sNickItem);
-										}
-										else {
-											$aResult[] = array($sEmail, '');
-										}
-									}
+							else if (\in_array($iType, array(PropertyType::LAST_NAME, PropertyType::FIRST_NAME))) {
+								if (!isset($aNames[$iIdContact])) {
+									$aNames[$iIdContact] = array('', '');
 								}
+
+								$aNames[$iIdContact][PropertyType::FIRST_NAME === $iType ? 0 : 1] = $aItem['prop_value'];
 							}
-							else {
-								$aNameItem = isset($aNames[$iId]) && \is_array($aNames[$iId]) ? $aNames[$iId] : array('', '');
-								$sNameItem = \trim($aNameItem[0].' '.$aNameItem[1]);
-								if (0 === \strlen($sNameItem)) {
-									$sNameItem = isset($aNicks[$iId]) ? $aNicks[$iId] : '';
+							else if ((isset($aIdProps[$iIdProp]) || isset($aContactAllAccess[$iIdContact])) &&
+								PropertyType::EMAIl === $iType) {
+								if (!isset($aEmails[$iIdContact])) {
+									$aEmails[$iIdContact] = array();
 								}
 
-								foreach ($aItems as $sEmail) {
-									$aResult[] = array($sEmail, $sNameItem);
-								}
+								$aEmails[$iIdContact][] = $aItem['prop_value'];
 							}
 						}
 					}
+					$oStmt->closeCursor();
 
-					unset($aFetch);
+					foreach ($aEmails as $iId => $aItems) {
+						if (isset($aContactAllAccess[$iId])) {
+							$bName = \in_array(PropertyType::FIRST_NAME, $aContactAllAccess[$iId]) || \in_array(PropertyType::LAST_NAME, $aContactAllAccess[$iId]);
+							$bNick = \in_array(PropertyType::NICK_NAME, $aContactAllAccess[$iId]);
+
+							$aNameItem = isset($aNames[$iId]) && \is_array($aNames[$iId]) ? $aNames[$iId] : array('', '');
+							$sNameItem = \trim($aNameItem[0].' '.$aNameItem[1]);
+
+							$sNickItem = isset($aNicks[$iId]) ? $aNicks[$iId] : '';
+
+							foreach ($aItems as $sEmail) {
+								if ($sEmail) {
+									if ($bName) {
+										$aResult[] = array($sEmail, $sNameItem);
+									}
+									else if ($bNick) {
+										$aResult[] = array($sEmail, $sNickItem);
+									}
+									else {
+										$aResult[] = array($sEmail, '');
+									}
+								}
+							}
+						}
+						else {
+							$aNameItem = isset($aNames[$iId]) && \is_array($aNames[$iId]) ? $aNames[$iId] : array('', '');
+							$sNameItem = \trim($aNameItem[0].' '.$aNameItem[1]);
+							if (0 === \strlen($sNameItem)) {
+								$sNameItem = isset($aNicks[$iId]) ? $aNicks[$iId] : '';
+							}
+
+							foreach ($aItems as $sEmail) {
+								$aResult[] = array($sEmail, $sNameItem);
+							}
+						}
+					}
 
 					if ($iLimit < \count($aResult)) {
 						$aResult = \array_slice($aResult, 0, $iLimit);
 					}
-
-					return $aResult;
 				}
 			}
 		}
 
-		return array();
+		return $aResult;
 	}
 
 	/**
 	 * @throws \ValueError
 	 */
-	public function IncFrec(array $aEmails, bool $bCreateAuto = true) : bool
+	public function IncFrec(array $aEmails, bool $bCreateAuto = true): bool
 	{
 		if (1 > $this->iUserID) {
 			return false;
@@ -977,22 +894,20 @@ class PdoAddressBook
 			));
 
 			if ($oStmt) {
-				$aFetch = $oStmt->fetchAll(\PDO::FETCH_ASSOC);
-				if (\is_array($aFetch) && \count($aFetch)) {
-					foreach ($aFetch as $aItem) {
-						if ($aItem && !empty($aItem['prop_value'])) {
-							$aExists[] = \mb_strtolower(\trim($aItem['prop_value']));
-						}
+				while ($aItem = $oStmt->fetch(\PDO::FETCH_ASSOC)) {
+					if ($aItem && !empty($aItem['prop_value'])) {
+						$aExists[] = \mb_strtolower(\trim($aItem['prop_value']));
 					}
 				}
+				$oStmt->closeCursor();
 			}
 
 			$aEmailsToCreate = \array_filter($aEmailsObjects, function ($oItem) use ($aExists, &$aEmailsToUpdate) {
 				if ($oItem) {
-					$sEmail = \trim($oItem->GetEmail(true));
+					$sEmail = $oItem->GetEmailUtf8();
 					if (\strlen($sEmail)) {
 						$aEmailsToUpdate[] = $sEmail;
-						return !\in_array($sEmail, $aExists);
+						return !\in_array(\mb_strtolower($sEmail), $aExists);
 					}
 				}
 				return false;
@@ -1000,7 +915,7 @@ class PdoAddressBook
 		} else {
 			foreach ($aEmailsObjects as $oItem) {
 				if ($oItem) {
-					$sEmailUpdate = \trim($oItem->GetEmail(true));
+					$sEmailUpdate = $oItem->GetEmailUtf8();
 					if (\strlen($sEmailUpdate)) {
 						$aEmailsToUpdate[] = $sEmailUpdate;
 					}
@@ -1015,7 +930,7 @@ class PdoAddressBook
 				$oVCard = new VCard;
 				$bValid = false;
 				if ('' !== \trim($oEmail->GetEmail())) {
-					$oVCard->add('EMAIL', \trim($oEmail->GetEmail(true)));
+					$oVCard->add('EMAIL', $oEmail->GetEmailUtf8());
 					$bValid = true;
 				}
 				if ('' !== \trim($oEmail->GetDisplayName())) {
@@ -1059,7 +974,7 @@ class PdoAddressBook
 		));
 	}
 
-	public function Test() : string
+	public function Test(): string
 	{
 		$sResult = '';
 		try {
@@ -1082,7 +997,7 @@ class PdoAddressBook
 		return $sResult;
 	}
 
-	private function SyncDatabase() : bool
+	private function SyncDatabase(): bool
 	{
 		static $mCache = null;
 		if (null !== $mCache) {
@@ -1104,7 +1019,7 @@ class PdoAddressBook
 		return $mCache;
 	}
 
-	private function getContactFreq(int $iUserID, int $iIdContact) : array
+	private function getContactFreq(int $iUserID, int $iIdContact): array
 	{
 		$aResult = array();
 
@@ -1117,33 +1032,31 @@ class PdoAddressBook
 
 		$oStmt = $this->prepareAndExecute($sSql, $aParams);
 		if ($oStmt) {
-			$aFetch = $oStmt->fetchAll(\PDO::FETCH_ASSOC);
-			if (\is_array($aFetch)) {
-				foreach ($aFetch as $aItem) {
-					if ($aItem && !empty($aItem['prop_value']) && !empty($aItem['prop_frec'])) {
-						$aResult[$aItem['prop_value']] = (int) $aItem['prop_frec'];
-					}
+			while ($aItem = $oStmt->fetch(\PDO::FETCH_ASSOC)) {
+				if ($aItem && !empty($aItem['prop_value']) && !empty($aItem['prop_frec'])) {
+					$aResult[$aItem['prop_value']] = (int) $aItem['prop_frec'];
 				}
 			}
+			$oStmt->closeCursor();
 		}
 
 		return $aResult;
 	}
 
-	private function specialConvertSearchValue(string $sSearch, string $sEscapeSign = '=') : string
+	private function specialConvertSearchValue(string $sSearch, string $sEscapeSign = '='): string
 	{
 		return '%'.\str_replace(array($sEscapeSign, '_', '%'),
 			array($sEscapeSign.$sEscapeSign, $sEscapeSign.'_', $sEscapeSign.'%'), $sSearch).'%';
 	}
 
-	private function specialConvertSearchValueLower(string $sSearch, string $sEscapeSign = '=') : string
+	private function specialConvertSearchValueLower(string $sSearch, string $sEscapeSign = '='): string
 	{
 		return '%'.\str_replace(array($sEscapeSign, '_', '%'),
 			array($sEscapeSign.$sEscapeSign, $sEscapeSign.'_', $sEscapeSign.'%'),
 				(string) \mb_strtolower($sSearch)).'%';
 	}
 
-	protected function getPdoSettings() : \RainLoop\Pdo\Settings
+	protected function getPdoSettings(): \RainLoop\Pdo\Settings
 	{
 		$sSslCa = $this->settings->sslCa;
 		if ($sSslCa && !\is_file($sSslCa)) {
@@ -1157,7 +1070,7 @@ class PdoAddressBook
 	/**
 	 * @throws \ValueError
 	 */
-	protected function getUserId(string $sEmail, bool $bSkipInsert = false, bool $bCache = true) : int
+	protected function getUserId(string $sEmail, bool $bSkipInsert = false, bool $bCache = true): int
 	{
 		static $aCache = array();
 
@@ -1172,13 +1085,14 @@ class PdoAddressBook
 
 		$this->SyncDatabase();
 
-		$oStmt = $this->prepareAndExecute('SELECT id_user FROM rainloop_users WHERE rl_email = :rl_email',
+		$oStmt = $this->prepareAndExecute('SELECT id_user FROM rainloop_users WHERE rl_email = :rl_email LIMIT 1',
 			array(
 				':rl_email' => array($sEmail, \PDO::PARAM_STR)
 			)
 		);
 
 		$mRow = $oStmt->fetch(\PDO::FETCH_ASSOC);
+		$oStmt->closeCursor();
 		if ($mRow && isset($mRow['id_user']) && \is_numeric($mRow['id_user'])) {
 			$iResult = (int) $mRow['id_user'];
 			if (0 >= $iResult) {
@@ -1191,7 +1105,6 @@ class PdoAddressBook
 		}
 
 		if (!$bSkipInsert) {
-			$oStmt->closeCursor();
 			$oStmt = $this->prepareAndExecute('INSERT INTO rainloop_users (rl_email) VALUES (:rl_email)',
 				array(':rl_email' => array($sEmail, \PDO::PARAM_STR))
 			);

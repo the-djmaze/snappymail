@@ -2,89 +2,68 @@
 
 namespace RainLoop\Providers;
 
+use RainLoop\Model\Account;
+use RainLoop\Providers\Storage\IStorage;
+use RainLoop\Providers\Storage\Enumerations\StorageType;
+
 class Storage extends \RainLoop\Providers\AbstractProvider
 {
-	/**
-	 * @var \RainLoop\Providers\Storage\IStorage
-	 */
-	private $oDriver;
+	private IStorage $oDriver;
 
-	public function __construct(\RainLoop\Providers\Storage\IStorage $oDriver)
+	public function __construct(IStorage $oDriver)
 	{
 		$this->oDriver = $oDriver;
 	}
 
-	/**
-	 * @param \RainLoop\Model\Account|string|null $mAccount
-	 */
-	private function verifyAccount($mAccount, int $iStorageType) : bool
+	private function verifyAccount(Account|string|null $mAccount, StorageType $eStorageType): bool
 	{
-		return \RainLoop\Providers\Storage\Enumerations\StorageType::NOBODY === $iStorageType
-			|| $mAccount instanceof \RainLoop\Model\Account
+		return StorageType::NOBODY === $eStorageType
+			|| $mAccount instanceof Account
 			|| \is_string($mAccount);
 	}
 
-	/**
-	 * @param \RainLoop\Model\Account|string|null $mAccount
-	 * @param mixed $sValue
-	 */
-	public function Put($mAccount, int $iStorageType, string $sKey, string $sValue) : bool
+	public function Put(Account|string|null $mAccount, StorageType $eStorageType, string $sKey, string $sValue): bool
 	{
-		return $this->verifyAccount($mAccount, $iStorageType)
-			? $this->oDriver->Put($mAccount, $iStorageType, $sKey, $sValue)
+		return $this->verifyAccount($mAccount, $eStorageType)
+			? $this->oDriver->Put($mAccount, $eStorageType, $sKey, $sValue)
 			: false;
 	}
 
-	/**
-	 * @param \RainLoop\Model\Account|string|null $mAccount
-	 * @param mixed $mDefault = false
-	 *
-	 * @return mixed
-	 */
-	public function Get($mAccount, int $iStorageType, string $sKey, $mDefault = false)
+	public function Get(Account|string|null $mAccount, StorageType $eStorageType, string $sKey, mixed $mDefault = false): mixed
 	{
-		return $this->verifyAccount($mAccount, $iStorageType)
-			? $this->oDriver->Get($mAccount, $iStorageType, $sKey, $mDefault)
+		return $this->verifyAccount($mAccount, $eStorageType)
+			? $this->oDriver->Get($mAccount, $eStorageType, $sKey, $mDefault)
 			: $mDefault;
 	}
 
-	/**
-	 * @param \RainLoop\Model\Account|string|null $mAccount
-	 */
-	public function Clear($mAccount, int $iStorageType, string $sKey) : bool
+	public function Clear(Account|string|null $mAccount, StorageType $eStorageType, string $sKey): bool
 	{
-		return $this->verifyAccount($mAccount, $iStorageType)
-			? $this->oDriver->Clear($mAccount, $iStorageType, $sKey)
+		return $this->verifyAccount($mAccount, $eStorageType)
+			? $this->oDriver->Clear($mAccount, $eStorageType, $sKey)
 			: false;
 	}
 
-	/**
-	 * @param \RainLoop\Model\Account|string $mAccount
-	 */
-	public function DeleteStorage($mAccount) : bool
+	public function DeleteStorage(Account|string $mAccount): bool
 	{
 		return $this->oDriver->DeleteStorage($mAccount);
 	}
 
-	/**
-	 * @param \RainLoop\Model\Account|string|null $mAccount
-	 */
-	public function GenerateFilePath($mAccount, int $iStorageType, bool $bMkDir = false) : string
+	public function GenerateFilePath(Account|string|null $mAccount, StorageType $eStorageType, bool $bMkDir = false): string
 	{
-		return $this->oDriver->GenerateFilePath($mAccount, $iStorageType, $bMkDir);
+		return $this->oDriver->GenerateFilePath($mAccount, $eStorageType, $bMkDir);
 	}
 
-	public function IsActive() : bool
+	public function IsActive(): bool
 	{
 		return true;
 	}
 
-	public function IsLocal() : bool
+	public function IsLocal(): bool
 	{
 		return $this->oDriver->IsLocal();
 	}
 
-	public function GC() : void
+	public function GC(): void
 	{
 		$this->oDriver->GC();
 	}

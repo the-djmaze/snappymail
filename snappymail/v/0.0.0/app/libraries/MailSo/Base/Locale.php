@@ -73,7 +73,7 @@ abstract class Locale
 		'.949' => 'euc-kr',
 	);
 
-	public static function DetectSystemCharset() : string
+	public static function DetectSystemCharset(): string
 	{
 		$sLocale = \strtolower(\trim(\setlocale(LC_ALL, '')));
 		foreach (static::$aLocaleMapping as $sKey => $sValue) {
@@ -84,7 +84,7 @@ abstract class Locale
 		return '';
 	}
 
-	public static function ConvertSystemString(string $sSrt) : string
+	public static function ConvertSystemString(string $sSrt): string
 	{
 		$sSrt = \trim($sSrt);
 		if (!empty($sSrt) && !Utils::IsUtf8($sSrt)) {

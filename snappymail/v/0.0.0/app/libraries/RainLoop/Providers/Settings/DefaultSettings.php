@@ -18,7 +18,7 @@ class DefaultSettings implements ISettings
 		$this->oStorageProvider = $oStorageProvider;
 	}
 
-	public function Load(Account $oAccount) : array
+	public function Load(Account $oAccount): array
 	{
 		$sValue = $this->oStorageProvider->Get($oAccount,
 			StorageType::CONFIG,
@@ -37,7 +37,7 @@ class DefaultSettings implements ISettings
 		return array();
 	}
 
-	public function Save(Account $oAccount, \RainLoop\Settings $oSettings) : bool
+	public function Save(Account $oAccount, \RainLoop\Settings $oSettings): bool
 	{
 		return $this->oStorageProvider->Put($oAccount,
 			StorageType::CONFIG,
@@ -47,7 +47,7 @@ class DefaultSettings implements ISettings
 			\json_encode($oSettings));
 	}
 
-	public function Delete(Account $oAccount) : bool
+	public function Delete(Account $oAccount): bool
 	{
 		return $this->oStorageProvider->Clear($oAccount,
 			StorageType::CONFIG,

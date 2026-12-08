@@ -12,6 +12,7 @@
 namespace MailSo\Imap;
 
 use MailSo\Net\Enumerations\ConnectionSecurityType;
+use MailSo\Imap\Enumerations\ResponseType;
 
 /**
  * @category MailSo
@@ -49,7 +50,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 */
 	private bool $UTF8 = false;
 
-	public function Hash() : string
+	public function Hash(): string
 	{
 		return \md5('ImapClientHash/'.
 			$this->Settings->username . '@' .
@@ -64,8 +65,8 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-//	public function Connect(Settings $oSettings) : void
-	public function Connect(\MailSo\Net\ConnectSettings $oSettings) : void
+//	public function Connect(Settings $oSettings): void
+	public function Connect(\MailSo\Net\ConnectSettings $oSettings): void
 	{
 		$this->aTagTimeouts['*'] = \microtime(true);
 
@@ -79,7 +80,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		}
 	}
 
-	private function StartTLS() : void
+	private function StartTLS(): void
 	{
 		if ($this->hasCapability('STARTTLS')) {
 			$this->SendRequestGetResponse('STARTTLS');
@@ -93,7 +94,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		}
 	}
 
-	public function supportsAuthType(string $sasl_type) : bool
+	public function supportsAuthType(string $sasl_type): bool
 	{
 		return $this->hasCapability("AUTH={$sasl_type}");
 	}
@@ -104,7 +105,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function Login(Settings $oSettings) : self
+	public function Login(Settings $oSettings): self
 	{
 		if ($this->bIsLoggined) {
 			return $this;
@@ -147,7 +148,7 @@ class ImapClient extends \MailSo\Net\NetClient
 			if ('CRAM-MD5' === $type)
 			{
 				$oResponse = $this->SendRequestGetResponse('AUTHENTICATE', array($type));
-				$sChallenge = $this->getResponseValue($oResponse, Enumerations\ResponseType::CONTINUATION);
+				$sChallenge = $this->getResponseValue($oResponse, ResponseType::CONTINUATION);
 				$sAuth = $SASL->authenticate($sLogin, $sPassword, $sChallenge);
 				$this->logMask($sAuth);
 				$this->sendRaw($sAuth);
@@ -164,13 +165,13 @@ class ImapClient extends \MailSo\Net\NetClient
 					$this->sendRaw($sAuth);
 				}
 				$oResponse = $this->getResponse();
-//				if ($oResponse->getLast()->ResponseType === Enumerations\ResponseType::CONTINUATION)
+//				if ($oResponse->getLast()->ResponseType === ResponseType::CONTINUATION)
 				if ($SASL->hasChallenge()) {
-					$sChallenge = $SASL->challenge($this->getResponseValue($oResponse, Enumerations\ResponseType::CONTINUATION));
+					$sChallenge = $SASL->challenge($this->getResponseValue($oResponse, ResponseType::CONTINUATION));
 					$this->logMask($sChallenge);
 					$this->sendRaw($sChallenge);
 					$oResponse = $this->getResponse();
-					$SASL->verify($this->getResponseValue($oResponse, Enumerations\ResponseType::CONTINUATION));
+					$SASL->verify($this->getResponseValue($oResponse, ResponseType::CONTINUATION));
 					$this->sendRaw('');
 					$oResponse = $this->getResponse();
 				}
@@ -181,7 +182,7 @@ class ImapClient extends \MailSo\Net\NetClient
 				$this->logMask($sAuth);
 				$oResponse = $this->SendRequestGetResponse('AUTHENTICATE', array($type, $sAuth));
 				$oR = $oResponse->getLast();
-				if ($oR && Enumerations\ResponseType::CONTINUATION === $oR->ResponseType) {
+				if ($oR && ResponseType::CONTINUATION === $oR->ResponseType) {
 					if (!empty($oR->ResponseList[1]) && \preg_match('/^[a-zA-Z0-9=+\/]+$/', $oR->ResponseList[1])) {
 						$this->logWrite(\base64_decode($oR->ResponseList[1]), \LOG_WARNING);
 					}
@@ -192,7 +193,7 @@ class ImapClient extends \MailSo\Net\NetClient
 			else if ($this->hasCapability('LOGINDISABLED'))
 			{
 				$oResponse = $this->SendRequestGetResponse('AUTHENTICATE', array($type));
-				$sB64 = $this->getResponseValue($oResponse, Enumerations\ResponseType::CONTINUATION);
+				$sB64 = $this->getResponseValue($oResponse, ResponseType::CONTINUATION);
 				$sAuth = $SASL->authenticate($sLogin, $sPassword, $sB64);
 				$this->logMask($sAuth);
 				$this->sendRaw($sAuth, true);
@@ -229,6 +230,12 @@ class ImapClient extends \MailSo\Net\NetClient
 		}
 		catch (Exceptions\NegativeResponseException $oException)
 		{
+			if ($oException->isTemporaryLoginFailure()) {
+				// Server-side problem (RFC 5530 response codes), not a credentials error:
+				// keep it distinct so that the client does not log the user out.
+				$this->writeLogException($oException, \LOG_ERR);
+			}
+
 			$this->writeLogException(new Exceptions\LoginBadCredentialsException($oException->GetResponses(), '', 0, $oException));
 		}
 
@@ -242,7 +249,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function Logout() : void
+	public function Logout(): void
 	{
 		if ($this->bIsLoggined) {
 			$this->bIsLoggined = false;
@@ -250,12 +257,12 @@ class ImapClient extends \MailSo\Net\NetClient
 		}
 	}
 
-	public function IsLoggined() : bool
+	public function IsLoggined(): bool
 	{
 		return $this->IsConnected() && $this->bIsLoggined;
 	}
 
-	public function IsSelected() : bool
+	public function IsSelected(): bool
 	{
 		return $this->IsLoggined() && $this->oCurrentFolderInfo;
 	}
@@ -265,7 +272,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function Capability() : ?array
+	public function Capability(): ?array
 	{
 		if (!$this->aCapaRaw) {
 			$this->setCapabilities($this->SendRequestGetResponse('CAPABILITY'));
@@ -276,7 +283,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		return $this->aCapa;
 	}
 
-	public function Capabilities() : ?array
+	public function Capabilities(): ?array
 	{
 		if (!$this->aCapaRaw) {
 			$this->Capability();
@@ -284,7 +291,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		return $this->aCapaRaw;
 	}
 
-	public function CapabilityValue(string $sExtentionName) : ?string
+	public function CapabilityValue(string $sExtentionName): ?string
 	{
 		$sExtentionName = \trim($sExtentionName) . '=';
 		$aCapabilities = $this->Capability() ?: [];
@@ -296,7 +303,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		return null;
 	}
 
-	private function setCapabilities(ResponseCollection $oResponseCollection) : void
+	private function setCapabilities(ResponseCollection $oResponseCollection): void
 	{
 		$aList = $oResponseCollection->getCapabilityResult();
 		$this->aCapaRaw = $aList;
@@ -330,7 +337,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function hasCapability(string $sExtentionName) : bool
+	public function hasCapability(string $sExtentionName): bool
 	{
 		$sExtentionName = \trim($sExtentionName);
 		return $sExtentionName && \in_array(\strtoupper($sExtentionName), $this->Capability() ?: []);
@@ -339,7 +346,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	/**
 	 * RFC 5161
 	 */
-	public function Enable(/*string|array*/ $mCapabilityNames) : void
+	public function Enable(string|array $mCapabilityNames): void
 	{
 		if (\is_string($mCapabilityNames)) {
 			$mCapabilityNames = [$mCapabilityNames];
@@ -354,7 +361,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function GetNamespaces() : ?NamespaceResult
+	public function GetNamespaces(): ?NamespaceResult
 	{
 		if (!$this->hasCapability('NAMESPACE')) {
 			return null;
@@ -363,7 +370,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		try {
 			$oResponseCollection = $this->SendRequestGetResponse('NAMESPACE');
 			foreach ($oResponseCollection as $oResponse) {
-				if (Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
+				if (ResponseType::UNTAGGED === $oResponse->ResponseType
 				 && 'NAMESPACE' === $oResponse->StatusOrIndex)
 				{
 					return new NamespaceResult($oResponse);
@@ -382,7 +389,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * and that the client will need to discover upload limits for each mailbox,
 	 * as they might differ from mailbox to mailbox.
 	 */
-	public function AppendLimit() : ?int
+	public function AppendLimit(): ?int
 	{
 		$string = $this->CapabilityValue('APPENDLIMIT');
 		return \is_null($string) ? null : (int) $string;
@@ -393,7 +400,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function Noop() : self
+	public function Noop(): self
 	{
 		$this->SendRequestGetResponse('NOOP');
 		return $this;
@@ -405,7 +412,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function SendRequest(string $sCommand, array $aParams = array(), bool $bBreakOnLiteral = false) : string
+	public function SendRequest(string $sCommand, array $aParams = array(), bool $bBreakOnLiteral = false): string
 	{
 		$sCommand = \trim($sCommand);
 		if (!\strlen($sCommand)) {
@@ -438,16 +445,16 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function SendRequestGetResponse(string $sCommand, array $aParams = array()) : ResponseCollection
+	public function SendRequestGetResponse(string $sCommand, array $aParams = array()): ResponseCollection
 	{
 		$this->SendRequest($sCommand, $aParams);
 		return $this->getResponse();
 	}
 
-	protected function getResponseValue(ResponseCollection $oResponseCollection, int $type = 0) : string
+	protected function getResponseValue(ResponseCollection $oResponseCollection, ResponseType $type): string
 	{
 		$oResponse = $oResponseCollection->getLast();
-		if ($oResponse && (!$type || $type === $oResponse->ResponseType)) {
+		if ($oResponse && ($type === ResponseType::UNKNOWN || $type === $oResponse->ResponseType)) {
 			$sResult = $oResponse->ResponseList[1] ?? null;
 			if ($sResult) {
 				return $sResult;
@@ -466,7 +473,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	protected function streamResponse(?string $sEndTag = null) : void
+	protected function streamResponse(?string $sEndTag = null): void
 	{
 		try {
 			if (\is_resource($this->ConnectionResource())) {
@@ -488,7 +495,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		}
 	}
 
-	protected function getResponse(?string $sEndTag = null) : ResponseCollection
+	protected function getResponse(?string $sEndTag = null): ResponseCollection
 	{
 		try {
 			$oResult = new ResponseCollection;
@@ -500,10 +507,9 @@ class ImapClient extends \MailSo\Net\NetClient
 					$oResponse = $this->partialParseResponse();
 					$oResult->append($oResponse);
 
-					if ($oResponse->IsStatusResponse
-					 && Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType
-					 && Enumerations\ResponseStatus::PREAUTH === $oResponse->StatusOrIndex
-//					 && (Enumerations\ResponseStatus::PREAUTH === $oResponse->StatusOrIndex || Enumerations\ResponseStatus::BYE === $oResponse->StatusOrIndex)
+					if (ResponseType::UNTAGGED === $oResponse->ResponseType
+					 && Enumerations\ResponseStatus::PREAUTH === $oResponse->ResponseStatus
+//					 && (Enumerations\ResponseStatus::PREAUTH === $oResponse->ResponseStatus || Enumerations\ResponseStatus::BYE === $oResponse->ResponseStatus)
 					) {
 						break;
 					}
@@ -514,7 +520,7 @@ class ImapClient extends \MailSo\Net\NetClient
 //						\SnappyMail\Log::warning('IMAP', "{$oResponse->OptionalResponse[0]}: {$this->lastCommand}");
 					}
 
-					if ($sEndTag === $oResponse->Tag || Enumerations\ResponseType::CONTINUATION === $oResponse->ResponseType) {
+					if ($sEndTag === $oResponse->Tag || ResponseType::CONTINUATION === $oResponse->ResponseType) {
 						if (isset($this->aTagTimeouts[$sEndTag])) {
 							$this->writeLog((\microtime(true) - $this->aTagTimeouts[$sEndTag]).' ('.$sEndTag.')', \LOG_DEBUG);
 
@@ -535,8 +541,8 @@ class ImapClient extends \MailSo\Net\NetClient
 		return $oResult;
 	}
 
-//	public function yieldUntaggedResponses() : \Generator
-	public function yieldUntaggedResponses() : iterable
+//	public function yieldUntaggedResponses(): \Generator
+	public function yieldUntaggedResponses(): iterable
 	{
 		try {
 			$oResult = new ResponseCollection;
@@ -546,7 +552,7 @@ class ImapClient extends \MailSo\Net\NetClient
 
 				while (true) {
 					$oResponse = $this->partialParseResponse();
-					if (Enumerations\ResponseType::UNTAGGED === $oResponse->ResponseType) {
+					if (ResponseType::UNTAGGED === $oResponse->ResponseType) {
 						yield $oResponse;
 					} else {
 						$oResult->append($oResponse);
@@ -558,7 +564,7 @@ class ImapClient extends \MailSo\Net\NetClient
 //						\SnappyMail\Log::warning('IMAP', "{$oResponse->OptionalResponse[0]}: {$this->lastCommand}");
 					}
 
-					if ($sEndTag === $oResponse->Tag || Enumerations\ResponseType::CONTINUATION === $oResponse->ResponseType) {
+					if ($sEndTag === $oResponse->Tag || ResponseType::CONTINUATION === $oResponse->ResponseType) {
 						if (isset($this->aTagTimeouts[$sEndTag])) {
 							$this->writeLog((\microtime(true) - $this->aTagTimeouts[$sEndTag]).' ('.$sEndTag.')', \LOG_DEBUG);
 
@@ -577,34 +583,37 @@ class ImapClient extends \MailSo\Net\NetClient
 		}
 	}
 
-	protected function prepareParamLine(array $aParams = array()) : string
+	protected function prepareParamLine(array $aParams = array()): string
 	{
 		$sReturn = '';
 		foreach ($aParams as $mParamItem) {
 			if (\is_array($mParamItem) && \count($mParamItem)) {
 				$sReturn .= ' ('.\trim($this->prepareParamLine($mParamItem)).')';
-			} else if (\is_string($mParamItem)) {
+			} else if (\is_string($mParamItem) || $mParamItem instanceof Atom) {
 				$sReturn .= ' '.$mParamItem;
 			}
 		}
 		return $sReturn;
 	}
 
-	protected function getNewTag() : string
+	protected function getNewTag(): string
 	{
 		++$this->iTagCount;
 		return $this->getCurrentTag();
 	}
 
-	protected function getCurrentTag() : string
+	protected function getCurrentTag(): string
 	{
 		return $this->TAG_PREFIX.$this->iTagCount;
 	}
 
-	public function EscapeString(?string $sStringForEscape) : string
+	public function EscapeString(?string $sStringForEscape): string
 	{
 		if (null === $sStringForEscape) {
 			return 'NIL';
+		}
+		if (\preg_match('/[\r\n\x00]/', $sStringForEscape)) {
+			throw new \ValueError('Disallowed CR, LF or NUL in a string');
 		}
 /*
 		// literal-string
@@ -617,7 +626,7 @@ class ImapClient extends \MailSo\Net\NetClient
 		return '"' . \addcslashes($sStringForEscape, '\\"') . '"';
 	}
 
-	public function getLogName() : string
+	public function getLogName(): string
 	{
 		return 'IMAP';
 	}
@@ -626,7 +635,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * RFC 2971
 	 * Don't have to be logged in to call this command
 	 */
-	public function ServerID() : string
+	public function ServerID(): string
 	{
 		if ($this->hasCapability('ID')) {
 			foreach ($this->SendRequestGetResponse('ID', [null]) as $oResponse) {
@@ -647,7 +656,7 @@ class ImapClient extends \MailSo\Net\NetClient
 	 * RFC 4978
 	 * It is RECOMMENDED that the client uses TLS compression.
 	 *//*
-	public function Compress() : bool
+	public function Compress(): bool
 	{
 		try {
 			if ($this->hasCapability('COMPRESS=DEFLATE')) {
@@ -663,12 +672,12 @@ class ImapClient extends \MailSo\Net\NetClient
 		return false;
 	}*/
 
-	public function EscapeFolderName(string $sFolderName) : string
+	public function EscapeFolderName(string $sFolderName): string
 	{
 		return $this->EscapeString($this->UTF8 ? $sFolderName : \MailSo\Base\Utils::Utf8ToUtf7Modified($sFolderName));
 	}
 
-	public function toUTF8(string $sText) : string
+	public function toUTF8(string $sText): string
 	{
 		return $this->UTF8 ? $sText : \MailSo\Base\Utils::Utf7ModifiedToUtf8($sText);
 	}

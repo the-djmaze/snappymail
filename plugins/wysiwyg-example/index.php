@@ -9,7 +9,7 @@ class WysiwygExamplePlugin extends \RainLoop\Plugins\AbstractPlugin
 		REQUIRED = '2.34.0',
 		DESCRIPTION = 'Add Example as WYSIWYG editor option';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$path = APP_VERSION_ROOT_PATH . 'static/wysiwyg-example';
 

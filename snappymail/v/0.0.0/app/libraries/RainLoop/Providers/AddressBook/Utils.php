@@ -89,11 +89,11 @@ class Utils
 */
 	);
 
-	public static function CsvStreamToContacts(/*resource*/ $rFile, string $sDelimiter) : iterable
+	public static function CsvStreamToContacts(/*resource*/ $rFile, string $sDelimiter): iterable
 	{
 		\setlocale(LC_CTYPE, 'en_US.UTF-8');
 
-		$aHeaders = \fgetcsv($rFile, 5000, $sDelimiter, '"');
+		$aHeaders = \fgetcsv($rFile, 5000, $sDelimiter, '"', '');
 		if (!$aHeaders || 3 >= \count($aHeaders)) {
 			return;
 		}
@@ -107,7 +107,7 @@ class Utils
 			$aHeaders[$iIndex] = $sItemName;
 		}
 
-		while (false !== ($mRow = \fgetcsv($rFile, 5000, $sDelimiter, '"'))) {
+		while (false !== ($mRow = \fgetcsv($rFile, 5000, $sDelimiter, '"', ''))) {
 			\MailSo\Base\Utils::ResetTimeLimit();
 			$iCount = 0;
 			$oVCard = new VCard;
@@ -140,7 +140,7 @@ class Utils
 		}
 	}
 
-	public static function VCardToCsv($stream, VCard $oVCard, bool $bWithHeader = false)/* : int|false*/
+	public static function VCardToCsv($stream, VCard $oVCard, bool $bWithHeader = false): int|false
 	{
 		$aData = array();
 		if ($bWithHeader) {
@@ -152,7 +152,9 @@ class Utils
 				'Home Street', 'Home City', 'Home State', 'Home Postal Code', 'Home Country',
 				'Business Email', 'Business Phone',
 				'Business Street', 'Business City', 'Business State', 'Business Postal Code', 'Business Country'
-			));
+			),
+			// the $escape parameter must be provided as its default value will change
+			',','"','\\');
 		}
 
 		$aName = isset($oVCard->N) ? $oVCard->N->getParts() : ['','','','',''];
@@ -195,10 +197,12 @@ class Utils
 			$adrWork[4],                // State
 			$adrWork[5],                // Postal Code
 			$adrWork[6]                 // Country
-		));
+		),
+		// the $escape parameter must be provided as its default value will change
+		',','"','');
 	}
 
-	public static function VcfStreamToContacts(/*resource*/ $rFile) : iterable
+	public static function VcfStreamToContacts(/*resource*/ $rFile): iterable
 	{
 		$oVCardSplitter = new \Sabre\VObject\Splitter\VCard($rFile);
 		if ($oVCardSplitter) {
@@ -213,7 +217,7 @@ class Utils
 		}
 	}
 /*
-	public static function QrCode(string $sVcfData) : string
+	public static function QrCode(string $sVcfData): string
 	{
 		MECARD:N:djmaze;ORG:SnappyMail;TEL:+31012345678;URL:https\://snappymail.eu;EMAIL:info@snappymail.eu;ADR:address line;;
 		VCARD

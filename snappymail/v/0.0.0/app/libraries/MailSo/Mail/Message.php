@@ -73,13 +73,16 @@ class Message implements \JsonSerializable
 	private ?array $smimeEncrypted = null;
 
 	private ?\MailSo\Mime\EmailCollection
+//		$oAuthor = null,
 		$oFrom = null,
 		$oSender = null,
 		$oReplyTo = null,
-		$oDeliveredTo = null,
 		$oTo = null,
 		$oCc = null,
 		$oBcc = null;
+
+	private ?\MailSo\Mime\Email
+		$oDeliveredTo = null;
 
 	private ?AttachmentCollection
 		$Attachments = null;
@@ -92,52 +95,52 @@ class Message implements \JsonSerializable
 		return \property_exists($this, $k) ? $this->$k : null;
 	}
 
-	public function Subject() : string
+	public function Subject(): string
 	{
 		return $this->sSubject;
 	}
 
-	public function From() : ?\MailSo\Mime\EmailCollection
+	public function From(): ?\MailSo\Mime\EmailCollection
 	{
 		return $this->oFrom;
 	}
 
-	public function Uid() : int
+	public function Uid(): int
 	{
 		return $this->Uid;
 	}
 
-	public function Attachments() : ?AttachmentCollection
+	public function Attachments(): ?AttachmentCollection
 	{
 		return $this->Attachments;
 	}
 
-	public function setPlain(string $value) : void
+	public function setPlain(string $value): void
 	{
 		$this->sPlain = $value;
 	}
 
-	public function setHtml(string $value) : void
+	public function setHtml(string $value): void
 	{
 		$this->sHtml = $value;
 	}
 
-	private function setSpamScore($value) : void
+	private function setSpamScore($value): void
 	{
 		$this->SpamScore = \intval(\max(0, \min(100, $value)));
 	}
 
-	public function SetThreads(array $aThreadUIDs)
+	public function SetThreads(array $aThreadUIDs): void
 	{
 		$this->aThreadUIDs = $aThreadUIDs;
 	}
 
-	public function SetThreadUnseen(array $aUnseenUIDs)
+	public function SetThreadUnseen(array $aUnseenUIDs): void
 	{
 		$this->aThreadUnseenUIDs = $aUnseenUIDs;
 	}
 
-	public static function fromFetchResponse(string $sFolder, \MailSo\Imap\FetchResponse $oFetchResponse, ?\MailSo\Imap\BodyStructure $oBodyStructure = null) : self
+	public static function fromFetchResponse(string $sFolder, \MailSo\Imap\FetchResponse $oFetchResponse, ?\MailSo\Imap\BodyStructure $oBodyStructure = null): self
 	{
 		$oMessage = new self;
 
@@ -151,7 +154,7 @@ class Message implements \JsonSerializable
 		$oMessage->Uid = (int) $oFetchResponse->GetFetchValue(FetchType::UID);
 		$oMessage->iSize = (int) $oFetchResponse->GetFetchValue(FetchType::RFC822_SIZE);
 //		$oMessage->aFlags = $aFlags;
-		$oMessage->aFlagsLowerCase = \array_map('mb_strtolower', \array_map('\\MailSo\\Base\\Utils::Utf7ModifiedToUtf8', $aFlags));
+		$oMessage->aFlagsLowerCase = \array_map('mb_strtolower', \array_map('\\MailSo\\Imap\\Flag::decode', $aFlags));
 		$oMessage->iInternalTimeStampInUTC = \MailSo\Base\DateTimeHelper::ParseInternalDateString(
 			$oFetchResponse->GetFetchValue(FetchType::INTERNALDATE)
 		);
@@ -187,14 +190,22 @@ class Message implements \JsonSerializable
 			$oMessage->sMessageId = $oHeaders->ValueByName(MimeHeader::MESSAGE_ID);
 			$oMessage->sContentType = $oHeaders->ValueByName(MimeHeader::CONTENT_TYPE);
 
-			$oMessage->oFrom = $oHeaders->GetAsEmailCollection(MimeHeader::FROM_);
-			$oMessage->oTo = $oHeaders->GetAsEmailCollection(MimeHeader::TO_);
+			$oMessage->oFrom = $oHeaders->GetAsEmailCollection(MimeHeader::FROM);
+			$oMessage->oTo = $oHeaders->GetAsEmailCollection(MimeHeader::TO);
 			$oMessage->oCc = $oHeaders->GetAsEmailCollection(MimeHeader::CC);
 			$oMessage->oBcc = $oHeaders->GetAsEmailCollection(MimeHeader::BCC);
 
 			$oMessage->oSender = $oHeaders->GetAsEmailCollection(MimeHeader::SENDER);
 			$oMessage->oReplyTo = $oHeaders->GetAsEmailCollection(MimeHeader::REPLY_TO);
-			$oMessage->oDeliveredTo = $oHeaders->GetAsEmailCollection(MimeHeader::DELIVERED_TO);
+
+//			$oMessage->oAuthor = $oHeaders->GetAsEmailCollection(MimeHeader::AUTHOR);
+
+			$oMessage->oDeliveredTo = ($oHeaders->GetAsEmailCollection(MimeHeader::DELIVERED_TO)->getArrayCopy())[0] ?? null;
+/*
+			if ($oHeader = $this->GetByName($sHeaderName)) {
+				$oMessage->oDeliveredTo = Email::Parse($oHeader->EncodedValue())
+			}
+*/
 
 			$oMessage->InReplyTo = $oHeaders->ValueByName(MimeHeader::IN_REPLY_TO);
 			$oMessage->References = Utils::StripSpaces(
@@ -250,8 +261,8 @@ class Message implements \JsonSerializable
 					}
 				}
 				// https://github.com/the-djmaze/snappymail/issues/1228
-				else if (\preg_match('@([\\d\\.]+)/([\\d\\.]+)@', $spam, $value)
-				  || \preg_match('@([\\d\\.]+)/([\\d\\.]+)@', $oHeaders->ValueByName(MimeHeader::X_SPAM_INFO), $value)
+				else if (\preg_match('@(-?[\d\.]+)/([\d\.]+)@', $spam, $value)
+				  || \preg_match('@(-?[\d\.]+)/([\d\.]+)@', $oHeaders->ValueByName(MimeHeader::X_SPAM_INFO), $value)
 				) {
 					if ($threshold = \floatval($value[2])) {
 						$oMessage->setSpamScore(100 * \floatval($value[1]) / $threshold);
@@ -290,7 +301,7 @@ class Message implements \JsonSerializable
 				}
 			}
 
-			$aAuth = $oHeaders->AuthStatuses();
+			$aAuth = $oHeaders->AuthStatuses($oFetchResponse->oImapClient->Settings->authserv_ids);
 			$oMessage->SPF = $aAuth['spf'];
 			$oMessage->DKIM = $aAuth['dkim'];
 			$oMessage->DMARC = $aAuth['dmarc'];
@@ -298,7 +309,7 @@ class Message implements \JsonSerializable
 				foreach ($oMessage->oFrom as $oEmail) {
 					$sEmail = $oEmail->GetEmail();
 					foreach ($aAuth['dkim'] as $aDkimData) {
-						if (\strpos($sEmail, $aDkimData[1])) {
+						if (\str_contains($sEmail, $aDkimData[1])) {
 							$oEmail->SetDkimStatus($aDkimData[0]);
 						}
 					}
@@ -377,7 +388,7 @@ class Message implements \JsonSerializable
 					$oMessage->pgpSigned['body'] = $sPgpText;
 				}
 				$sPgpSignatureText = $oFetchResponse->GetFetchValue(FetchType::BODY.'['.$oMessage->pgpSigned['sigPartId'].']');
-				if ($sPgpSignatureText && 0 < \strpos($sPgpSignatureText, 'BEGIN PGP SIGNATURE')) {
+				if ($sPgpSignatureText && \SnappyMail\PGP\Signature::validate($sPgpSignatureText)) {
 					$oMessage->pgpSigned['signature'] = $oPart->SubParts()[0]->PartID();
 				}
 */
@@ -463,7 +474,7 @@ class Message implements \JsonSerializable
 		return $oMessage;
 	}
 
-	public function ETag(string $sClientHash) : string
+	public function ETag(string $sClientHash): string
 	{
 		return \md5('MessageHash/' . \implode('/', [
 			$this->sFolder,
@@ -477,7 +488,7 @@ class Message implements \JsonSerializable
 	// https://datatracker.ietf.org/doc/html/rfc5788#section-3.4.1
 	// Thunderbird $label1 is same as $Important?
 	// Thunderbird $label4 is same as $todo?
-	protected function getFlags() : array
+	protected function getFlags(): array
 	{
 		return \array_unique(\str_replace(
 			['$readreceipt', '$replied',  /* 'junk',  'nonjunk',  '$queued',        '$sent',      'sent'*/],
@@ -486,8 +497,8 @@ class Message implements \JsonSerializable
 		));
 	}
 
-	#[\ReturnTypeWillChange]
-	public function jsonSerialize()
+//	public function jsonSerialize(): array
+	public function jsonSerialize(): mixed
 	{
 /*
 		// JMAP-only RFC8621 keywords (RFC5788)
@@ -513,12 +524,14 @@ class Message implements \JsonSerializable
 			'dateTimestampSource' => $this->iHeaderTimeStampInUTC ? 'header' : 'internal',
 
 			// \MailSo\Mime\EmailCollection
+//			'author' => $this->oAuthor,
 			'from' => $this->oFrom,
 			'replyTo' => $this->oReplyTo,
 			'to' => $this->oTo,
 			'cc' => $this->oCc,
 			'bcc' => $this->oBcc,
 			'sender' => $this->oSender,
+
 			'deliveredTo' => $this->oDeliveredTo,
 
 			'readReceipt' => $this->ReadReceipt,

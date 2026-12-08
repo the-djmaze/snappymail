@@ -37,12 +37,12 @@ class MailClient
 		$this->oImapClient = new \MailSo\Imap\ImapClient;
 	}
 
-	public function ImapClient() : \MailSo\Imap\ImapClient
+	public function ImapClient(): \MailSo\Imap\ImapClient
 	{
 		return $this->oImapClient;
 	}
 
-	private function getEnvelopeOrHeadersRequestString() : string
+	private function getEnvelopeOrHeadersRequestString(): string
 	{
 		if ($this->oImapClient->Settings->message_all_headers) {
 			return FetchType::BODY_HEADER_PEEK;
@@ -50,12 +50,14 @@ class MailClient
 
 		$aHeaders = array(
 //			MimeHeader::RETURN_PATH,
-//			MimeHeader::RECEIVED,
+			MimeHeader::RECEIVED,
+			MimeHeader::RECEIVED_SPF,
 //			MimeHeader::MIME_VERSION,
 			MimeHeader::MESSAGE_ID,
 			MimeHeader::CONTENT_TYPE,
-			MimeHeader::FROM_,
-			MimeHeader::TO_,
+//			MimeHeader::AUTHOR,
+			MimeHeader::FROM,
+			MimeHeader::TO,
 			MimeHeader::CC,
 			MimeHeader::BCC,
 			MimeHeader::SENDER,
@@ -75,6 +77,7 @@ class MailClient
 			MimeHeader::AUTHENTICATION_RESULTS,
 			MimeHeader::X_DKIM_AUTHENTICATION_RESULTS,
 			MimeHeader::LIST_UNSUBSCRIBE,
+			MimeHeader::LIST_UNSUBSCRIBE_POST,
 			// https://autocrypt.org/level1.html#the-autocrypt-header
 			MimeHeader::AUTOCRYPT
 		);
@@ -115,12 +118,12 @@ class MailClient
 	 * @throws \MailSo\Imap\Exceptions\*
 	 * @throws \MailSo\Mail\Exceptions\*
 	 */
-	public function MessageSetFlag(string $sFolderName, SequenceSet $oRange, string $sMessageFlag, bool $bSetAction = true, bool $bSkipUnsupportedFlag = false) : void
+	public function MessageSetFlag(string $sFolderName, SequenceSet $oRange, string $sMessageFlag, bool $bSetAction = true, bool $bSkipUnsupportedFlag = false): void
 	{
 		if (\count($oRange)) {
 			if ($this->oImapClient->FolderSelect($sFolderName)->IsFlagSupported($sMessageFlag)) {
-				$sStoreAction = $bSetAction ? StoreAction::ADD_FLAGS_SILENT : StoreAction::REMOVE_FLAGS_SILENT;
-				$this->oImapClient->MessageStoreFlag($oRange, array($sMessageFlag), $sStoreAction);
+				$eStoreAction = $bSetAction ? StoreAction::ADD_FLAGS_SILENT : StoreAction::REMOVE_FLAGS_SILENT;
+				$this->oImapClient->MessageStoreFlag($oRange, array($sMessageFlag), $eStoreAction);
 			} else if (!$bSkipUnsupportedFlag) {
 				throw new \MailSo\RuntimeException('Message flag "'.$sMessageFlag.'" is not supported.');
 			}
@@ -133,7 +136,7 @@ class MailClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function Message(string $sFolderName, int $iIndex, bool $bIndexIsUid = true, ?\MailSo\Cache\CacheClient $oCacher = null) : ?Message
+	public function Message(string $sFolderName, int $iIndex, bool $bIndexIsUid = true, ?\MailSo\Cache\CacheClient $oCacher = null): ?Message
 	{
 		if (1 > $iIndex) {
 			throw new \ValueError;
@@ -181,14 +184,12 @@ class MailClient
 	/**
 	 * Streams mime part to $mCallback
 	 *
-	 * @param mixed $mCallback
-	 *
 	 * @throws \InvalidArgumentException
 	 * @throws \MailSo\RuntimeException
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function MessageMimeStream($mCallback, string $sFolderName, int $iIndex, string $sMimeIndex) : bool
+	public function MessageMimeStream(callable $mCallback, string $sFolderName, int $iIndex, string $sMimeIndex): bool
 	{
 		if (!\is_callable($mCallback)) {
 			throw new \ValueError;
@@ -202,6 +203,9 @@ class MailClient
 		$sPeek = FetchType::BODY_PEEK;
 
 		$sMimeIndex = \trim($sMimeIndex);
+		if (\strlen($sMimeIndex) && !\MailSo\Imap\Section::validatePart($sMimeIndex)) {
+			throw new \ValueError('Invalid MIME part number');
+		}
 		$aFetchResponse = $this->oImapClient->Fetch(array(
 			\strlen($sMimeIndex)
 				? FetchType::BODY_PEEK.'['.$sMimeIndex.'.MIME]'
@@ -279,7 +283,7 @@ class MailClient
 		return ($aFetchResponse && 1 === \count($aFetchResponse));
 	}
 
-	public function MessageAppendFile(string $sMessageFileName, string $sFolderToSave, ?array $aAppendFlags = null) : int
+	public function MessageAppendFile(string $sMessageFileName, string $sFolderToSave, ?array $aAppendFlags = null): int
 	{
 		if (!\is_file($sMessageFileName) || !\is_readable($sMessageFileName)) {
 			throw new \ValueError;
@@ -299,7 +303,7 @@ class MailClient
 	 * Returns list of new messages since $iPrevUidNext
 	 * Currently only for INBOX
 	 */
-	private function getFolderNextMessageInformation(string $sFolderName, int $iPrevUidNext, int $iCurrentUidNext) : array
+	private function getFolderNextMessageInformation(string $sFolderName, int $iPrevUidNext, int $iCurrentUidNext): array
 	{
 		$aNewMessages = array();
 
@@ -310,7 +314,7 @@ class MailClient
 				FetchType::UID,
 				FetchType::FLAGS,
 				FetchType::BuildBodyCustomHeaderRequest(array(
-					MimeHeader::FROM_,
+					MimeHeader::FROM,
 					MimeHeader::SUBJECT,
 					MimeHeader::CONTENT_TYPE
 				))
@@ -334,7 +338,7 @@ class MailClient
 						'folder' => $sFolderName,
 						'uid' => $iUid,
 						'subject' => $oHeaders->ValueByName(MimeHeader::SUBJECT, !$sContentTypeCharset),
-						'from' => $oHeaders->GetAsEmailCollection(MimeHeader::FROM_)
+						'from' => $oHeaders->GetAsEmailCollection(MimeHeader::FROM)
 					);
 				}
 			}
@@ -349,7 +353,7 @@ class MailClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderInformation(string $sFolderName, int $iPrevUidNext = 0, ?SequenceSet $oRange = null) : array
+	public function FolderInformation(string $sFolderName, int $iPrevUidNext = 0, ?SequenceSet $oRange = null): array
 	{
 		if ($oRange) {
 //			$aInfo = $this->oImapClient->FolderExamine($sFolderName)->jsonSerialize();
@@ -362,10 +366,9 @@ class MailClient
 				), (string) $oRange, $oRange->UID);
 				foreach ($aFetchResponse as $oFetchResponse) {
 					$iUid = (int) $oFetchResponse->GetFetchValue(FetchType::UID);
-					$aLowerFlags = \array_map('mb_strtolower', \array_map('\\MailSo\\Base\\Utils::Utf7ModifiedToUtf8', $oFetchResponse->GetFetchValue(FetchType::FLAGS)));
 					$aInfo['messagesFlags'][] = array(
 						'uid' => $iUid,
-						'flags' => $aLowerFlags
+						'flags' => \array_map('mb_strtolower', \array_map('\\MailSo\\Imap\\Flag::decode', $oFetchResponse->GetFetchValue(FetchType::FLAGS)))
 					);
 				}
 			}
@@ -391,7 +394,7 @@ class MailClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function FolderHash(string $sFolderName) : string
+	public function FolderHash(string $sFolderName): string
 	{
 		try
 		{
@@ -405,7 +408,7 @@ class MailClient
 		return '';
 	}
 
-	public function MessageThread(string $sFolderName, string $sMessageID) : MessageCollection
+	public function MessageThread(string $sFolderName, string $sMessageID): MessageCollection
 	{
 		$this->oImapClient->FolderExamine($sFolderName);
 
@@ -434,7 +437,7 @@ class MailClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	protected function ThreadsMap(string $sAlgorithm, MessageCollection $oMessageCollection, ?\MailSo\Cache\CacheClient $oCacher, bool $bBackground = false) : array
+	protected function ThreadsMap(string $sAlgorithm, MessageCollection $oMessageCollection, ?\MailSo\Cache\CacheClient $oCacher, bool $bBackground = false): array
 	{
 		$oFolderInfo = $oMessageCollection->FolderInfo;
 		$sFolderName = $oFolderInfo->FullName;
@@ -512,7 +515,7 @@ class MailClient
 	}
 
 	// All threads UID's except the most recent UID of each thread
-	protected function ThreadsOldUids(array $aAllThreads, MessageCollection $oMessageCollection, ?\MailSo\Cache\CacheClient $oCacher, bool $bBackground = false) : array
+	protected function ThreadsOldUids(array $aAllThreads, MessageCollection $oMessageCollection, ?\MailSo\Cache\CacheClient $oCacher, bool $bBackground = false): array
 	{
 		$oFolderInfo = $oMessageCollection->FolderInfo;
 
@@ -553,11 +556,13 @@ class MailClient
 			$aSortUids = \array_reduce($aAllThreads, 'array_merge', []);
 			$oParams->oSequenceSet = new \MailSo\Imap\SequenceSet($aSortUids);
 			$aSortUids = $this->GetUids($oParams, $oFolderInfo);
-			foreach ($aAllThreads as $aThreadUIDs) {
-				$aThreadUIDs = \array_intersect($aSortUids, $aThreadUIDs);
-				// Remove the most recent UID
-				\array_pop($aThreadUIDs);
-				$aUids = \array_merge($aUids, $aThreadUIDs);
+			if ($aSortUids) {
+				foreach ($aAllThreads as $aThreadUIDs) {
+					$aThreadUIDs = \array_intersect($aSortUids, $aThreadUIDs);
+					// Remove the most recent UID
+					\array_pop($aThreadUIDs);
+					$aUids = \array_merge($aUids, $aThreadUIDs);
+				}
 			}
 */
 		} else {
@@ -583,7 +588,7 @@ class MailClient
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
 	protected function MessageListByRequestIndexOrUids(MessageCollection $oMessageCollection, SequenceSet $oRange,
-		array &$aAllThreads = [], array &$aUnseenUIDs = []) : void
+		array &$aAllThreads = [], array &$aUnseenUIDs = []): void
 	{
 		if (\count($oRange)) {
 			$aFetchItems = array(
@@ -631,7 +636,7 @@ class MailClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	private function GetUids(MessageListParams $oParams, FolderInformation $oInfo, bool $onlyCache = false) : array
+	private function GetUids(MessageListParams $oParams, FolderInformation $oInfo, bool $onlyCache = false): ?array
 	{
 		$oCacher = $oParams->oCacher;
 		$sFolderName = $oParams->sFolderName;
@@ -640,7 +645,9 @@ class MailClient
 		$aSortTypes = [];
 		if ($bUseSort) {
 			if ($oParams->sSort) {
-				// TODO: $oParams->sortValid($this->oImapClient);
+				if (!$oParams->sortValid($this->oImapClient)) {
+					throw new \InvalidArgumentException('Unknown sort key');
+				}
 				$aSortTypes[] = $oParams->sSort;
 			}
 			if (!\str_contains($oParams->sSort, 'DATE')) {
@@ -691,7 +698,7 @@ class MailClient
 			}
 		}
 		if ($onlyCache) {
-			return [];
+			return null;
 		}
 
 		$this->oImapClient->FolderExamine($sFolderName);
@@ -723,7 +730,7 @@ class MailClient
 		return $aResultUids;
 	}
 
-	public function MessageListUnseen(MessageListParams $oParams, FolderInformation $oInfo) : array
+	public function MessageListUnseen(MessageListParams $oParams, FolderInformation $oInfo): array
 	{
 		$oUnseenParams = new MessageListParams;
 		$oUnseenParams->sFolderName = $oParams->sFolderName;
@@ -747,7 +754,7 @@ class MailClient
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function MessageList(MessageListParams $oParams) : MessageCollection
+	public function MessageList(MessageListParams $oParams): MessageCollection
 	{
 		if (0 > $oParams->iOffset || 0 > $oParams->iLimit) {
 			throw new \ValueError;
@@ -794,7 +801,7 @@ class MailClient
 
 		$aAllThreads = [];
 		$aUnseenUIDs = [];
-		$aUids = [];
+		$aUids = null;
 
 		$message_list_limit = $this->oImapClient->Settings->message_list_limit;
 		if (100 > $message_list_limit || $message_list_limit > $oInfo->MESSAGES) {
@@ -807,7 +814,7 @@ class MailClient
 		$oAllParams->oSequenceSet = null;
 		if ($message_list_limit && !$oParams->iThreadUid && $oParams->oCacher && $oParams->oCacher->IsInited()) {
 			$aUids = $this->GetUids($oAllParams, $oInfo, true);
-			if ($aUids) {
+			if (null !== $aUids) {
 				$message_list_limit = 0;
 				$oMessageCollection->Sort = $oAllParams->sSort;
 			} else {
@@ -820,7 +827,7 @@ class MailClient
 			}
 		}
 
-		if ($message_list_limit && !$aUids) {
+		if ($message_list_limit && !$aUids && !$oParams->iThreadUid) {
 //		if ($message_list_limit || (!$this->oImapClient->hasCapability('SORT') && !$this->oImapClient->CapabilityValue('THREAD'))) {
 			// Don't use THREAD for speed
 			$oMessageCollection->Limited = true;
@@ -898,16 +905,18 @@ class MailClient
 			}
 		}
 
-		$oMessageCollection->totalEmails = \count($aUids);
-		if ($oMessageCollection->totalEmails) {
-			$aUids = \array_slice($aUids, $oParams->iOffset, $oParams->iLimit);
-			$this->MessageListByRequestIndexOrUids($oMessageCollection, new SequenceSet($aUids), $aAllThreads, $aUnseenUIDs);
+		if (\is_array($aUids)) {
+			$oMessageCollection->totalEmails = \count($aUids);
+			if ($oMessageCollection->totalEmails) {
+				$aUids = \array_slice($aUids, $oParams->iOffset, $oParams->iLimit);
+				$this->MessageListByRequestIndexOrUids($oMessageCollection, new SequenceSet($aUids), $aAllThreads, $aUnseenUIDs);
+			}
 		}
 
 		return $oMessageCollection;
 	}
 
-	public function FindMessageUidByMessageId(string $sFolderName, string $sMessageId) : ?int
+	public function FindMessageUidByMessageId(string $sFolderName, string $sMessageId): ?int
 	{
 		if (!\strlen($sMessageId)) {
 			throw new \ValueError;
@@ -920,7 +929,7 @@ class MailClient
 		return 1 === \count($aUids) && \is_numeric($aUids[0]) ? (int) $aUids[0] : null;
 	}
 
-	public function Folders(string $sParent, string $sListPattern, bool $bUseListSubscribeStatus) : ?FolderCollection
+	public function Folders(string $sParent, string $sListPattern, bool $bUseListSubscribeStatus): ?FolderCollection
 	{
 		$oFolderCollection = $this->oImapClient->FolderStatusList($sParent, $sListPattern);
 		if (!$oFolderCollection->count()) {
@@ -953,7 +962,7 @@ class MailClient
 	/**
 	 * @throws \ValueError
 	 */
-	public function FolderCreate(string $sFolderNameInUtf8, string $sFolderParentFullName = '', bool $bSubscribeOnCreation = true, string $sDelimiter = '') : ?\MailSo\Imap\Folder
+	public function FolderCreate(string $sFolderNameInUtf8, string $sFolderParentFullName = '', bool $bSubscribeOnCreation = true, string $sDelimiter = ''): ?\MailSo\Imap\Folder
 	{
 		$sFolderNameInUtf8 = \trim($sFolderNameInUtf8);
 		$sFolderParentFullName = \trim($sFolderParentFullName);
@@ -1000,7 +1009,7 @@ class MailClient
 	/**
 	 * @throws \InvalidArgumentException
 	 */
-	public function FolderRename(string $sPrevFolderFullName, string $sNewFolderFullName) : self
+	public function FolderRename(string $sPrevFolderFullName, string $sNewFolderFullName): self
 	{
 		if (!\strlen($sPrevFolderFullName) || !\strlen($sNewFolderFullName)) {
 			throw new \ValueError;
@@ -1043,14 +1052,9 @@ class MailClient
 	/**
 	 * @throws \InvalidArgumentException
 	 */
-	public function SetLogger(?\MailSo\Log\Logger $oLogger) : void
+	public function SetLogger(?\MailSo\Log\Logger $oLogger): void
 	{
 		$this->oLogger = $oLogger;
 		$this->oImapClient->SetLogger($oLogger);
-	}
-
-	public function __call(string $name, array $arguments) /*: mixed*/
-	{
-		return $this->oImapClient->{$name}(...$arguments);
 	}
 }

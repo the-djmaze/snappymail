@@ -7,7 +7,7 @@ abstract class Service
 	/**
 	 * @staticvar bool $bOne
 	 */
-	public static function Handle() : bool
+	public static function Handle(): bool
 	{
 		static $bOne = null;
 		if (null === $bOne) {
@@ -17,7 +17,7 @@ abstract class Service
 		return $bOne;
 	}
 
-	private static function RunResult() : bool
+	private static function RunResult(): bool
 	{
 		$oConfig = Api::Config();
 
@@ -29,8 +29,8 @@ abstract class Service
 		\header('Referrer-Policy: no-referrer');
 		\header('X-Content-Type-Options: nosniff');
 
-		// Google FLoC, obsolete
-//		\header('Permissions-Policy: interest-cohort=()');
+		// Restrict access to browser features not used by RainLoop
+		\header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
 
 		static::setCSP();
 
@@ -207,9 +207,12 @@ abstract class Service
 			if ($sResult) {
 				$sResult .= '<!--cached-->';
 			} else {
+				$aSri = $sAppCssMin ? \SnappyMail\Integrity::loadSriHashes() : [];
+				$sCssFile = ($bAdmin ? 'admin' : 'app').$sAppCssMin.'.css';
 				$aTemplateParameters['{{BaseAppBootCss}}'] = \file_get_contents(APP_VERSION_ROOT_PATH.'static/css/boot'.$sAppCssMin.'.css');
 				$aTemplateParameters['{{BaseAppBootScript}}'] = \file_get_contents(APP_VERSION_ROOT_PATH.'static/js'.($sAppJsMin ? '/min' : '').'/boot'.$sAppJsMin.'.js');
-				$aTemplateParameters['{{BaseAppMainCssLink}}'] = Utils::WebStaticPath('css/'.($bAdmin ? 'admin' : 'app').$sAppCssMin.'.css');
+				$aTemplateParameters['{{BaseAppMainCssLink}}'] = Utils::WebStaticPath('css/'.$sCssFile);
+				$aTemplateParameters['{{BaseAppMainCssSri}}'] = empty($aSri[$sCssFile]) ? '' : ' integrity="'.$aSri[$sCssFile].'"';
 				$aTemplateParameters['{{BaseAppThemeCss}}'] = \preg_replace('/\\s*([:;{},]+)\\s*/s', '$1', $oActions->compileCss($sThemeName, $bAdmin));
 				$aTemplateParameters['{{BaseLanguage}}'] = $oActions->compileLanguage($sLanguage, $bAdmin);
 				$aTemplateParameters['{{BaseTemplates}}'] = Utils::ClearHtmlOutput($oServiceActions->compileTemplates($bAdmin));
@@ -251,7 +254,7 @@ abstract class Service
 		return true;
 	}
 
-	private static function setCSP(?string $sScriptNonce = null) : void
+	private static function setCSP(?string $sScriptNonce = null): void
 	{
 		Api::getCSP($sScriptNonce)->setHeaders();
 	}

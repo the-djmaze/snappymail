@@ -23,12 +23,12 @@ class ClientException extends \RuntimeException
 		$this->sAdditionalMessage = $sAdditionalMessage ?: ($oPrevious ? $oPrevious->getMessage() : '');
 	}
 
-	public function getAdditionalMessage() : string
+	public function getAdditionalMessage(): string
 	{
 		return $this->sAdditionalMessage;
 	}
 
-	public function __toString() : string
+	public function __toString(): string
 	{
 		$message = $this->getMessage();
 		if ($this->sAdditionalMessage) {

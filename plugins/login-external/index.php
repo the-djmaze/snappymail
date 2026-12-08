@@ -6,33 +6,33 @@ class LoginExternalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Login External',
 		AUTHOR   = 'SnappyMail',
 		URL      = 'https://snappymail.eu/',
-		VERSION  = '1.4',
-		RELEASE  = '2024-07-01',
+		VERSION  = '1.6',
+		RELEASE  = '2026-12-08',
 		REQUIRED = '2.36.1',
 		CATEGORY = 'Login',
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Login with $_POST["Email"] and $_POST["Password"] from anywhere';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addPartHook('ExternalLogin', 'ServiceExternalLogin');
 	}
 
-	public function ServiceExternalLogin() : bool
+	public function ServiceExternalLogin(): bool
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oActions->Http()->ServerNoCache();
+
+		$redirect = $this->Config()->Get('plugin', 'redirect', '');
 
 		$oAccount = null;
 		$oException = null;
 
 		$sEmail = isset($_POST['Email']) ? $_POST['Email'] : '';
-		$sPassword = isset($_POST['Password']) ? $_POST['Password'] : '';
+		$oPassword = new \SnappyMail\SensitiveString($_POST['Password'] ?? '');
 
 		try
 		{
-			// Convert password to SensitiveString type
-			$oPassword = new \SnappyMail\SensitiveString($sPassword);
 			$oAccount = $oActions->LoginProcess($sEmail, $oPassword);
 			if (!$oAccount instanceof \RainLoop\Model\MainAccount) {
 				$oAccount = null;
@@ -61,9 +61,16 @@ class LoginExternalPlugin extends \RainLoop\Plugins\AbstractPlugin
 			}
 			echo \json_encode($aResult);
 		} else {
-			\MailSo\Base\Http::Location('./');
+			\MailSo\Base\Http::Location($redirect);
 		}
 		return true;
 	}
 
+	public function configMapping() : array
+	{
+		return array(
+			\RainLoop\Plugins\Property::NewInstance('redirect')->SetLabel('Redirect to location')
+				->SetDefaultValue('./'),
+ 		);
+	}
 }

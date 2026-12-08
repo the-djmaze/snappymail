@@ -57,7 +57,7 @@ export class AdminSettingsAbout /*extends AbstractViewSettings*/ {
 	onBuild() {
 //	beforeShow() {
 		this.coreChecking(true);
-		Remote.request('AdminInfo', (iError, data) => {
+		Remote.fetch('AdminInfo', (iError, data) => {
 			this.coreChecking(false);
 			data = data?.Result;
 			if (!iError && data) {
@@ -81,7 +81,7 @@ export class AdminSettingsAbout /*extends AbstractViewSettings*/ {
 	}
 
 	clearCache() {
-		Remote.request('AdminClearCache');
+		Remote.fetch('AdminClearCache');
 	}
 
 	updateCoreData() {

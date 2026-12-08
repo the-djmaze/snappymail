@@ -25,7 +25,7 @@
 					<div class="textEmail" data-bind="text: email, visible: !id()"></div>
 					<input name="Email" type="email" class="input-xlarge" autofocus=""
 						autocomplete="off" autocorrect="off" autocapitalize="off"
-						data-bind="visible: id, value: email, attr: {required: id}">
+						data-bind="visible: id, value: email, attr: {required: !!id()}">
 				</div>
 			</div>
 			<div class="control-group">
@@ -100,6 +100,10 @@
 				<div class="control-group" data-bind="css: {'error': smimeCertificate() && !smimeCertificateValid()}">
 					<label data-i18n="SMIME/CERTIFICATE"></label>
 					<textarea name="smimeCertificate" class="input-xxlarge" rows="14" autofocus="" autocomplete="off" data-bind="value: smimeCertificate"></textarea>
+				</div>
+				<div class="control-group" data-bind="css: {'error': smimeCertificateChain() && !smimeCertificateChainValid()}">
+					<label data-i18n="SMIME/CERTIFICATECHAIN"></label>
+					<textarea name="smimeCertificateChain" class="input-xxlarge" rows="14" autofocus="" autocomplete="off" data-bind="value: smimeCertificateChain"></textarea>
 				</div>
 				<div class="control-group" data-bind="hidden:smimeCertificate">
 					<label></label>

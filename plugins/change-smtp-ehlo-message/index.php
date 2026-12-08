@@ -7,7 +7,7 @@ class ChangeSmtpEhloMessagePlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'General',
 		DESCRIPTION = 'Extension to enable custom SMTP EHLO messages';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('smtp.before-connect', 'FilterSmtpCredentials');
 	}

@@ -18,7 +18,7 @@ class Cram extends \SnappyMail\SASL
 		#[\SensitiveParameter]
 		string $passphrase,
 		?string $challenge = null
-	) : string
+	): string
 	{
 		if (empty($challenge)) {
 			$this->writeLogException(new \MailSo\Smtp\Exceptions\NegativeResponseException);
@@ -26,7 +26,7 @@ class Cram extends \SnappyMail\SASL
 		return $this->encode($authcid . ' ' . \hash_hmac($this->algo, $this->decode($challenge), $passphrase));
 	}
 
-	public static function isSupported(string $param) : bool
+	public static function isSupported(string $param): bool
 	{
 		return \in_array(\strtolower($param), \hash_algos());
 	}

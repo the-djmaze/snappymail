@@ -27,7 +27,7 @@ trait Quota
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function Quota(string $sRootName = '') : ?array
+	public function Quota(string $sRootName = ''): ?array
 	{
 		return $this->getQuota(false, $sRootName);
 	}
@@ -39,13 +39,13 @@ trait Quota
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function QuotaRoot(string $sFolderName = 'INBOX') : ?array
+	public function QuotaRoot(string $sFolderName = 'INBOX'): ?array
 	{
 		return $this->getQuota(true, $sFolderName);
 	}
 
 	// * QUOTA "User quota" (STORAGE 1284645 2097152)\r\n
-	private function getQuota(bool $root, string $sFolderName) : ?array
+	private function getQuota(bool $root, string $sFolderName): ?array
 	{
 		if (!$this->hasCapability('QUOTA')) {
 			return null;

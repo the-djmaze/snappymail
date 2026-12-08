@@ -26,7 +26,10 @@
 		"NOT_SPAM": "Не спам",
 		"USERNAME": "Імя карыстальніка",
 		"PASSWORD": "Пароль",
+		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Запомніць",
+		"REMEMBER_FOR_SESSION": "Remember for this Session",
+		"REMEMBER_PERMANENT": "Remember Permanently",
 		"REPLY_TO": "Адказаць-на",
 		"SAVE": "Захаваць",
 		"SAVE_CHANGES": "Захаваць змены?",
@@ -130,6 +133,8 @@
 		"QUOTA_SIZE": "Выкарыстана <strong>%SIZE% (%PROC%%)<\/strong> з <strong>%LIMIT%<\/strong>",
 		"SORT": "Сартаванне",
 		"NO_SORT": "Паштовы сервер не падтрымлівае сартаванне",
+		"SORT_ARRIVAL_ASC": "Arrived ascending",
+		"SORT_ARRIVAL_DESC": "Arrived descending",
 		"SORT_DATE_ASC": "Дата па ўзрастанні",
 		"SORT_DATE_DESC": "Дата па спаданні",
 		"SORT_SIZE_ASC": "Памер па ўзрастанні",
@@ -142,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Рэдагаваць",
 		"BUTTON_UNSUBSCRIBE": "Адпісацца",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Адказаць на Ліст",
 		"BUTTON_REPLY_ALL": "Адказаць Усім",
 		"BUTTON_FORWARD": "Переслаць",
@@ -175,7 +181,8 @@
 		"TAGS": "Меткі",
 		"NEW_TAG": "Новая метка",
 		"ENABLE_TRACKING_LINKS": "Уключыць спасылкі для адсочвання",
-		"TRACKING_ENABLED": "Спысылкі цяпер адсочваюцца пры націску!"
+		"TRACKING_ENABLED": "Спысылкі цяпер адсочваюцца пры націску!",
+		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Важлівае",
@@ -216,10 +223,13 @@
 		"CLEAR_SEARCH": "Ачысціць пошук",
 		"CONTACT_VIEW_DESC": "Абярыце кантакт для прагляду.",
 		"LABEL_BIRTHDAY": "Дзень нараджэння",
-		"PLACEHOLDER_ENTER_DISPLAY_NAME": "Увядзіце поўнае імя",
-		"PLACEHOLDER_ENTER_LAST_NAME": "Увядзіце імя",
-		"PLACEHOLDER_ENTER_FIRST_NAME": "Увядзіце прозвішча",
-		"PLACEHOLDER_ENTER_NICK_NAME": "Увядзіце мянушку",
+		"DISPLAY_NAME": "Поўнае імя",
+		"LAST_NAME": "Імя",
+		"FIRST_NAME": "Прозвішча",
+		"MIDDLE_NAME": "Middle name",
+		"NAME_PREFIX": "Name prefix",
+		"NAME_SUFFIX": "Name suffix",
+		"NICK_NAME": "Мянушку",
 		"LABEL_READ_ONLY": "Толькі чытанне",
 		"ADD_MENU_LABEL": "Дадаць",
 		"ADD_MENU_NICKNAME": "Мянушка",
@@ -250,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Увага! Не ўсе прымацаваныя файлы былі загружаны.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Не ўсе прымацаваныя файлы былі загружаны.",
 		"ALLOW_SPELLCHECK": "Уключыць праверку правапісу ў браўзэры",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Аўтаматычна захоўваць чарнавік",
 		"BUTTON_REQUEST_READ_RECEIPT": "Запыт аб чытанні ліста",
 		"BUTTON_MARK_AS_IMPORTANT": "Адзначыць як важлівае",
@@ -304,7 +318,13 @@
 		"CHANGE_PASS": "Змяніць фразу-пароль",
 		"CURRENT_PASS": "Бягучая фраза-пароль",
 		"NEW_PASS": "Новая фраза-пароль",
-		"ASK_CRYPTKEY_PASS": "Ваша парольная фраза зменена. Каб расшыфраваць дадзеныя, увядзіце стары пароль для ўваходу"
+		"ASK_CRYPTKEY_PASS": "Ваша парольная фраза зменена. Каб расшыфраваць дадзеныя, увядзіце стары пароль для ўваходу",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Імпарт OpenPGP ключа",
@@ -326,6 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Імпартаваць S\/MIME сертыфікат",
 		"CERTIFICATE": "Сертыфікат",
+		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "S\/MIME Сертыфікаты",
 		"SIGNED_MESSAGE": "паведамленне падпісанае S\/MIME",
 		"ENCRYPTED_MESSAGE": "паведамленне шыфраванае S\/MIME",
@@ -453,7 +474,8 @@
 		"LEGEND_SECURITY": "Бяспека",
 		"LABEL_AUTOLOGOUT": "Азтаматычны ўваход",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
-		"NEVER": "Ніколі"
+		"NEVER": "Ніколі",
+		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Мова",
@@ -490,6 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Заблакавана браўзэрам)",
 		"COLLAPSE_BLOCKQUOTES": "Згортваць блок с працытаваным тэкстам",
 		"MAX_QUOTE_LEVEL": "Максімальны ўзровень адлюстравання працытаванага тэксту",
+		"MIN_FONT_SIZE": "Minimum Font Size",
 		"LIST_INLINE_ATTACHMENTS": "Паказваць укладанні ў спісе",
 		"LIST_SIMPLE_ATTACHMENTS": "Просты спіс укладанняў",
 		"LIST_MESSAGES_GROUPED": "Группаванне спісу паведамленняў (пры сартаванні по даце альбо адпраўніку)",
@@ -560,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Імпартаваць з сервера",
 		"TITLE_PRIVATE": "Прыватны",
 		"TITLE_PUBLIC": "Публічны",
-		"GET_MAILVELOPE": "Атрымаць дадатак для браўзэру Mailvelope."
+		"GET_MAILVELOPE": "Атрымаць дадатак для браўзэру Mailvelope.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Спалучэнні клавішаў",

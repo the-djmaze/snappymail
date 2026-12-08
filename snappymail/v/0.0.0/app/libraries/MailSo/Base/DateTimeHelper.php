@@ -20,7 +20,7 @@ abstract class DateTimeHelper
 	/**
 	 * @staticvar \DateTimeZone $oDateTimeZone
 	 */
-	public static function GetUtcTimeZoneObject() : \DateTimeZone
+	public static function GetUtcTimeZoneObject(): \DateTimeZone
 	{
 		static $oDateTimeZone = null;
 		if (null === $oDateTimeZone) {
@@ -33,7 +33,7 @@ abstract class DateTimeHelper
 	 * Parse date string formated as "Thu, 10 Jun 2010 08:58:33 -0700 (PDT)"
 	 * https://www.rfc-editor.org/rfc/rfc2822#section-3.3
 	 */
-	public static function ParseRFC2822DateString(string $sDateTime) : int
+	public static function ParseRFC2822DateString(string $sDateTime): int
 	{
 		$sDateTime = \trim($sDateTime);
 		if (empty($sDateTime)) {
@@ -54,18 +54,29 @@ abstract class DateTimeHelper
 			\DateTime::createFromFormat('d M Y H:i:s O', $sDateTime, static::GetUtcTimeZoneObject())
 			// Using T (obsolete timezone abbreviation)
 			?: \DateTime::createFromFormat('d M Y H:i:s T', $sDateTime, static::GetUtcTimeZoneObject());
-		// 398045302 is 1982-08-13 00:08:22 the date RFC 822 was created
-		if (!$oDateTime || 398045302 > $oDateTime->getTimestamp()) {
-			\SnappyMail\Log::notice('', "Failed to parse RFC 2822 date '{$sDateTime}'");
+
+		try {
+			$timestamp = $oDateTime->getTimestamp();
+
+			// 398045302 is 1982-08-13 00:08:22, the date RFC 822 was created
+			if (398045302 > $timestamp) {
+				\SnappyMail\Log::notice('', "Failed to parse RFC 2822 date '{$sDateTime}'");
+				return 0;
+			}
+
+			return $timestamp;
+		} catch (\Throwable $error) {
+			// Catch integer overflow or other fatal errors
+			\SnappyMail\Log::notice('', "Failed to parse RFC 2822 date '{$sDateTime}'. {$error->getMessage()}");
+			return 0;
 		}
-		return $oDateTime ? $oDateTime->getTimestamp() : 0;
 	}
 
 	/**
 	 * Parse date string formated as "10-Jan-2012 01:58:17 -0800"
 	 * IMAP INTERNALDATE Format
 	 */
-	public static function ParseInternalDateString(string $sDateTime) : int
+	public static function ParseInternalDateString(string $sDateTime): int
 	{
 		$sDateTime = \trim($sDateTime);
 		if (empty($sDateTime)) {
@@ -84,7 +95,7 @@ abstract class DateTimeHelper
 	/**
 	 * Parse date string formated as "2011-06-14 23:59:59 +0400"
 	 */
-	public static function ParseDateStringType1(string $sDateTime) : int
+	public static function ParseDateStringType1(string $sDateTime): int
 	{
 		$sDateTime = \trim($sDateTime);
 		if (empty($sDateTime)) {
@@ -98,7 +109,7 @@ abstract class DateTimeHelper
 	/**
 	 * Parse date string formated as "2015-05-08T14:32:18.483-07:00"
 	 */
-	public static function TryToParseSpecEtagFormat(string $sDateTime) : int
+	public static function TryToParseSpecEtagFormat(string $sDateTime): int
 	{
 		$oDateTime = \DateTime::createFromFormat(\DateTime::RFC3339_EXTENDED, $sDateTime, static::GetUtcTimeZoneObject());
 		if ($oDateTime) {

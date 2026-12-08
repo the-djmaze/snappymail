@@ -16,7 +16,7 @@ class RecaptchaPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return void
 	 */
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 
@@ -27,7 +27,7 @@ class RecaptchaPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addHook('main.content-security-policy', 'ContentSecurityPolicy');
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('public_key')->SetLabel('Site key')
@@ -38,10 +38,12 @@ class RecaptchaPlugin extends \RainLoop\Plugins\AbstractPlugin
 			\RainLoop\Plugins\Property::NewInstance('theme')->SetLabel('Theme')
 				->SetAllowedInJs(true)
 				->SetType(\RainLoop\Enumerations\PluginPropertyType::SELECTION)
-				->SetDefaultValue(array('light', 'dark')),
+				->SetOptions(array('light', 'dark'))
+				->SetDefaultValue('light'),
 			\RainLoop\Plugins\Property::NewInstance('error_limit')->SetLabel('Limit')
 				->SetType(\RainLoop\Enumerations\PluginPropertyType::SELECTION)
-				->SetDefaultValue(array('0', 1, 2, 3, 4, 5))
+				->SetOptions(array('0', 1, 2, 3, 4, 5))
+				->SetDefaultValue('0')
 				->SetDescription('')
 		);
 	}
@@ -75,10 +77,10 @@ class RecaptchaPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return void
 	 */
-	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig) : void
+	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig): void
 	{
 		if (!$bAdmin && !$bAuth) {
-			$aConfig['show_captcha_on_login'] = 1 > $this->getLimit();;
+			$aConfig['show_captcha_on_login'] = 1 > $this->getLimit();
 		}
 	}
 

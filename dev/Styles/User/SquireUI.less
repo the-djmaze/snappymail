@@ -89,6 +89,12 @@
 	font-family: var(--fontSans);
 	line-height: 1.6;
 
+	/* Prevent collapse of empty elements so that the caret can be placed in there
+	*:empty::before {
+		content: "\200B";
+	}
+	*/
+
 	ul {
 		padding-left: 20px;
 		padding-right: 20px;

@@ -3,13 +3,12 @@
 namespace RainLoop\Actions;
 
 use RainLoop\Enumerations\Capa;
+use RainLoop\Exceptions\ClientException;
+use RainLoop\Providers\Storage\Enumerations\StorageType;
 
 trait Contacts
 {
-	/**
-	 * @var \RainLoop\Providers\AddressBook
-	 */
-	protected $oAddressBookProvider = null;
+	protected ?\RainLoop\Providers\AddressBook $oAddressBookProvider = null;
 
 	public function AddressBookProvider(?\RainLoop\Model\Account $oAccount = null): \RainLoop\Providers\AddressBook
 	{
@@ -36,7 +35,7 @@ trait Contacts
 		return $this->oAddressBookProvider;
 	}
 
-	public function DoSaveContactsSyncData() : array
+	public function DoSaveContactsSyncData(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -61,23 +60,61 @@ trait Contacts
 		return $this->DefaultResponse($bResult);
 	}
 
-	public function DoContactsSync() : array
+	public function DoTestContactsSyncData(): array
+	{
+		if (!$this->GetCapa(Capa::CONTACTS)) {
+			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'Disallowed');
+		}
+
+		$oAccount = $this->getAccountFromToken();
+
+		$sPassword = $this->GetActionParam('Password', '');
+		if (static::APP_DUMMY === $sPassword) {
+			$mData = $this->getContactsSyncData($oAccount);
+			$sPassword = isset($mData['Password']) ? $mData['Password'] : '';
+		}
+		$oDriver = $this->fabrica('address-book', $oAccount);
+		if (!$oDriver) {
+			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'No driver');
+		}
+		$oDriver->SetEmail($this->GetMainEmail($oAccount));
+		$oDriver->setDAVClientConfig([
+			'Mode' => 2, // readonly
+			'User' => $this->GetActionParam('User', ''),
+			'Password' => $sPassword,
+			'Url' => $this->GetActionParam('Url', '')
+		]);
+
+		$oClient = $oDriver->getDavClient();
+		if (!$oClient) {
+			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'No client');
+		}
+		$oClient->propFind($oClient->urlPath, [
+			'{DAV:}getlastmodified',
+			'{DAV:}resourcetype',
+			'{DAV:}getetag'
+		], 1);
+
+		return $this->TrueResponse();
+	}
+
+	public function DoContactsSync(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 		$oAddressBookProvider = $this->AddressBookProvider($oAccount);
 		if (!$oAddressBookProvider) {
-			throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'No AddressBookProvider');
+			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'No AddressBookProvider');
 		}
 		\ignore_user_abort(true);
 		\SnappyMail\HTTP\Stream::start(/*$binary = false*/);
 		\SnappyMail\HTTP\Stream::JSON(['messsage'=>'start']);
 		if (!$oAddressBookProvider->Sync()) {
-			throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'AddressBookProvider->Sync() failed');
+			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'AddressBookProvider->Sync() failed');
 		}
 		return $this->TrueResponse();
 	}
 
-	public function DoContacts() : array
+	public function DoContacts(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -105,7 +142,7 @@ trait Contacts
 		));
 	}
 
-	public function DoContactsDelete() : array
+	public function DoContactsDelete(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 		$aUids = \explode(',', (string) $this->GetActionParam('uids', ''));
@@ -120,7 +157,7 @@ trait Contacts
 		return $this->DefaultResponse($bResult);
 	}
 
-	public function DoContactSave() : array
+	public function DoContactSave(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -150,7 +187,7 @@ trait Contacts
 		));
 	}
 
-	public function UploadContacts(?array $aFile, int $iError) : array
+	public function UploadContacts(?array $aFile, int $iError): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -198,36 +235,44 @@ trait Contacts
 		return $this->DefaultResponse($mResponse);
 	}
 
-	public function setContactsSyncData(\RainLoop\Model\Account $oAccount, array $aData) : bool
+	public function setContactsSyncData(
+		\RainLoop\Model\Account $oAccount,
+		#[\SensitiveParameter]
+		array $aData
+	): bool
 	{
 		if (!isset($aData['Mode'])) {
 			$aData['Mode'] = empty($aData['Enable']) ? 0 : 1;
 		}
 //		$oAccount = $this->getAccountFromToken();
 		$oMainAccount = $this->getMainAccountFromToken();
-		if ($aData['Password']) {
-			$aData['Password'] = \SnappyMail\Crypt::EncryptToJSON($aData['Password'], $oMainAccount->CryptKey());
+		if (!empty($aData['Password'])) {
+			$newPassword = \SnappyMail\Crypt::EncryptToJSON($aData['Password'], $oMainAccount->CryptKey());
+			if (!$newPassword || $aData['Password'] == $newPassword) {
+				throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'Password failed');
+			}
+			$aData['Password'] = $newPassword;
 		}
 		$aData['PasswordHMAC'] = $aData['Password'] ? \hash_hmac('sha1', $aData['Password'], $oMainAccount->CryptKey()) : null;
 		return $this->StorageProvider()->Put(
 			$oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'contacts_sync',
 			\json_encode($aData)
 		);
 	}
 
-	protected function getContactsSyncData(\RainLoop\Model\Account $oAccount) : ?array
+	protected function getContactsSyncData(\RainLoop\Model\Account $oAccount): ?array
 	{
 //		$oAccount = $this->getAccountFromToken();
 		$sData = $this->StorageProvider()->Get($oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'contacts_sync'
 		);
 		if (!empty($sData)) {
 			$aData = \json_decode($sData, true);
 			if ($aData) {
-				if ($aData['Password']) {
+				if (!empty($aData['Password'])) {
 					$oMainAccount = $this->getMainAccountFromToken();
 					// Verify oAccount password hasn't changed so that Password can be decrypted
 					if ($aData['PasswordHMAC'] !== \hash_hmac('sha1', $aData['Password'], $oMainAccount->CryptKey())) {
@@ -252,7 +297,7 @@ trait Contacts
 		return null;
 	}
 
-	public function RawContactsVcf() : bool
+	public function RawContactsVcf(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -268,7 +313,7 @@ trait Contacts
 			$oAddressBookProvider->Export('vcf') : false;
 	}
 
-	public function RawContactsCsv() : bool
+	public function RawContactsCsv(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 
