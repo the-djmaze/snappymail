@@ -67,12 +67,10 @@ trait User
 
 	public function postLogout(): array
 	{
-		if ($this->oHttp->IsPost()) {
-			$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
-			$this->Logout($bMain);
-			$bMain && $this->ClearSignMeData();
-			return $this->TrueResponse();
-		}
+		$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
+		$this->Logout($bMain);
+		$bMain && $this->ClearSignMeData();
+		return $this->TrueResponse();
 	}
 
 	public function DoAppDelayStart(): array
