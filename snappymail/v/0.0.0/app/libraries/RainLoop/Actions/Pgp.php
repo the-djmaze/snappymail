@@ -10,7 +10,7 @@ use MailSo\Mime\Enumerations\Header as MimeEnumHeader;
 
 trait Pgp
 {
-	public function DoGetPGPKeys() : array
+	public function getPGPKeys() : array
 	{
 		$result = [];
 
@@ -162,7 +162,7 @@ trait Pgp
 		return $this->DefaultResponse($result);
 	}
 
-	public function DoGnupgGetKeys() : array
+	public function getGnupgKeys() : array
 	{
 		$GPG = $this->GnuPG();
 		return $this->DefaultResponse($GPG ? $GPG->allKeysInfo('') : false);
@@ -246,7 +246,7 @@ trait Pgp
 	 * Used to import keys in OpenPGP.js
 	 * Handy when using multiple browsers
 	 */
-	public function DoGetStoredPGPKeys() : array
+	public function getStoredPGPKeys() : array
 	{
 		return $this->DefaultResponse(Backup::getKeys());
 	}

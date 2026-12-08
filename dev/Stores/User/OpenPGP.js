@@ -175,7 +175,7 @@ export const OpenPGPUserStore = new class {
 	}
 
 	loadBackupKeys() {
-		Remote.request('GetPGPKeys',
+		Remote.fetch('PGPKeys',
 			(iError, oData) => !iError && oData.Result && this.importKeys(oData.Result)
 		);
 	}

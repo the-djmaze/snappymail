@@ -38,7 +38,7 @@ export const GnuPGUserStore = new class {
 		this.publicKeys([]);
 		this.privateKeys([]);
 		SettingsCapa('GnuPG')
-		&& Remote.request('GnupgGetKeys',
+		&& Remote.fetch('GnupgKeys',
 			(iError, oData) => {
 				if (oData?.Result) {
 					this.keyring = oData.Result;

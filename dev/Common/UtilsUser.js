@@ -39,7 +39,7 @@ loadAccountsAndIdentities = () => {
 	AccountUserStore.loading(true);
 	IdentityUserStore.loading(true);
 
-	Remote.request('AccountsAndIdentities', (iError, oData) => {
+	Remote.fetch('AccountsAndIdentities', (iError, oData) => {
 		AccountUserStore.loading(false);
 		IdentityUserStore.loading(false);
 

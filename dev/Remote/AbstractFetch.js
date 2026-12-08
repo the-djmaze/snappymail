@@ -39,7 +39,7 @@ abort = (sAction, sReason, bClearOnly) => {
 	}
 },
 
-fetchJSON = (action, sUrl, params, timeout, jsonCallback) => {
+fetchJSON = (action, sUrl, params, timeout, jsonCallback, sMethod) => {
 	if (params) {
 		if (params instanceof FormData) {
 			params.set('Action', action);
@@ -54,7 +54,7 @@ fetchJSON = (action, sUrl, params, timeout, jsonCallback) => {
 	oRequests[action] = controller;
 	// Currently there is no way to combine multiple signals, so AbortSignal.timeout() not possible
 	controller.timeoutId = timeout && setTimeout(() => abort(action, 'TimeoutError'), timeout);
-	return rl.fetchJSON(sUrl, {signal: signal}, params).then(data => {
+	return rl.fetchJSON(sUrl, {signal: signal, method: sMethod || 'GET'}, params).then(data => {
 		abort(action, 0, 1);
 		return jsonCallback ? jsonCallback(data) : Promise.resolve(data);
 	}).catch(err => {
@@ -124,7 +124,7 @@ export class AbstractFetchRemote
 	 * @param {?number=} iTimeout
 	 * @param {string=} sGetAdd = ''
 	 */
-	request(sAction, fCallback, params, iTimeout, sGetAdd) {
+	request(sAction, fCallback, params, iTimeout, sGetAdd, sMethod) {
 		params = params || {};
 
 		const start = Date.now();
@@ -162,7 +162,8 @@ export class AbstractFetchRemote
 					 */
 					data?.epoch && data.epoch < Math.floor(start / 1000) - 60
 				);
-			}
+			},
+			sMethod
 		)
 		.catch(err => {
 			console.error({fetchError:err});
@@ -180,6 +181,14 @@ export class AbstractFetchRemote
 				fTrigger?.(value);
 			});
 		}
+	}
+
+	fetch(sAction, fCallback, iTimeout) {
+		this.request(sAction, fCallback, 0, iTimeout, sAction);
+	}
+
+	delete(sAction) {
+		return rl.fetchJSON(getURL(sAction), {method:'DELETE'});
 	}
 
 	get(action, url) {

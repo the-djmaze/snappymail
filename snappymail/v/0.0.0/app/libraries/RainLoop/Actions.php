@@ -815,7 +815,7 @@ class Actions
 		return $this->DefaultResponse(APP_VERSION === (string)$this->GetActionParam('version', ''));
 	}
 
-	public function Upload(?array $aFile, int $iError): array
+	public function UploadAttachment(?array $aFile, int $iError): array
 	{
 		$oAccount = $this->getAccountFromToken();
 

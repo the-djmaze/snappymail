@@ -334,7 +334,7 @@ trait Accounts
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoAccountsAndIdentities(): array
+	public function getAccountsAndIdentities(): array
 	{
 		// https://github.com/the-djmaze/snappymail/issues/571
 		return $this->DefaultResponse(array(

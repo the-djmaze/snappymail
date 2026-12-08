@@ -202,7 +202,7 @@ export class AppUser extends AbstractApp {
 							FolderUserStore.hasCapability('LIST-STATUS') || folderInformationMultiply(true);
 						}, 1000);
 
-						setTimeout(() => Remote.request('AppDelayStart'), 35000);
+						setTimeout(() => Remote.fetch('AppDelayStart'), 35000);
 
 						// add pointermove ?
 						addEventsListener(doc, ['touchstart','mousemove','keydown'], SettingsUserStore.delayLogout, {passive:true});

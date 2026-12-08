@@ -1153,7 +1153,7 @@ export class ComposePopupView extends AbstractViewPopup {
 
 		// initUploader
 		const oJua = new Jua({
-				action: serverRequest('Upload'),
+				action: serverRequest('UploadAttachment'),
 				clickElement: dom.querySelector('#composeUploadButton'),
 				dragAndDropElement: dom.querySelector('.b-attachment-place')
 			}),

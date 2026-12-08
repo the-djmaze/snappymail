@@ -62,7 +62,7 @@ window.rl = {
 
 	loadScript: loadScript,
 
-	fetch: (resource, init, postData) => {
+	fetch: (url, init, postData) => {
 		init = Object.assign({
 			mode: 'same-origin',
 			cache: 'no-cache',
@@ -102,17 +102,17 @@ window.rl = {
 		}
 		XToken && (init.headers['X-SM-Token'] = XToken);
 //		init.headers = new Headers(init.headers);
-		return fetch(resource, init);
+		return fetch(url, init);
 	},
 
-	fetchJSON: (resource, init, postData) => {
+	fetchJSON: (url, init, postData) => {
 		init = Object.assign({ headers: {} }, init);
 		init.headers.Accept = mimeJSON;
-		return rl.fetch(resource, init, postData).then(response => {
+		return rl.fetch(url, init, postData).then(response => {
 			if (response.ok) {
 				const ct = response.headers.get('Content-Type');
 				if (!ct.startsWith(mimeJSON)) {
-					return Promise.reject(new Error(`Invalid Content-Type '${ct}' for url '${resource}'`));
+					return Promise.reject(new Error(`Invalid Content-Type '${ct}' for url '${url}'`));
 				}
 				/* TODO: use this for non-developers?
 				response.clone()

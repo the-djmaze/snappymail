@@ -29,7 +29,7 @@ window.Sieve = {
 			loading(true);
 			serverError(false);
 
-			Remote.request('Filters', (iError, data) => {
+			Remote.fetch('Filters', (iError, data) => {
 				loading(false);
 				scripts([]);
 

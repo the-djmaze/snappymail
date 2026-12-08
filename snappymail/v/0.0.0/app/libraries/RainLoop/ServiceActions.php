@@ -82,7 +82,8 @@ class ServiceActions
 		}
 
 		$sAction = $_POST['Action'] ?? '';
-		if (empty($sAction) && $this->oHttp->IsGet() && !empty($this->aPaths[2])) {
+		// Maybe it is a HEAD, GET, DELETE or PUT request
+		if (empty($sAction) && !$this->oHttp->IsPost() && !empty($this->aPaths[2])) {
 			$sAction = $this->aPaths[2];
 		}
 
@@ -123,7 +124,10 @@ class ServiceActions
 				$this->oActions->IsAdminLoggined();
 			}
 
-			$sMethodName = 'Do'.$sAction;
+			$sMethodName = \strtolower($this->oHttp->GetMethod()) . $sAction;
+			if (!\method_exists($this->oActions, $sMethodName) || !\is_callable(array($this->oActions, $sMethodName))) {
+				$sMethodName = 'Do'.$sAction;
+			}
 
 			$this->oActions->logWrite('Action: '.$sMethodName, \LOG_INFO, 'JSON');
 
@@ -267,9 +271,9 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServiceUpload() : string
+	public function ServiceUploadAttachment() : string
 	{
-		return $this->privateUpload('Upload');
+		return $this->privateUpload('UploadAttachment');
 	}
 
 	public function ServiceUploadContacts() : string

@@ -10,7 +10,7 @@ use SnappyMail\Repository;
 trait AdminExtensions
 {
 
-	public function DoAdminPackagesList() : array
+	public function getAdminPackagesList() : array
 	{
 		return $this->DefaultResponse(Repository::getPackagesList());
 	}

@@ -65,12 +65,14 @@ trait User
 		return $this->DefaultResponse($this->AppData(false));
 	}
 
-	public function DoLogout() : array
+	public function postLogout() : array
 	{
-		$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
-		$this->Logout($bMain);
-		$bMain && $this->ClearSignMeData();
-		return $this->TrueResponse();
+		if ($this->oHttp->IsPost()) {
+			$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
+			$this->Logout($bMain);
+			$bMain && $this->ClearSignMeData();
+			return $this->TrueResponse();
+		}
 	}
 
 	public function DoAppDelayStart() : array
@@ -253,7 +255,7 @@ trait User
 		return $this->DefaultResponse($aResult);
 	}
 
-	public function DoClearUserBackground() : array
+	public function deleteUserBackground() : array
 	{
 		if (!$this->GetCapa(Capa::USER_BACKGROUND)) {
 			return $this->FalseResponse();

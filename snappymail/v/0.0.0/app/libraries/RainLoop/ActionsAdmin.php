@@ -19,7 +19,7 @@ class ActionsAdmin extends Actions
 		return $this->TrueResponse();
 	}
 
-	public function DoAdminSettingsGet() : array
+	public function getAdminSettings() : array
 	{
 		$aConfig = $this->Config()->jsonSerialize();
 		unset($aConfig['version']);
@@ -134,7 +134,7 @@ class ActionsAdmin extends Actions
 		return $this->DefaultResponse($sToken ? $this->AppData(true) : false);
 	}
 
-	public function DoAdminLogout() : array
+	public function postAdminLogout() : array
 	{
 		$sAdminKey = $this->getAdminAuthKey();
 		if ($sAdminKey) {
@@ -234,7 +234,7 @@ class ActionsAdmin extends Actions
 		exit;
 	}
 
-	public function DoAdminInfo() : array
+	public function getAdminInfo() : array
 	{
 		$this->IsAdminLoggined();
 

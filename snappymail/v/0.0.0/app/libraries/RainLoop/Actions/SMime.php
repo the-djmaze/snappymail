@@ -43,8 +43,8 @@ trait SMime
 		return $this->DefaultResponse(\array_values(\array_unique($result)));
 	}
 
-	// Like DoGnupgGetKeys
-	public function DoSMimeGetCertificates() : array
+	// Like getGnupgKeys
+	public function getSMimeCertificates() : array
 	{
 		return $this->DefaultResponse(
 			$this->SMIME()->certificates()
