@@ -501,55 +501,55 @@ Converts HTML to text
 ## rl.Utils.plainToHtml(plain)
 Converts text to HTML
 
-## rl.addSettingsViewModel(SettingsViewModelClass, template, labelName, route)​
+## rl.addSettingsViewModel(SettingsViewModelClass, template, labelName, route)
 Examples in
 * ./change-password/js/ChangePasswordUserSettings.js
 * ./example/js/ExampleUserSettings.js
 * ./kolab/js/settings.js
 * ./two-factor-auth/js/TwoFactorAuthSettings.js
 
-## rl.addSettingsViewModelForAdmin(SettingsViewModelClass, template, labelName, route)​
+## rl.addSettingsViewModelForAdmin(SettingsViewModelClass, template, labelName, route)
 Examples in
 * ./example/js/ExampleAdminSettings.js:34:	rl.addSettingsViewModelForAdmin(ExampleAdminSettings, 'ExampleAdminSettingsTab',
 
-## rl.adminArea()​
+## rl.adminArea()
 Returns true or false when in '?admin' area
 
-## rl.app.Remote.abort(action)​​​​​
+## rl.app.Remote.abort(action)
 
-## rl.app.Remote.get(action, url)​​​​​
+## rl.app.Remote.get(action, url)
 
-## rl.app.Remote.getPublicKey(fCallback)​​​​​
+## rl.app.Remote.getPublicKey(fCallback)
 
-## rl.app.Remote.post(action, fTrigger, params, timeOut)​​​​​
+## rl.app.Remote.post(action, fTrigger, params, timeOut)
 
-## rl.app.Remote.request(action, fCallback, params, iTimeout, sGetAdd)​​​​​
+## rl.app.Remote.request(action, fCallback, params, iTimeout, sGetAdd)
 
-## rl.app.Remote.setTrigger(trigger, value)​​​​​
+## rl.app.Remote.setTrigger(trigger, value)
 
 ## rl.app.Remote.streamPerLine(fCallback, sGetAdd, postData)
 
 ## rl.app.folderList
 A knockout observable array of all folders/mailboxes
 
-## rl.fetch(resource, init, postData)​
+## rl.fetch(resource, init, postData)
 
-## rl.fetchJSON(resource, init, postData)​
+## rl.fetchJSON(resource, init, postData)
 
-## rl.i18n(key, valueList, defaulValue)​
+## rl.i18n(key, valueList, defaulValue)
 
-## rl.loadScript(src)​
+## rl.loadScript(src)
 
-## rl.logoutReload(url)​
+## rl.logoutReload(url)
 
 ## rl.pluginPopupView
 class AbstractViewPopup
 
-## rl.pluginRemoteRequest(callback, action, parameters, timeout)​
+## rl.pluginRemoteRequest(callback, action, parameters, timeout)
 
-## rl.pluginSettingsGet(pluginSection, name)​
+## rl.pluginSettingsGet(pluginSection, name)
 
-## rl.registerWYSIWYG(name, construct)​
+## rl.registerWYSIWYG(name, construct)
 
 ## rl.route.root()
 
@@ -557,7 +557,7 @@ class AbstractViewPopup
 
 ## rl.route.off()
 
-## rl.setTitle(title)​
+## rl.setTitle(title)
 
 ## rl.settings.get(name)
 
