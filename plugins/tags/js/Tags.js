@@ -42,7 +42,7 @@
 			return tags().filter(tag => set.has(tag.key.toLowerCase()));
 		},
 		// a name → a keyword: what Thunderbird does (lowercase, no spaces), letters without accents
-		keyOf = name => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+		keyOf = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 			.replace(/[^a-z0-9_.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 64),
 		pill = tag => {
 			const el = document.createElement('span');
