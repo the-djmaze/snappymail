@@ -57,7 +57,7 @@
 #rl-app .tags-settings .tags-table td, #rl-app .tags-settings .tags-table th { padding: 4px 6px !important; vertical-align: middle; }
 #rl-app .tags-settings .tags-table td:first-child, #rl-app .tags-settings .tags-table th:first-child { padding-left: 10px !important; }
 #rl-app .tags-settings .tags-table td:last-child, #rl-app .tags-settings .tags-table th:last-child { padding-right: 10px !important; }
-.tags-table th:nth-child(4), .tags-table th:nth-child(5) { text-align: center; }
+.tags-table th:nth-child(4), .tags-table th:nth-child(5) { text-align: center; white-space: nowrap; }
 .tags-cell-up, .tags-cell-color, .tags-cell-remove, .tags-cell-switch { width: 1px; white-space: nowrap; }
 .tags-cell-switch { text-align: center; }
 .tags-cell-switch .e-checkbox { display: inline-flex !important; width: auto !important; margin: 0; }
