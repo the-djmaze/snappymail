@@ -302,7 +302,7 @@ class ServiceActions
 			$host = \substr($host, 1, -1);
 		}
 		// Validate direct IP or resolve hostname
-		$ips = \filter_var($host, \FILTER_VALIDATE_IP) ? [$host] : \gethostbynamel($host);
+		$ips = \filter_var($host, \FILTER_VALIDATE_IP) ? [$host] : \SnappyMail\DNS::IP($host);
 		if (!$ips || !\is_array($ips)) {
 			return false;
 		}
@@ -332,6 +332,7 @@ class ServiceActions
 					\header('X-Content-Location: '.$sUrl);
 					$tmp = \tmpfile();
 					$HTTP = \SnappyMail\HTTP\Request::factory();
+					$HTTP->block_private_ips = true;
 					$HTTP->max_redirects = 2;
 					$HTTP->streamBodyTo($tmp);
 					$bDebug = $this->Config()->Get('debug', 'enable', false);
