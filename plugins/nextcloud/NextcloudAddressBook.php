@@ -33,7 +33,7 @@ class NextcloudAddressBook implements \RainLoop\Providers\AddressBook\AddressBoo
 		return $this->contactsManager;
 	}
 
-	private function GetSavedAddressBookKey() : string
+	private function GetSavedAddressBookKey(): string
 	{
 		if ($this->ignoreSystemAddressBook) {
 			foreach ($this->getContactsManager()->getUserAddressBooks() as $addressBook) {
@@ -59,64 +59,64 @@ class NextcloudAddressBook implements \RainLoop\Providers\AddressBook\AddressBoo
 		return $addressBookId['id'];
 	}
 
-	public function IsSupported() : bool
+	public function IsSupported(): bool
 	{
 		// Maybe just return true, contacts app is just a frontend
 		// return \OC::$server->getAppManager()->isEnabledForUser('contacts');
 		return true;
 	}
 
-	public function SetEmail(string $sEmail) : bool
+	public function SetEmail(string $sEmail): bool
 	{
 		return true;
 	}
 
-	public function Sync() : bool
+	public function Sync(): bool
 	{
 		return false;
 	}
 
-	public function Export(string $sType = 'vcf') : bool
+	public function Export(string $sType = 'vcf'): bool
 	{
 		return false;
 	}
 
-	public function ContactSave(Contact $oContact) : bool
+	public function ContactSave(Contact $oContact): bool
 	{
 		return false;
 	}
 
-	public function DeleteContacts(array $aContactIds) : bool
+	public function DeleteContacts(array $aContactIds): bool
 	{
 		return false;
 	}
 
-	public function DeleteAllContacts(string $sEmail) : bool
+	public function DeleteAllContacts(string $sEmail): bool
 	{
 		return false;
 	}
 
-	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0) : array
+	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0): array
 	{
 		return [];
 	}
 
-	public function GetContactByEmail(string $sEmail) : ?Contact
+	public function GetContactByEmail(string $sEmail): ?Contact
 	{
 		return null;
 	}
 
-	public function GetContactByID($mID, bool $bIsStrID = false) : ?Contact
+	public function GetContactByID($mID, bool $bIsStrID = false): ?Contact
 	{
 		return null;
 	}
 
-	public function GetSuggestions(string $sSearch, int $iLimit = 20) : array
+	public function GetSuggestions(string $sSearch, int $iLimit = 20): array
 	{
 		return [];
 	}
 
-	private function GetEmailObjects(array $aEmails) : array
+	private function GetEmailObjects(array $aEmails): array
 	{
 		$aEmailsObjects = \array_map(function ($mItem) {
 			$oResult = null;
@@ -138,7 +138,7 @@ class NextcloudAddressBook implements \RainLoop\Providers\AddressBook\AddressBoo
 	 * Add/increment email address usage
 	 * Handy for "most used" sorting suggestions in PdoAddressBook
 	 */
-	public function IncFrec(array $aEmails, bool $bCreateAuto = true) : bool
+	public function IncFrec(array $aEmails, bool $bCreateAuto = true): bool
 	{
 		if ($bCreateAuto) {
 			$aEmailsObjects = $this->GetEmailObjects($aEmails);
@@ -180,27 +180,27 @@ class NextcloudAddressBook implements \RainLoop\Providers\AddressBook\AddressBoo
 		$this->getContactsManager()->createOrUpdate($properties, $this->GetSavedAddressBookKey());
 	}
 
-	public function Test() : string
+	public function Test(): string
 	{
 		return '';
 	}
 
-	private function Account() : \RainLoop\Model\Account
+	private function Account(): \RainLoop\Model\Account
 	{
 		return \RainLoop\Api::Actions()->getAccountFromToken();
 	}
 
-	private function SettingsProvider() : \RainLoop\Providers\Settings
+	private function SettingsProvider(): \RainLoop\Providers\Settings
 	{
 		return \RainLoop\Api::Actions()->SettingsProvider(true);
 	}
 
-	private function Settings() : \RainLoop\Settings
+	private function Settings(): \RainLoop\Settings
 	{
 		return $this->SettingsProvider()->Load($this->Account());
 	}
 
-	private function GetSavedUri() : string
+	private function GetSavedUri(): string
 	{
 		return $this->Settings()->GetConf(self::SETTINGS_KEY, $this->defaultUri);
 	}

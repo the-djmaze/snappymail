@@ -21,7 +21,7 @@ class Suggestions extends \RainLoop\Providers\AbstractProvider
 		}
 	}
 
-	public function Process(\RainLoop\Model\Account $oAccount, string $sQuery, int $iLimit = 20) : array
+	public function Process(\RainLoop\Model\Account $oAccount, string $sQuery, int $iLimit = 20): array
 	{
 		if (!\strlen($sQuery)) {
 			return [];
@@ -74,7 +74,7 @@ class Suggestions extends \RainLoop\Providers\AbstractProvider
 		return \array_slice(\array_values($aResult), 0, $iLimit);
 	}
 
-	public function IsActive() : bool
+	public function IsActive(): bool
 	{
 		return \count($this->aDrivers);
 	}

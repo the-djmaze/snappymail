@@ -17,7 +17,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Show graphic of sender in message and messages list (supports Contacts, BIMI, Gravatar, favicon and identicon)';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addCss('style.css');
 		$this->addJs('avatars.js');
@@ -68,7 +68,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	private function JsonAvatar($message) : ?string
+	private function JsonAvatar($message): ?string
 	{
 		$mFrom = empty($message['from'][0]) ? null : $message['from'][0];
 		if ($mFrom instanceof \MailSo\Mime\Email) {
@@ -95,7 +95,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * POST method handling
 	 */
-	public function DoAvatar() : array
+	public function DoAvatar(): array
 	{
 		$bBimi = !empty($this->jsonParam('bimi'));
 		$sBimiSelector = $this->jsonParam('bimiSelector') ?: '';
@@ -134,7 +134,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		exit;
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		$group = new \RainLoop\Plugins\PropertyCollection('Lookup');
 		$group->exchangeArray([
@@ -187,7 +187,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $aResult;
 	}
 
-	private static function getServicePng(string $sDomain) : ?string
+	private static function getServicePng(string $sDomain): ?string
 	{
 		$aServices = [
 			"services/{$sDomain}",
@@ -203,7 +203,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	// Only allow service icon when DKIM is valid. $bBimi is true when DKIM is valid.
-	private static function getServiceIcon(string $sEmail) : ?string
+	private static function getServiceIcon(string $sEmail): ?string
 	{
 		$aParts = \explode('@', $sEmail);
 		$file = static::getServicePng(\array_pop($aParts));
@@ -219,7 +219,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return null;
 	}
 
-	private function getAvatar(string $sEmail, bool $bBimi, string $sBimiSelector = '') : ?array
+	private function getAvatar(string $sEmail, bool $bBimi, string $sBimiSelector = ''): ?array
 	{
 		if (!\strpos($sEmail, '@')) {
 			return null;
@@ -301,7 +301,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $aResult;
 	}
 
-	private static function serviceDomain(string $sDomain) : string
+	private static function serviceDomain(string $sDomain): string
 	{
 		$sDomain = \preg_replace('/^(.+\\.)?(paypal\\.[a-z][a-z])$/D', 'paypal.com', $sDomain);
 		$sDomain = \preg_replace('/^facebookmail.com$/D', 'facebook.com', $sDomain);
@@ -317,7 +317,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * vCard 4.0 stores it as a data: URI, vCard 3.0 as ENCODING=b with a TYPE
 	 * parameter, and either version may point at an external URL instead.
 	 */
-	private static function getContactPhoto(string $sEmail) : ?array
+	private static function getContactPhoto(string $sEmail): ?array
 	{
 		try {
 			$oActions = \RainLoop\Api::Actions();
@@ -382,7 +382,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return null;
 	}
 
-	private static function cacheImage(string $sEmail, array $aResult) : void
+	private static function cacheImage(string $sEmail, array $aResult): void
 	{
 		if (!\is_dir(\APP_PRIVATE_DATA . 'avatars')) {
 			\mkdir(\APP_PRIVATE_DATA . 'avatars', 0700);
@@ -401,7 +401,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		\MailSo\Base\Http::setLastModified(\time());
 	}
 
-	private static function getCachedImage(string $sEmail) : ?array
+	private static function getCachedImage(string $sEmail): ?array
 	{
 		$sEmail = \mb_strtolower(\SnappyMail\IDN::emailToAscii($sEmail));
 		$aFiles = \glob(\APP_PRIVATE_DATA . 'avatars/' . \addcslashes($sEmail, '*?{}[]\\') . '.*');
@@ -426,7 +426,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return null;
 	}
 
-	private static function getFavicon(string $sDomain) : ?array
+	private static function getFavicon(string $sDomain): ?array
 	{
 		$domain = static::serviceDomain($sDomain);
 		$aResult = static::getUrl('https://' . $sDomain . '/favicon.ico')
@@ -470,7 +470,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $aResult;
 	}
 
-	private static function getUrl(string $sUrl) : ?array
+	private static function getUrl(string $sUrl): ?array
 	{
 		$oHTTP = \SnappyMail\HTTP\Request::factory(/*'socket' or 'curl'*/);
 		$oHTTP->proxy = \RainLoop\Api::Config()->Get('labs', 'curl_proxy', '');

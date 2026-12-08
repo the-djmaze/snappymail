@@ -15,7 +15,7 @@ class SendSaveInPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'When composing a message, select the save folder';
 
-	public function Init() : void
+	public function Init(): void
 	{
 //		$this->UseLangs(true); // start use langs folder
 		$this->addJs('savein.js');

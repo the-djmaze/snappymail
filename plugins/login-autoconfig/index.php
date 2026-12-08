@@ -18,12 +18,12 @@ class LoginAutoconfigPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Tries to login using the domain autoconfig';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('login.credentials.step-1', 'detect');
 	}
 
-	public function detect(string $sEmail) : void
+	public function detect(string $sEmail): void
 	{
 		if (\str_contains($sEmail, '@')) {
 			$oProvider = $this->Manager()->Actions()->DomainProvider();

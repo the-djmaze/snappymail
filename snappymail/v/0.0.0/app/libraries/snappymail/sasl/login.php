@@ -23,7 +23,7 @@ class Login extends \SnappyMail\SASL
 		return $this->encode($username);
 	}
 
-	public function challenge(string $challenge) : ?string
+	public function challenge(string $challenge): ?string
 	{
 		// $challenge should be 'UGFzc3dvcmQ6'
 		if ($challenge && 'Password:' !== $this->decode($challenge)) {
@@ -32,7 +32,7 @@ class Login extends \SnappyMail\SASL
 		return $this->encode($this->passphrase->getValue());
 	}
 
-	public static function isSupported(string $param) : bool
+	public static function isSupported(string $param): bool
 	{
 		return true;
 	}

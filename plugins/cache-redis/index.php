@@ -12,7 +12,7 @@ class CacheRedisPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Cache',
 		DESCRIPTION = 'Cache handler using Redis';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		spl_autoload_register(function($sClassName){
 			$file = __DIR__ . DIRECTORY_SEPARATOR . strtr($sClassName, '\\', DIRECTORY_SEPARATOR) . '.php';
@@ -23,7 +23,7 @@ class CacheRedisPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return '';
 	}
@@ -39,7 +39,7 @@ class CacheRedisPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('host')->SetLabel('Host')

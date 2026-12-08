@@ -13,7 +13,7 @@ class Plain extends \SnappyMail\SASL
 		return $this->encode("{$authzid}\x00{$username}\x00{$passphrase}");
 	}
 
-	public static function isSupported(string $param) : bool
+	public static function isSupported(string $param): bool
 	{
 		return true;
 	}

@@ -7,7 +7,7 @@ trait Raw
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function RawViewAsPlain() : bool
+	public function RawViewAsPlain(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 		$sRawKey = $this->GetActionParam('RawKey', '');
@@ -33,22 +33,22 @@ trait Raw
 		return false;
 	}
 
-	public function RawDownload() : bool
+	public function RawDownload(): bool
 	{
 		return $this->rawSmart(true);
 	}
 
-	public function RawView() : bool
+	public function RawView(): bool
 	{
 		return $this->rawSmart(false);
 	}
 
-	public function RawViewThumbnail() : bool
+	public function RawViewThumbnail(): bool
 	{
 		return $this->rawSmart(false, true);
 	}
 
-	public function RawUserBackground() : bool
+	public function RawUserBackground(): bool
 	{
 		$sRawKey = (string) $this->GetActionParam('RawKey', '');
 		$this->verifyCacheByKey($sRawKey);
@@ -92,7 +92,7 @@ trait Raw
 	/**
 	 * Message, Message Attachment or Zip
 	 */
-	private function rawSmart(bool $bDownload, bool $bThumbnail = false) : bool
+	private function rawSmart(bool $bDownload, bool $bThumbnail = false): bool
 	{
 		$sRawKey = (string) $this->GetActionParam('RawKey', '');
 
@@ -290,7 +290,7 @@ trait Raw
 	 * declared; any other text/* is shown as text/plain, so an HTML attachment
 	 * displays its source instead of rendering as a page on this origin.
 	 */
-	public static function inlineContentType(string $sContentType) : ?string
+	public static function inlineContentType(string $sContentType): ?string
 	{
 		$sType = \strtolower(\trim(\explode(';', $sContentType, 2)[0]));
 		if (\in_array($sType, ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp',
@@ -305,7 +305,7 @@ trait Raw
 		return null;
 	}
 
-	private static function loadImage($resource, bool $bDetectImageOrientation = false, int $iThumbnailBoxSize = 0) : \SnappyMail\Image
+	private static function loadImage($resource, bool $bDetectImageOrientation = false, int $iThumbnailBoxSize = 0): \SnappyMail\Image
 	{
 		if (\extension_loaded('gmagick'))      { $handler = 'gmagick'; }
 		else if (\extension_loaded('imagick')) { $handler = 'imagick'; }

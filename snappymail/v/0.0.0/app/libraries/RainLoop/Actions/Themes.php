@@ -100,7 +100,7 @@ trait Themes
 		return $sTheme;
 	}
 
-	public function compileCss(string $sTheme, bool $bAdmin, bool $bMinified = false) : string
+	public function compileCss(string $sTheme, bool $bAdmin, bool $bMinified = false): string
 	{
 		$mResult = array();
 		$bLess = false;

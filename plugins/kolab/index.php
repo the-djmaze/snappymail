@@ -10,7 +10,7 @@ class KolabPlugin extends \RainLoop\Plugins\AbstractPlugin
 		DESCRIPTION = 'Use an Address Book of Kolab.',
 		REQUIRED = '3.1.0';
 
-	public function Init() : void
+	public function Init(): void
 	{
 //		\RainLoop\Api::Config()->Set('contacts', 'enable', true);
 		if (\RainLoop\Api::Config()->Get('contacts', 'enable', false)) {
@@ -25,27 +25,27 @@ class KolabPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return '';
 	}
 
-	private function Account() : \RainLoop\Model\Account
+	private function Account(): \RainLoop\Model\Account
 	{
 		return \RainLoop\Api::Actions()->getAccountFromToken();
 	}
 
-	private function SettingsProvider() : \RainLoop\Providers\Settings
+	private function SettingsProvider(): \RainLoop\Providers\Settings
 	{
 		return \RainLoop\Api::Actions()->SettingsProvider(true);
 	}
 
-	private function Settings() : \RainLoop\Settings
+	private function Settings(): \RainLoop\Settings
 	{
 		return $this->SettingsProvider()->Load($this->Account());
 	}
 
-	public function DoKolabFolder() : array
+	public function DoKolabFolder(): array
 	{
 //		\error_log(\print_r($this->Manager()->Actions()->GetActionParams(), 1));
 		$sValue = $this->jsonParam('contact');
@@ -57,7 +57,7 @@ class KolabPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->jsonResponse(__FUNCTION__, true);
 	}
 
-	public function FilterAppData($bAdmin, &$aResult) : void
+	public function FilterAppData($bAdmin, &$aResult): void
 	{
 //		if ImapClient->hasCapability('METADATA')
 		if (!$bAdmin && \is_array($aResult) && !empty($aResult['Auth'])) {

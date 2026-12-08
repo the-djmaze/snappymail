@@ -24,37 +24,37 @@ class CacheClient
 
 	private string $sCacheIndex = '';
 
-	public function Set(string $sKey, string $sValue) : bool
+	public function Set(string $sKey, string $sValue): bool
 	{
 		return $this->oDriver ? $this->oDriver->Set($sKey.$this->sCacheIndex, $sValue) : false;
 	}
 
-	public function SetTimer(string $sKey) : bool
+	public function SetTimer(string $sKey): bool
 	{
 		return $this->Set($sKey.'/TIMER', \time());
 	}
 
-	public function SetLock(string $sKey) : bool
+	public function SetLock(string $sKey): bool
 	{
 		return $this->Set($sKey.'/LOCK', '1');
 	}
 
-	public function RemoveLock(string $sKey) : bool
+	public function RemoveLock(string $sKey): bool
 	{
 		return $this->Set($sKey.'/LOCK', '0');
 	}
 
-	public function GetLock(string $sKey) : bool
+	public function GetLock(string $sKey): bool
 	{
 		return '1' === $this->Get($sKey.'/LOCK');
 	}
 
-	public function Exists(string $sKey) : bool
+	public function Exists(string $sKey): bool
 	{
 		return $this->oDriver && $this->oDriver->Exists($sKey.$this->sCacheIndex);
 	}
 
-	public function Get(string $sKey, bool $bClearAfterGet = false) : ?string
+	public function Get(string $sKey, bool $bClearAfterGet = false): ?string
 	{
 		$sValue = null;
 		if ($this->oDriver) {
@@ -66,7 +66,7 @@ class CacheClient
 		return $sValue;
 	}
 
-	public function GetTimer(string $sKey) : int
+	public function GetTimer(string $sKey): int
 	{
 		$iTimer = 0;
 		$sValue = $this->Get($sKey.'/TIMER');
@@ -77,7 +77,7 @@ class CacheClient
 		return $iTimer;
 	}
 
-	public function Delete(string $sKey) : self
+	public function Delete(string $sKey): self
 	{
 		if ($this->oDriver) {
 			$this->oDriver->Delete($sKey.$this->sCacheIndex);
@@ -86,31 +86,31 @@ class CacheClient
 		return $this;
 	}
 
-	public function SetDriver(DriverInterface $oDriver) : self
+	public function SetDriver(DriverInterface $oDriver): self
 	{
 		$this->oDriver = $oDriver;
 
 		return $this;
 	}
 
-	public function GC(int $iTimeToClearInHours = 24) : bool
+	public function GC(int $iTimeToClearInHours = 24): bool
 	{
 		return $this->oDriver ? $this->oDriver->GC($iTimeToClearInHours) : false;
 	}
 
-	public function IsInited() : bool
+	public function IsInited(): bool
 	{
 		return !!$this->oDriver;
 	}
 
-	public function SetCacheIndex(string $sCacheIndex) : self
+	public function SetCacheIndex(string $sCacheIndex): self
 	{
 		$this->sCacheIndex = \strlen($sCacheIndex) ? "\x0".$sCacheIndex : '';
 
 		return $this;
 	}
 
-	public function Verify(bool $bCache = false) : bool
+	public function Verify(bool $bCache = false): bool
 	{
 		if ($this->oDriver) {
 			$sCacheData = \gmdate('Y-m-d-H');

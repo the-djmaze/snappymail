@@ -12,7 +12,7 @@ class OverrideSmtpCredentialsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Filters',
 		DESCRIPTION = 'Override SMTP credentials for specific users.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('smtp.before-connect', 'FilterSmtpConnect');
 		$this->addHook('smtp.before-login', 'FilterSmtpCredentials');
@@ -77,7 +77,7 @@ class OverrideSmtpCredentialsPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('smtp_host')->SetLabel('SMTP Host')

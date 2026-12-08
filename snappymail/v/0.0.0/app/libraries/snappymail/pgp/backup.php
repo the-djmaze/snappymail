@@ -11,7 +11,7 @@ use RainLoop\Providers\Storage\Enumerations\StorageType;
 
 class Backup
 {
-	public static function PGPKey(string $key, string $keyId = '', $doDelete = false) : bool
+	public static function PGPKey(string $key, string $keyId = '', $doDelete = false): bool
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oAccount = $oActions->getMainAccountFromToken();
@@ -45,7 +45,7 @@ class Backup
 		return false;
 	}
 
-	public static function getKeys() : array
+	public static function getKeys(): array
 	{
 		$result = [
 			'public' => [],

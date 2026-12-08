@@ -22,12 +22,12 @@ class ChangePasswordCPanelDriver
 		$this->oLogger = $oLogger;
 	}
 
-	public static function isSupported() : bool
+	public static function isSupported(): bool
 	{
 		return !empty($_ENV['CPANEL']) && \is_readable('/usr/local/cpanel/php/cpanel.php');
 	}
 
-	public static function configMapping() : array
+	public static function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('cpanel_host')->SetLabel('cPanel Host')
@@ -50,7 +50,7 @@ class ChangePasswordCPanelDriver
 		);
 	}
 
-	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword) : bool
+	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword): bool
 	{
 		if (!\RainLoop\Plugins\Helper::ValidateWildcardValues($oAccount->Email(), $this->oConfig->Get('plugin', 'cpanel_allowed_emails', ''))) {
 			return false;

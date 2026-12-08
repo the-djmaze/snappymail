@@ -39,22 +39,22 @@ class Part
 		$this->SubParts = new PartCollection;
 	}
 
-	public function HeaderCharset() : string
+	public function HeaderCharset(): string
 	{
 		return \trim(\strtolower($this->Headers->ParameterValue(Enumerations\Header::CONTENT_TYPE, Enumerations\Parameter::CHARSET)));
 	}
 
-	public function HeaderBoundary() : string
+	public function HeaderBoundary(): string
 	{
 		return \trim($this->Headers->ParameterValue(Enumerations\Header::CONTENT_TYPE, Enumerations\Parameter::BOUNDARY));
 	}
 
-	public function ContentType() : string
+	public function ContentType(): string
 	{
 		return \trim(\strtolower($this->Headers->ValueByName(Enumerations\Header::CONTENT_TYPE)));
 	}
 
-	public function IsFlowedFormat() : bool
+	public function IsFlowedFormat(): bool
 	{
 		$bResult = 'flowed' === \trim(\strtolower($this->Headers->ParameterValue(
 			Enumerations\Header::CONTENT_TYPE,
@@ -67,7 +67,7 @@ class Part
 		return $bResult;
 	}
 
-	public function FileName() : string
+	public function FileName(): string
 	{
 		$sResult = \trim($this->Headers->ParameterValue(
 			Enumerations\Header::CONTENT_DISPOSITION,
@@ -83,7 +83,7 @@ class Part
 	}
 
 	// https://datatracker.ietf.org/doc/html/rfc3156#section-5
-	public function isPgpSigned() : bool
+	public function isPgpSigned(): bool
 	{
 		$header = $this->Headers->GetByName(Enumerations\Header::CONTENT_TYPE);
 		return $header
@@ -94,7 +94,7 @@ class Part
 	}
 
 	// https://www.rfc-editor.org/rfc/rfc8551.html#section-3.5
-	public function isSMimeSigned() : bool
+	public function isSMimeSigned(): bool
 	{
 		$header = $this->Headers->GetByName(Enumerations\Header::CONTENT_TYPE);
 		return ($header
@@ -107,7 +107,7 @@ class Part
 		);
 	}
 
-	public static function FromFile(string $sFileName) : ?self
+	public static function FromFile(string $sFileName): ?self
 	{
 		$rStreamHandle = \file_exists($sFileName) ? \fopen($sFileName, 'rb') : false;
 		if ($rStreamHandle) {
@@ -120,7 +120,7 @@ class Part
 		return null;
 	}
 
-	public static function FromString(string $sRawMessage) : ?self
+	public static function FromString(string $sRawMessage): ?self
 	{
 		$rStreamHandle = \strlen($sRawMessage) ?
 			\MailSo\Base\ResourceRegistry::CreateMemoryResource() : false;
@@ -141,7 +141,7 @@ class Part
 	/**
 	 * @param resource $rStreamHandle
 	 */
-	public static function FromStream($rStreamHandle) : ?Part
+	public static function FromStream($rStreamHandle): ?Part
 	{
 		return Parser::parseStream($rStreamHandle);
 	}

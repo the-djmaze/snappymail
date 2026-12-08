@@ -25,7 +25,7 @@ trait ResponseParser
 
 	private bool $bNeedNext = true;
 
-	protected function partialParseResponse() : Response
+	protected function partialParseResponse(): Response
 	{
 		$this->iResponseBufParsedPos = 0;
 		$this->bNeedNext = true;
@@ -55,7 +55,7 @@ trait ResponseParser
 	 *  * OK [PERMANENTFLAGS (\Answered $FORWARDED $SENT $SIGNED $TODO \*)]
 	 *  TAG1 OK [READ-WRITE]
 	 */
-	private static function skipSquareBracketParse(Response $oImapResponse) : bool
+	private static function skipSquareBracketParse(Response $oImapResponse): bool
 	{
 		return !$oImapResponse->ResponseStatus || 2 < \count($oImapResponse->ResponseList);
 	}
@@ -326,7 +326,7 @@ trait ResponseParser
 		return $bTreatAsAtom ? $sAtomBuilder : $aResponseList;
 	}
 
-	private function partialResponseLiteral($iLiteralLen) : ?string
+	private function partialResponseLiteral($iLiteralLen): ?string
 	{
 		$sLiteral = '';
 		$iRead = $iLiteralLen;
@@ -353,7 +353,7 @@ trait ResponseParser
 		return $sLiteral;
 	}
 
-	private function partialResponseLiteralCallbacks(?string $sParent, ?string $sLiteralAtomUpperCase, int $iLiteralLen) : bool
+	private function partialResponseLiteralCallbacks(?string $sParent, ?string $sLiteralAtomUpperCase, int $iLiteralLen): bool
 	{
 		if (!$this->aFetchCallbacks || !$sLiteralAtomUpperCase || 'FETCH' !== $sParent) {
 			return false;

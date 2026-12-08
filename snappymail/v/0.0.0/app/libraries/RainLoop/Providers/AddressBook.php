@@ -11,43 +11,43 @@ class AddressBook extends AbstractProvider
 		$this->oDriver = $oDriver;
 	}
 
-	public function Test() : string
+	public function Test(): string
 	{
 		\sleep(1);
 		return $this->oDriver ? $this->oDriver->Test() : 'Personal address book driver is not allowed';
 	}
 
-	public function IsActive() : bool
+	public function IsActive(): bool
 	{
 		return $this->oDriver && $this->oDriver->IsSupported();
 	}
 
-	public function Sync() : bool
+	public function Sync(): bool
 	{
 		return $this->IsActive() ? $this->oDriver->Sync() : false;
 	}
 
-	public function Export(string $sType = 'vcf') : bool
+	public function Export(string $sType = 'vcf'): bool
 	{
 		return $this->IsActive() ? $this->oDriver->Export($sType) : false;
 	}
 
-	public function ContactSave(AddressBook\Classes\Contact $oContact) : bool
+	public function ContactSave(AddressBook\Classes\Contact $oContact): bool
 	{
 		return $this->IsActive() ? $this->oDriver->ContactSave($oContact) : false;
 	}
 
-	public function DeleteContacts(array $aContactIds) : bool
+	public function DeleteContacts(array $aContactIds): bool
 	{
 		return $this->IsActive() ? $this->oDriver->DeleteContacts($aContactIds) : false;
 	}
 
-	public function DeleteAllContacts(string $sEmail) : bool
+	public function DeleteAllContacts(string $sEmail): bool
 	{
 		return $this->IsActive() ? $this->oDriver->DeleteAllContacts($sEmail) : false;
 	}
 
-	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0) : array
+	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0): array
 	{
 		return $this->IsActive() ? $this->oDriver->GetContacts(
 			\max(0, $iOffset),
@@ -57,12 +57,12 @@ class AddressBook extends AbstractProvider
 		) : array();
 	}
 
-	public function GetContactByEmail(string $sEmail) : ?AddressBook\Classes\Contact
+	public function GetContactByEmail(string $sEmail): ?AddressBook\Classes\Contact
 	{
 		return $this->IsActive() ? $this->oDriver->GetContactByEmail($sEmail) : null;
 	}
 
-	public function GetContactByID($mID, bool $bIsStrID = false) : ?AddressBook\Classes\Contact
+	public function GetContactByID($mID, bool $bIsStrID = false): ?AddressBook\Classes\Contact
 	{
 		return $this->IsActive() ? $this->oDriver->GetContactByID($mID, $bIsStrID) : null;
 	}
@@ -70,12 +70,12 @@ class AddressBook extends AbstractProvider
 	/**
 	 * @throws \InvalidArgumentException
 	 */
-	public function GetSuggestions(string $sSearch, int $iLimit = 20) : array
+	public function GetSuggestions(string $sSearch, int $iLimit = 20): array
 	{
 		return $this->IsActive() ? $this->oDriver->GetSuggestions($sSearch, $iLimit) : array();
 	}
 
-	public function IncFrec(array $aEmails, bool $bCreateAuto = true) : bool
+	public function IncFrec(array $aEmails, bool $bCreateAuto = true): bool
 	{
 		return $this->IsActive() ? $this->oDriver->IncFrec($aEmails, $bCreateAuto) : false;
 	}

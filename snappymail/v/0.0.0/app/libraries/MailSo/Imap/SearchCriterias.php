@@ -134,7 +134,7 @@ class SearchCriterias
 		\array_unshift($this->criterias, $rule);
 	}
 
-	function __toString() : string
+	function __toString(): string
 	{
 		if ($this->fuzzy) {
 			$keys = ['BCC','BODY','CC','FROM','SUBJECT','TEXT','TO'];
@@ -148,7 +148,7 @@ class SearchCriterias
 		return $sCriteriasResult ?: 'ALL';
 	}
 
-	public static function fromString(\MailSo\Imap\ImapClient $oImapClient, string $sFolderName, string $sSearch, bool $bHideDeleted, bool &$bUseCache = true) : self
+	public static function fromString(\MailSo\Imap\ImapClient $oImapClient, string $sFolderName, string $sSearch, bool $bHideDeleted, bool &$bUseCache = true): self
 	{
 		$iTimeFilter = 0;
 		$aCriteriasResult = array();
@@ -366,7 +366,7 @@ class SearchCriterias
 		return $search;
 	}
 
-	public static function escapeSearchString(\MailSo\Imap\ImapClient $oImapClient, string $sSearch) : string
+	public static function escapeSearchString(\MailSo\Imap\ImapClient $oImapClient, string $sSearch): string
 	{
 		// https://github.com/the-djmaze/snappymail/issues/836
 		if (\MailSo\Base\Utils::IsAscii($sSearch) || !$oImapClient->hasCapability('LITERAL+')) {
@@ -378,7 +378,7 @@ class SearchCriterias
 		return '{'.\strlen($sSearch).'}'."\r\n{$sSearch}";
 	}
 
-	private static function parseSearchDate(string $sDate) : int
+	private static function parseSearchDate(string $sDate): int
 	{
 		if (\strlen($sDate)) {
 			$oDateTime = \DateTime::createFromFormat('Y-m-d', $sDate, \MailSo\Base\DateTimeHelper::GetUtcTimeZoneObject());
@@ -387,7 +387,7 @@ class SearchCriterias
 		return 0;
 	}
 
-	private static function parseFriendlySize(string $sSize) : int
+	private static function parseFriendlySize(string $sSize): int
 	{
 		$sSize = \preg_replace('/[^0-9KM]/', '', \strtoupper($sSize));
 		$iResult = \intval($sSize);
@@ -403,7 +403,7 @@ class SearchCriterias
 	/**
 	 * SnappyMail search like: 'from=foo&to=test&is[]=unseen&is[]=flagged'
 	 */
-	private static function parseQueryString(string $sSearch) : array
+	private static function parseQueryString(string $sSearch): array
 	{
 		$aResult = array();
 		$aParams = array();
@@ -467,7 +467,7 @@ class SearchCriterias
 	/**
 	 * RainLoop search like: 'from:"foo" to:"test" is:unseen,flagged'
 	 */
-	private static function parseSearchString(string $sSearch) : array
+	private static function parseSearchString(string $sSearch): array
 	{
 		$aResult = array();
 

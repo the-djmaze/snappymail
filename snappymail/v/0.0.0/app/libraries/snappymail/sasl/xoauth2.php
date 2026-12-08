@@ -17,7 +17,7 @@ class XOAuth2 extends \SnappyMail\SASL
 		return $this->encode("user={$username}\x01auth=Bearer {$accessToken}\x01\x01");
 	}
 
-	public static function isSupported(string $param) : bool
+	public static function isSupported(string $param): bool
 	{
 		return true;
 	}

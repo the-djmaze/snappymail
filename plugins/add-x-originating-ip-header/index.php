@@ -9,7 +9,7 @@ class AddXOriginatingIpHeaderPlugin extends \RainLoop\Plugins\AbstractPlugin
 		DESCRIPTION = 'Adds X-Originating-IP header to outgoing message, containing sender\'s IP address.',
 		REQUIRED = '3.0.0';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('filter.build-message', 'FilterBuildMessage');
 	}

@@ -25,7 +25,7 @@ class LoginGMailPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	private static ?array $auth = null;
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 		$this->addJs('LoginOAuth2.js');
@@ -39,7 +39,7 @@ class LoginGMailPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addHook('filter.http-paths', 'httpPaths');
 	}
 
-	public function httpPaths(array &$aPaths) : void
+	public function httpPaths(array &$aPaths): void
 	{
 		if (!empty($aPaths[0])) {
 			if ('LoginGMail=' === $aPaths[0]) {
@@ -54,7 +54,7 @@ class LoginGMailPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function ServiceLoginGMail() : string
+	public function ServiceLoginGMail(): string
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oHttp = $oActions->Http();
@@ -146,7 +146,7 @@ class LoginGMailPlugin extends \RainLoop\Plugins\AbstractPlugin
 		exit;
 	}
 
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		return [
 			\RainLoop\Plugins\Property::NewInstance('client_id')
@@ -161,7 +161,7 @@ class LoginGMailPlugin extends \RainLoop\Plugins\AbstractPlugin
 		];
 	}
 
-	public function clientLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings) : void
+	public function clientLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings): void
 	{
 		if ($oAccount instanceof MainAccount && \str_ends_with($oAccount->Email(), '@gmail.com')) {
 			$oActions = \RainLoop\Api::Actions();
@@ -199,7 +199,7 @@ class LoginGMailPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function gmailConnector() : ?\OAuth2\Client
+	protected function gmailConnector(): ?\OAuth2\Client
 	{
 		$client_id = \trim($this->Config()->Get('plugin', 'client_id', ''));
 		$client_secret = \trim($this->Config()->getDecrypted('plugin', 'client_secret', ''));

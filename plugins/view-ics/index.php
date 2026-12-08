@@ -10,7 +10,7 @@ class ViewICSPlugin extends \RainLoop\Plugins\AbstractPlugin
 		DESCRIPTION = 'Display ICS attachment or JSON-LD details',
 		REQUIRED = '2.34.0';
 
-	public function Init() : void
+	public function Init(): void
 	{
 //		$this->UseLangs(true);
 		$this->addJs('ical.js');

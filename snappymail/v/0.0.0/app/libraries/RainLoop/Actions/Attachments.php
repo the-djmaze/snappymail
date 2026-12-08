@@ -10,7 +10,7 @@ trait Attachments
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoAttachmentsActions() : array
+	public function DoAttachmentsActions(): array
 	{
 		$sAction = $this->GetActionParam('target', '');
 		$sFolder = $this->GetActionParam('folder', '');
@@ -155,7 +155,7 @@ trait Attachments
 		return $this->DefaultResponse($bError ? false : $mResult);
 	}
 
-	private function getMimeFileByHash(\RainLoop\Model\Account $oAccount, string $sHash) : array
+	private function getMimeFileByHash(\RainLoop\Model\Account $oAccount, string $sHash): array
 	{
 		$aValues = $this->decodeRawKey($sHash);
 		$aValues['fileName'] = empty($aValues['fileName']) ? 'file.dat' : (string) $aValues['fileName'];

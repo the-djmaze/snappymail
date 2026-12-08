@@ -243,7 +243,7 @@ trait Messages
 	 * @throws \MailSo\Net\Exceptions\*
 	 * @throws \MailSo\Imap\Exceptions\*
 	 */
-	public function MessageCopy(string $sFromFolder, string $sToFolder, SequenceSet $oRange) : ResponseCollection
+	public function MessageCopy(string $sFromFolder, string $sToFolder, SequenceSet $oRange): ResponseCollection
 	{
 		if (!$sFromFolder || !$sToFolder || !\count($oRange)) {
 			$this->writeLogException(new \ValueError, \LOG_ERR);

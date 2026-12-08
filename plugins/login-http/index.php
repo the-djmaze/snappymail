@@ -13,7 +13,7 @@ class LoginHttpPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Automatic HTTP Login : uses PHP_AUTH_USER & PHP_AUTH_PW for IMAP connection';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addPartHook('ExternalHTTP', 'ServiceExternalHTTP');
 	}

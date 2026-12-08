@@ -30,13 +30,13 @@ class ChangePasswordDriverLDAP
 		$this->sPasswordEncType = \trim($oConfig->Get('plugin', 'ldap_password_enc_type', ''));
 	}
 
-	public static function isSupported() : bool
+	public static function isSupported(): bool
 	{
 		// 'The LDAP PHP extension must be installed to use this plugin';
 		return \function_exists('ldap_connect');
 	}
 
-	public static function configMapping() : array
+	public static function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('ldap_uri')->SetLabel('LDAP URI')
@@ -58,7 +58,7 @@ class ChangePasswordDriverLDAP
 		);
 	}
 
-	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword) : bool
+	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword): bool
 	{
 		$sDomain = \MailSo\Base\Utils::getEmailAddressDomain($oAccount->Email());
 		$sUserDn = \strtr($this->sUserDnFormat, array(
@@ -124,7 +124,7 @@ class ChangePasswordDriverLDAP
 		return true;
 	}
 
-	private function getSalt(int $iLength) : string
+	private function getSalt(int $iLength): string
 	{
 		return \substr(\str_replace('+', '.', \base64_encode(\random_bytes($iLength))), 0, $iLength);
 	}

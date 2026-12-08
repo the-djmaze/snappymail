@@ -21,17 +21,17 @@ class TestTwoFactor extends TwoFactorAuthPlugin
 {
 	public array $info = [];
 	public array $spent = [];
-	protected function getTwoFactorInfo(\RainLoop\Model\MainAccount $oAccount, bool $bRemoveSecret = false) : array { return $this->info; }
-	protected function TwoFactorAuthProvider(\RainLoop\Model\MainAccount $oAccount) : ?\TwoFactorAuthInterface
+	protected function getTwoFactorInfo(\RainLoop\Model\MainAccount $oAccount, bool $bRemoveSecret = false): array { return $this->info; }
+	protected function TwoFactorAuthProvider(\RainLoop\Model\MainAccount $oAccount): ?\TwoFactorAuthInterface
 	{
 		return new class implements \TwoFactorAuthInterface {
-			public function Label() : string { return 'test'; }
-			public function VerifyCode(string $sSecret, string $sCode) : bool { return 'SECRET' === $sSecret && '123456' === $sCode; }
-			public function CreateSecret() : string { return 'SECRET'; }
+			public function Label(): string { return 'test'; }
+			public function VerifyCode(string $sSecret, string $sCode): bool { return 'SECRET' === $sSecret && '123456' === $sCode; }
+			public function CreateSecret(): string { return 'SECRET'; }
 		};
 	}
-	protected function Logger() : \MailSo\Log\Logger { return new \MailSo\Log\Logger(false); }
-	protected function removeBackupCodeFromTwoFactorInfo(\RainLoop\Model\MainAccount $oAccount, string $sCode) : bool { $this->spent[] = $sCode; return true; }
+	protected function Logger(): \MailSo\Log\Logger { return new \MailSo\Log\Logger(false); }
+	protected function removeBackupCodeFromTwoFactorInfo(\RainLoop\Model\MainAccount $oAccount, string $sCode): bool { $this->spent[] = $sCode; return true; }
 }
 
 $plugin = (new ReflectionClass(TestTwoFactor::class))->newInstanceWithoutConstructor();
@@ -43,7 +43,7 @@ $account = (new ReflectionClass(\RainLoop\Model\MainAccount::class))->newInstanc
 $gate = (new ReflectionMethod(TwoFactorAuthPlugin::class, 'requireCurrentCode'));
 
 $params = new ReflectionProperty(\RainLoop\Actions::class, 'aCurrentActionParams');
-$allowed = function (array $values) use ($plugin, $actions, $account, $gate, $params) : bool {
+$allowed = function (array $values) use ($plugin, $actions, $account, $gate, $params): bool {
 	$params->setValue($actions, $values);
 	try {
 		$gate->invoke($plugin, $account);

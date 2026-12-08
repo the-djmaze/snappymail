@@ -18,7 +18,7 @@ namespace MailSo\Base;
 abstract class Utils
 {
 
-	public static function NormalizeCharset(string $sEncoding, bool $bAsciAsUtf8 = false) : string
+	public static function NormalizeCharset(string $sEncoding, bool $bAsciAsUtf8 = false): string
 	{
 		$sEncoding = \preg_replace('/^iso8/', 'iso-8', \strtolower($sEncoding));
 
@@ -62,7 +62,7 @@ abstract class Utils
 		return \preg_replace('/^(cp|windows)-?(12[\d]*)/i', 'windows-$2', $sEncoding);
 	}
 
-	public static function NormalizeCharsetByValue(string $sCharset, string $sValue) : string
+	public static function NormalizeCharsetByValue(string $sCharset, string $sValue): string
 	{
 		$sCharset = static::NormalizeCharset($sCharset);
 
@@ -77,7 +77,7 @@ abstract class Utils
 		return $sCharset;
 	}
 
-	public static function MbSupportedEncoding(string $sEncoding) : bool
+	public static function MbSupportedEncoding(string $sEncoding): bool
 	{
 		static $aSupportedEncodings = null;
 		if (null === $aSupportedEncodings) {
@@ -101,7 +101,7 @@ abstract class Utils
 		'SHIFT_JIS' => 'SJIS'
 	];
 
-	public static function MbConvertEncoding(string $sInputString, ?string $sFromEncoding, string $sToEncoding) : string
+	public static function MbConvertEncoding(string $sInputString, ?string $sFromEncoding, string $sToEncoding): string
 	{
 		$sToEncoding = \strtoupper($sToEncoding);
 		if ($sFromEncoding) {
@@ -146,7 +146,7 @@ abstract class Utils
 		return (false !== $sResult) ? $sResult : $sInputString;
 	}
 
-	public static function ConvertEncoding(string $sInputString, string $sFromEncoding, string $sToEncoding) : string
+	public static function ConvertEncoding(string $sInputString, string $sFromEncoding, string $sToEncoding): string
 	{
 		$sFromEncoding = static::NormalizeCharset($sFromEncoding);
 		$sToEncoding = static::NormalizeCharset($sToEncoding);
@@ -159,23 +159,23 @@ abstract class Utils
 		return static::MbConvertEncoding($sInputString, $sFromEncoding, $sToEncoding);
 	}
 
-	public static function IsAscii(string $sValue) : bool
+	public static function IsAscii(string $sValue): bool
 	{
 		return '' === \trim($sValue)
 			|| !\preg_match('/[^\x09\x10\x13\x0A\x0D\x20-\x7E]/', $sValue);
 	}
 
-	public static function StripSpaces(string $sValue) : string
+	public static function StripSpaces(string $sValue): string
 	{
 		return static::Trim(\preg_replace('/\s+/u', ' ', $sValue));
 	}
 
-	public static function IsUtf8(string $sValue) : bool
+	public static function IsUtf8(string $sValue): bool
 	{
 		return \mb_check_encoding($sValue, 'UTF-8');
 	}
 
-	public static function FormatFileSize(int $iSize, int $iRound = 0) : string
+	public static function FormatFileSize(int $iSize, int $iRound = 0): string
 	{
 		$aSizes = array('B', 'KB', 'MB');
 		for ($iIndex = 0; $iSize > 1024 && isset($aSizes[$iIndex + 1]); ++$iIndex) {
@@ -184,7 +184,7 @@ abstract class Utils
 		return \round($iSize, $iRound).$aSizes[$iIndex];
 	}
 
-	public static function DecodeEncodingValue(string $sEncodedValue, string $sEncodingType) : string
+	public static function DecodeEncodingValue(string $sEncodedValue, string $sEncodingType): string
 	{
 		$sResult = $sEncodedValue;
 		switch (\strtolower($sEncodingType))
@@ -202,12 +202,12 @@ abstract class Utils
 		return $sResult;
 	}
 
-	public static function DecodeFlowedFormat(string $sInputValue) : string
+	public static function DecodeFlowedFormat(string $sInputValue): string
 	{
 		return \preg_replace('/ ([\r]?[\n])/m', ' ', $sInputValue);
 	}
 
-	public static function DecodeHeaderValue(string $sEncodedValue, string $sIncomingCharset = '') : string
+	public static function DecodeHeaderValue(string $sEncodedValue, string $sIncomingCharset = ''): string
 	{
 		$sValue = $sEncodedValue;
 		if (\strlen($sIncomingCharset)) {
@@ -306,7 +306,7 @@ abstract class Utils
 		return \preg_replace('/[\r\n\0]+/', ' ', $sValue);
 	}
 
-	public static function RemoveHeaderFromHeaders(string $sIncHeaders, array $aHeadersToRemove = array()) : string
+	public static function RemoveHeaderFromHeaders(string $sIncHeaders, array $aHeadersToRemove = array()): string
 	{
 		$sResultHeaders = $sIncHeaders;
 
@@ -350,7 +350,7 @@ abstract class Utils
 	/**
 	 * https://datatracker.ietf.org/doc/html/rfc2047
 	 */
-	public static function EncodeHeaderValue(string $sValue, string $sEncodeType = 'B') : string
+	public static function EncodeHeaderValue(string $sValue, string $sEncodeType = 'B'): string
 	{
 		$sValue = \trim($sValue);
 		if (\strlen($sValue) && !static::IsAscii($sValue)) {
@@ -370,7 +370,7 @@ abstract class Utils
 		return $sValue;
 	}
 
-	public static function AttributeRfc2231Encode(string $sAttrName, string $sValue, string $sCharset = 'utf-8', string $sLang = '', int $iLen = 1000) : string
+	public static function AttributeRfc2231Encode(string $sAttrName, string $sValue, string $sCharset = 'utf-8', string $sLang = '', int $iLen = 1000): string
 	{
 		$sValue = \strtoupper($sCharset)."'{$sLang}'".
 			\preg_replace_callback('/[\x00-\x20*\'%()<>@,;:\\\\"\/[\]?=\x80-\xFF]/', function ($match) {
@@ -398,7 +398,7 @@ abstract class Utils
 		return $sAttrName.'*='.$sValue;
 	}
 
-	public static function EncodeHeaderUtf8AttributeValue(string $sAttrName, string $sValue) : string
+	public static function EncodeHeaderUtf8AttributeValue(string $sAttrName, string $sValue): string
 	{
 		$sAttrName = \trim($sAttrName);
 		$sValue = \trim($sValue);
@@ -412,19 +412,19 @@ abstract class Utils
 		return \trim($sValue);
 	}
 
-	public static function getEmailAddressLocalPart(string $sEmail) : string
+	public static function getEmailAddressLocalPart(string $sEmail): string
 	{
 		$iPos = \strrpos($sEmail, '@');
 		return (false === $iPos) ? $sEmail : \substr($sEmail, 0, $iPos);
 	}
 
-	public static function getEmailAddressDomain(string $sEmail) : string
+	public static function getEmailAddressDomain(string $sEmail): string
 	{
 		$iPos = \strrpos($sEmail, '@');
 		return (false === $iPos) ? '' : \substr($sEmail, $iPos + 1);
 	}
 
-	public static function GetClearDomainName(string $sDomain) : string
+	public static function GetClearDomainName(string $sDomain): string
 	{
 		$sResultDomain = \preg_replace(
 			'/^(webmail|email|mail|www|imap4|imap|demo|client|ssl|secure|test|cloud|box|m)\./i',
@@ -433,7 +433,7 @@ abstract class Utils
 		return false === \strpos($sResultDomain, '.') ? $sDomain : $sResultDomain;
 	}
 
-	public static function GetFileExtension(string $sFileName) : string
+	public static function GetFileExtension(string $sFileName): string
 	{
 		$iLast = \strrpos($sFileName, '.');
 		return false === $iLast ? '' : \strtolower(\substr($sFileName, $iLast + 1));
@@ -442,7 +442,7 @@ abstract class Utils
 	/**
 	 * @staticvar bool $bValidateAction
 	 */
-	public static function ResetTimeLimit(int $iTimeToReset = 15, int $iTimeToAdd = 120) : bool
+	public static function ResetTimeLimit(int $iTimeToReset = 15, int $iTimeToAdd = 120): bool
 	{
 		$iTime = \time();
 		if ($iTime < $_SERVER['REQUEST_TIME_FLOAT'] + 5) {
@@ -476,22 +476,22 @@ abstract class Utils
 	 * Replace control characters, ampersand and reserved characters (based on Win95 VFAT)
 	 * en.wikipedia.org/wiki/Filename#Reserved_characters_and_words
 	 */
-	public static function SecureFileName(string $sFileName) : string
+	public static function SecureFileName(string $sFileName): string
 	{
 		return \preg_replace('#[|\\\\?*<":>+\\[\\]/&\\pC]#su', '-', $sFileName);
 	}
 
-	public static function Trim(string $sValue) : string
+	public static function Trim(string $sValue): string
 	{
 		return \trim(\preg_replace('/^[\x00-\x1F]+|[\x00-\x1F]+$/Du', '', \trim($sValue)));
 	}
 
-	public static function RecRmDir(string $sDir) : bool
+	public static function RecRmDir(string $sDir): bool
 	{
 		return static::RecTimeDirRemove($sDir, 0);
 	}
 
-	public static function RecTimeDirRemove(string $sDir, int $iTime2Kill) : bool
+	public static function RecTimeDirRemove(string $sDir, int $iTime2Kill): bool
 	{
 		\clearstatcache();
 		if (\is_dir($sDir)) {
@@ -515,7 +515,7 @@ abstract class Utils
 		return false;
 	}
 
-	public static function Utf8Clear(?string $sUtfString) : string
+	public static function Utf8Clear(?string $sUtfString): string
 	{
 		if (!\strlen($sUtfString)) {
 			return '';
@@ -536,7 +536,7 @@ abstract class Utils
 //		return (false !== $sNewUtfString) ? \preg_replace('/\\p{Cc}/u', '', $sNewUtfString) : $sUtfString;
 	}
 
-	public static function Base64Decode(string $sString) : string
+	public static function Base64Decode(string $sString): string
 	{
 		$sResultString = \base64_decode($sString, true);
 		if (false === $sResultString) {
@@ -559,12 +559,12 @@ abstract class Utils
 		return $sResultString;
 	}
 
-	public static function UrlSafeBase64Encode(string $sValue) : string
+	public static function UrlSafeBase64Encode(string $sValue): string
 	{
 		return \rtrim(\strtr(\base64_encode($sValue), '+/', '-_'), '=');
 	}
 
-	public static function UrlSafeBase64Decode(string $sValue) : string
+	public static function UrlSafeBase64Decode(string $sValue): string
 	{
 		return \base64_decode(\strtr($sValue, '-_', '+/'), true);
 	}
@@ -572,7 +572,7 @@ abstract class Utils
 	/**
 	 * @param resource $fResource
 	 */
-	public static function FpassthruWithTimeLimitReset($fResource, int $iBufferLen = 8192) : bool
+	public static function FpassthruWithTimeLimitReset($fResource, int $iBufferLen = 8192): bool
 	{
 		$bResult = \is_resource($fResource);
 		if ($bResult) {
@@ -593,7 +593,7 @@ abstract class Utils
 	 * @param resource $rRead
 	 * @param resource $rWrite
 	 */
-	public static function WriteStream($rRead, $rWrite, int $iBufferLen = 8192, bool $bFixCrLf = false, bool $bRewindOnComplete = false) : int
+	public static function WriteStream($rRead, $rWrite, int $iBufferLen = 8192, bool $bFixCrLf = false, bool $bRewindOnComplete = false): int
 	{
 		if (!\is_resource($rRead) || !\is_resource($rWrite)) {
 			return -1;
@@ -631,19 +631,19 @@ abstract class Utils
 		return $iResult;
 	}
 
-	public static function Utf7ModifiedToUtf8(string $sStr) : string
+	public static function Utf7ModifiedToUtf8(string $sStr): string
 	{
 		// imap_mutf7_to_utf8() doesn't support U+10000 and up,
 		// thats why mb_convert_encoding is used
 		return static::MbConvertEncoding($sStr, 'UTF7-IMAP', 'UTF-8');
 	}
 
-	public static function Utf8ToUtf7Modified(string $sStr) : string
+	public static function Utf8ToUtf7Modified(string $sStr): string
 	{
 		return static::MbConvertEncoding($sStr, 'UTF-8', 'UTF7-IMAP');
 	}
 
-	public static function FunctionsCallable(array $aFunctionNames) : bool
+	public static function FunctionsCallable(array $aFunctionNames): bool
 	{
 		foreach ($aFunctionNames as $sFunctionName) {
 			if (!\function_exists($sFunctionName)) {
@@ -653,17 +653,17 @@ abstract class Utils
 		return true;
 	}
 
-	public static function Sha1Rand(string $sAdditionalSalt = '') : string
+	public static function Sha1Rand(string $sAdditionalSalt = ''): string
 	{
 		return \sha1($sAdditionalSalt . \random_bytes(16));
 	}
 
-	public static function ValidateIP(string $sIp) : bool
+	public static function ValidateIP(string $sIp): bool
 	{
 		return !empty($sIp) && $sIp === \filter_var($sIp, FILTER_VALIDATE_IP);
 	}
 
-	public static function mkdir(string $directory) : void
+	public static function mkdir(string $directory): void
 	{
 		\clearstatcache();
 		if (!\is_dir($directory)) {

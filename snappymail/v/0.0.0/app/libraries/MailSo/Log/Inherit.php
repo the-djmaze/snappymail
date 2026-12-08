@@ -48,7 +48,7 @@ trait Inherit
 	}
 
 /*
-	public function logWriteDump($mValue, int $iType = \LOG_INFO, string $sName = '') : bool
-	public function logWriteExceptionShort(\Throwable $oException, int $iType = \LOG_NOTICE, string $sName = '') : void
+	public function logWriteDump($mValue, int $iType = \LOG_INFO, string $sName = ''): bool
+	public function logWriteExceptionShort(\Throwable $oException, int $iType = \LOG_NOTICE, string $sName = ''): void
 */
 }

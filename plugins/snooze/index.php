@@ -26,7 +26,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'AGPL v3',
 		DESCRIPTION = 'Snooze messages and return them to the inbox at a chosen date and time.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 
@@ -54,14 +54,14 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * Expose the configured folder to the user interface.
 	 */
-	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig) : void
+	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig): void
 	{
 		if (!$bAdmin && $bAuth) {
 			$aConfig['SnoozeFolder'] = $this->snoozedFolderSetting();
 		}
 	}
 
-	public function SnoozeMessage() : array
+	public function SnoozeMessage(): array
 	{
 		$oActions = $this->actions();
 		$this->initMailClient();
@@ -136,13 +136,13 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		]);
 	}
 
-	public function SnoozeProcess() : array
+	public function SnoozeProcess(): array
 	{
 		$this->initMailClient();
 		return $this->jsonResponse(__FUNCTION__, ['moved' => $this->processSnoozedMessages()]);
 	}
 
-	public function SnoozeSetFolder() : array
+	public function SnoozeSetFolder(): array
 	{
 		$sFolder = \trim((string) $this->jsonParam('folder', ''));
 		if ($sFolder) {
@@ -168,7 +168,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * Process due messages before the message list is loaded.
 	 */
-	public function BeforeMessages() : void
+	public function BeforeMessages(): void
 	{
 		try {
 			$this->initMailClient();
@@ -181,7 +181,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * Remove the returned marker when a message is marked as read.
 	 */
-	public function BeforeMessageSetSeen() : void
+	public function BeforeMessageSetSeen(): void
 	{
 		if (!empty($this->jsonParam('setAction', '0'))) {
 			try {
@@ -196,7 +196,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function BeforeMessageSetSeenToAll() : void
+	public function BeforeMessageSetSeenToAll(): void
 	{
 		if (empty($this->jsonParam('setAction', '0'))) {
 			return;
@@ -217,7 +217,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * A message moved out of the snooze folder is no longer snoozed.
 	 */
-	public function BeforeMessageMove() : void
+	public function BeforeMessageMove(): void
 	{
 		try {
 			$this->initMailClient();
@@ -230,7 +230,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function BeforeMessageDelete() : void
+	public function BeforeMessageDelete(): void
 	{
 		try {
 			$this->initMailClient();
@@ -246,7 +246,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * initMailClientConnection() is protected in Actions, so connect here.
 	 */
-	private function initMailClient() : void
+	private function initMailClient(): void
 	{
 		$oActions = $this->actions();
 		$oAccount = $oActions->getAccountFromToken();
@@ -265,12 +265,12 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	private function actions() : \RainLoop\Actions
+	private function actions(): \RainLoop\Actions
 	{
 		return $this->Manager()->Actions();
 	}
 
-	private function allFolders() : array
+	private function allFolders(): array
 	{
 		$aResult = [];
 		$oFolders = $this->actions()->MailClient()->Folders('', '*', false);
@@ -282,7 +282,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $aResult;
 	}
 
-	private function findSnoozedFolder() : string
+	private function findSnoozedFolder(): string
 	{
 		$sConfiguredFolder = $this->snoozedFolderSetting();
 		$sDefaultFolder = '';
@@ -297,21 +297,21 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $sDefaultFolder;
 	}
 
-	private function snoozedFolderSetting() : string
+	private function snoozedFolderSetting(): string
 	{
 		$aSettings = $this->getUserSettings();
 		$sFolder = \trim((string) ($aSettings['SnoozeFolder'] ?? ''));
 		return '__UNUSE__' === $sFolder || '0' === $sFolder ? '' : $sFolder;
 	}
 
-	private function saveSnoozedFolderSetting(string $sFolder) : void
+	private function saveSnoozedFolderSetting(string $sFolder): void
 	{
 		$aSettings = $this->getUserSettings();
 		$aSettings['SnoozeFolder'] = $sFolder;
 		$this->saveUserSettings($aSettings);
 	}
 
-	private function isFlagSupported(\MailSo\Imap\FolderInformation $oFolder, string $sFlag) : bool
+	private function isFlagSupported(\MailSo\Imap\FolderInformation $oFolder, string $sFlag): bool
 	{
 		$sFlag = \strtolower($sFlag);
 		foreach ($oFolder->PermanentFlags as $sPermanentFlag) {
@@ -322,7 +322,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		return false;
 	}
 
-	private function snoozeFlags(string $sFolder, SequenceSet $oUids) : array
+	private function snoozeFlags(string $sFolder, SequenceSet $oUids): array
 	{
 		$aResult = [];
 		if (!$sFolder || !\count($oUids)) {
@@ -346,7 +346,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $aResult;
 	}
 
-	private function clearSnoozeFlags(string $sFolder, SequenceSet $oUids) : void
+	private function clearSnoozeFlags(string $sFolder, SequenceSet $oUids): void
 	{
 		if (!$sFolder || !\count($oUids)) {
 			return;
@@ -367,7 +367,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	private function clearReturnedFlags(string $sFolder, SequenceSet $oUids) : void
+	private function clearReturnedFlags(string $sFolder, SequenceSet $oUids): void
 	{
 		if (!$sFolder || !\count($oUids)) {
 			return;
@@ -386,7 +386,7 @@ class SnoozePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	private function processSnoozedMessages() : int
+	private function processSnoozedMessages(): int
 	{
 		$sSnoozedFolder = $this->findSnoozedFolder();
 		if (!$sSnoozedFolder) {

@@ -22,7 +22,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		$this->sFolderName = $sFolderName;
 	}
 
-	protected function MailClient() : \MailSo\Mail\MailClient
+	protected function MailClient(): \MailSo\Mail\MailClient
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oMailClient = $oActions->MailClient();
@@ -32,7 +32,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return $oMailClient;
 	}
 
-	protected function ImapClient() : \MailSo\Imap\ImapClient
+	protected function ImapClient(): \MailSo\Imap\ImapClient
 	{
 		if (!$this->oImapClient) {
 			$this->oImapClient = $this->MailClient()->ImapClient();
@@ -40,7 +40,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return $this->oImapClient;
 	}
 
-	protected function SelectFolder() : bool
+	protected function SelectFolder(): bool
 	{
 		$sFolderName = $this->sFolderName;
 		if ($sFolderName) {
@@ -54,7 +54,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return false;
 	}
 
-	protected function fetchXCardFromMessage(\MailSo\Mail\Message $oMessage) : ?VCard
+	protected function fetchXCardFromMessage(\MailSo\Mail\Message $oMessage): ?VCard
 	{
 		$xCard = null;
 		try {
@@ -74,7 +74,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return $xCard;
 	}
 
-	protected function MessageAsContact(\MailSo\Mail\Message $oMessage) : Contact
+	protected function MessageAsContact(\MailSo\Mail\Message $oMessage): Contact
 	{
 		$oContact = new Contact;
 		$oContact->id = $oMessage->Uid();
@@ -93,13 +93,13 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return $oContact;
 	}
 
-	public function IsSupported() : bool
+	public function IsSupported(): bool
 	{
 		// Check $this->ImapClient()->hasCapability('METADATA')
 		return true;
 	}
 
-	public function SetEmail(string $sEmail) : bool
+	public function SetEmail(string $sEmail): bool
 	{
 		return true;
 	}
@@ -107,13 +107,13 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 	/**
 	 * Sync with davClient
 	 */
-	public function Sync() : bool
+	public function Sync(): bool
 	{
 		// TODO
 		return false;
 	}
 
-	public function Export(string $sType = 'vcf') : bool
+	public function Export(string $sType = 'vcf'): bool
 	{
 		$rCsv = 'csv' === $sType ? \fopen('php://output', 'w') : null;
 		$bCsvHeader = true;
@@ -154,7 +154,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return true;
 	}
 
-	public function ContactSave(Contact $oContact) : bool
+	public function ContactSave(Contact $oContact): bool
 	{
 		if (!$this->SelectFolder()) {
 			return false;
@@ -245,7 +245,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return true;
 	}
 
-	public function DeleteContacts(array $aContactIds) : bool
+	public function DeleteContacts(array $aContactIds): bool
 	{
 		try {
 			$this->MailClient()->MessageDelete(
@@ -271,7 +271,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return false;
 	}
 
-	public function DeleteAllContacts(string $sEmail) : bool
+	public function DeleteAllContacts(string $sEmail): bool
 	{
 		// Called by \RainLoop\Api::ClearUserData()
 		// Not needed as the contacts are inside IMAP mailbox
@@ -279,7 +279,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return false;
 	}
 
-	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0) : array
+	public function GetContacts(int $iOffset = 0, int $iLimit = 20, string $sSearch = '', int &$iResultCount = 0): array
 	{
 		if (!\strlen($this->sFolderName)) {
 //			return [];
@@ -315,13 +315,13 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return $aResult;
 	}
 
-	public function GetContactByEmail(string $sEmail) : ?Contact
+	public function GetContactByEmail(string $sEmail): ?Contact
 	{
 		// TODO
 		return null;
 	}
 
-	public function GetContactByID($mID, bool $bIsStrID = false) : ?Contact
+	public function GetContactByID($mID, bool $bIsStrID = false): ?Contact
 	{
 		if ($bIsStrID) {
 			$oMessage = null;
@@ -331,7 +331,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return $oMessage ? $this->MessageAsContact($oMessage) : null;
 	}
 
-	public function GetSuggestions(string $sSearch, int $iLimit = 20) : array
+	public function GetSuggestions(string $sSearch, int $iLimit = 20): array
 	{
 		$sSearch = \trim($sSearch);
 		if (2 > \strlen($sSearch) || !$this->SelectFolder()) {
@@ -356,7 +356,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return $aResult;
 	}
 
-	public function IncFrec(array $aEmails, bool $bCreateAuto = true) : bool
+	public function IncFrec(array $aEmails, bool $bCreateAuto = true): bool
 	{
 		if ($bCreateAuto) {
 			foreach ($aEmails as $sEmail => $sAddress) {
@@ -388,7 +388,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 		return false;
 	}
 
-	public function Test() : string
+	public function Test(): string
 	{
 		// Nothing to test
 		return '';

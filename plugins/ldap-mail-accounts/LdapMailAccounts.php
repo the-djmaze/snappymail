@@ -442,7 +442,7 @@ class LdapMailAccounts
 	 * @param string $sInput
 	 * @return string
 	 */
-	public static function RemoveEventualDomainPart(string $sInput) : string
+	public static function RemoveEventualDomainPart(string $sInput): string
 	{
 		// Copy of \MailSo\Base\Utils::getEmailAddressLocalPart to make sure that also after eventual future
 		// updates the input string gets returned when no '@' is found (getEmailAddressDomain already doesn't do this)
@@ -466,7 +466,7 @@ class LdapMailAccounts
 	 * @param string $sInput
 	 * @return string
 	 */
-	public static function RemoveEventualLocalPart(string $sInput) : string
+	public static function RemoveEventualLocalPart(string $sInput): string
 	{
 		$sResult = '';
 		if (\strlen($sInput))

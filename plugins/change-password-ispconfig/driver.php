@@ -24,14 +24,14 @@ class ChangePasswordISPConfigDriver
 		$this->oLogger = $oLogger;
 	}
 
-	public static function isSupported() : bool
+	public static function isSupported(): bool
 	{
 		return \class_exists('PDO', false)
 			// The PHP extension PDO (mysql) must be installed to use this plugin
 			&& \in_array('mysql', \PDO::getAvailableDrivers());
 	}
 
-	public static function configMapping() : array
+	public static function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('ispconfig_dsn')->SetLabel('ISPConfig PDO dsn')
@@ -46,7 +46,7 @@ class ChangePasswordISPConfigDriver
 		);
 	}
 
-	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword) : bool
+	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword): bool
 	{
 		if (!\RainLoop\Plugins\Helper::ValidateWildcardValues($oAccount->Email(), $this->oConfig->Get('plugin', 'ispconfig_allowed_emails', ''))) {
 			return false;

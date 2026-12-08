@@ -10,7 +10,7 @@ class CustomLoginMappingPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Login',
 		DESCRIPTION = 'Enables custom usernames by email address.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		// Happens only at DoLogin | ServiceSso | DoAccountSetup
 		$this->addHook('login.credentials', 'FilterLoginCredentials');
@@ -44,7 +44,7 @@ class CustomLoginMappingPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('mapping')->SetLabel('Mapping')

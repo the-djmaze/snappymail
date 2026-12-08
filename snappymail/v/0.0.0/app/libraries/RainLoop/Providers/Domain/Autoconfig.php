@@ -7,7 +7,7 @@ namespace RainLoop\Providers\Domain;
 
 abstract class Autoconfig
 {
-	public static function discover(string $emailaddress) : ?array
+	public static function discover(string $emailaddress): ?array
 	{
 //		$emailaddress = \SnappyMail\IDN::emailToAscii($emailaddress);
 		$domain = \MailSo\Base\Utils::getEmailAddressDomain($emailaddress);
@@ -24,7 +24,7 @@ abstract class Autoconfig
 			?: static::srv($domain);
 	}
 
-	private static function resolve(string $domain, string $emailaddress) : ?array
+	private static function resolve(string $domain, string $emailaddress): ?array
 	{
 		$emailaddress = \urlencode($emailaddress);
 		foreach ([
@@ -60,7 +60,7 @@ abstract class Autoconfig
 		return null;
 	}
 
-	private static function publicsuffixes() : array
+	private static function publicsuffixes(): array
 	{
 		$oCache = \RainLoop\Api::Actions()->Cacher();
 		$list = $oCache->Get('public_suffix_list');
@@ -90,7 +90,7 @@ abstract class Autoconfig
 	/**
 	 * https://www.ietf.org/archive/id/draft-bucksch-autoconfig-02.html#section-4.3
 	 */
-	private static function mx(string $domain, string $emailaddress) : ?array
+	private static function mx(string $domain, string $emailaddress): ?array
 	{
 		$suffixes = static::publicsuffixes();
 		foreach (\SnappyMail\DNS::MX($domain) as $hostname) {
@@ -127,7 +127,7 @@ abstract class Autoconfig
 	 * https://datatracker.ietf.org/doc/html/rfc6186
 	 * https://datatracker.ietf.org/doc/html/rfc8314
 	 */
-	private static function srv(string $domain) : ?array
+	private static function srv(string $domain): ?array
 	{
 		$srv = \SnappyMail\DNS::SRV('_submissions._tcp.'.$domain);
 		if (empty($srv[0]['target'])) {
@@ -166,7 +166,7 @@ abstract class Autoconfig
 	 * This is Microsoft
 	 * https://learn.microsoft.com/en-us/exchange/client-developer/web-service-reference/pox-autodiscover-web-service-reference-for-exchange
 	 */
-	private static function autodiscover(string $domain) : ?array
+	private static function autodiscover(string $domain): ?array
 	{
 		foreach (\SnappyMail\DNS::SRV("_autodiscover._tcp.{$domain}") as $record) {
 			if (443 == $record['port']) {
@@ -193,7 +193,7 @@ abstract class Autoconfig
 		return null;
 	}
 
-	private static function autodiscover_resolve(string $host, string $domain) : ?array
+	private static function autodiscover_resolve(string $host, string $domain): ?array
 	{
 		$email = "autodiscover@{$domain}";
 		$context = \stream_context_create(['http' => [

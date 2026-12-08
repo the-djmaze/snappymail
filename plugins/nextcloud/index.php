@@ -32,7 +32,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	private const ADDRESSBOOK_SETTINGS_KEY = 'nextcloudAddressBookUri';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		if (static::IsIntegrated()) {
 			\SnappyMail\Log::debug('Nextcloud', 'integrated');
@@ -112,7 +112,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		));
 	}
 
-	public function UpdateAddressBook() : array
+	public function UpdateAddressBook(): array
 	{
 		$uri = $this->jsonParam('uri');
 		$oSettings = $this->UserSettings();
@@ -131,7 +131,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return static::IsIntegrated() ? '' : 'Nextcloud not found to use this plugin';
 	}
@@ -146,7 +146,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return static::IsIntegrated() && SnappyMailHelper::getUserSession()->isLoggedIn();
 	}
 
-	public function loginCredentials(string &$sEmail, string &$sLogin, ?string &$sPassword = null) : void
+	public function loginCredentials(string &$sEmail, string &$sLogin, ?string &$sPassword = null): void
 	{
 		/**
 		 * This has an issue.
@@ -157,13 +157,13 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 //		$sEmail = $ocUser->getEMailAddress() ?: $ocUser->getPrimaryEMailAddress() ?: $sEmail;
 	}
 
-	public function loginCredentials2(string &$sEmail, ?string &$sPassword = null) : void
+	public function loginCredentials2(string &$sEmail, ?string &$sPassword = null): void
 	{
 		$ocUser = SnappyMailHelper::getUser();
 		$sEmail = $ocUser->getEMailAddress() ?: $ocUser->getPrimaryEMailAddress() ?: $sEmail;
 	}
 
-	public function beforeLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings) : void
+	public function beforeLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings): void
 	{
 		// Only login with OIDC access token if
 		// it is enabled in config, the user is currently logged in with OIDC,
@@ -184,7 +184,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 	\OC::$server->getLDAPProvider();
 	*/
 
-	public function NextcloudAttachFile() : array
+	public function NextcloudAttachFile(): array
 	{
 		$aResult = [
 			'success' => false,
@@ -208,7 +208,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->jsonResponse(__FUNCTION__, $aResult);
 	}
 
-	public function NextcloudSaveMsg() : array
+	public function NextcloudSaveMsg(): array
 	{
 		$sSaveFolder = \ltrim($this->jsonParam('folder', ''), '/');
 //		$aValues = \RainLoop\Api::Actions()->decodeRawKey($this->jsonParam('msgHash', ''));
@@ -286,7 +286,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function FilterAppData($bAdmin, &$aResult) : void
+	public function FilterAppData($bAdmin, &$aResult): void
 	{
 		if (!$bAdmin && \is_array($aResult)) {
 			$ocUser = SnappyMailHelper::getUser();
@@ -369,7 +369,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function FilterLanguage(&$sLanguage, $bAdmin) : void
+	public function FilterLanguage(&$sLanguage, $bAdmin): void
 	{
 		if (!\RainLoop\Api::Config()->Get('webmail', 'allow_languages_on_settings', true)) {
 			$aResultLang = \SnappyMail\L10n::getLanguages($bAdmin);
@@ -392,7 +392,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 *
 	 * @return string return locale
 	 */
-	private function determineLocale(string $langCode, array $languagesArray) : ?string
+	private function determineLocale(string $langCode, array $languagesArray): ?string
 	{
 		// Direct check for the language code
 		if (\in_array($langCode, $languagesArray)) {
@@ -460,7 +460,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('suggestions')->SetLabel('Suggestions')
@@ -529,7 +529,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		// \OCP\Server::get(\OCP\Files\IRootFolder::class)->getUserFolder(SnappyMailHelper::getUID());
 	}
 
-	private static function SmartFileExists(string $sFilePath, $oFiles) : string
+	private static function SmartFileExists(string $sFilePath, $oFiles): string
 	{
 		$sFilePath = \str_replace('\\', '/', \trim($sFilePath));
 
@@ -558,17 +558,17 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $sFilePath;
 	}
 
-	private function Account() : \RainLoop\Model\Account
+	private function Account(): \RainLoop\Model\Account
 	{
 		return \RainLoop\Api::Actions()->getAccountFromToken();
 	}
 
-	private function SettingsProvider() : \RainLoop\Providers\Settings
+	private function SettingsProvider(): \RainLoop\Providers\Settings
 	{
 		return \RainLoop\Api::Actions()->SettingsProvider(true);
 	}
 
-	private function UserSettings() : \RainLoop\Settings
+	private function UserSettings(): \RainLoop\Settings
 	{
 		return $this->SettingsProvider()->Load($this->Account());
 	}

@@ -10,7 +10,7 @@ class Cookies
 
 	static $SameSite = 'Strict';
 
-	private static function init() : bool
+	private static function init(): bool
 	{
 		static $bOne = false;
 		if (!$bOne) {
@@ -25,7 +25,7 @@ class Cookies
 		return $bOne;
 	}
 
-	public static function get(string $sName) : ?string
+	public static function get(string $sName): ?string
 	{
 		if (isset($_COOKIE[$sName])) {
 			$aParts = [];
@@ -60,7 +60,7 @@ class Cookies
 		}
 	}
 
-	private static function _set(string $sName, string $sValue, int $iExpire, bool $httponly = true) : bool
+	private static function _set(string $sName, string $sValue, int $iExpire, bool $httponly = true): bool
 	{
 		$sPath = static::$DefaultPath;
 		$sPath = $sPath && \strlen($sPath) ? $sPath : '/';
@@ -114,7 +114,7 @@ class Cookies
 	 * Firefox: Cookie "$sName" has been rejected because it is already expired.
 	 * \header_remove("set-cookie: {$sName}");
 	 */
-	public static function set(string $sName, string $sValue, int $iExpire = 0, bool $httponly = true) : void
+	public static function set(string $sName, string $sValue, int $iExpire = 0, bool $httponly = true): void
 	{
 		static::init();
 		$sPath = static::$DefaultPath;
@@ -144,7 +144,7 @@ class Cookies
 		}
 	}
 
-	public static function clear(string $sName) : void
+	public static function clear(string $sName): void
 	{
 		static::init();
 		static::_set($sName, '', 0);

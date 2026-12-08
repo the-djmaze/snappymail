@@ -28,13 +28,13 @@ abstract class ContentType
 	// RFC 3462
 	const REPORT = 'multipart/report'; // ; report-type=delivery-status;
 
-	public static function isPkcs7Mime(string $data) : bool
+	public static function isPkcs7Mime(string $data): bool
 	{
 		return 'application/pkcs7-mime' === $data
 			|| 'application/x-pkcs7-mime' === $data;
 	}
 
-	public static function isPkcs7Signature(string $data) : bool
+	public static function isPkcs7Signature(string $data): bool
 	{
 		return 'application/pkcs7-signature' === $data
 			|| 'application/x-pkcs7-signature' === $data;

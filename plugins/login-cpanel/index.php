@@ -13,7 +13,7 @@ class LogincPanelPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Tries to login using the cPanel $_ENV["REMOTE_*"] variables';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addPartHook('cPanelAutoLogin', 'AutoLogin');
 		$this->addHook('filter.app-data', 'FilterAppData');
@@ -29,7 +29,7 @@ class LogincPanelPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	private static bool $login = false;
-	public function AutoLogin() : bool
+	public function AutoLogin(): bool
 	{
 		$oActions = \RainLoop\Api::Actions();
 

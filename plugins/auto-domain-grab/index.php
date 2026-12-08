@@ -25,7 +25,7 @@ class AutoDomainGrabPlugin extends \RainLoop\Plugins\AbstractPlugin
 	private $smtp_prefix = 'mail.';
 	private $sieve_prefix = 'mail.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('imap.before-connect', 'FilterImapCredentials');
 		$this->addHook('smtp.before-connect', 'FilterSmtpCredentials');

@@ -48,7 +48,7 @@ class Binary
 
 	private string $sReadEndBuffer;
 
-	public static function GetInlineDecodeOrEncodeFunctionName(string $sContentTransferEncoding, bool $bDecode = true) : string
+	public static function GetInlineDecodeOrEncodeFunctionName(string $sContentTransferEncoding, bool $bDecode = true): string
 	{
 		switch (\strtolower($sContentTransferEncoding))
 		{
@@ -61,13 +61,13 @@ class Binary
 		return '';
 	}
 
-	public static function InlineNullDecode(string $sBodyString, string &$sEndBuffer) : string
+	public static function InlineNullDecode(string $sBodyString, string &$sEndBuffer): string
 	{
 		$sEndBuffer = '';
 		return $sBodyString;
 	}
 
-	public static function InlineConvertDecode(string $sEncodedString, string &$sEndBuffer, string $sFromEncoding, string $sToEncoding) : string
+	public static function InlineConvertDecode(string $sEncodedString, string &$sEndBuffer, string $sFromEncoding, string $sToEncoding): string
 	{
 		$sEndBuffer = '';
 		$iQuotedPrintableLen = \strlen($sEncodedString);
@@ -82,7 +82,7 @@ class Binary
 	/**
 	 * @param resource $rStream
 	 */
-	public static function IsStreamRemembed($rStream) : bool
+	public static function IsStreamRemembed($rStream): bool
 	{
 		foreach (self::$aRememberStreams as $rRem) {
 			if ($rStream === $rRem) {
@@ -148,7 +148,7 @@ class Binary
 		return false; // $this->rStream;
 	}
 
-	public function stream_open(string $sPath) : bool
+	public function stream_open(string $sPath): bool
 	{
 		$this->iPos = 0;
 		$this->sBuffer = '';
@@ -181,7 +181,7 @@ class Binary
 		return false;
 	}
 
-	public function stream_read(int $iCount) : string
+	public function stream_read(int $iCount): string
 	{
 		$sReturn = '';
 		$sFunctionName = $this->sFunctionName;
@@ -235,22 +235,22 @@ class Binary
 		return false;
 	}
 
-	public function stream_write() : int
+	public function stream_write(): int
 	{
 		return 0;
 	}
 
-	public function stream_tell() : int
+	public function stream_tell(): int
 	{
 		return $this->iPos;
 	}
 
-	public function stream_eof() : bool
+	public function stream_eof(): bool
 	{
 		return !\strlen($this->sBuffer) && \feof($this->rStream);
 	}
 
-	public function stream_stat() : array
+	public function stream_stat(): array
 	{
 		return array(
 			'dev' => 2,
@@ -269,7 +269,7 @@ class Binary
 		);
 	}
 
-	public function stream_seek() : bool
+	public function stream_seek(): bool
 	{
 		return false;
 	}

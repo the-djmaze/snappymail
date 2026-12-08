@@ -22,7 +22,7 @@ trait UserAuth
 	private $oAdditionalAuthAccount = false;
 	private $oMainAuthAccount = false;
 
-	public function DoResealCryptKey() : array
+	public function DoResealCryptKey(): array
 	{
 		return $this->DefaultResponse(
 			$this->getMainAccountFromToken()->resealCryptKey(
@@ -440,7 +440,7 @@ trait UserAuth
 		return null;
 	}
 
-	protected function ClearSignMeData() : void
+	protected function ClearSignMeData(): void
 	{
 		$aTokenData = static::GetSignMeToken();
 		if ($aTokenData) {
@@ -453,7 +453,7 @@ trait UserAuth
 	 * Logout methods
 	 */
 
-	public function Logout(bool $bMain) : void
+	public function Logout(bool $bMain): void
 	{
 //		Cookies::clear(Utils::SESSION_TOKEN);
 		Cookies::clear(self::AUTH_ADDITIONAL_TOKEN_KEY);

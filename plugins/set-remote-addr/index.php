@@ -12,7 +12,7 @@ class SetRemoteAddrPlugin extends \RainLoop\Plugins\AbstractPlugin
 		VERSION = '2.0',
 		DESCRIPTION = 'Sets the $_SERVER[\'REMOTE_ADDR\'] value from HTTP_CLIENT_IP/HTTP_X_FORWARDED_FOR';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
 			$_SERVER['REMOTE_ADDR'] = $_SERVER['HTTP_CLIENT_IP'];

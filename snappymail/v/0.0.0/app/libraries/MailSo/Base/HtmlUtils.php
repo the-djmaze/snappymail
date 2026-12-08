@@ -20,7 +20,7 @@ abstract class HtmlUtils
 	/**
 	 * Used by DoSaveMessage() and DoSendMessage()
 	 */
-	public static function BuildHtml(string $sHtml, array &$aFoundCids, array &$aFoundDataURL, array &$aFoundContentLocationUrls) : string
+	public static function BuildHtml(string $sHtml, array &$aFoundCids, array &$aFoundDataURL, array &$aFoundContentLocationUrls): string
 	{
 		$bState = \libxml_use_internal_errors(true);
 
@@ -192,7 +192,7 @@ abstract class HtmlUtils
 			. $oDoc->saveHTML($oBody) . '</html>';
 	}
 
-	public static function ConvertHtmlToPlain(string $sText) : string
+	public static function ConvertHtmlToPlain(string $sText): string
 	{
 		$sText = \MailSo\Base\Utils::StripSpaces($sText);
 

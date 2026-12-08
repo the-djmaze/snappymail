@@ -48,7 +48,7 @@ abstract class SecFetch
 	 * xslt
 	 *   The destination is an XLST transform.
 	 */
-	public static function dest(string $type) : bool
+	public static function dest(string $type): bool
 	{
 		return $type === ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? 'document');
 	}
@@ -65,7 +65,7 @@ abstract class SecFetch
 	 * websocket
 	 *   The request is being made to establish a WebSocket connection.
 	 */
-	public static function mode(string $type) : bool
+	public static function mode(string $type): bool
 	{
 		return $type === ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? 'navigate');
 	}
@@ -83,17 +83,17 @@ abstract class SecFetch
 	 *   This request is a user-originated operation. For example: entering a URL into the address bar,
 	 *   opening a bookmark, or dragging-and-dropping a file into the browser window.
 	 */
-	public static function site(string $type) : bool
+	public static function site(string $type): bool
 	{
 		return $type === ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'none');
 	}
 
-	public static function user() : bool
+	public static function user(): bool
 	{
 		return '?1' === ($_SERVER['HTTP_SEC_FETCH_USER'] ?? '');
 	}
 
-	public static function isEntering() : bool
+	public static function isEntering(): bool
 	{
 		if (!isset($_SERVER['HTTP_SEC_FETCH_SITE'])) {
 			return true;
@@ -105,7 +105,7 @@ abstract class SecFetch
 			&& 'GET' === $_SERVER['REQUEST_METHOD'];
 	}
 
-	public static function isSameOrigin() : bool
+	public static function isSameOrigin(): bool
 	{
 		return !isset($_SERVER['HTTP_SEC_FETCH_SITE'])
 			|| 'same-origin' === $_SERVER['HTTP_SEC_FETCH_SITE']
@@ -123,7 +123,7 @@ abstract class SecFetch
 	 *
 	 * Default is "site=same-origin;site=none"
 	 */
-	public static function matchAnyRule(string $rules) : bool
+	public static function matchAnyRule(string $rules): bool
 	{
 		if (!isset($_SERVER['HTTP_SEC_FETCH_SITE'])) {
 			return true;

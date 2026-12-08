@@ -23,7 +23,7 @@ class Identities extends AbstractProvider
 		$this->drivers = \array_filter($drivers ?: [], fn($driver) => $driver instanceof IIdentities);
 	}
 
-	public function IsActive() : bool
+	public function IsActive(): bool
 	{
 		return true;
 	}

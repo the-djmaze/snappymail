@@ -17,19 +17,19 @@ class Domain extends AbstractProvider
 		$this->oPlugins = $oPlugins;
 	}
 
-	public function Load(string $sName, bool $bFindWithWildCard = false, bool $bCheckDisabled = true, bool $bCheckAliases = true) : ?\RainLoop\Model\Domain
+	public function Load(string $sName, bool $bFindWithWildCard = false, bool $bCheckDisabled = true, bool $bCheckAliases = true): ?\RainLoop\Model\Domain
 	{
 		$oDomain = $this->oDriver->Load($sName, $bFindWithWildCard, $bCheckDisabled, $bCheckAliases);
 		$oDomain && $this->oPlugins->RunHook('filter.domain', array($oDomain));
 		return $oDomain;
 	}
 
-	public function Save(\RainLoop\Model\Domain $oDomain) : bool
+	public function Save(\RainLoop\Model\Domain $oDomain): bool
 	{
 		return $this->oDriver->Save($oDomain);
 	}
 
-	public function SaveAlias(string $sName, string $sAlias) : bool
+	public function SaveAlias(string $sName, string $sAlias): bool
 	{
 		if ($this->Load($sName, false, false)) {
 			throw new ClientException(\RainLoop\Notifications::DomainAlreadyExists);
@@ -37,22 +37,22 @@ class Domain extends AbstractProvider
 		return $this->oDriver->SaveAlias($sName, $sAlias);
 	}
 
-	public function Delete(string $sName) : bool
+	public function Delete(string $sName): bool
 	{
 		return $this->oDriver->Delete($sName);
 	}
 
-	public function Disable(string $sName, bool $bDisabled) : bool
+	public function Disable(string $sName, bool $bDisabled): bool
 	{
 		return $this->oDriver->Disable($sName, $bDisabled);
 	}
 
-	public function GetList(bool $bIncludeAliases = true) : array
+	public function GetList(bool $bIncludeAliases = true): array
 	{
 		return $this->oDriver->GetList($bIncludeAliases);
 	}
 
-	public function LoadOrCreateNewFromAction(\RainLoop\Actions $oActions, ?string $sNameForTest = null) : ?\RainLoop\Model\Domain
+	public function LoadOrCreateNewFromAction(\RainLoop\Actions $oActions, ?string $sNameForTest = null): ?\RainLoop\Model\Domain
 	{
 		$sName = \mb_strtolower((string) $oActions->GetActionParam('name', ''));
 		if (\strlen($sName) && $sNameForTest && !\str_contains($sName, '*')) {
@@ -72,12 +72,12 @@ class Domain extends AbstractProvider
 		return null;
 	}
 
-	public function IsActive() : bool
+	public function IsActive(): bool
 	{
 		return $this->oDriver instanceof Domain\DomainInterface;
 	}
 
-	public function getByEmailAddress(string $sEmail) : \RainLoop\Model\Domain
+	public function getByEmailAddress(string $sEmail): \RainLoop\Model\Domain
 	{
 		$oDomain = $this->Load(\MailSo\Base\Utils::getEmailAddressDomain($sEmail), true);
 		if (!$oDomain) {

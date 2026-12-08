@@ -41,7 +41,7 @@ abstract class Upgrade
 	/**
 	 * Attempt to convert the old less secure data into better secured data
 	 */
-	public static function ConvertInsecureAccounts(\RainLoop\Actions $oActions, \RainLoop\Model\MainAccount $oMainAccount) : array
+	public static function ConvertInsecureAccounts(\RainLoop\Actions $oActions, \RainLoop\Model\MainAccount $oMainAccount): array
 	{
 		$oStorage = $oActions->StorageProvider();
 		$sAccounts = $oStorage->Get($oMainAccount, StorageType::CONFIG, 'accounts');
@@ -110,7 +110,7 @@ abstract class Upgrade
 	/**
 	 * Attempt to convert the old less secure data into better secured data
 	 */
-	public static function ConvertInsecureContactsSync(\RainLoop\Actions $oActions, \RainLoop\Model\Account $oAccount) : ?array
+	public static function ConvertInsecureContactsSync(\RainLoop\Actions $oActions, \RainLoop\Model\Account $oAccount): ?array
 	{
 		$sData = $oActions->StorageProvider()->Get($oAccount,
 			StorageType::CONFIG,
@@ -139,7 +139,7 @@ abstract class Upgrade
 	/**
 	 * Decodes old less secure data
 	 */
-	private static function DecodeKeyValues(string $sData) : array
+	private static function DecodeKeyValues(string $sData): array
 	{
 		$sData = \MailSo\Base\Utils::UrlSafeBase64Decode($sData);
 		if (!\strlen($sData)) {
@@ -156,7 +156,7 @@ abstract class Upgrade
 		}
 	}
 
-	public static function backup() : string
+	public static function backup(): string
 	{
 //		$tar_destination = APP_DATA_FOLDER_PATH . APP_VERSION . '.tar';
 		$tar_destination = APP_DATA_FOLDER_PATH . 'backup-' . \date('YmdHis');
@@ -186,7 +186,7 @@ abstract class Upgrade
 		return $tar_destination . '.gz';
 	}
 
-	public static function core() : bool
+	public static function core(): bool
 	{
 		$bResult = false;
 		if (Repository::canUpdateCore()) {
@@ -241,7 +241,7 @@ abstract class Upgrade
 	}
 
 	// Prevents Apache access error due to directories being 0700
-	public static function fixPermissions($mode = 0755) : void
+	public static function fixPermissions($mode = 0755): void
 	{
 		\clearstatcache(true);
 		\umask(0022);

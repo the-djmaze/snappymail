@@ -1542,7 +1542,7 @@ class lessc {
 		return false;
 	}
 
-	protected function block($block) : string {
+	protected function block($block): string {
 		if ($this->isEmpty($block))
 			return '';
 

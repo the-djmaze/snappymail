@@ -25,7 +25,7 @@ trait Metadata
 	 * RFC 5464 doesn't specify this, but its earlier draft did, and Kolab uses it.
 	 */
 	private ?array $allMetadata = null;
-	public function getAllMetadata() : array
+	public function getAllMetadata(): array
 	{
 		if (null === $this->allMetadata) {
 			$this->allMetadata = array();
@@ -56,7 +56,7 @@ trait Metadata
 		return $this->allMetadata;
 	}
 
-	public function getMetadata(string $sFolderName, array $aEntries, array $aOptions = []) : array
+	public function getMetadata(string $sFolderName, array $aEntries, array $aOptions = []): array
 	{
 		$arguments = [];
 
@@ -97,21 +97,21 @@ trait Metadata
 		return $aReturn;
 	}
 
-	public function ServerGetMetadata(array $aEntries, array $aOptions = []) : array
+	public function ServerGetMetadata(array $aEntries, array $aOptions = []): array
 	{
 		return $this->hasCapability('METADATA-SERVER')
 			? $this->getMetadata('', $aEntries, $aOptions)
 			: [];
 	}
 
-	public function FolderGetMetadata(string $sFolderName, array $aEntries, array $aOptions = []) : array
+	public function FolderGetMetadata(string $sFolderName, array $aEntries, array $aOptions = []): array
 	{
 		return $this->hasCapability('METADATA')
 			? $this->getMetadata($sFolderName, $aEntries, $aOptions)
 			: [];
 	}
 
-	public function FolderSetMetadata(string $sFolderName, array $aEntries) : void
+	public function FolderSetMetadata(string $sFolderName, array $aEntries): void
 	{
 		if ($this->hasCapability('METADATA')) {
 			if (!$aEntries) {
@@ -129,7 +129,7 @@ trait Metadata
 		}
 	}
 
-	public function FolderRemoveMetadata($sFolderName, array $aEntries) : void
+	public function FolderRemoveMetadata($sFolderName, array $aEntries): void
 	{
 		$this->FolderSetMetadata($sFolderName, \array_fill_keys(\array_keys($aEntries), null));
 	}

@@ -67,32 +67,32 @@ class Attachment
 		return $this->rResource;
 	}
 
-	public function ContentType() : string
+	public function ContentType(): string
 	{
 		return $this->sContentType;
 	}
 
-	public function CustomContentTypeParams() : array
+	public function CustomContentTypeParams(): array
 	{
 		return $this->aCustomContentTypeParams;
 	}
 
-	public function FileName() : string
+	public function FileName(): string
 	{
 		return $this->sFileName;
 	}
 
-	public function isInline() : bool
+	public function isInline(): bool
 	{
 		return $this->bIsInline;
 	}
 
-	public function isLinked() : bool
+	public function isLinked(): bool
 	{
 		return $this->bIsLinked && \strlen($this->sContentID);
 	}
 
-	public function ToPart() : Part
+	public function ToPart(): Part
 	{
 		$oAttachmentPart = new Part;
 

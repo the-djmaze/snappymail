@@ -10,14 +10,14 @@ class CacheAPCuPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Cache',
 		DESCRIPTION = 'Cache handler using PHP APCu';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		if (\MailSo\Base\Utils::FunctionsCallable(array('apcu_store', 'apcu_fetch', 'apcu_delete', 'apcu_clear_cache'))) {
 			$this->addHook('main.fabrica', 'MainFabrica');
 		}
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return \MailSo\Base\Utils::FunctionsCallable(array('apcu_store', 'apcu_fetch', 'apcu_delete', 'apcu_clear_cache'))
 			? ''

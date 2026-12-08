@@ -18,12 +18,12 @@ class ChangePasswordHMailServerDriver
 		$this->oLogger = $oLogger;
 	}
 
-	public static function isSupported() : bool
+	public static function isSupported(): bool
 	{
 		return \class_exists('COM');
 	}
 
-	public static function configMapping() : array
+	public static function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('hmailserver_login')->SetLabel('Admin Login')
@@ -38,7 +38,7 @@ class ChangePasswordHMailServerDriver
 		);
 	}
 
-	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword) : bool
+	public function ChangePassword(\RainLoop\Model\Account $oAccount, SensitiveString $oPrevPassword, SensitiveString $oNewPassword): bool
 	{
 		if (!\RainLoop\Plugins\Helper::ValidateWildcardValues($oAccount->Email(), $this->oConfig->Get('plugin', 'hmailserver_emails', ''))) {
 			return false;

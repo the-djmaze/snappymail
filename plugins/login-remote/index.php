@@ -13,7 +13,7 @@ class LoginRemotePlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Tries to login using the $_ENV["REMOTE_*"] variables';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addPartHook('RemoteAutoLogin', 'ServiceRemoteAutoLogin');
 		$this->addHook('filter.app-data', 'FilterAppData');
@@ -29,7 +29,7 @@ class LoginRemotePlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	private static bool $login = false;
-	public function ServiceRemoteAutoLogin() : bool
+	public function ServiceRemoteAutoLogin(): bool
 	{
 		$oActions = \RainLoop\Api::Actions();
 

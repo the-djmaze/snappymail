@@ -42,7 +42,7 @@ class ConversationThread
 	 * IMAP string would start a second command), non UTF-8 input gives ''
 	 * (fail closed), white space is collapsed and the length bounded.
 	 */
-	public static function normalize($mTerm, int $iMax = 254) : string
+	public static function normalize($mTerm, int $iMax = 254): string
 	{
 		if (!\is_string($mTerm)) {
 			return '';
@@ -66,7 +66,7 @@ class ConversationThread
 	 * escaped **before** the double quote, or the backslash just added would
 	 * be escaped again.
 	 */
-	public static function escape(string $sText) : string
+	public static function escape(string $sText): string
 	{
 		return \str_replace(array('\\', '"'), array('\\\\', '\\"'), $sText);
 	}
@@ -77,7 +77,7 @@ class ConversationThread
 	 * no backslash, one `@`, at most `MAX_ID` characters. Anything else is
 	 * ignored — an incomplete thread is better than a dubious command.
 	 */
-	public static function identifiers($mValue, int $iMax = self::MAX_REFERENCES) : array
+	public static function identifiers($mValue, int $iMax = self::MAX_REFERENCES): array
 	{
 		if (!\is_string($mValue) || '' === $mValue) {
 			return array();
@@ -108,7 +108,7 @@ class ConversationThread
 	 * unfolded value. A fold (CRLF followed by a space or a tab) is joined;
 	 * the first occurrence of a name wins.
 	 */
-	public static function headers(string $sRaw) : array
+	public static function headers(string $sRaw): array
 	{
 		$sRaw = (string) \preg_replace('/\r?\n[ \t]+/', ' ', $sRaw);
 		$aHeaders = array();
@@ -132,7 +132,7 @@ class ConversationThread
 	 * identifiers to search for, **root first** — the first `References`,
 	 * else the parent, else the message itself.
 	 */
-	public static function position(array $aHeaders) : array
+	public static function position(array $aHeaders): array
 	{
 		$aOwn    = self::identifiers($aHeaders['message-id'] ?? '', 1);
 		$aParent = self::identifiers($aHeaders['in-reply-to'] ?? '', 1);
@@ -161,7 +161,7 @@ class ConversationThread
 	 *
 	 * Every key is validated again here: this function trusts nothing it is given.
 	 */
-	public static function criterion(array $aKeys) : ?string
+	public static function criterion(array $aKeys): ?string
 	{
 		$aTerms = array();
 		foreach (\array_slice($aKeys, 0, self::MAX_KEYS) as $mKey) {
@@ -189,7 +189,7 @@ class ConversationThread
 	 * `References` is a key. Nothing else — in particular not the subject,
 	 * which anyone can copy.
 	 */
-	public static function belongs(array $aCandidate, array $aKeys) : bool
+	public static function belongs(array $aCandidate, array $aKeys): bool
 	{
 		if (!\count($aKeys)) {
 			return false;
@@ -213,7 +213,7 @@ class ConversationThread
 	 *
 	 * Every row carries at least `own`, `timestamp` and `current`.
 	 */
-	public static function assemble(array $aRows) : array
+	public static function assemble(array $aRows): array
 	{
 		$aById = array();
 		$aWithoutId = array();
@@ -228,7 +228,7 @@ class ConversationThread
 			}
 		}
 		$aAll = \array_merge(\array_values($aById), $aWithoutId);
-		\usort($aAll, static function (array $a, array $b) : int {
+		\usort($aAll, static function (array $a, array $b): int {
 			return ((int) ($a['timestamp'] ?? 0)) <=> ((int) ($b['timestamp'] ?? 0))
 				?: \strcmp((string) ($a['folder'] ?? ''), (string) ($b['folder'] ?? ''))
 				?: ((int) ($a['uid'] ?? 0)) <=> ((int) ($b['uid'] ?? 0));
@@ -246,7 +246,7 @@ class ConversationThread
 	 * (lower case, or ''). RFC 2047 decoding is passed in, so that this file
 	 * does not depend on MailSo.
 	 */
-	public static function sender($mFrom, ?callable $fDecode = null) : array
+	public static function sender($mFrom, ?callable $fDecode = null): array
 	{
 		$aFirst   = (\is_array($mFrom) && isset($mFrom[0]) && \is_array($mFrom[0])) ? $mFrom[0] : array();
 		$sName    = \is_string($aFirst[0] ?? null) ? $aFirst[0] : '';
@@ -263,7 +263,7 @@ class ConversationThread
 	}
 
 	/** A readable header date → timestamp; unreadable → the internal date, else 0. */
-	public static function timestamp($mDate, $mInternal = null) : int
+	public static function timestamp($mDate, $mInternal = null): int
 	{
 		foreach (array($mDate, $mInternal) as $m) {
 			if (\is_string($m) && '' !== \trim($m)) {

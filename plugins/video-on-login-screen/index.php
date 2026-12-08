@@ -13,7 +13,7 @@ class VideoOnLoginScreenPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return void
 	 */
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addJs('js/video-on-login.js');
 		$this->addHook('main.content-security-policy', 'ContentSecurityPolicy');
@@ -22,7 +22,7 @@ class VideoOnLoginScreenPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('mp4_file')->SetLabel('Url to a mp4 file')

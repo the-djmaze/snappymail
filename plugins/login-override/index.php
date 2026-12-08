@@ -10,7 +10,7 @@ class LoginOverridePlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Filters',
 		DESCRIPTION = 'Override IMAP/SMTP login credentials for specific users.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('login.credentials', 'MapEmailAddress');
 		$this->addHook('imap.before-login', 'MapImapCredentials');
@@ -60,7 +60,7 @@ class LoginOverridePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('email_mapping')

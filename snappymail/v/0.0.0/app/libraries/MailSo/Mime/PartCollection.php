@@ -19,14 +19,14 @@ class PartCollection extends \MailSo\Base\Collection
 {
 	protected string $sBoundary = '';
 
-	public function append($oPart, bool $bToTop = false) : void
+	public function append($oPart, bool $bToTop = false): void
 	{
 		assert($oPart instanceof Part);
 		parent::append($oPart, $bToTop);
 	}
 
 	private static $increment = 0;
-	public function Boundary() : string
+	public function Boundary(): string
 	{
 		if (!$this->sBoundary) {
 			$this->sBoundary =
@@ -38,7 +38,7 @@ class PartCollection extends \MailSo\Base\Collection
 		return $this->sBoundary;
 	}
 
-	public function SetBoundary(string $sBoundary) : void
+	public function SetBoundary(string $sBoundary): void
 	{
 		$this->sBoundary = $sBoundary;
 	}

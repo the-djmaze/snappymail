@@ -41,7 +41,7 @@ abstract class Log
 	 * Configurable because several instances on one host were previously
 	 * indistinguishable in the log, and because a fail2ban filter matches on it.
 	 */
-	public static function ident() : string
+	public static function ident(): string
 	{
 		// Goes straight into the log line, and readers split that line on the
 		// colon after the name, so a space or a colon here would quietly corrupt

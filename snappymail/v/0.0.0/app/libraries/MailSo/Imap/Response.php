@@ -34,7 +34,7 @@ class Response
 
 	public ?string $Tag = null;
 
-	private function recToLine(array $aList) : string
+	private function recToLine(array $aList): string
 	{
 		$aResult = array();
 		foreach ($aList as $mItem) {
@@ -43,14 +43,14 @@ class Response
 		return \implode(' ', $aResult);
 	}
 
-	public function setStatus(string $value) : void
+	public function setStatus(string $value): void
 	{
 		$value = \strtoupper($value);
 		$this->StatusOrIndex = $value;
 		$this->ResponseStatus = ResponseStatus::tryFrom($value);
 	}
 
-	public function setTag(string $value) : void
+	public function setTag(string $value): void
 	{
 		$this->Tag = $value;
 		if ('+' === $value) {

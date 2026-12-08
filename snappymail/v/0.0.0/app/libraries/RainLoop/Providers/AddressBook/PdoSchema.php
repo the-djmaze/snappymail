@@ -4,7 +4,7 @@ namespace RainLoop\Providers\AddressBook;
 
 abstract class PdoSchema
 {
-	public static function mysql() : string
+	public static function mysql(): string
 	{
 		return <<<MYSQLINITIAL
 
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS rainloop_ab_properties (
 MYSQLINITIAL;
 	}
 
-	public static function pgsql() : string
+	public static function pgsql(): string
 	{
 		return <<<POSTGRESINITIAL
 
@@ -77,7 +77,7 @@ CREATE INDEX id_user_id_contact_rainloop_ab_properties_index ON rainloop_ab_prop
 POSTGRESINITIAL;
 	}
 
-	public static function sqlite() : string
+	public static function sqlite(): string
 	{
 		return <<<SQLITEINITIAL
 
@@ -110,7 +110,7 @@ CREATE INDEX id_user_id_contact_rainloop_ab_properties_index ON rainloop_ab_prop
 SQLITEINITIAL;
 	}
 
-	public static function getForDbType(string $sDbType) : array
+	public static function getForDbType(string $sDbType): array
 	{
 		$aVersions = [];
 		switch ($sDbType)

@@ -21,14 +21,14 @@ class SendLater
 
 	// ---------- what is kept, per mailbox ----------
 
-	public static function dir() : string
+	public static function dir(): string
 	{
 		$sDir = APP_PRIVATE_DATA . 'send-later/';
 		\is_dir($sDir) || \mkdir($sDir, 0700, true);
 		return $sDir;
 	}
 
-	private static function file(string $sEmail) : string
+	private static function file(string $sEmail): string
 	{
 		return self::dir() . \sha1(\strtolower(\trim($sEmail))) . '.json';
 	}
@@ -53,7 +53,7 @@ class SendLater
 		}
 	}
 
-	public static function read(string $sEmail) : array
+	public static function read(string $sEmail): array
 	{
 		$sData = \is_file(self::file($sEmail)) ? (string) \file_get_contents(self::file($sEmail)) : '';
 		$aData = $sData ? \json_decode($sData, true) : null;
@@ -61,7 +61,7 @@ class SendLater
 	}
 
 	/** The mailboxes with something waiting: [address, …] */
-	public static function mailboxes() : array
+	public static function mailboxes(): array
 	{
 		$aOut = array();
 		foreach (\glob(self::dir() . '*.json') ?: array() as $sFile) {
@@ -72,7 +72,7 @@ class SendLater
 	}
 
 	/** Something to send now (or a sent one still to take out of the folder) */
-	public static function pending(string $sEmail) : bool
+	public static function pending(string $sEmail): bool
 	{
 		return (bool) \array_filter(self::read($sEmail)['scheduled'],
 			fn($a) => !empty($a['sent']) || (empty($a['failed']) && (int) $a['at'] <= \time()));
@@ -81,7 +81,7 @@ class SendLater
 	// ---------- the webmail asks ----------
 
 	/** The mailbox's schedule folder (its full name), made and subscribed when missing */
-	public static function folder(\MailSo\Imap\ImapClient $oImap, string $sName = 'Scheduled') : string
+	public static function folder(\MailSo\Imap\ImapClient $oImap, string $sName = 'Scheduled'): string
 	{
 		$aNames = \array_map('mb_strtolower', \array_merge(array($sName), self::FOLDER_NAMES));
 		foreach ($oImap->FolderList('', '*') as $oFolder) {
@@ -108,7 +108,7 @@ class SendLater
 	}
 
 	/** The email saved in $sFolder ($iUid) of $sEmail's mailbox goes at $iAt from $sFrom */
-	public static function schedule(\MailSo\Imap\ImapClient $oImap, string $sEmail, string $sFrom, string $sFolder, int $iUid, int $iAt) : array
+	public static function schedule(\MailSo\Imap\ImapClient $oImap, string $sEmail, string $sFrom, string $sFolder, int $iUid, int $iAt): array
 	{
 		if ($iAt <= \time() || '' === $sFolder || $iUid < 1) {
 			return array('error' => 'invalid');
@@ -126,7 +126,7 @@ class SendLater
 	}
 
 	/** {emails [{message_id, at (unix), from, failed}]} */
-	public static function scheduled(string $sEmail) : array
+	public static function scheduled(string $sEmail): array
 	{
 		$aOut = array();
 		foreach (self::read($sEmail)['scheduled'] as $sId => $aRow) {
@@ -144,7 +144,7 @@ class SendLater
 	 * of that mailbox ('' = this one); $fImapOf(string $sFrom): an IMAP client of it for the copy in Sent ([client,
 	 * close it?]). Once the server took an email it is marked sent at once: it never goes out twice.
 	 */
-	public static function due(\MailSo\Imap\ImapClient $oImap, string $sEmail, callable $fSmtp, callable $fImapOf) : int
+	public static function due(\MailSo\Imap\ImapClient $oImap, string $sEmail, callable $fSmtp, callable $fImapOf): int
 	{
 		$iSent = 0;
 		foreach (self::read($sEmail)['scheduled'] as $sId => $aRow) {
@@ -217,7 +217,7 @@ class SendLater
 	}
 
 	/** A sent email out of the schedule folder; when it fails it stays marked sent and the next round tries again */
-	private static function takeOut(\MailSo\Imap\ImapClient $oImap, string $sEmail, string $sId, string $sFolder) : void
+	private static function takeOut(\MailSo\Imap\ImapClient $oImap, string $sEmail, string $sId, string $sFolder): void
 	{
 		try {
 			$oImap->FolderSelect($sFolder);
@@ -234,7 +234,7 @@ class SendLater
 	}
 
 	/** A copy of what was sent in the Sent folder of the mailbox it left from (failing here never resends it) */
-	private static function toSent(string $sMessage, string $sFrom, string $sEmail, \MailSo\Imap\ImapClient $oImap, callable $fImapOf) : void
+	private static function toSent(string $sMessage, string $sFrom, string $sEmail, \MailSo\Imap\ImapClient $oImap, callable $fImapOf): void
 	{
 		$bOwn = false;
 		$oClient = null;
@@ -266,7 +266,7 @@ class SendLater
 	}
 
 	/** A saved draft → [the message to send, its recipients, the From address]: no Bcc, no draft headers, today's date */
-	public static function outgoing(string $sRaw) : array
+	public static function outgoing(string $sRaw): array
 	{
 		$sRaw = \preg_replace('/\r?\n/', "\r\n", $sRaw);
 		$iCut = \strpos($sRaw, "\r\n\r\n");
@@ -299,7 +299,7 @@ class SendLater
 	// ---------- IMAP ----------
 
 	/** {uid: Message-ID} of these emails of the selected folder */
-	private static function messageIds(\MailSo\Imap\ImapClient $oImap, array $aUids) : array
+	private static function messageIds(\MailSo\Imap\ImapClient $oImap, array $aUids): array
 	{
 		$aOut = array();
 		foreach ($oImap->Fetch(array('UID', 'BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]'), \implode(',', $aUids), true) as $oResponse) {
@@ -312,7 +312,7 @@ class SendLater
 	}
 
 	/** The uid of the email with this Message-ID in the selected folder, 0 when it is not there */
-	private static function find(\MailSo\Imap\ImapClient $oImap, string $sId) : int
+	private static function find(\MailSo\Imap\ImapClient $oImap, string $sId): int
 	{
 		$aUids = $oImap->MessageSearch('HEADER Message-ID ' . $oImap->EscapeString(\str_replace(array('\\', '"'), '', $sId)), true);
 		return $aUids ? (int) \max($aUids) : 0;

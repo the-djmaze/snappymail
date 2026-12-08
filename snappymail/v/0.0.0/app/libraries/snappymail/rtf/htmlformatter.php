@@ -484,7 +484,7 @@ class Style implements \Stringable
 		$highlight = null,
 		$ulc = null;         // Underline color
 
-	public function reset($defaultFont = null) : void
+	public function reset($defaultFont = null): void
 	{
 		$this->b = false;
 		$this->caps = false;
@@ -556,7 +556,7 @@ class Style implements \Stringable
 	/*
 	 * Check whether this Style is equal to another Style.
 	 */
-	public function equals(?Style $style) : bool
+	public function equals(?Style $style): bool
 	{
 		return $style
 		 && ($this->b == $style->b)

@@ -1049,7 +1049,7 @@ class PdoAddressBook
 			array($sEscapeSign.$sEscapeSign, $sEscapeSign.'_', $sEscapeSign.'%'), $sSearch).'%';
 	}
 
-	private function specialConvertSearchValueLower(string $sSearch, string $sEscapeSign = '=') : string
+	private function specialConvertSearchValueLower(string $sSearch, string $sEscapeSign = '='): string
 	{
 		return '%'.\str_replace(array($sEscapeSign, '_', '%'),
 			array($sEscapeSign.$sEscapeSign, $sEscapeSign.'_', $sEscapeSign.'%'),

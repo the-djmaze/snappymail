@@ -23,12 +23,12 @@ class Temporary
 		$this->filename && \unlink($this->filename);
 	}
 
-	function __toString() : string
+	function __toString(): string
 	{
 		return $this->filename;
 	}
 
-	public function filename() : string
+	public function filename(): string
 	{
 		return $this->filename;
 	}

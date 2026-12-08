@@ -19,7 +19,7 @@ class OAuthBearer extends \SnappyMail\SASL
 		return $this->encode("n,a={$username},\x01auth=Bearer {$accessToken}\x01\x01");
 	}
 
-	public static function isSupported(string $param) : bool
+	public static function isSupported(string $param): bool
 	{
 		return true;
 	}

@@ -29,7 +29,7 @@ class Syslog extends \MailSo\Log\Driver
 		}
 	}
 
-	protected function writeImplementation($mDesc) : bool
+	protected function writeImplementation($mDesc): bool
 	{
 		$result = false;
 		if ($this->iLogLevel && \openlog(\SnappyMail\Log::ident(), LOG_ODELAY, LOG_USER)) {
@@ -39,7 +39,7 @@ class Syslog extends \MailSo\Log\Driver
 		return $result;
 	}
 
-	protected function clearImplementation() : bool
+	protected function clearImplementation(): bool
 	{
 		return true;
 	}

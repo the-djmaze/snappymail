@@ -29,18 +29,18 @@ class ResponseException extends \MailSo\RuntimeException
 		parent::__construct($sMessage, $iCode, $oPrevious);
 	}
 
-	public function GetResponseStatus() : ?string
+	public function GetResponseStatus(): ?string
 	{
 		$oItem = $this->GetLastResponse();
 		return $oItem && $oItem->ResponseStatus ? $oItem->StatusOrIndex : null;
 	}
 
-	public function GetResponses() : ?\MailSo\Imap\ResponseCollection
+	public function GetResponses(): ?\MailSo\Imap\ResponseCollection
 	{
 		return $this->oResponses;
 	}
 
-	public function GetLastResponse() : ?\MailSo\Imap\Response
+	public function GetLastResponse(): ?\MailSo\Imap\Response
 	{
 		return $this->oResponses ? $this->oResponses->getLast() : null;
 	}

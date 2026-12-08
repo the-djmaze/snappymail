@@ -49,7 +49,7 @@ class TempFile
 		return $this->rStream;
 	}
 
-	public function stream_open(string $sPath) : bool
+	public function stream_open(string $sPath): bool
 	{
 		$bResult = false;
 		$aPath = \parse_url($sPath);
@@ -74,42 +74,42 @@ class TempFile
 		return $bResult;
 	}
 
-	public function stream_close() : bool
+	public function stream_close(): bool
 	{
 		return true;
 	}
 
-	public function stream_flush() : bool
+	public function stream_flush(): bool
 	{
 		return \fflush($this->rStream);
 	}
 
-	public function stream_read(int $iLen) : string
+	public function stream_read(int $iLen): string
 	{
 		return \fread($this->rStream, $iLen);
 	}
 
-	public function stream_write(string $sInputString) : int
+	public function stream_write(string $sInputString): int
 	{
 		return \fwrite($this->rStream, $sInputString);
 	}
 
-	public function stream_tell() : int
+	public function stream_tell(): int
 	{
 		return \ftell($this->rStream);
 	}
 
-	public function stream_eof() : bool
+	public function stream_eof(): bool
 	{
 		return \feof($this->rStream);
 	}
 
-	public function stream_stat() : array
+	public function stream_stat(): array
 	{
 		return \fstat($this->rStream);
 	}
 
-	public function stream_seek(int $iOffset, int $iWhence = SEEK_SET) : int
+	public function stream_seek(int $iOffset, int $iWhence = SEEK_SET): int
 	{
 		return \fseek($this->rStream, $iOffset, $iWhence);
 	}

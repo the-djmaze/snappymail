@@ -69,7 +69,7 @@ class ZIP
 		$this->close();
 	}
 
-	public function pushHttpHeaders(string $name) : void
+	public function pushHttpHeaders(string $name): void
 	{
 		if ($i = \ob_get_level()) {
 			# Clear buffers:
@@ -84,7 +84,7 @@ class ZIP
 		\header("Content-Type: application/zip; name={$name}");
 	}
 
-	public function close() : void
+	public function close(): void
 	{
 		if ($this->out) {
 			// End of central directory record
@@ -102,7 +102,7 @@ class ZIP
 		}
 	}
 
-	public function addFile($file, ?string $name = null) : bool
+	public function addFile($file, ?string $name = null): bool
 	{
 		if (\is_file($file) && $fp = new \SplFileObject($file, 'rb')) {
 			return $this->addFromStream($fp, $name ?: \basename($file));
@@ -110,7 +110,7 @@ class ZIP
 		return false;
 	}
 
-	public function addFromStream($resource, string $name, int $time = 0) : bool
+	public function addFromStream($resource, string $name, int $time = 0): bool
 	{
 		if (!$this->out) {
 			throw new \Exception('Stream closed');
@@ -170,7 +170,7 @@ class ZIP
 		return true;
 	}
 
-	public function addFromString(string $name, string $data, int $time = 0) : bool
+	public function addFromString(string $name, string $data, int $time = 0): bool
 	{
 		if (!$this->out) {
 			throw new \Exception('Stream closed');
@@ -206,7 +206,7 @@ class ZIP
 		return true;
 	}
 
-	public function addRecursive(string $dir, string $target_dir = '', string $ignore = '#/(\\.hg(/|$)|\\.hgignore)#') : void
+	public function addRecursive(string $dir, string $target_dir = '', string $ignore = '#/(\\.hg(/|$)|\\.hgignore)#'): void
 	{
 		if (!$this->out) {
 			throw new \Exception('Stream closed');
@@ -251,7 +251,7 @@ class ZipResource /* SplFileObject */
 {
 	protected $source;
 	function __construct($source) { $this->source = $source; }
-	public function eof() : bool { return \feof($this->source); }
+	public function eof(): bool { return \feof($this->source); }
 	public function fread($length) { return \fread($this->source, $length); }
 }
 
@@ -326,7 +326,7 @@ class ZipEntry
 		}
 	}
 
-	protected function getEntry() : string
+	protected function getEntry(): string
 	{
 		$versions = array(
 			Zip::NONE    => "\x0A\x00", // v1
@@ -346,7 +346,7 @@ class ZipEntry
 			// TODO: extra field 4.5 Extensible data fields, the UNIX Extra Field (0x000d)
 	}
 
-	public function setCrc32($v) : void
+	public function setCrc32($v): void
 	{
 		if (\is_int($v)) {
 			$v = \pack('V', $v);
@@ -358,7 +358,7 @@ class ZipEntry
 		}
 	}
 
-	public function updateCrc32(string $data) : void
+	public function updateCrc32(string $data): void
 	{
 		if (!$this->hctx) {
 			// set up the CRC32 hashing context
@@ -368,7 +368,7 @@ class ZipEntry
 	}
 
 	// Local file header
-	public function getHeader() : string
+	public function getHeader(): string
 	{
 		if (self::NO_CRC32 === $this->crc32) {
 			$this->flags |= self::FLAG_DATA_DESCRIPTOR;
@@ -377,7 +377,7 @@ class ZipEntry
 	}
 
 	// Data descriptor
-	public function getDataDescriptor(bool $signature = false) : string
+	public function getDataDescriptor(bool $signature = false): string
 	{
 		if ($this->flags & self::FLAG_DATA_DESCRIPTOR) {
 			if ($this->hctx) {
@@ -396,7 +396,7 @@ class ZipEntry
 	}
 
 	// Central directory file header
-	public function getDirEntry(int $offset) : string
+	public function getDirEntry(int $offset): string
 	{
 		// now add to central directory record
 		return "\x50\x4b\x01\x02"

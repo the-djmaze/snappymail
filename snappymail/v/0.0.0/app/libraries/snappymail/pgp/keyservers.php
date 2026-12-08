@@ -32,7 +32,7 @@ abstract class Keyservers
 */
 	];
 
-	private static function fetch(string $host, string $op, string $search, bool $fingerprint = false, bool $exact = false) : ?\SnappyMail\HTTP\Response
+	private static function fetch(string $host, string $op, string $search, bool $fingerprint = false, bool $exact = false): ?\SnappyMail\HTTP\Response
 	{
 		$host = \str_replace('hkp://', 'http://', $host);
 		$host = \str_replace('hkps://', 'https://', $host);
@@ -45,7 +45,7 @@ abstract class Keyservers
 	}
 
 	private static $HTTP;
-	private static function HTTP() : \SnappyMail\HTTP\Request
+	private static function HTTP(): \SnappyMail\HTTP\Request
 	{
 		if (!static::$HTTP) {
 			static::$HTTP = \SnappyMail\HTTP\Request::factory(/*'socket' or 'curl'*/);
@@ -59,7 +59,7 @@ abstract class Keyservers
 	 * Request the public key from the hkp servers
 	 * Returns PGP PUBLIC KEY BLOCK
 	 */
-	public static function get(string $keyId) : string
+	public static function get(string $keyId): string
 	{
 /*
 		// add the 0x prefix if absent
@@ -93,7 +93,7 @@ abstract class Keyservers
 	 *
 	 * @throws Exception
 	 */
-	public static function index(string $search, bool $fingerprint = true, bool $exact = false) : array
+	public static function index(string $search, bool $fingerprint = true, bool $exact = false): array
 	{
 		$keys = [];
 		foreach (static::$hosts as $host) {

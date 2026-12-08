@@ -88,7 +88,7 @@ trait Status
 	public ?int $SIZE = null;
 
 	public ?string $etag = null;
-	public function generateETag(\MailSo\Imap\ImapClient $oImapClient) : void
+	public function generateETag(\MailSo\Imap\ImapClient $oImapClient): void
 	{
 		if (!$this->hasStatus) {
 			// UNSEEN undefined when only SELECT/EXAMINE is used
@@ -110,7 +110,7 @@ trait Status
 		]));
 	}
 
-	private function setStatusItem(string $name, $value) : bool
+	private function setStatusItem(string $name, $value): bool
 	{
 		if ('EXISTS' === $name) {
 			$name = 'MESSAGES';
@@ -148,7 +148,7 @@ trait Status
 	 * getFoldersResult LIST-EXTENDED
 	 *        ResponseList[1] => STATUS
 	 */
-	public function setStatusFromResponse(\MailSo\Imap\Response $oResponse) : bool
+	public function setStatusFromResponse(\MailSo\Imap\Response $oResponse): bool
 	{
 		$bResult = false;
 

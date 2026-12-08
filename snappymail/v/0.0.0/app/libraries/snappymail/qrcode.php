@@ -38,7 +38,7 @@ class QRCode implements \Stringable
 
 	protected array $qrDataList = [];
 
-	public function __toString() : string
+	public function __toString(): string
 	{
 		$qrUnicode = '';
 		$moduleCount = $this->getModuleCount();
@@ -76,7 +76,7 @@ class QRCode implements \Stringable
 		}
 	}
 
-	public function setTypeNumber(int $typeNumber) : self
+	public function setTypeNumber(int $typeNumber): self
 	{
 		if (1 > $typeNumber || 40 < $typeNumber) {
 			throw new \OutOfBoundsException("Invalid typeNumber: {$typeNumber}");
@@ -85,7 +85,7 @@ class QRCode implements \Stringable
 		return $this;
 	}
 
-	public function setErrorCorrectLevel(int $errorCorrectLevel) : self
+	public function setErrorCorrectLevel(int $errorCorrectLevel): self
 	{
 		if (0 > $errorCorrectLevel || 3 < $errorCorrectLevel) {
 			throw new \OutOfBoundsException("Invalid errorCorrectLevel: {$errorCorrectLevel}");
@@ -94,27 +94,27 @@ class QRCode implements \Stringable
 		return $this;
 	}
 
-	public function addData(string $data, int $mode = 0) : void
+	public function addData(string $data, int $mode = 0): void
 	{
 		$this->qrDataList[] = new QRData($data, $mode);
 	}
 
-	public function clearData() : void
+	public function clearData(): void
 	{
 		$this->qrDataList = [];
 	}
 
-	public function getDataCount() : int
+	public function getDataCount(): int
 	{
 		return \count($this->qrDataList);
 	}
 
-	public function getData(int $index) : QRData
+	public function getData(int $index): QRData
 	{
 		return $this->qrDataList[$index];
 	}
 
-	protected function makeImpl(bool $test, int $maskPattern) : void
+	protected function makeImpl(bool $test, int $maskPattern): void
 	{
 		$this->moduleCount = $this->typeNumber * 4 + 17;
 
@@ -165,7 +165,7 @@ class QRCode implements \Stringable
 		}
 	}
 
-	protected function getBestMaskPattern() : int
+	protected function getBestMaskPattern(): int
 	{
 		$minLostPoint = 0;
 		$pattern = 0;
@@ -180,7 +180,7 @@ class QRCode implements \Stringable
 		return $pattern;
 	}
 
-	protected function setupTimingPattern() : void
+	protected function setupTimingPattern(): void
 	{
 		for ($r = 8; $r < $this->moduleCount - 8; ++$r) {
 			if ($this->modules[$r][6] !== null) {
@@ -197,7 +197,7 @@ class QRCode implements \Stringable
 		}
 	}
 
-	protected function setupPositionAdjustPattern() : void
+	protected function setupPositionAdjustPattern(): void
 	{
 		$pos = QRUtil::getPatternPosition($this->typeNumber);
 		$cnt = \count($pos);
@@ -217,7 +217,7 @@ class QRCode implements \Stringable
 		}
 	}
 
-	protected function setupTypeInfo(bool $test, int $maskPattern) : void
+	protected function setupTypeInfo(bool $test, int $maskPattern): void
 	{
 		$bits = QRUtil::getBCHTypeInfo(($this->errorCorrectLevel << 3) | $maskPattern);
 
@@ -249,7 +249,7 @@ class QRCode implements \Stringable
 		$this->modules[$this->moduleCount - 8][8] = !$test;
 	}
 
-	protected function mapData(array &$data, int $maskPattern) : void
+	protected function mapData(array &$data, int $maskPattern): void
 	{
 		$inc = -1;
 		$row = $this->moduleCount - 1;
@@ -286,7 +286,7 @@ class QRCode implements \Stringable
 		}
 	}
 
-	protected static function createBytes(QRBitBuffer $buffer, array &$rsBlocks) : array
+	protected static function createBytes(QRBitBuffer $buffer, array &$rsBlocks): array
 	{
 		$offset = 0;
 		$maxDcCount = 0;
@@ -350,7 +350,7 @@ class QRCode implements \Stringable
 		return $data;
 	}
 
-	protected static function createData(int $typeNumber, int $errorCorrectLevel, array $dataArray) : array
+	protected static function createData(int $typeNumber, int $errorCorrectLevel, array $dataArray): array
 	{
 		$rsBlocks = QRRSBlock::getRSBlocks($typeNumber, $errorCorrectLevel);
 		$buffer = new QRBitBuffer();
@@ -403,17 +403,17 @@ class QRCode implements \Stringable
 		return self::createBytes($buffer, $rsBlocks);
 	}
 
-	public function isDark(int $row, int $col) : bool
+	public function isDark(int $row, int $col): bool
 	{
 		return ($this->modules[$row][$col] !== null) && $this->modules[$row][$col];
 	}
 
-	public function getModuleCount() : int
+	public function getModuleCount(): int
 	{
 		return $this->moduleCount;
 	}
 
-	public function make() : void
+	public function make(): void
 	{
 		if (!$this->typeNumber) {
 			throw new \LogicException('typeNumber must be set first');
@@ -421,7 +421,7 @@ class QRCode implements \Stringable
 		$this->makeImpl(false, $this->getBestMaskPattern());
 	}
 
-	public static function getMinimumQRCode(string $data, int $errorCorrectLevel) : self
+	public static function getMinimumQRCode(string $data, int $errorCorrectLevel): self
 	{
 		$qr = new QRCode();
 		$qr->setErrorCorrectLevel($errorCorrectLevel);
@@ -533,12 +533,12 @@ abstract class QRUtil {
 		[6, 30, 58, 86, 114, 142, 170]
 	);
 
-	static function getPatternPosition(int $typeNumber) : array
+	static function getPatternPosition(int $typeNumber): array
 	{
 		return self::$QR_PATTERN_POSITION_TABLE[$typeNumber - 1];
 	}
 
-	static function getMaxLength(int $typeNumber, int $mode, int $errorCorrectLevel) : int
+	static function getMaxLength(int $typeNumber, int $mode, int $errorCorrectLevel): int
 	{
 		$t = $typeNumber - 1;
 		$e = 0;
@@ -567,7 +567,7 @@ abstract class QRUtil {
 		return self::$QR_MAX_LENGTH[$t][$e][$m];
 	}
 
-	static function getErrorCorrectPolynomial(int $errorCorrectLength) : QRPolynomial
+	static function getErrorCorrectPolynomial(int $errorCorrectLength): QRPolynomial
 	{
 		$a = new QRPolynomial([1]);
 		for ($i = 0; $i < $errorCorrectLength; ++$i) {
@@ -576,7 +576,7 @@ abstract class QRUtil {
 		return $a;
 	}
 
-	static function isMask(int $maskPattern, int $i, int $j) : bool
+	static function isMask(int $maskPattern, int $i, int $j): bool
 	{
 		switch ($maskPattern)
 		{
@@ -593,7 +593,7 @@ abstract class QRUtil {
 		}
 	}
 
-	static function getLostPoint(QRCode $qrCode) : int
+	static function getLostPoint(QRCode $qrCode): int
 	{
 		$moduleCount = $qrCode->getModuleCount();
 		$lostPoint = 0;
@@ -705,7 +705,7 @@ abstract class QRUtil {
 		return ($data << 12) | $d;
 	}
 
-	protected static function getBCHDigit(int $data) : int
+	protected static function getBCHDigit(int $data): int
 	{
 		$digit = 0;
 		while ($data != 0) {
@@ -980,17 +980,17 @@ class QRRSBlock {
 		$this->dataCount  = $dataCount;
 	}
 
-	public function getDataCount() : int
+	public function getDataCount(): int
 	{
 		return $this->dataCount;
 	}
 
-	public function getTotalCount() : int
+	public function getTotalCount(): int
 	{
 		return $this->totalCount;
 	}
 
-	static function getRSBlocks(int $typeNumber, int $errorCorrectLevel) : array
+	static function getRSBlocks(int $typeNumber, int $errorCorrectLevel): array
 	{
 		$rsBlock = static::getRsBlockTable($typeNumber, $errorCorrectLevel);
 		$length = \count($rsBlock) / 3;
@@ -1011,7 +1011,7 @@ class QRRSBlock {
 		return $list;
 	}
 
-	static function getRsBlockTable(int $typeNumber, int $errorCorrectLevel) : array
+	static function getRsBlockTable(int $typeNumber, int $errorCorrectLevel): array
 	{
 		switch ($errorCorrectLevel)
 		{
@@ -1047,24 +1047,24 @@ class QRData
 		$this->mode = $mode ?: static::detectMode($data);
 	}
 
-	public function getData() : string
+	public function getData(): string
 	{
 		return $this->data;
 	}
 
-	public function getLength() : int
+	public function getLength(): int
 	{
 		return (self::MODE_KANJI == $this->mode)
 			? \floor(\strlen($this->data) / 2)
 			: \strlen($this->data);
 	}
 
-	public function getMode() : int
+	public function getMode(): int
 	{
 		return $this->mode;
 	}
 
-	public function getLengthInBits(int $type) : int
+	public function getLengthInBits(int $type): int
 	{
 		if (1 > $type || 40 < $type) {
 			throw new \OutOfBoundsException("Invalid type: {$type}");
@@ -1109,7 +1109,7 @@ class QRData
 		}
 	}
 
-	public function write(QRBitBuffer $buffer) : void
+	public function write(QRBitBuffer $buffer): void
 	{
 		$i = 0;
 		$data = $this->data;
@@ -1170,7 +1170,7 @@ class QRData
 		}
 	}
 
-	protected static function parseInt($s) : int
+	protected static function parseInt($s): int
 	{
 		if (!\ctype_digit((string)$s)) {
 			throw new \OutOfBoundsException("Not numeric: {$s}");
@@ -1178,7 +1178,7 @@ class QRData
 		return (int) $s;
 	}
 
-	protected static function getCode($c) : int
+	protected static function getCode($c): int
 	{
 		// 0-9
 		if (0x30 <= $c && $c <= 0x39) {
@@ -1204,7 +1204,7 @@ class QRData
 		}
 	}
 
-	protected static function detectMode($s) : int
+	protected static function detectMode($s): int
 	{
 		if (\ctype_digit((string)$s)) {
 			return self::MODE_NUMBER;
@@ -1215,7 +1215,7 @@ class QRData
 		return static::isKanji($s) ? self::MODE_KANJI : self::MODE_8BIT_BYTE;
 	}
 
-	protected static function isKanji(string $s) : bool
+	protected static function isKanji(string $s): bool
 	{
 		$data = $s;
 		$length = \strlen($data);
@@ -1241,7 +1241,7 @@ abstract class QRMath
 		$EXP_TABLE = [1,2,4,8,16,32,64,128,29,58,116,232,205,135,19,38,76,152,45,90,180,117,234,201,143,3,6,12,24,48,96,192,157,39,78,156,37,74,148,53,106,212,181,119,238,193,159,35,70,140,5,10,20,40,80,160,93,186,105,210,185,111,222,161,95,190,97,194,153,47,94,188,101,202,137,15,30,60,120,240,253,231,211,187,107,214,177,127,254,225,223,163,91,182,113,226,217,175,67,134,17,34,68,136,13,26,52,104,208,189,103,206,129,31,62,124,248,237,199,147,59,118,236,197,151,51,102,204,133,23,46,92,184,109,218,169,79,158,33,66,132,21,42,84,168,77,154,41,82,164,85,170,73,146,57,114,228,213,183,115,230,209,191,99,198,145,63,126,252,229,215,179,123,246,241,255,227,219,171,75,150,49,98,196,149,55,110,220,165,87,174,65,130,25,50,100,200,141,7,14,28,56,112,224,221,167,83,166,81,162,89,178,121,242,249,239,195,155,43,86,172,69,138,9,18,36,72,144,61,122,244,245,247,243,251,235,203,139,11,22,44,88,176,125,250,233,207,131,27,54,108,216,173,71,142,1],
 		$LOG_TABLE = [0,0,1,25,2,50,26,198,3,223,51,238,27,104,199,75,4,100,224,14,52,141,239,129,28,193,105,248,200,8,76,113,5,138,101,47,225,36,15,33,53,147,142,218,240,18,130,69,29,181,194,125,106,39,249,185,201,154,9,120,77,228,114,166,6,191,139,98,102,221,48,253,226,152,37,179,16,145,34,136,54,208,148,206,143,150,219,189,241,210,19,92,131,56,70,64,30,66,182,163,195,72,126,110,107,58,40,84,250,133,186,61,202,94,155,159,10,21,121,43,78,212,229,172,115,243,167,87,7,112,192,247,140,128,99,13,103,74,222,237,49,197,254,24,227,165,153,119,38,184,180,124,17,68,146,217,35,32,137,46,55,63,209,91,149,188,207,205,144,135,151,178,220,252,190,97,242,86,211,171,20,42,93,158,132,60,57,83,71,109,65,162,31,45,67,216,183,123,164,118,196,23,73,236,127,12,111,246,108,161,59,82,41,157,85,170,251,96,134,177,187,204,62,90,203,89,95,176,156,169,160,81,11,245,22,235,122,117,44,215,79,174,213,233,230,231,173,232,116,214,244,234,168,80,88,175];
 
-	static function glog(int $n) : int
+	static function glog(int $n): int
 	{
 		if ($n < 1) {
 			throw new \OutOfBoundsException("log({$n})");
@@ -1249,7 +1249,7 @@ abstract class QRMath
 		return self::$LOG_TABLE[$n];
 	}
 
-	static function gexp(int $n) : int
+	static function gexp(int $n): int
 	{
 		if ($n < 0) {
 			$n = $n % 255 + 255;
@@ -1287,12 +1287,12 @@ class QRPolynomial {
 		return $this->num[$index];
 	}
 
-	public function getLength() : int
+	public function getLength(): int
 	{
 		return \count($this->num);
 	}
 
-	public function multiply(self $e) : self
+	public function multiply(self $e): self
 	{
 		$tl = $this->getLength();
 		$el = $e->getLength();
@@ -1306,7 +1306,7 @@ class QRPolynomial {
 		return new static($num);
 	}
 
-	public function mod(self $e) : self
+	public function mod(self $e): self
 	{
 		$tl = $this->getLength();
 		$el = $e->getLength();
@@ -1335,30 +1335,30 @@ class QRBitBuffer {
 	protected $buffer = [];
 	protected $length = 0;
 
-	public function getBuffer() : array
+	public function getBuffer(): array
 	{
 		return $this->buffer;
 	}
 
-	public function getLengthInBits() : int
+	public function getLengthInBits(): int
 	{
 		return $this->length;
 	}
 
-	public function get(int $index) : bool
+	public function get(int $index): bool
 	{
 		$bufIndex = (int)\floor($index / 8);
 		return (($this->buffer[$bufIndex] >> (7 - $index % 8)) & 1) == 1;
 	}
 
-	public function put($num, int $length) : void
+	public function put($num, int $length): void
 	{
 		for ($i = 0; $i < $length; ++$i) {
 			$this->putBit((($num >> ($length - $i - 1)) & 1) == 1);
 		}
 	}
 
-	public function putBit(bool $bit) : void
+	public function putBit(bool $bit): void
 	{
 		$bufIndex = (int)\floor($this->length / 8);
 		if (\count($this->buffer) <= $bufIndex) {

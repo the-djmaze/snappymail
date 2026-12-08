@@ -13,12 +13,12 @@ class LoginExternalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Login with $_POST["Email"] and $_POST["Password"] from anywhere';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addPartHook('ExternalLogin', 'ServiceExternalLogin');
 	}
 
-	public function ServiceExternalLogin() : bool
+	public function ServiceExternalLogin(): bool
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oActions->Http()->ServerNoCache();

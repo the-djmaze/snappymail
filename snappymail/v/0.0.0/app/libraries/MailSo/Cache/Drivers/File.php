@@ -32,7 +32,7 @@ class File implements \MailSo\Cache\DriverInterface
 		\is_file($tag) || \file_put_contents($tag, 'Signature: 8a477f597d28d172789f06886806bc55');
 	}
 
-	public function setPrefix(string $sKeyPrefix) : void
+	public function setPrefix(string $sKeyPrefix): void
 	{
 		if (!empty($sKeyPrefix)) {
 			$sKeyPrefix = \str_pad(\preg_replace('/[^a-zA-Z0-9_]/', '_',
@@ -43,19 +43,19 @@ class File implements \MailSo\Cache\DriverInterface
 		}
 	}
 
-	public function Set(string $sKey, string $sValue) : bool
+	public function Set(string $sKey, string $sValue): bool
 	{
 		$sPath = $this->generateCachedFileName($sKey, true);
 		return '' === $sPath ? false : false !== \file_put_contents($sPath, $sValue);
 	}
 
-	public function Exists(string $sKey) : bool
+	public function Exists(string $sKey): bool
 	{
 		$sPath = $this->generateCachedFileName($sKey);
 		return '' !== $sPath && \file_exists($sPath);
 	}
 
-	public function Get(string $sKey) : ?string
+	public function Get(string $sKey): ?string
 	{
 		$sValue = null;
 		$sPath = $this->generateCachedFileName($sKey);
@@ -65,7 +65,7 @@ class File implements \MailSo\Cache\DriverInterface
 		return \is_string($sValue) ? $sValue : null;
 	}
 
-	public function Delete(string $sKey) : void
+	public function Delete(string $sKey): void
 	{
 		$sPath = $this->generateCachedFileName($sKey);
 		if ('' !== $sPath && \file_exists($sPath)) {
@@ -73,13 +73,13 @@ class File implements \MailSo\Cache\DriverInterface
 		}
 	}
 
-	public function GC(int $iTimeToClearInHours = 24) : bool
+	public function GC(int $iTimeToClearInHours = 24): bool
 	{
 		\MailSo\Base\Utils::RecTimeDirRemove($this->sCacheFolder, 3600 * $iTimeToClearInHours);
 		return true;
 	}
 
-	private function generateCachedFileName(string $sKey, bool $bMkDir = false) : string
+	private function generateCachedFileName(string $sKey, bool $bMkDir = false): string
 	{
 		$sFilePath = '';
 		if (3 < \strlen($sKey)) {

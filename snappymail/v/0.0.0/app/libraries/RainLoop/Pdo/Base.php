@@ -14,7 +14,7 @@ abstract class Base
 
 	protected string $sDbType;
 
-	public function IsSupported() : bool
+	public function IsSupported(): bool
 	{
 		return !!\class_exists('PDO');
 	}

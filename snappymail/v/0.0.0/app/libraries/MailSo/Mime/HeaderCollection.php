@@ -209,7 +209,7 @@ class HeaderCollection extends \MailSo\Base\Collection
 		if (\count($aHeaders)) {
 			// The authserv-id is the first field, before the first ";". A version number
 			// may follow it, and a comment may sit anywhere.
-			$fAuthservId = function (string $sValue) : string {
+			$fAuthservId = function (string $sValue): string {
 				$sId = \preg_replace('/\\([^)]*\\)/', ' ', \explode(';', $sValue, 2)[0]);
 				return \strtolower(\trim(\preg_replace('/\\s+\\d+$/', '', \trim($sId)), " \t\""));
 			};

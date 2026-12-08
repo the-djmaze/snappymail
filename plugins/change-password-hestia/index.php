@@ -11,7 +11,7 @@ class ChangePasswordHestiaPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Security',
 		DESCRIPTION = 'Extension to allow users to change their passwords through HestiaCP';
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return 'Use Change Password plugin';
 	}

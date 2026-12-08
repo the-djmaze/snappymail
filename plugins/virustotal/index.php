@@ -36,7 +36,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		DOCS_URL = 'https://docs.virustotal.com/docs/api-overview',
 		MAX_UPLOAD = 31457280;
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 		$this->addJs('virustotal.js');
@@ -46,7 +46,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addJsonHook('VirusTotalSubmit', 'DoVirusTotalSubmit');
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('api_key')
@@ -74,7 +74,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * Never expose the API key to the browser.
 	 */
-	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig) : void
+	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig): void
 	{
 		if (!$bAdmin && $bAuth) {
 			$aConfig = array(
@@ -219,7 +219,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		));
 	}
 
-	private function apiKey() : string
+	private function apiKey(): string
 	{
 		try {
 			$sKey = \trim((string) $this->Config()->getDecrypted('plugin', 'api_key', ''));
@@ -229,7 +229,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $sKey;
 	}
 
-	private function isHttpUrl(string $sUrl) : bool
+	private function isHttpUrl(string $sUrl): bool
 	{
 		if (\strlen($sUrl) < 8 || \strlen($sUrl) > 2048) {
 			return false;
@@ -245,7 +245,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	private function fileLookupPayload(string $sHash) : array
+	private function fileLookupPayload(string $sHash): array
 	{
 		$sGui = static::GUI_BASE . '/file/' . $sHash;
 		$sKey = $this->apiKey();
@@ -289,7 +289,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 *
 	 * @return string
 	 */
-	private function readAttachmentBinary() : string
+	private function readAttachmentBinary(): string
 	{
 		$sFolder = \trim((string) $this->jsonParam('folder', ''));
 		$sUid = \trim((string) $this->jsonParam('uid', ''));
@@ -359,7 +359,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @param array|mixed $mReport
 	 */
-	private function statsFromReport($mReport) : ?array
+	private function statsFromReport($mReport): ?array
 	{
 		if (!\is_array($mReport)) {
 			return null;

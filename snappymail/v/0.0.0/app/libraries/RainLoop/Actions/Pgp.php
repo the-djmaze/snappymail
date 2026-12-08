@@ -10,7 +10,7 @@ use MailSo\Mime\Enumerations\Header as MimeEnumHeader;
 
 trait Pgp
 {
-	public function getPGPKeys() : array
+	public function getPGPKeys(): array
 	{
 		$result = [];
 
@@ -36,7 +36,7 @@ trait Pgp
 		return $this->DefaultResponse(\array_values(\array_unique($result)));
 	}
 
-	public function DoPgpSearchKey() : array
+	public function DoPgpSearchKey(): array
 	{
 		$result = Keyservers::get(
 			$this->GetActionParam('query', '')
@@ -47,7 +47,7 @@ trait Pgp
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function GnuPG() : ?\SnappyMail\PGP\PGPInterface
+	public function GnuPG(): ?\SnappyMail\PGP\PGPInterface
 	{
 		$oAccount = $this->getMainAccountFromToken();
 		if (!$oAccount) {
@@ -111,7 +111,7 @@ trait Pgp
 		return GnuPG::getInstance($homedir);
 	}
 
-	public function DoGnupgDecrypt() : array
+	public function DoGnupgDecrypt(): array
 	{
 		$GPG = $this->GnuPG();
 		if (!$GPG) {
@@ -162,13 +162,13 @@ trait Pgp
 		return $this->DefaultResponse($result);
 	}
 
-	public function getGnupgKeys() : array
+	public function getGnupgKeys(): array
 	{
 		$GPG = $this->GnuPG();
 		return $this->DefaultResponse($GPG ? $GPG->allKeysInfo('') : false);
 	}
 
-	public function DoGnupgExportKey() : array
+	public function DoGnupgExportKey(): array
 	{
 		$oPassphrase = $this->GetActionParam('isPrivate', '')
 			? new \SnappyMail\SensitiveString($this->GetActionParam('passphrase', ''))
@@ -180,7 +180,7 @@ trait Pgp
 		) : false);
 	}
 
-	public function DoGnupgGenerateKey() : array
+	public function DoGnupgGenerateKey(): array
 	{
 		$fingerprint = false;
 		$GPG = $this->GnuPG();
@@ -196,7 +196,7 @@ trait Pgp
 		return $this->DefaultResponse($fingerprint);
 	}
 
-	public function DoGnupgDeleteKey() : array
+	public function DoGnupgDeleteKey(): array
 	{
 		$GPG = $this->GnuPG();
 		$sKeyId = $this->GetActionParam('keyId', '');
@@ -204,7 +204,7 @@ trait Pgp
 		return $this->DefaultResponse($GPG ? $GPG->deleteKey($sKeyId, $bPrivate) : false);
 	}
 
-	public function DoPgpImportKey() : array
+	public function DoPgpImportKey(): array
 	{
 		$sKey = $this->GetActionParam('key', '');
 		$sKeyId = $this->GetActionParam('keyId', '');
@@ -246,7 +246,7 @@ trait Pgp
 	 * Used to import keys in OpenPGP.js
 	 * Handy when using multiple browsers
 	 */
-	public function getStoredPGPKeys() : array
+	public function getStoredPGPKeys(): array
 	{
 		return $this->DefaultResponse(Backup::getKeys());
 	}
@@ -255,7 +255,7 @@ trait Pgp
 	 * Used to store generated armored key pair from OpenPGP.js
 	 * Handy when using multiple browsers
 	 */
-	public function DoPgpStoreKeyPair() : array
+	public function DoPgpStoreKeyPair(): array
 	{
 		$publicKey  = $this->GetActionParam('publicKey', '');
 		$privateKey = $this->GetActionParam('privateKey', '');
@@ -292,7 +292,7 @@ trait Pgp
 	 * Used to store key from OpenPGP.js
 	 * Handy when using multiple browsers
 	 */
-	public function DoStorePGPKey() : array
+	public function DoStorePGPKey(): array
 	{
 		$key = $this->GetActionParam('key', '');
 		$keyId = $this->GetActionParam('keyId', '');
@@ -310,7 +310,7 @@ trait Pgp
 	/**
 	 * https://datatracker.ietf.org/doc/html/rfc3156#section-5
 	 */
-	public function DoPgpVerifyMessage() : array
+	public function DoPgpVerifyMessage(): array
 	{
 		$sBodyPart = $this->GetActionParam('bodyPart', '');
 		if ($sBodyPart) {

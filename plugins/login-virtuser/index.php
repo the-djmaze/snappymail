@@ -12,7 +12,7 @@ class LoginVirtuserPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Login',
 		DESCRIPTION = 'File based Email-to-User lookup.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('login.credentials', 'ParseVirtuserFiles');
 	}
@@ -59,7 +59,7 @@ class LoginVirtuserPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('virtuser_files')->SetLabel('Virtuser files')

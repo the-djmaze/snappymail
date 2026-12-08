@@ -22,7 +22,7 @@ enum MessagePriority: int
 	case Normal = 3;
 	case Highest = 1;
 
-	public function toMIME() : string
+	public function toMIME(): string
 	{
 		return $this->value . ' (' . $this->name . ')';
 	}

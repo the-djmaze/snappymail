@@ -192,7 +192,7 @@ abstract class Repository
 		return $info;
 	}
 
-	public static function downloadCore() : ?string
+	public static function downloadCore(): ?string
 	{
 		$info = static::getLatestCoreInfo();
 		return ($info && \version_compare(APP_VERSION, $info->version, '<'))
@@ -200,7 +200,7 @@ abstract class Repository
 			: null;
 	}
 
-	public static function canUpdateCore() : bool
+	public static function canUpdateCore(): bool
 	{
 		return \version_compare(APP_VERSION, '2.0', '>')
 			&& \is_writable(\dirname(APP_VERSION_ROOT_PATH))
@@ -208,14 +208,14 @@ abstract class Repository
 			&& \RainLoop\Api::Config()->Get('admin_panel', 'allow_update', false);
 	}
 
-	public static function getEnabledPackagesNames() : array
+	public static function getEnabledPackagesNames(): array
 	{
 		return \array_map('trim',
 			\explode(',', \strtolower(\RainLoop\Api::Config()->Get('plugins', 'enabled_list', '')))
 		);
 	}
 
-	public static function enablePackage(string $sName, bool $bEnable = true) : bool
+	public static function enablePackage(string $sName, bool $bEnable = true): bool
 	{
 		if (!\strlen($sName)) {
 			return false;
@@ -242,7 +242,7 @@ abstract class Repository
 		return $oConfig->Save();
 	}
 
-	public static function getPackagesList() : array
+	public static function getPackagesList(): array
 	{
 		empty($_ENV['SNAPPYMAIL_INCLUDE_AS_API']) && \RainLoop\Api::Actions()->IsAdminLoggined();
 
@@ -287,21 +287,21 @@ abstract class Repository
 		);
 	}
 
-	public static function deletePackage(string $sId) : bool
+	public static function deletePackage(string $sId): bool
 	{
 		\RainLoop\Api::Actions()->IsAdminLoggined();
 		static::enablePackage($sId, false);
 		return static::deletePackageDir($sId);
 	}
 
-	private static function deletePackageDir(string $sId) : bool
+	private static function deletePackageDir(string $sId): bool
 	{
 		$sPath = APP_PLUGINS_PATH . $sId;
 		return (!\is_dir($sPath) || \MailSo\Base\Utils::RecRmDir($sPath))
 			&& (!\is_file("{$sPath}.phar") || \unlink("{$sPath}.phar"));
 	}
 
-	public static function installPackage(string $sType, string $sId, string $sFile = '') : bool
+	public static function installPackage(string $sType, string $sId, string $sFile = ''): bool
 	{
 		empty($_ENV['SNAPPYMAIL_INCLUDE_AS_API']) && \RainLoop\Api::Actions()->IsAdminLoggined();
 

@@ -13,12 +13,12 @@ class LoginExternalSsoPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Login with $_POST "Email", "Password" and "SsoKey". It returns an SSO hash to use with "?Sso&hash="';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addPartHook('ExternalSso', 'ServiceExternalSso');
 	}
 
-	public function ServiceExternalSso() : string
+	public function ServiceExternalSso(): string
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oActions->Http()->ServerNoCache();
@@ -44,7 +44,7 @@ class LoginExternalSsoPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		return array(
 			// Was application.ini external_sso_key

@@ -10,7 +10,7 @@ class ActionsAdmin extends Actions
 	use Actions\AdminDomains;
 	use Actions\AdminExtensions;
 
-	public function DoAdminClearCache() : array
+	public function DoAdminClearCache(): array
 	{
 		$this->Cacher()->GC(0);
 		if (\is_dir(APP_PRIVATE_DATA . 'cache')) {
@@ -19,7 +19,7 @@ class ActionsAdmin extends Actions
 		return $this->TrueResponse();
 	}
 
-	public function getAdminSettings() : array
+	public function getAdminSettings(): array
 	{
 		$aConfig = $this->Config()->jsonSerialize();
 		unset($aConfig['version']);
@@ -30,7 +30,7 @@ class ActionsAdmin extends Actions
 		return $this->DefaultResponse($aConfig);
 	}
 
-	public function DoAdminSettingsSet() : array
+	public function DoAdminSettingsSet(): array
 	{
 		$oConfig = $this->Config();
 		foreach ($this->GetActionParam('config', []) as $sSection => $aItems) {
@@ -41,7 +41,7 @@ class ActionsAdmin extends Actions
 		return $this->DefaultResponse($oConfig->Save());
 	}
 
-	public function DoAdminSettingsUpdate() : array
+	public function DoAdminSettingsUpdate(): array
 	{
 //		\sleep(3);
 //		return $this->DefaultResponse(false);
@@ -110,7 +110,7 @@ class ActionsAdmin extends Actions
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoAdminLogin() : array
+	public function DoAdminLogin(): array
 	{
 		$sLogin = \trim($this->GetActionParam('Login', ''));
 		$oPassword = new \SnappyMail\SensitiveString($this->GetActionParam('Password', ''));
@@ -134,7 +134,7 @@ class ActionsAdmin extends Actions
 		return $this->DefaultResponse($sToken ? $this->AppData(true) : false);
 	}
 
-	public function postAdminLogout() : array
+	public function postAdminLogout(): array
 	{
 		$sAdminKey = $this->getAdminAuthKey();
 		if ($sAdminKey) {
@@ -144,7 +144,7 @@ class ActionsAdmin extends Actions
 		return $this->TrueResponse();
 	}
 
-	public function DoAdminContactsTest() : array
+	public function DoAdminContactsTest(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -176,7 +176,7 @@ class ActionsAdmin extends Actions
 		));
 	}
 
-	public function DoAdminPasswordUpdate() : array
+	public function DoAdminPasswordUpdate(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -213,7 +213,7 @@ class ActionsAdmin extends Actions
 	}
 
 	// /?admin/Backup
-	public function DoAdminBackup() : void
+	public function DoAdminBackup(): void
 	{
 		try {
 			$this->IsAdminLoggined();
@@ -234,7 +234,7 @@ class ActionsAdmin extends Actions
 		exit;
 	}
 
-	public function getAdminInfo() : array
+	public function getAdminInfo(): array
 	{
 		$this->IsAdminLoggined();
 
@@ -348,13 +348,13 @@ class ActionsAdmin extends Actions
 		return $this->DefaultResponse($aResult);
 	}
 
-	public function DoAdminUpgradeCore() : array
+	public function DoAdminUpgradeCore(): array
 	{
 		\header('Connection: close');
 		return $this->DefaultResponse(\SnappyMail\Upgrade::core());
 	}
 
-	public function DoAdminQRCode() : array
+	public function DoAdminQRCode(): array
 	{
 		$user = (string) $this->GetActionParam('username', '');
 		$secret = (string) $this->GetActionParam('TOTP', '');
@@ -367,7 +367,7 @@ class ActionsAdmin extends Actions
 		return $this->DefaultResponse($QR->__toString());
 	}
 
-	private function setAdminAuthToken() : string
+	private function setAdminAuthToken(): string
 	{
 		$sRand = \MailSo\Base\Utils::Sha1Rand();
 		if (!$this->Cacher(null, true)->Set(KeyPathHelper::SessionAdminKey($sRand), \time())) {

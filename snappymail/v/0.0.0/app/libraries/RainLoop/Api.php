@@ -5,7 +5,7 @@ namespace RainLoop;
 abstract class Api
 {
 
-	public static function Actions() : Actions
+	public static function Actions(): Actions
 	{
 		static $oActions = null;
 		if (null === $oActions) {
@@ -15,7 +15,7 @@ abstract class Api
 		return $oActions;
 	}
 
-	public static function Config() : Config\Application
+	public static function Config(): Config\Application
 	{
 		static $oConfig = null;
 		if (!$oConfig) {
@@ -32,7 +32,7 @@ abstract class Api
 		return $oConfig;
 	}
 
-	public static function getCSP(?string $sScriptNonce = null) : \SnappyMail\HTTP\CSP
+	public static function getCSP(?string $sScriptNonce = null): \SnappyMail\HTTP\CSP
 	{
 		$oConfig = static::Config();
 		$CSP = new \SnappyMail\HTTP\CSP(\trim($oConfig->Get('security', 'content_security_policy', '')));
@@ -60,7 +60,7 @@ abstract class Api
 		return $CSP;
 	}
 
-	public static function Logger() : \MailSo\Log\Logger
+	public static function Logger(): \MailSo\Log\Logger
 	{
 		static $oLogger = null;
 		if (!$oLogger) {
@@ -76,7 +76,7 @@ abstract class Api
 		return $oLogger;
 	}
 
-	public static function Version() : string
+	public static function Version(): string
 	{
 		return APP_VERSION;
 	}
@@ -100,12 +100,12 @@ abstract class Api
 		) ? $sSsoHash : null;
 	}
 
-	public static function ClearUserSsoHash(string $sSsoHash) : bool
+	public static function ClearUserSsoHash(string $sSsoHash): bool
 	{
 		return static::Actions()->Cacher()->Delete(KeyPathHelper::SsoCacherKey($sSsoHash));
 	}
 
-	public static function ClearUserData(string $sEmail) : bool
+	public static function ClearUserData(string $sEmail): bool
 	{
 		if (\strlen($sEmail)) {
 			$sEmail = \SnappyMail\IDN::emailToAscii($sEmail);
@@ -130,7 +130,7 @@ abstract class Api
 		return false;
 	}
 
-	public static function LogoutCurrentLogginedUser() : bool
+	public static function LogoutCurrentLogginedUser(): bool
 	{
 		static::Actions()->Logout(true);
 		return true;

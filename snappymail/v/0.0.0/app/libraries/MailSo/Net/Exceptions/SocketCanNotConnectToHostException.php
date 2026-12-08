@@ -30,12 +30,12 @@ class SocketCanNotConnectToHostException extends ConnectionException
 		$this->iSocketCode = $iSocketCode;
 	}
 
-	public function getSocketMessage() : string
+	public function getSocketMessage(): string
 	{
 		return $this->sSocketMessage;
 	}
 
-	public function getSocketCode() : int
+	public function getSocketCode(): int
 	{
 		return $this->iSocketCode;
 	}

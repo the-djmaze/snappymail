@@ -21,7 +21,7 @@ class ChangePasswordPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NewPasswordWeak = 133,
 		NewPasswordHibp = 134;
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true); // start use langs folder
 
@@ -101,7 +101,7 @@ class ChangePasswordPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return 'There are no change-password drivers enabled';
 	}
 
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		$result = [
 			\RainLoop\Plugins\Property::NewInstance('pass_min_length')
@@ -245,7 +245,7 @@ class ChangePasswordPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $password;
 	}
 
-	public static function crypt(SensitiveString $password) : string
+	public static function crypt(SensitiveString $password): string
 	{
 		if (\defined('CRYPT_SHA512') && CRYPT_SHA512) {
 			return static::encrypt('sha512-crypt', $password);

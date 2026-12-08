@@ -11,7 +11,7 @@ trait Admin
 {
 	protected static string $AUTH_ADMIN_TOKEN_KEY = 'smadmin';
 
-	public function IsAdminLoggined(bool $bThrowExceptionOnFalse = true) : bool
+	public function IsAdminLoggined(bool $bThrowExceptionOnFalse = true): bool
 	{
 		if ($this->Config()->Get('security', 'allow_admin_panel', true)) {
 			$sAdminKey = $this->getAdminAuthKey();
@@ -27,7 +27,7 @@ trait Admin
 		return false;
 	}
 
-	protected function getAdminAuthKey() : string
+	protected function getAdminAuthKey(): string
 	{
 		$cookie = \SnappyMail\Cookies::get(static::$AUTH_ADMIN_TOKEN_KEY);
 		if ($cookie) {

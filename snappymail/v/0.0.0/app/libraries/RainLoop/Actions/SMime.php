@@ -10,7 +10,7 @@ trait SMime
 {
 	private $SMIME = null;
 
-	public function SMIME() : OpenSSL
+	public function SMIME(): OpenSSL
 	{
 		if (!$this->SMIME) {
 			$oAccount = $this->getMainAccountFromToken();
@@ -33,7 +33,7 @@ trait SMime
 		return $this->SMIME;
 	}
 
-	public function DoGetSMimeCertificate() : array
+	public function DoGetSMimeCertificate(): array
 	{
 		$result = [
 			'key' => '',
@@ -44,7 +44,7 @@ trait SMime
 	}
 
 	// Like getGnupgKeys
-	public function getSMimeCertificates() : array
+	public function getSMimeCertificates(): array
 	{
 		return $this->DefaultResponse(
 			$this->SMIME()->certificates()
@@ -54,7 +54,7 @@ trait SMime
 	/**
 	 * Can be used by Identity
 	 */
-	public function DoSMimeCreateCertificate() : array
+	public function DoSMimeCreateCertificate(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -68,7 +68,7 @@ trait SMime
 		return $this->DefaultResponse($result ?: false);
 	}
 
-	public function DoSMimeExportPrivateKey() : array
+	public function DoSMimeExportPrivateKey(): array
 	{
 		$SMIME = $this->SMIME();
 		$SMIME->setPrivateKey(
@@ -82,7 +82,7 @@ trait SMime
 		return $this->DefaultResponse($result);
 	}
 
-	public function DoSMimeDecryptMessage() : array
+	public function DoSMimeDecryptMessage(): array
 	{
 		$sFolderName = $this->GetActionParam('folder', '');
 		$iUid = (int) $this->GetActionParam('uid', 0);
@@ -136,7 +136,7 @@ trait SMime
 		return $this->DefaultResponse($result ?: false);
 	}
 
-	public function DoSMimeVerifyMessage() : array
+	public function DoSMimeVerifyMessage(): array
 	{
 		$sBody = $this->GetActionParam('bodyPart', '');
 		$sPartId = $this->smimePartIdParam('partId');
@@ -177,7 +177,7 @@ trait SMime
 		return $this->DefaultResponse($result);
 	}
 
-	public function DoSMimeImportCertificate() : array
+	public function DoSMimeImportCertificate(): array
 	{
 		return $this->DefaultResponse(
 			$this->SMIME()->storeCertificate(
@@ -186,7 +186,7 @@ trait SMime
 		);
 	}
 
-	public function DoSMimeImportCertificatesFromMessage() : array
+	public function DoSMimeImportCertificatesFromMessage(): array
 	{
 /*
 		$sBody = $this->GetActionParam('sigPart', '');

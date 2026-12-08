@@ -8,7 +8,7 @@ abstract class L10n
 	/**
 	 * @staticvar array $aCache
 	 */
-	public static function getLanguages(bool $bAdmin = false) : array
+	public static function getLanguages(bool $bAdmin = false): array
 	{
 		static $aCache = array();
 
@@ -34,7 +34,7 @@ abstract class L10n
 		return $aCache[$bAdmin];
 	}
 
-	public static function validLanguage(string $sLanguage, bool $bAdmin) : ?string
+	public static function validLanguage(string $sLanguage, bool $bAdmin): ?string
 	{
 		$aLang = static::getLanguages($bAdmin);
 		$sLanguage = \strtr($sLanguage, '_', '-');
@@ -50,7 +50,7 @@ abstract class L10n
 	 * When $sLanguage is like 'sv-SE', it tries to load and merge (in order): en, sv and sv-SE
 	 * $sFile is either 'admin', 'static' or 'user'
 	 */
-	public static function load(string $sLanguage, string $sFile) : array
+	public static function load(string $sLanguage, string $sFile): array
 	{
 		$sLanguage = \strtr($sLanguage, '_', '-');
 		$aLangs = \array_unique(['en', \explode('-', $sLanguage)[0], $sLanguage]);

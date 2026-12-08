@@ -7,7 +7,7 @@ abstract class Service
 	/**
 	 * @staticvar bool $bOne
 	 */
-	public static function Handle() : bool
+	public static function Handle(): bool
 	{
 		static $bOne = null;
 		if (null === $bOne) {
@@ -17,7 +17,7 @@ abstract class Service
 		return $bOne;
 	}
 
-	private static function RunResult() : bool
+	private static function RunResult(): bool
 	{
 		$oConfig = Api::Config();
 
@@ -254,7 +254,7 @@ abstract class Service
 		return true;
 	}
 
-	private static function setCSP(?string $sScriptNonce = null) : void
+	private static function setCSP(?string $sScriptNonce = null): void
 	{
 		Api::getCSP($sScriptNonce)->setHeaders();
 	}

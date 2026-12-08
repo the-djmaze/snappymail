@@ -44,7 +44,7 @@ trait Folders
 		return $this->FalseResponse(999);
 	}
 
-	public function DoFolders() : array
+	public function DoFolders(): array
 	{
 		$oAccount = $this->initMailClientConnection();
 
@@ -111,7 +111,7 @@ trait Folders
 		return $this->DefaultResponse($oFolderCollection);
 	}
 
-	public function DoFolderCreate() : array
+	public function DoFolderCreate(): array
 	{
 		$this->initMailClientConnection();
 
@@ -132,7 +132,7 @@ trait Folders
 		}
 	}
 
-	public function DoFolderSetMetadata() : array
+	public function DoFolderSetMetadata(): array
 	{
 		$this->initMailClientConnection();
 		$sFolderFullName = $this->GetActionParam('folder');
@@ -145,7 +145,7 @@ trait Folders
 		return $this->TrueResponse();
 	}
 
-	public function DoFolderSettings() : array
+	public function DoFolderSettings(): array
 	{
 		$this->initMailClientConnection();
 
@@ -181,7 +181,7 @@ trait Folders
 		return $this->TrueResponse();
 	}
 
-	public function DoFolderSubscribe() : array
+	public function DoFolderSubscribe(): array
 	{
 		$this->initMailClientConnection();
 
@@ -203,7 +203,7 @@ trait Folders
 		return $this->TrueResponse();
 	}
 
-	protected function SetFolderCheckable(string $sFolderFullName, bool $bCheckable) : bool
+	protected function SetFolderCheckable(string $sFolderFullName, bool $bCheckable): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 		$oSettingsLocal = $this->SettingsProvider(true)->Load($oAccount);
@@ -224,7 +224,7 @@ trait Folders
 		return $oSettingsLocal->save();
 	}
 
-	public function DoFolderCheckable() : array
+	public function DoFolderCheckable(): array
 	{
 		return $this->DefaultResponse(
 			$this->SetFolderCheckable(
@@ -237,7 +237,7 @@ trait Folders
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFolderRename() : array
+	public function DoFolderRename(): array
 	{
 		$this->initMailClientConnection();
 
@@ -308,7 +308,7 @@ trait Folders
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFolderDelete() : array
+	public function DoFolderDelete(): array
 	{
 		$this->initMailClientConnection();
 
@@ -331,7 +331,7 @@ trait Folders
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFolderClear() : array
+	public function DoFolderClear(): array
 	{
 		$this->initMailClientConnection();
 
@@ -350,7 +350,7 @@ trait Folders
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFolderInformation() : array
+	public function DoFolderInformation(): array
 	{
 		$this->initMailClientConnection();
 
@@ -371,7 +371,7 @@ trait Folders
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFolderInformationMultiply() : array
+	public function DoFolderInformationMultiply(): array
 	{
 		$aResult = array();
 
@@ -395,7 +395,7 @@ trait Folders
 		return $this->DefaultResponse($aResult);
 	}
 
-	public function DoSystemFoldersUpdate() : array
+	public function DoSystemFoldersUpdate(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -410,7 +410,7 @@ trait Folders
 		return $this->DefaultResponse($oSettingsLocal->save());
 	}
 
-	public function DoFolderACL() : array
+	public function DoFolderACL(): array
 	{
 		$this->initMailClientConnection();
 		return $this->DefaultResponse([
@@ -421,7 +421,7 @@ trait Folders
 		]);
 	}
 
-	public function DoFolderDeleteACL() : array
+	public function DoFolderDeleteACL(): array
 	{
 		$this->initMailClientConnection();
 		$this->ImapClient()->FolderDeleteACL(
@@ -431,7 +431,7 @@ trait Folders
 		return $this->TrueResponse();
 	}
 
-	public function DoFolderSetACL() : array
+	public function DoFolderSetACL(): array
 	{
 //		$oImapClient->FolderSetACL('INBOX', 'demo@snappymail.eu', 'lrwstipekxacd');
 //		$oImapClient->FolderSetACL($sFolderFullName, 'demo@snappymail.eu', 'lrwstipekxacd');

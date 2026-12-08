@@ -25,7 +25,7 @@ trait ACL
 	/**
 	 * https://datatracker.ietf.org/doc/html/rfc4314#section-4
 	 */
-	public function ACLAllow(string $sFolderName, string $command) : bool
+	public function ACLAllow(string $sFolderName, string $command): bool
 	{
 		if ($this->ACLDisabled || !$this->hasCapability('ACL')) {
 			return false;
@@ -89,7 +89,7 @@ trait ACL
 		return true;
 	}
 
-	private function FolderACLRequest(string $sFolderName, string $sCommand, array $aParams) : \MailSo\Imap\ResponseCollection
+	private function FolderACLRequest(string $sFolderName, string $sCommand, array $aParams): \MailSo\Imap\ResponseCollection
 	{
 		if ($this->ACLAllow($sFolderName, $sCommand)) try {
 //			\array_unshift($aParams, $this->EscapeFolderName($sFolderName));
@@ -101,7 +101,7 @@ trait ACL
 		}
 	}
 
-	public function FolderSetACL(string $sFolderName, string $sIdentifier, string $sAccessRights) : void
+	public function FolderSetACL(string $sFolderName, string $sIdentifier, string $sAccessRights): void
 	{
 		$this->FolderACLRequest($sFolderName, 'SETACL', array(
 			$this->EscapeFolderName($sFolderName),
@@ -110,7 +110,7 @@ trait ACL
 		));
 	}
 
-	public function FolderDeleteACL(string $sFolderName, string $sIdentifier) : void
+	public function FolderDeleteACL(string $sFolderName, string $sIdentifier): void
 	{
 		$this->FolderACLRequest($sFolderName, 'DELETEACL', array(
 			$this->EscapeFolderName($sFolderName),
@@ -118,7 +118,7 @@ trait ACL
 		));
 	}
 
-	public function FolderGetACL(string $sFolderName) : array
+	public function FolderGetACL(string $sFolderName): array
 	{
 		$aResult = array();
 		$response = $this->FolderMyRights($sFolderName);
@@ -150,7 +150,7 @@ trait ACL
 		return $aResult;
 	}
 
-	public function FolderListRights(string $sFolderName, string $sIdentifier) : ?ACLResponse
+	public function FolderListRights(string $sFolderName, string $sIdentifier): ?ACLResponse
 	{
 		$oResponses = $this->FolderACLRequest($sFolderName, 'LISTRIGHTS', array(
 			$this->EscapeFolderName($sFolderName),
@@ -173,7 +173,7 @@ trait ACL
 		return null;
 	}
 
-	public function FolderMyRights(string $sFolderName) : ACLResponse
+	public function FolderMyRights(string $sFolderName): ACLResponse
 	{
 		$oResponses = $this->FolderACLRequest($sFolderName, 'MYRIGHTS', array($this->EscapeFolderName($sFolderName)));
 		$rights = '';

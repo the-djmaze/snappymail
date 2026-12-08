@@ -11,7 +11,7 @@ trait Filters
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFilters() : array
+	public function DoFilters(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -25,7 +25,7 @@ trait Filters
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFiltersScriptSave() : array
+	public function DoFiltersScriptSave(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -47,7 +47,7 @@ trait Filters
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFiltersScriptActivate() : array
+	public function DoFiltersScriptActivate(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -63,7 +63,7 @@ trait Filters
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoFiltersScriptDelete() : array
+	public function DoFiltersScriptDelete(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -76,7 +76,7 @@ trait Filters
 		));
 	}
 
-	protected function FiltersProvider() : \RainLoop\Providers\Filters
+	protected function FiltersProvider(): \RainLoop\Providers\Filters
 	{
 		if (!$this->oFiltersProvider) {
 			$this->oFiltersProvider = new \RainLoop\Providers\Filters($this->fabrica('filters'));

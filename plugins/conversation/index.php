@@ -40,7 +40,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/** Candidates checked against their headers, per folder. Beyond: `partial`. */
 	const MAX_CANDIDATES = 200;
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 		$this->addJs('conversation.js');
@@ -55,7 +55,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * action registered with `addJsonHook` does not trigger
 	 * `initMailClientConnection()` (protected), so the plugin logs in itself.
 	 */
-	private function imap() : ?\MailSo\Imap\ImapClient
+	private function imap(): ?\MailSo\Imap\ImapClient
 	{
 		try {
 			$oActions = $this->Manager()->Actions();
@@ -79,7 +79,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * (`SettingsLocal`): "Sent", "Envoyés", "Elementos enviados" all exist,
 	 * nothing is guessed from a name.
 	 */
-	private function folderSettings() : array
+	private function folderSettings(): array
 	{
 		$a = array('sent' => '', 'drafts' => '');
 		try {
@@ -104,7 +104,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * the server, while the browser guesses the folder from that same role.
 	 * Without this fallback, the thread would miss every sent reply.
 	 */
-	private static function byRole(iterable $aFolders) : array
+	private static function byRole(iterable $aFolders): array
 	{
 		$a = array('sent' => '', 'drafts' => '');
 		foreach ($aFolders as $oFolder) {
@@ -122,7 +122,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** Fills empty settings from the IMAP roles. An unreadable list breaks nothing. */
-	private function complete(\MailSo\Imap\ImapClient $oClient, array $aSettings) : array
+	private function complete(\MailSo\Imap\ImapClient $oClient, array $aSettings): array
 	{
 		if ('' !== $aSettings['sent'] && '' !== $aSettings['drafts']) {
 			return $aSettings;
@@ -142,7 +142,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * The current folder, the inbox, Sent — without duplicates and without
 	 * Drafts: a draft is not part of an exchange.
 	 */
-	private static function folders(string $sCurrent, string $sSent, string $sDrafts) : array
+	private static function folders(string $sCurrent, string $sSent, string $sDrafts): array
 	{
 		$aFolders = array();
 		foreach (array($sCurrent, 'INBOX', $sSent) as $s) {
@@ -154,7 +154,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** The three headers that make a thread, without marking anything read (`BODY.PEEK`). */
-	private static function headerRequest() : string
+	private static function headerRequest(): string
 	{
 		return \MailSo\Imap\Enumerations\FetchType::BuildBodyCustomHeaderRequest(
 			array('MESSAGE-ID', 'IN-REPLY-TO', 'REFERENCES'), true);
@@ -164,7 +164,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * What a `FETCH` response tells: its place in a thread and what the panel
 	 * shows. Envelope indexes, RFC 3501 § 7.4.2: 0 date, 1 subject, 2 `From`.
 	 */
-	private static function read($oResponse, string $sFolder, bool $bSent) : array
+	private static function read($oResponse, string $sFolder, bool $bSent): array
 	{
 		$aPosition = ConversationThread::position(ConversationThread::headers((string) $oResponse->GetHeaderFieldsValue()));
 		$mFlags = $oResponse->GetFetchValue(\MailSo\Imap\Enumerations\FetchType::FLAGS);
@@ -183,7 +183,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 		);
 	}
 
-	private static function fetchItems() : array
+	private static function fetchItems(): array
 	{
 		return array(
 			\MailSo\Imap\Enumerations\FetchType::UID,
@@ -233,7 +233,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** The open message, read-only. `null` if it cannot be found. */
-	private function current(\MailSo\Imap\ImapClient $oClient, string $sFolder, int $iUid) : ?array
+	private function current(\MailSo\Imap\ImapClient $oClient, string $sFolder, int $iUid): ?array
 	{
 		$oClient->FolderExamine($sFolder);
 		foreach ($oClient->Fetch(self::fetchItems(), (string) $iUid, true) as $oResponse) {
@@ -246,7 +246,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** A reply that shows nothing, and says why. */
-	private function nothing(string $sReason) : array
+	private function nothing(string $sReason): array
 	{
 		return $this->jsonResponse('DoConversationList', array('messages' => array(), 'reason' => $sReason));
 	}
@@ -258,7 +258,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 *
 	 * Returns `messages` (two or more, or none), `partial` and `truncated`.
 	 */
-	public function DoConversationList() : array
+	public function DoConversationList(): array
 	{
 		try {
 			require_once __DIR__ . '/Conversation.php';
@@ -347,7 +347,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	private static function log(string $sMessage) : void
+	private static function log(string $sMessage): void
 	{
 		if (\class_exists('\\SnappyMail\\Log')) {
 			\SnappyMail\Log::notice('conversation', $sMessage);

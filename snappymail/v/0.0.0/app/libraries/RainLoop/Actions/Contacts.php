@@ -35,7 +35,7 @@ trait Contacts
 		return $this->oAddressBookProvider;
 	}
 
-	public function DoSaveContactsSyncData() : array
+	public function DoSaveContactsSyncData(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -60,7 +60,7 @@ trait Contacts
 		return $this->DefaultResponse($bResult);
 	}
 
-	public function DoTestContactsSyncData() : array
+	public function DoTestContactsSyncData(): array
 	{
 		if (!$this->GetCapa(Capa::CONTACTS)) {
 			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'Disallowed');
@@ -98,7 +98,7 @@ trait Contacts
 		return $this->TrueResponse();
 	}
 
-	public function DoContactsSync() : array
+	public function DoContactsSync(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 		$oAddressBookProvider = $this->AddressBookProvider($oAccount);
@@ -114,7 +114,7 @@ trait Contacts
 		return $this->TrueResponse();
 	}
 
-	public function DoContacts() : array
+	public function DoContacts(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -142,7 +142,7 @@ trait Contacts
 		));
 	}
 
-	public function DoContactsDelete() : array
+	public function DoContactsDelete(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 		$aUids = \explode(',', (string) $this->GetActionParam('uids', ''));
@@ -157,7 +157,7 @@ trait Contacts
 		return $this->DefaultResponse($bResult);
 	}
 
-	public function DoContactSave() : array
+	public function DoContactSave(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -187,7 +187,7 @@ trait Contacts
 		));
 	}
 
-	public function UploadContacts(?array $aFile, int $iError) : array
+	public function UploadContacts(?array $aFile, int $iError): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -262,7 +262,7 @@ trait Contacts
 		);
 	}
 
-	protected function getContactsSyncData(\RainLoop\Model\Account $oAccount) : ?array
+	protected function getContactsSyncData(\RainLoop\Model\Account $oAccount): ?array
 	{
 //		$oAccount = $this->getAccountFromToken();
 		$sData = $this->StorageProvider()->Get($oAccount,
@@ -297,7 +297,7 @@ trait Contacts
 		return null;
 	}
 
-	public function RawContactsVcf() : bool
+	public function RawContactsVcf(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -313,7 +313,7 @@ trait Contacts
 			$oAddressBookProvider->Export('vcf') : false;
 	}
 
-	public function RawContactsCsv() : bool
+	public function RawContactsCsv(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 

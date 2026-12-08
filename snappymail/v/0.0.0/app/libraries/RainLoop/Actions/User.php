@@ -34,7 +34,7 @@ trait User
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoLogin() : array
+	public function DoLogin(): array
 	{
 		try {
 			$oAccount = $this->LoginProcess(
@@ -65,7 +65,7 @@ trait User
 		return $this->DefaultResponse($this->AppData(false));
 	}
 
-	public function postLogout() : array
+	public function postLogout(): array
 	{
 		if ($this->oHttp->IsPost()) {
 			$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
@@ -75,7 +75,7 @@ trait User
 		}
 	}
 
-	public function DoAppDelayStart() : array
+	public function DoAppDelayStart(): array
 	{
 		Utils::UpdateConnectionToken();
 
@@ -129,7 +129,7 @@ trait User
 		return $this->TrueResponse();
 	}
 
-	public function DoSettingsUpdate() : array
+	public function DoSettingsUpdate(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -224,7 +224,7 @@ trait User
 		return $this->DefaultResponse($oSettings->save() && $oSettingsLocal->save());
 	}
 
-	public function DoQuota() : array
+	public function DoQuota(): array
 	{
 		$oAccount = $this->initMailClientConnection();
 		try
@@ -237,7 +237,7 @@ trait User
 		}
 	}
 
-	public function DoSuggestions() : array
+	public function DoSuggestions(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -255,7 +255,7 @@ trait User
 		return $this->DefaultResponse($aResult);
 	}
 
-	public function deleteUserBackground() : array
+	public function deleteUserBackground(): array
 	{
 		if (!$this->GetCapa(Capa::USER_BACKGROUND)) {
 			return $this->FalseResponse();
@@ -276,7 +276,7 @@ trait User
 		return $this->DefaultResponse($oAccount && $oSettings ? $oSettings->save() : false);
 	}
 
-	private function setSettingsFromParams(\RainLoop\Settings $oSettings, string $sConfigName, string $sType = 'string', ?callable $cCallback = null) : void
+	private function setSettingsFromParams(\RainLoop\Settings $oSettings, string $sConfigName, string $sType = 'string', ?callable $cCallback = null): void
 	{
 		if ($this->HasActionParam($sConfigName)) {
 			$sValue = $this->GetActionParam($sConfigName, '');

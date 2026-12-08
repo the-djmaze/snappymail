@@ -13,7 +13,7 @@ class BackupPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = '';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		// Admin Settings tab
 		$this->addJs('js/BackupAdminSettings.js', true); // add js file

@@ -18,7 +18,7 @@ namespace MailSo\Base;
 class Xxtea
 {
 
-	public static function Encrypt(string $sString, string $sKey) : string
+	public static function Encrypt(string $sString, string $sKey): string
 	{
 		$aV = self::str2long($sString, true);
 		$aK = self::str2long($sKey, false);
@@ -52,7 +52,7 @@ class Xxtea
 		return self::long2str($aV, false);
 	}
 
-	public static function Decrypt(string $sEncryptedString, string $sKey) : string
+	public static function Decrypt(string $sEncryptedString, string $sKey): string
 	{
 		$aV = self::str2long($sEncryptedString, false);
 		$aK = self::str2long($sKey, false);
@@ -88,7 +88,7 @@ class Xxtea
 		return self::long2str($aV, true);
 	}
 
-	private static function long2str(array $aV, bool $aW) : string
+	private static function long2str(array $aV, bool $aW): string
 	{
 		$iLen = \count($aV);
 		$iN = ($iLen - 1) << 2;
@@ -106,7 +106,7 @@ class Xxtea
 		return $aW ? \substr(\join('', $aS), 0, $iN) : \join('', $aS);
 	}
 
-	private static function str2long(string $sS, string $sW) : array
+	private static function str2long(string $sS, string $sW): array
 	{
 		$aV = \unpack('V*', $sS . \str_repeat("\0", (4 - \strlen($sS) % 4) & 3));
 		$aV = \array_values($aV);
@@ -116,7 +116,7 @@ class Xxtea
 		return $aV;
 	}
 
-	private static function int32($iN) : int
+	private static function int32($iN): int
 	{
 		return $iN & 0xffffffff;
 	}

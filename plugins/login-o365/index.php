@@ -47,7 +47,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 	 */
 	private static array $auth = [];
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 		$this->addJs('LoginOAuth2.js');
@@ -66,7 +66,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addHook('json.after-AccountDelete', 'afterAccountDelete');
 	}
 
-	public function httpPaths(array &$aPaths) : void
+	public function httpPaths(array &$aPaths): void
 	{
 		if (!empty($_SERVER['PATH_INFO']) && \str_ends_with($_SERVER['PATH_INFO'], 'LoginO365')) {
 			$aPaths = ['LoginO365'];
@@ -85,7 +85,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	public function ServiceLoginO365() : string
+	public function ServiceLoginO365(): string
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oHttp = $oActions->Http();
@@ -259,7 +259,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		exit;
 	}
 
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		return [
 			\RainLoop\Plugins\Property::NewInstance('client_id')
@@ -291,7 +291,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		];
 	}
 
-	public function clientLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings) : void
+	public function clientLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings): void
 	{
 		$email = \strtolower($oAccount->Email());
 
@@ -391,7 +391,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 	 * Server-side cleanup hook: after a successful AccountDelete, remove stored token bundle for that email.
 	 * This prevents leaving encrypted refresh tokens behind when an additional account is removed.
 	 */
-	public function afterAccountDelete(array &$aResponse) : void
+	public function afterAccountDelete(array &$aResponse): void
 	{
 		if (empty($aResponse['Result'])) {
 			return;
@@ -407,7 +407,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function o365Connector() : ?\OAuth2\Client
+	protected function o365Connector(): ?\OAuth2\Client
 	{
 		$client_id = \trim($this->Config()->Get('plugin', 'client_id', ''));
 		$client_secret = \trim($this->Config()->getDecrypted('plugin', 'client_secret', ''));
@@ -435,7 +435,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		return null;
 	}
 
-	private function decodeJwtPayload(string $jwt) : ?array
+	private function decodeJwtPayload(string $jwt): ?array
 	{
 		$parts = \explode('.', $jwt);
 		if (\count($parts) < 2) {
@@ -455,7 +455,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 	 * JSON action called by JS to obtain an MS authorize URL with signed state.
 	 * This avoids exposing any signing secret to JS and keeps redirect_uri consistent with server logic.
 	 */
-	public function DoLoginO365AuthUrl() : array
+	public function DoLoginO365AuthUrl(): array
 	{
 		$oActions = \RainLoop\Api::Actions();
 
@@ -549,7 +549,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		]);
 	}
 
-	private function isSupportedEmail(string $email) : bool
+	private function isSupportedEmail(string $email): bool
 	{
 		if ((bool)$this->Config()->Get('plugin', 'allow_any_domain', false)) {
 			return \str_contains($email, '@');
@@ -562,7 +562,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * Build absolute base URL (works behind nginx reverse proxy).
 	 */
-	private function baseUrl() : string
+	private function baseUrl(): string
 	{
 		$scheme = \RainLoop\Api::Actions()->Http()->GetScheme();
 //        $scheme = \MailSo\Base\Http::SingletonInstance()->GetScheme();
@@ -579,21 +579,21 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 	 * When plugin.personal=true -> "/?LoginO365"
 	 * When plugin.personal=false -> "/LoginO365"
 	 */
-	private function redirectUri() : string
+	private function redirectUri(): string
 	{
 		$base = \rtrim($this->baseUrl(), '/');
 		$useQuery = (bool)$this->Config()->Get('plugin', 'personal', false);
 		return $useQuery ? ($base . '/?LoginO365') : ($base . '/LoginO365');
 	}
 
-	private function tokenStorageKey(string $emailLower) : string
+	private function tokenStorageKey(string $emailLower): string
 	{
 		// Stored under MAIN account StorageType::CONFIG (encrypted with main CryptKey).
 		// Email is hashed to avoid path/encoding issues across storage backends.
 		return 'login-o365.tokens.' . \sha1($emailLower);
 	}
 
-	private function storeAccountTokens(MainAccount $oMainAccount, string $email, array $tokenBundle) : void
+	private function storeAccountTokens(MainAccount $oMainAccount, string $email, array $tokenBundle): void
 	{
 		$emailLower = \strtolower(\SnappyMail\IDN::emailToAscii($email));
 		\RainLoop\Api::Actions()->StorageProvider()->Put(
@@ -604,12 +604,12 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		);
 	}
 
-	private function stateNonceKey(string $nonce) : string
+	private function stateNonceKey(string $nonce): string
 	{
 		return 'login-o365.state.' . $nonce;
 	}
 
-	private function b64url(string $bin) : string
+	private function b64url(string $bin): string
 	{
 		return \rtrim(\strtr(\base64_encode($bin), '+/', '-_'), '=');
 	}
@@ -620,7 +620,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		return \base64_decode(\strtr($b64url . \str_repeat('=', $pad), '-_', '+/'), true);
 	}
 
-	private function stateHmacKey() : string
+	private function stateHmacKey(): string
 	{
 		// Uses the plugin client_secret (server-side only) as HMAC key.
 		// This prevents any user-controlled tampering of the state payload.
@@ -632,7 +632,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 		return $key;
 	}
 
-	private function signState(array $payload) : string
+	private function signState(array $payload): string
 	{
 		$json = \json_encode($payload);
 		if (!$json) {
@@ -647,7 +647,7 @@ class LoginO365Plugin extends \RainLoop\Plugins\AbstractPlugin
 	 * Verify signature + CSRF + nonce, then consumes nonce to prevent replay.
 	 * Returns decoded payload on success, null on failure.
 	 */
-	private function verifyAndConsumeState(string $state) : ?array
+	private function verifyAndConsumeState(string $state): ?array
 	{
 		$parts = \explode('.', $state, 2);
 		if (2 !== \count($parts)) {

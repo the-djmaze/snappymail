@@ -10,12 +10,12 @@ class LdapContactsSuggestionsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Contacts',
 		DESCRIPTION = 'Get contacts suggestions from LDAP.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('main.fabrica', 'MainFabrica');
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		if (!\function_exists('ldap_connect'))
 		{
@@ -63,7 +63,7 @@ class LdapContactsSuggestionsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('ldap_uri')->SetLabel('LDAP URI')

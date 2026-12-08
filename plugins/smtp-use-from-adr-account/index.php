@@ -15,7 +15,7 @@ class SmtpUseFromAdrAccountPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	public $aFromAccount = array();
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('filter.smtp-from', 'FilterDetectFrom');
 		$this->addHook('smtp.before-connect', 'FilterSmtpConnect');
@@ -98,7 +98,7 @@ class SmtpUseFromAdrAccountPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('from_adress_pattern')->SetLabel('From-Address pattern')

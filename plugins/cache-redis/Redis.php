@@ -53,7 +53,7 @@ class Redis implements \MailSo\Cache\DriverInterface
 		}
 	}
 
-	public function setPrefix(string $sKeyPrefix) : void
+	public function setPrefix(string $sKeyPrefix): void
 	{
 		$sKeyPrefix = \rtrim(\trim($sKeyPrefix), '\\/');
 		$this->sKeyPrefix = empty($sKeyPrefix)
@@ -61,7 +61,7 @@ class Redis implements \MailSo\Cache\DriverInterface
 			: \preg_replace('/[^a-zA-Z0-9_]/', '_', $sKeyPrefix).'/';
 	}
 
-	public function Set(string $sKey, string $sValue) : bool
+	public function Set(string $sKey, string $sValue): bool
 	{
 		if (!$this->oRedis) {
 			return false;
@@ -72,25 +72,25 @@ class Redis implements \MailSo\Cache\DriverInterface
 		return $sValue === true || $sValue == 'OK';
 	}
 
-	public function Exists(string $sKey) : bool
+	public function Exists(string $sKey): bool
 	{
 		return $this->oRedis && $this->oRedis->exists($this->generateCachedKey($sKey));
 	}
 
-	public function Get(string $sKey) : ?string
+	public function Get(string $sKey): ?string
 	{
 		$sValue = $this->oRedis ? $this->oRedis->get($this->generateCachedKey($sKey)) : '';
 		return \is_string($sValue) ? $sValue : null;
 	}
 
-	public function Delete(string $sKey) : void
+	public function Delete(string $sKey): void
 	{
 		if ($this->oRedis) {
 			$this->oRedis->del($this->generateCachedKey($sKey));
 		}
 	}
 
-	public function GC(int $iTimeToClearInHours = 24) : bool
+	public function GC(int $iTimeToClearInHours = 24): bool
 	{
 		if (0 === $iTimeToClearInHours && $this->oRedis) {
 			return $this->oRedis->flushdb();
@@ -99,7 +99,7 @@ class Redis implements \MailSo\Cache\DriverInterface
 		return false;
 	}
 
-	private function generateCachedKey(string $sKey) : string
+	private function generateCachedKey(string $sKey): string
 	{
 		return $this->sKeyPrefix.\sha1($sKey);
 	}

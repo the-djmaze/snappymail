@@ -36,7 +36,7 @@ class Contact implements \JsonSerializable
 	}
 
 /*
-	public function GetEmails() : array
+	public function GetEmails(): array
 	{
 		$aResult = array();
 		foreach ($this->vCard->EMAIL as $oProperty) {
@@ -45,7 +45,7 @@ class Contact implements \JsonSerializable
 		return \array_unique($aResult);
 	}
 */
-	public function setVCard(VCard $oVCard) : void
+	public function setVCard(VCard $oVCard): void
 	{
 		if ($oVCard->PHOTO && !empty($oVCard->PHOTO->parameters['ENCODING'])) {
 			$oVCard->VERSION = '3.0';

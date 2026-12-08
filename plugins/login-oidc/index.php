@@ -54,7 +54,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	private static ?array $aSettings = null;
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 		$this->addJs('js/LoginOidc.js');
@@ -81,7 +81,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addJsonHook('LoginOidcSetPairing', 'JsonSetPairing');
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		$P = fn($n) => \RainLoop\Plugins\Property::NewInstance($n);
 		$T = \RainLoop\Enumerations\PluginPropertyType::class;
@@ -127,7 +127,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	// ---------- settings ----------
 
-	private function settings() : array
+	private function settings(): array
 	{
 		if (null === self::$aSettings) {
 			$oConfig = $this->Config();
@@ -155,13 +155,13 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return self::$aSettings;
 	}
 
-	private function configured() : bool
+	private function configured(): bool
 	{
 		$a = $this->settings();
 		return $a['issuer'] && $a['client_id'] && $a['client_secret'] && 32 <= \strlen($a['secret']);
 	}
 
-	public function FilterAppData($bAdmin, &$aResult) : void
+	public function FilterAppData($bAdmin, &$aResult): void
 	{
 		if (!$bAdmin && \is_array($aResult)) {
 			$aResult['LoginOidc'] = $this->configured() ? $this->settings()['provider'] : '';
@@ -177,7 +177,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * are page loads another site starts. Only those two, and only as page loads; the callback has its own checks
 	 * (the state cookie, PKCE). Some providers write the return address "?LoginOidcCallback=&code=…".
 	 */
-	public function HttpPaths(array &$aPaths) : void
+	public function HttpPaths(array &$aPaths): void
 	{
 		if (empty($aPaths[0])) {
 			return;
@@ -193,36 +193,36 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	// ---------- storage: one file per identity, one encrypted copy per device ----------
 
-	private static function dir() : string
+	private static function dir(): string
 	{
 		$sDir = APP_PRIVATE_DATA . 'login-oidc/';
 		\is_dir($sDir) || \mkdir($sDir, 0700, true);
 		return $sDir;
 	}
 
-	private static function file(string $sSub) : string
+	private static function file(string $sSub): string
 	{
 		return self::dir() . \hash('sha256', 'login-oidc|' . $sSub) . '.json';
 	}
 
 	/** The server's half of every key */
-	private function key() : string
+	private function key(): string
 	{
 		return \hash_hkdf('sha256', $this->settings()['secret'], SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, 'login-oidc-v1');
 	}
 
-	private static function owner(string $sEmail) : string
+	private static function owner(string $sEmail): string
 	{
 		return \hash('sha256', 'owner|' . \strtolower(\trim($sEmail)));
 	}
 
-	private static function b64url(string $s) : string
+	private static function b64url(string $s): string
 	{
 		return \rtrim(\strtr(\base64_encode($s), '+/', '-_'), '=');
 	}
 
 	/** This browser's device key from its cookie: ['id' => …, 'key' => 32 bytes], or null */
-	private static function device() : ?array
+	private static function device(): ?array
 	{
 		$sCookie = (string) ($_COOKIE[self::DEVICE_COOKIE] ?? '');
 		if (!\preg_match('/^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/D', $sCookie, $m)) {
@@ -232,7 +232,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return 32 === \strlen($sKey) ? array('id' => $m[1], 'key' => $sKey) : null;
 	}
 
-	private function newDevice() : array
+	private function newDevice(): array
 	{
 		$aDevice = array('id' => self::b64url(\random_bytes(16)), 'key' => \random_bytes(32));
 		$this->giveDevice($aDevice);
@@ -240,7 +240,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** The cookie (again: each sign-in starts its 400 days again) */
-	private function giveDevice(array $aDevice) : void
+	private function giveDevice(array $aDevice): void
 	{
 		\setcookie(self::DEVICE_COOKIE, $aDevice['id'] . '.' . self::b64url($aDevice['key']), array(
 			'expires' => \time() + self::DEVICE_DAYS * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
@@ -248,14 +248,14 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** The key of one device's copy: its cookie AND the server's secret (either alone opens nothing) */
-	private function deviceKey(array $aDevice) : string
+	private function deviceKey(array $aDevice): string
 	{
 		return \hash_hkdf('sha256', $aDevice['key'], SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES,
 			'login-oidc-device|' . $aDevice['id'], $this->key());
 	}
 
 	/** "Chrome · Android", "Safari · iPhone"…: to tell the devices apart */
-	private static function deviceName() : string
+	private static function deviceName(): string
 	{
 		$sUa = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
 		$sOs = \preg_match('/iPhone/', $sUa) ? 'iPhone' : (\preg_match('/iPad/', $sUa) ? 'iPad' : (\preg_match('/Android/', $sUa) ? 'Android'
@@ -265,13 +265,13 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return \trim($sBrowser . ($sBrowser && $sOs ? ' · ' : '') . $sOs) ?: '?';
 	}
 
-	private static function readStored(string $sSub) : ?array
+	private static function readStored(string $sSub): ?array
 	{
 		$aStored = \is_readable(self::file($sSub)) ? \json_decode((string) \file_get_contents(self::file($sSub)), true) : null;
 		return \is_array($aStored) ? $aStored : null;
 	}
 
-	private static function writeStored(string $sSub, array $aStored) : bool
+	private static function writeStored(string $sSub, array $aStored): bool
 	{
 		$sFile = self::file($sSub);
 		if (empty($aStored['devices'])) {
@@ -282,7 +282,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** The link of this identity with one more device (or this device again), for this mailbox */
-	private function save(string $sSub, string $sEmail, string $sPassword, array $aDevice, ?string $sName = null, ?array $aToken = null) : bool
+	private function save(string $sSub, string $sEmail, string $sPassword, array $aDevice, ?string $sName = null, ?array $aToken = null): bool
 	{
 		$aStored = self::readStored($sSub);
 		// another mailbox than the one the other devices open: a new link, the other devices go
@@ -306,7 +306,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** What this device's copy opens: ['email' => …, 'password' => …], or null */
-	private function openDevice(string $sSub, array $aStored, ?array $aDevice) : ?array
+	private function openDevice(string $sSub, array $aStored, ?array $aDevice): ?array
 	{
 		$aEntry = $aDevice ? ($aStored['devices'][$aDevice['id']] ?? null) : null;
 		if (!$aEntry) {
@@ -319,7 +319,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** This mailbox's links: [file => [sub or null, stored]] */
-	private function linksOf(string $sEmail) : array
+	private function linksOf(string $sEmail): array
 	{
 		$n = \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES;
 		$aOut = array();
@@ -339,7 +339,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	// ---------- OpenID Connect ----------
 
-	private function http(string $sMethod, string $sUrl, ?string $sBody = null, array $aHeaders = array()) : ?array
+	private function http(string $sMethod, string $sUrl, ?string $sBody = null, array $aHeaders = array()): ?array
 	{
 		$oRequest = \SnappyMail\HTTP\Request::factory();
 		$oRequest->timeout = 15;
@@ -354,7 +354,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return \is_array($aData) ? $aData : null;
 	}
 
-	private function discovery() : ?array
+	private function discovery(): ?array
 	{
 		$oCacher = \RainLoop\Api::Actions()->Cacher();
 		$sKey = 'login-oidc/discovery/' . \sha1($this->settings()['issuer']);
@@ -370,14 +370,14 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return null;
 	}
 
-	private function stateCookie() : array
+	private function stateCookie(): array
 	{
 		return array('expires' => \time() + self::STATE_TTL, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
 			'secure' => \str_starts_with($this->settings()['public_url'], 'https:'));
 	}
 
 	/** ?LoginOidc: off to the provider */
-	public function Start() : bool
+	public function Start(): bool
 	{
 		if (!$this->configured() || !($aDiscovery = $this->discovery())) {
 			return $this->page($this->t('PAGE_UNAVAILABLE'), '<p>' . $this->t('PAGE_UNAVAILABLE_TEXT') . '</p>');
@@ -400,7 +400,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** ?LoginOidcCallback&code=…&state=…: who it is; in at once if this device is linked, else the form */
-	public function Callback() : bool
+	public function Callback(): bool
 	{
 		$sState = (string) ($_GET['state'] ?? '');
 		$oCacher = \RainLoop\Api::Actions()->Cacher();
@@ -469,7 +469,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** POST ?LoginOidcLink: check the mailbox with the usual sign-in, keep it encrypted for this device, sign in */
-	public function Link() : bool
+	public function Link(): bool
 	{
 		$oCacher = \RainLoop\Api::Actions()->Cacher();
 		$sTicket = (string) ($_POST['ticket'] ?? '');
@@ -537,7 +537,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * Only a refused password counts: a server that does not answer leaves the usual path, which says so.
 	 * As an additional account: no session and no sign-in hooks, only the IMAP login.
 	 */
-	private function passwordRefused(string $sEmail, string $sPassword) : bool
+	private function passwordRefused(string $sEmail, string $sPassword): bool
 	{
 		try {
 			\RainLoop\Api::Actions()->LoginProcess($sEmail, new \SnappyMail\SensitiveString($sPassword), false);
@@ -553,7 +553,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	/** The person's mailbox address: the claim set in "mailbox_claim" (set by the provider's admin), else their email.
 	 *  The identity keeps the email: other plugins (login-oidc.signed-in) know the person by it */
-	private function mailboxOf(array $aUser) : string
+	private function mailboxOf(array $aUser): string
 	{
 		$sClaim = $this->settings()['mailbox_claim'];
 		$sMailbox = ('' !== $sClaim && 'email' !== $sClaim && \is_string($aUser[$sClaim] ?? null)) ? \trim($aUser[$sClaim]) : '';
@@ -562,7 +562,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	// ---------- mode A: the provider's token as the mailbox's credential ----------
 
-	private function tokenMode(string $sEmail) : bool
+	private function tokenMode(string $sEmail): bool
 	{
 		$sDomains = $this->settings()['token_domains'];
 		$sDomain = \strtolower((string) \substr((string) \strrchr(\trim($sEmail), '@'), 1));
@@ -575,12 +575,12 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * the same on every device, so what SnappyMail encrypts with it (contacts' sync password, PGP backups) opens
 	 * anywhere. No additional accounts in mode A (FilterAccount): their passwords would rest on it.
 	 */
-	private function accountSecret(string $sSub) : string
+	private function accountSecret(string $sSub): string
 	{
 		return \bin2hex(\hash_hkdf('sha256', $this->settings()['secret'], 32, 'login-oidc-token-account|' . $sSub));
 	}
 
-	private static function tokenOf(array $aResponse, array $aOld = array()) : array
+	private static function tokenOf(array $aResponse, array $aOld = array()): array
 	{
 		return array(
 			'access' => (string) $aResponse['access_token'],
@@ -592,7 +592,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** This device's token for this mailbox (renewed when it is about to end), or null */
-	private function deviceToken(string $sEmail) : ?string
+	private function deviceToken(string $sEmail): ?string
 	{
 		static $aCache = array();
 		$sKey = \strtolower($sEmail);
@@ -631,7 +631,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** imap/smtp/sieve.before-login: a mailbox in mode A gives the token instead of the password */
-	public function TokenLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings) : void
+	public function TokenLogin(\RainLoop\Model\Account $oAccount, \MailSo\Net\NetClient $oClient, \MailSo\Net\ConnectSettings $oSettings): void
 	{
 		if ($oAccount instanceof \RainLoop\Model\MainAccount && $this->configured() && $this->tokenMode($oAccount->Email())) {
 			$sToken = $this->deviceToken($oAccount->Email());
@@ -643,7 +643,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** Mode A: no additional accounts (their passwords would rest on accountSecret(), the server's key alone) */
-	public function FilterAccount($oAccount) : void
+	public function FilterAccount($oAccount): void
 	{
 		if ($oAccount instanceof \RainLoop\Model\AdditionalAccount && $this->configured()) {
 			$oMain = \RainLoop\Api::Actions()->getMainAccountFromToken(false);
@@ -653,7 +653,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	private function enter(string $sEmail, string $sPassword) : bool
+	private function enter(string $sEmail, string $sPassword): bool
 	{
 		$sHash = \RainLoop\Api::CreateUserSsoHash($sEmail, $sPassword, array('signMe' => true));
 		// Not a redirect: it would still belong to the page load the provider started, and SnappyMail rightly refuses
@@ -670,13 +670,13 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	// ---------- a new device paired from a linked phone (a QR code; off unless the person turns it on) ----------
 
-	private static function pairKey(string $sId) : string
+	private static function pairKey(string $sId): string
 	{
 		return 'login-oidc/pair/' . $sId;
 	}
 
 	/** POST ?LoginOidcPair (the new device's page): its key, and the QR code a linked phone scans */
-	public function Pair() : bool
+	public function Pair(): bool
 	{
 		$oCacher = \RainLoop\Api::Actions()->Cacher();
 		$sTicket = (string) ($_POST['ticket'] ?? '');
@@ -694,7 +694,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** The QR code: <webmail>#login-oidc-pair=<id>.<this device's key>; the part after # never reaches a server */
-	private function pairPage(string $sId, array $aDevice) : bool
+	private function pairPage(string $sId, array $aDevice): bool
 	{
 		$sUrl = $this->settings()['public_url'] . '#login-oidc-pair=' . $sId . '.' . self::b64url($aDevice['key']);
 		$oQr = \SnappyMail\QRCode::getMinimumQRCode($sUrl, \SnappyMail\QRCode::ERROR_CORRECT_LEVEL_M);
@@ -715,7 +715,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** GET ?LoginOidcWait&r=…: the new device (only it: its cookie) looks whether a linked phone made its copy */
-	public function Wait() : bool
+	public function Wait(): bool
 	{
 		$oCacher = \RainLoop\Api::Actions()->Cacher();
 		$sId = (string) ($_GET['r'] ?? '');
@@ -738,17 +738,17 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	// ---------- the pages of the flow ----------
 
-	private function again() : string
+	private function again(): string
 	{
 		return '<p><a class="btn" href="./?LoginOidc">' . $this->t('SIGN_IN_WITH', array('PROVIDER' => $this->provider())) . '</a></p>';
 	}
 
-	private function provider() : string
+	private function provider(): string
 	{
 		return \htmlspecialchars($this->settings()['provider'], ENT_QUOTES, 'UTF-8');
 	}
 
-	private function linkForm(string $sTicket, string $sEmail, string $sName, string $sError, ?array $aField, bool $bNewDevice, bool $bPairing = false, bool $bStale = false) : bool
+	private function linkForm(string $sTicket, string $sEmail, string $sName, string $sError, ?array $aField, bool $bNewDevice, bool $bPairing = false, bool $bStale = false): bool
 	{
 		$h = fn($s) => \htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 		return $this->page($this->t($bStale ? 'STALE_TITLE' : ($bNewDevice ? 'DEVICE_TITLE' : 'LINK_TITLE')),
@@ -770,7 +770,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 			. '<p class="small"><a href="./">' . $this->t('CANCEL_USUAL') . '</a></p>');
 	}
 
-	private static function lang() : string
+	private static function lang(): string
 	{
 		try {
 			return \RainLoop\Api::Actions()->GetLanguage() ?: 'en';
@@ -780,7 +780,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	/** A text of the plugin's own pages, from langs/<language>.json over langs/en.json; %KEY% filled from $aVars */
-	private function t(string $sKey, array $aVars = array()) : string
+	private function t(string $sKey, array $aVars = array()): string
 	{
 		static $aTexts = null;
 		if (null === $aTexts) {
@@ -795,7 +795,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $sText;
 	}
 
-	private function page(string $sTitle, string $sBody) : bool
+	private function page(string $sTitle, string $sBody): bool
 	{
 		\header('Content-Type: text/html; charset=utf-8');
 		\header('Cache-Control: no-store');
@@ -850,7 +850,7 @@ HTML;
 	}
 
 	/** The pairing a scanned QR code points to, if it is for this mailbox: {name} (nothing secret) */
-	private function pairOf(string $sId) : ?array
+	private function pairOf(string $sId): ?array
 	{
 		$oAccount = \RainLoop\Api::Actions()->getMainAccountFromToken(false);
 		$aPair = $oAccount && $this->configured() && '' !== $sId
@@ -943,7 +943,7 @@ HTML;
 	}
 
 	/** Another mailbox takes this one's place: only the device doing it can be kept (the others' keys are on them) */
-	public function MailboxChanged(string $sOldEmail, string $sNewEmail, \SnappyMail\SensitiveString $oPassword) : void
+	public function MailboxChanged(string $sOldEmail, string $sNewEmail, \SnappyMail\SensitiveString $oPassword): void
 	{
 		if (!$this->configured()) {
 			return;

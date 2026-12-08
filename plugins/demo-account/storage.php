@@ -7,7 +7,7 @@ class DemoStorage extends \RainLoop\Providers\Storage\FileStorage
 {
 	private static $gc_done;
 
-	public function GenerateFilePath(Account|string|null $mAccount, StorageType|int $eStorageType, bool $bMkDir = false) : string
+	public function GenerateFilePath(Account|string|null $mAccount, StorageType|int $eStorageType, bool $bMkDir = false): string
 	{
 		$sEmail = '';
 		if ($mAccount instanceof \RainLoop\Model\MainAccount) {

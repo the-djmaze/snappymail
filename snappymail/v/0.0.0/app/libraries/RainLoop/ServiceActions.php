@@ -18,50 +18,50 @@ class ServiceActions
 		$this->oActions = $oActions;
 	}
 
-	private function Logger() : \MailSo\Log\Logger
+	private function Logger(): \MailSo\Log\Logger
 	{
 		return $this->oActions->Logger();
 	}
 
-	private function Plugins() : Plugins\Manager
+	private function Plugins(): Plugins\Manager
 	{
 		return $this->oActions->Plugins();
 	}
 
-	private function Config() : Config\Application
+	private function Config(): Config\Application
 	{
 		return $this->oActions->Config();
 	}
 
-	private function Cacher() : \MailSo\Cache\CacheClient
+	private function Cacher(): \MailSo\Cache\CacheClient
 	{
 		return $this->oActions->Cacher();
 	}
 
-	private function StorageProvider() : Providers\Storage
+	private function StorageProvider(): Providers\Storage
 	{
 		return $this->oActions->StorageProvider();
 	}
 
-	private function SettingsProvider() : Providers\Settings
+	private function SettingsProvider(): Providers\Settings
 	{
 		return $this->oActions->SettingsProvider();
 	}
 
-	public function SetPaths(array $aPaths) : self
+	public function SetPaths(array $aPaths): self
 	{
 		$this->aPaths = $aPaths;
 		return $this;
 	}
 
-	public function SetQuery(string $sQuery) : self
+	public function SetQuery(string $sQuery): self
 	{
 		$this->sQuery = $sQuery;
 		return $this;
 	}
 
 /*
-	public function ServiceBackup() : void
+	public function ServiceBackup(): void
 	{
 		if (\method_exists($this->oActions, 'DoAdminBackup')) {
 			$this->oActions->DoAdminBackup();
@@ -70,7 +70,7 @@ class ServiceActions
 	}
 */
 
-	public function ServiceJson() : string
+	public function ServiceJson(): string
 	{
 		\ob_start();
 
@@ -210,7 +210,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	private function privateUpload(string $sAction, int $iSizeLimit = 0) : string
+	private function privateUpload(string $sAction, int $iSizeLimit = 0): string
 	{
 		$oConfig = $this->Config();
 
@@ -271,23 +271,23 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServiceUploadAttachment() : string
+	public function ServiceUploadAttachment(): string
 	{
 		return $this->privateUpload('UploadAttachment');
 	}
 
-	public function ServiceUploadContacts() : string
+	public function ServiceUploadContacts(): string
 	{
 		return $this->privateUpload('UploadContacts', 5);
 	}
 
-	public function ServiceUploadBackground() : string
+	public function ServiceUploadBackground(): string
 	{
 		return $this->privateUpload('UploadBackground', 1);
 	}
 
 	// https://github.com/the-djmaze/snappymail/security/advisories/GHSA-xpr6-5vj6-wq26
-	private static function allowedProxyUri($uri) : bool
+	private static function allowedProxyUri($uri): bool
 	{
 		if (!\preg_match('#^https?://#i', $uri)) {
 			return false;
@@ -318,7 +318,7 @@ class ServiceActions
 		return true;
 	}
 
-	public function ServiceProxyExternal() : string
+	public function ServiceProxyExternal(): string
 	{
 		$sData = empty($this->aPaths[1]) ? '' : $this->aPaths[1];
 		if ($sData
@@ -366,12 +366,12 @@ class ServiceActions
 		return '';
 	}
 
-	public function ServiceCspReport() : void
+	public function ServiceCspReport(): void
 	{
 		\SnappyMail\HTTP\CSP::logReport();
 	}
 
-	public function ServiceRaw() : string
+	public function ServiceRaw(): string
 	{
 		$sResult = '';
 		$sRawError = '';
@@ -435,7 +435,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServiceLang() : string
+	public function ServiceLang(): string
 	{
 		$sResult = '';
 		\header('Content-Type: application/javascript; charset=utf-8');
@@ -467,7 +467,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServicePlugins() : string
+	public function ServicePlugins(): string
 	{
 		$sResult = '';
 		$bAdmin = !empty($this->aPaths[2]) && 'Admin' === $this->aPaths[2];
@@ -501,7 +501,7 @@ class ServiceActions
 		return $sResult;
 	}
 
-	public function ServiceCss() : string
+	public function ServiceCss(): string
 	{
 		$sResult = '';
 		$bAdmin = !empty($this->aPaths[2]) && 'Admin' === $this->aPaths[2];
@@ -550,17 +550,17 @@ class ServiceActions
 		return $bJson ? Utils::jsonEncode(array($sTheme, $sResult)) : $sResult;
 	}
 
-	public function ServiceAppData() : string
+	public function ServiceAppData(): string
 	{
 		return $this->localAppData(false);
 	}
 
-	public function ServiceAdminAppData() : string
+	public function ServiceAdminAppData(): string
 	{
 		return $this->localAppData(true);
 	}
 
-	public function ServiceMailto() : string
+	public function ServiceMailto(): string
 	{
 		$this->oHttp->ServerNoCache();
 		$sTo = \trim($_GET['to'] ?? '');
@@ -578,7 +578,7 @@ class ServiceActions
 		return '';
 	}
 
-	public function ServicePing() : string
+	public function ServicePing(): string
 	{
 		$this->oHttp->ServerNoCache();
 
@@ -587,7 +587,7 @@ class ServiceActions
 		return 'Pong';
 	}
 
-	public function ServiceTest() : string
+	public function ServiceTest(): string
 	{
 		$this->oHttp->ServerNoCache();
 		\SnappyMail\Integrity::test();
@@ -597,7 +597,7 @@ class ServiceActions
 	/**
 	 * Login with the \RainLoop\Api::CreateUserSsoHash() generated hash
 	 */
-	public function ServiceSso() : string
+	public function ServiceSso(): string
 	{
 		$this->oHttp->ServerNoCache();
 
@@ -663,7 +663,7 @@ class ServiceActions
 		return '';
 	}
 
-	public function ErrorTemplates(string $sTitle, string $sDesc, bool $bShowBackLink = true) : string
+	public function ErrorTemplates(string $sTitle, string $sDesc, bool $bShowBackLink = true): string
 	{
 		return \strtr(\file_get_contents(APP_VERSION_ROOT_PATH.'app/templates/Error.html'), array(
 			'{{ErrorTitle}}' => $sTitle,
@@ -675,13 +675,13 @@ class ServiceActions
 		));
 	}
 
-	private function localError(string $sTitle, string $sDesc) : string
+	private function localError(string $sTitle, string $sDesc): string
 	{
 		\header('Content-Type: text/html; charset=utf-8');
 		return $this->ErrorTemplates($sTitle, \nl2br($sDesc));
 	}
 
-	private function localAppData(bool $bAdmin = false) : string
+	private function localAppData(bool $bAdmin = false): string
 	{
 		\header('Content-Type: application/json; charset=utf-8');
 		$this->oHttp->ServerNoCache();
@@ -694,7 +694,7 @@ class ServiceActions
 		}
 	}
 
-	public function compileTemplates(bool $bAdmin = false) : string
+	public function compileTemplates(bool $bAdmin = false): string
 	{
 		$aTemplates = array();
 

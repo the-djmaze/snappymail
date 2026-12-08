@@ -68,7 +68,7 @@ class Notifications
 	const UnsupportedPluginPackage = 704;
 	const CantSavePluginSettings = 705;
 
-	static public function GetNotificationsMessage(int $iCode, ?\Throwable $oPrevious = null) : string
+	static public function GetNotificationsMessage(int $iCode, ?\Throwable $oPrevious = null): string
 	{
 		if (self::ClientViewError === $iCode && $oPrevious) {
 			return $oPrevious->getMessage();

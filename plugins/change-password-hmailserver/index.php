@@ -10,7 +10,7 @@ class ChangePasswordHMailServerPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Security',
 		DESCRIPTION = 'Extension to allow users to change their passwords through hMailServer';
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return 'Activate in Change Password plugin'
 			. (\class_exists('COM') ? '' : '. And you must install PHP COM extension');

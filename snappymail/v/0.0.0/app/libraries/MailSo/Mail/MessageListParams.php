@@ -54,7 +54,7 @@ class MessageListParams
 //		999 < $oParams->iLimit
 	}
 
-	public function hash() : string
+	public function hash(): string
 	{
 		return \md5(\implode('-', [
 			$this->sFolderName,
@@ -71,7 +71,7 @@ class MessageListParams
 		]));
 	}
 
-	public function sortValid($oImapClient) : bool
+	public function sortValid($oImapClient): bool
 	{
 		if (!$this->sSort) {
 			return true;

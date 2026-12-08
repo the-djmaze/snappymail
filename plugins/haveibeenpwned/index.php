@@ -21,7 +21,7 @@ class HaveibeenpwnedPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Check if your passphrase or email address is in a data breach';
 
-	public function Init() : void
+	public function Init(): void
 	{
 //		$this->UseLangs(true);
 		$this->addJs('hibp.js');
@@ -45,7 +45,7 @@ class HaveibeenpwnedPlugin extends \RainLoop\Plugins\AbstractPlugin
 		));
 	}
 
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		return [
 			\RainLoop\Plugins\Property::NewInstance("hibp-api-key")

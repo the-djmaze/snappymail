@@ -10,14 +10,14 @@ class CacheMemcachePlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Cache',
 		DESCRIPTION = 'Cache handler using PHP Memcache or PHP Memcached';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		if (\class_exists('Memcache',false) || \class_exists('Memcached',false)) {
 			$this->addHook('main.fabrica', 'MainFabrica');
 		}
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return (\class_exists('Memcache',false) || \class_exists('Memcached',false))
 			? ''
@@ -35,7 +35,7 @@ class CacheMemcachePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('host')->SetLabel('Host')

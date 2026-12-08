@@ -8,14 +8,14 @@
 namespace SnappyMail {
 	abstract class Log
 	{
-		public static function __callStatic(string $name, array $arguments) : void {}
+		public static function __callStatic(string $name, array $arguments): void {}
 	}
 }
 
 namespace RainLoop {
 	abstract class Api
 	{
-		public static function Config() : object
+		public static function Config(): object
 		{
 			return new class {
 				public function Get(string $section, string $name, $default = null) { return $default; }

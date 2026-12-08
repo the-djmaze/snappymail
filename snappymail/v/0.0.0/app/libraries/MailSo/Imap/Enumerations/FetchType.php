@@ -60,7 +60,7 @@ abstract class FetchType
 	// RFC 8970
 	const PREVIEW = 'PREVIEW';
 
-	public static function BuildBodyCustomHeaderRequest(array $aHeaders, bool $bPeek = true) : string
+	public static function BuildBodyCustomHeaderRequest(array $aHeaders, bool $bPeek = true): string
 	{
 		if (\count($aHeaders)) {
 			$aHeaders = \array_map(fn($sHeader) => \strtoupper(\trim($sHeader)), $aHeaders);

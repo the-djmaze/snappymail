@@ -13,7 +13,7 @@ class ProxyAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Uses HTTP Remote-User and (Dovecot) master user for login';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addJs('js/auto-login.js');
 		$this->addPartHook('ProxyAuth', 'ServiceProxyAuth');
@@ -41,7 +41,7 @@ class ProxyAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 	}
 
 	private static bool $login = false;
-	public function ServiceProxyAuth() : bool
+	public function ServiceProxyAuth(): bool
 	{
 		$oActions = \RainLoop\Api::Actions();
 
@@ -79,7 +79,7 @@ class ProxyAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return true;
 	}
 
-	public function ServiceUserHeaderSet() : bool
+	public function ServiceUserHeaderSet(): bool
 	{
 		$oActions = \RainLoop\Api::Actions();
 
@@ -101,7 +101,7 @@ class ProxyAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return true;
 	}
 
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('master_separator')

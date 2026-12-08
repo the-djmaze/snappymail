@@ -16,7 +16,7 @@ function check(bool $condition, string $message): void
 $actions = (new ReflectionClass(\RainLoop\Actions::class))->newInstanceWithoutConstructor();
 $params = new ReflectionProperty(\RainLoop\Actions::class, 'aCurrentActionParams');
 $method = new ReflectionMethod(\RainLoop\Actions::class, 'smimePartIdParam');
-$read = function (string $value) use ($actions, $params, $method) : ?string {
+$read = function (string $value) use ($actions, $params, $method): ?string {
 	$params->setValue($actions, ['partId' => $value]);
 	try {
 		return $method->invoke($actions, 'partId');

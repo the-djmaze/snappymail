@@ -14,7 +14,7 @@ class Filters extends \RainLoop\Providers\AbstractProvider
 		$this->oDriver = $oDriver;
 	}
 
-	private static function handleException(\Throwable $oException, int $defNotification) : void
+	private static function handleException(\Throwable $oException, int $defNotification): void
 	{
 		if ($oException instanceof \MailSo\Net\Exceptions\SocketCanNotConnectToHostException) {
 			throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::ConnectionError, $oException);
@@ -29,7 +29,7 @@ class Filters extends \RainLoop\Providers\AbstractProvider
 		throw new \RainLoop\Exceptions\ClientException($defNotification, $oException);
 	}
 
-	public function Load(\RainLoop\Model\Account $oAccount) : array
+	public function Load(\RainLoop\Model\Account $oAccount): array
 	{
 		try
 		{
@@ -41,7 +41,7 @@ class Filters extends \RainLoop\Providers\AbstractProvider
 		}
 	}
 
-	public function Save(\RainLoop\Model\Account $oAccount, string $sScriptName, string $sRaw) : bool
+	public function Save(\RainLoop\Model\Account $oAccount, string $sScriptName, string $sRaw): bool
 	{
 		try
 		{
@@ -83,7 +83,7 @@ class Filters extends \RainLoop\Providers\AbstractProvider
 		}
 	}
 
-	public function IsActive() : bool
+	public function IsActive(): bool
 	{
 		return $this->oDriver instanceof \RainLoop\Providers\Filters\FiltersInterface;
 	}

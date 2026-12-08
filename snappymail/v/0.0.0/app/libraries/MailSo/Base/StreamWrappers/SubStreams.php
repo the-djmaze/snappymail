@@ -54,7 +54,7 @@ class SubStreams
 		return \fopen(self::STREAM_NAME.'://'.$sHashName, 'rb');
 	}
 
-	public function stream_open(string $sPath) : bool
+	public function stream_open(string $sPath): bool
 	{
 		$this->aSubStreams = array();
 
@@ -83,7 +83,7 @@ class SubStreams
 		return $bResult;
 	}
 
-	public function stream_read(int $iCount) : string
+	public function stream_read(int $iCount): string
 	{
 		$sReturn = '';
 		$mCurrentPart = null;
@@ -134,22 +134,22 @@ class SubStreams
 		return false;
 	}
 
-	public function stream_write() : int
+	public function stream_write(): int
 	{
 		return 0;
 	}
 
-	public function stream_tell() : int
+	public function stream_tell(): int
 	{
 		return $this->iPos;
 	}
 
-	public function stream_eof() : bool
+	public function stream_eof(): bool
 	{
 		return $this->bIsEnd;
 	}
 
-	public function stream_stat() : array
+	public function stream_stat(): array
 	{
 		return array(
 			'dev' => 2,
@@ -168,7 +168,7 @@ class SubStreams
 		);
 	}
 
-	public function stream_seek() : bool
+	public function stream_seek(): bool
 	{
 //		$this->iPos = $offset;
 //		foreach ($this->aSubStreams as $rStream) \fseek($rStream, $offset, $whence);

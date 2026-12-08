@@ -10,12 +10,12 @@ class ImapContactsSuggestionsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		DESCRIPTION = 'Get contacts suggestions from IMAP INBOX folder.',
 		REQUIRED = '3.1.0';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('main.fabrica', 'MainFabrica');
 	}
 
-	public function Supported() : string
+	public function Supported(): string
 	{
 		return '';
 	}
