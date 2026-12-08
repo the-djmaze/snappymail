@@ -302,8 +302,8 @@ export const OpenPGPUserStore = new class {
 	 */
 	async verify(message) {
 		const data = message.pgpSigned(), // { partId: "1", sigPartId: "2", micAlg: "pgp-sha256" }
-			publicKey = this.publicKeys().find(key => key.for(message.from[0].email));
-		if (data && publicKey) {
+			publicKeys = this.publicKeys().filter(key => key.for(message.from[0].email));
+		if (data && publicKeys.length) {
 			data.folder = message.folder;
 			data.uid = message.uid;
 			data.tryGnuPG = 0;
@@ -326,7 +326,7 @@ export const OpenPGPUserStore = new class {
 //				(signature||signedMessage).getSigningKeyIDs();
 				let result = await openpgp.verify({
 					message: signedMessage,
-					verificationKeys: publicKey.key,
+					verificationKeys: publicKeys.map(entry => entry.key),
 //					expectSigned: true, // !!detachedSignature
 					signature: signature
 				});
@@ -334,10 +334,11 @@ export const OpenPGPUserStore = new class {
 					result.signatures.map(signature => signature.verified)
 				);
 				return {
-					fingerprint: publicKey.fingerprint,
+					fingerprint: publicKeys[0].fingerprint,
 					success: verified.length > 0 && verified.every(
 						entry => entry.status === 'fulfilled' && entry.value === true
-					)
+					),
+					error: verified.length > 0 && verified[0].reason?.message
 				};
 			}
 		}
