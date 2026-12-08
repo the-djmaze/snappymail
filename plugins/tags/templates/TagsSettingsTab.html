@@ -1,0 +1,44 @@
+<!-- SnappyMail's own pieces (legend, table, e-checkbox, btn), so each theme draws them its way -->
+<div class="tags-settings">
+	<div class="legend" data-bind="text: t('TAB')"></div>
+	<p class="tags-intro" data-bind="text: t('INTRO')"></p>
+	<table class="table table-hover list-table tags-table" data-bind="visible: rows().length">
+		<thead>
+			<tr><th></th><th></th><th data-bind="text: t('NAME')"></th><th data-bind="text: t('IN_MENU')"></th><th data-bind="text: t('IN_LIST')"></th><th></th></tr>
+		</thead>
+		<tbody data-bind="foreach: rows">
+			<tr>
+				<td class="tags-cell-up"><span class="e-action" data-bind="click: () => $parent.up($data), style: {visibility: $parent.canUp($data) ? 'visible' : 'hidden'}, attr: {title: $parent.t('MOVE'), 'aria-label': $parent.t('MOVE')}">↑</span></td>
+				<td class="tags-cell-color">
+					<!-- the colour: SnappyMail's own dropdown, each colour by its dot and name -->
+					<div class="btn-group dropdown" data-bind="registerBootstrapDropdown: true">
+						<a class="btn btn-thin btn-transparent dropdown-toggle tags-color" href="#" tabindex="-1" data-bind="attr: {title: $parent.t('COLOR'), 'aria-label': $parent.t('COLOR')}"><span class="dot" data-bind="css: 'tag-c-' + color()"></span></a>
+						<menu class="dropdown-menu" role="menu" data-bind="foreach: $parent.colorOptions">
+							<li role="presentation"><a href="#" tabindex="-1" class="tags-color-item" data-bind="click: () => $parent.color(value)"><span class="dot" data-bind="css: 'tag-c-' + value"></span><span data-bind="text: label"></span><span data-bind="visible: $parent.color() === value">✓</span></a></li>
+						</menu>
+					</div>
+				</td>
+				<td class="tags-cell-name">
+					<input type="text" class="tags-name" maxlength="40" data-bind="value: name, attr: {'aria-label': $parent.t('NAME')}">
+					<span class="tags-key" data-bind="text: key, attr: {title: $parent.t('KEY_HINT')}"></span>
+				</td>
+				<td class="tags-cell-switch"><label class="e-component e-checkbox material-design"><div><input type="checkbox" data-bind="checked: menu, attr: {'aria-label': $parent.t('IN_MENU')}"><div role="checkbox"></div></div><span class="tags-switch-label" data-bind="text: $parent.t('IN_MENU')"></span></label></td>
+				<td class="tags-cell-switch"><label class="e-component e-checkbox material-design"><div><input type="checkbox" data-bind="checked: list, attr: {'aria-label': $parent.t('IN_LIST')}"><div role="checkbox"></div></div><span class="tags-switch-label" data-bind="text: $parent.t('IN_LIST')"></span></label></td>
+				<td class="tags-cell-remove"><span class="e-action fontastic" data-bind="visible: !fixed, click: () => $parent.remove($data), attr: {title: $parent.t('DELETE'), 'aria-label': $parent.t('DELETE')}">🗑</span></td>
+			</tr>
+		</tbody>
+	</table>
+	<form class="tags-add" data-bind="submit: add">
+		<input type="text" class="tags-add-name" maxlength="40" data-bind="textInput: newName, attr: {placeholder: t('NEW'), 'aria-label': t('NEW')}">
+		<input type="text" class="tags-add-key" maxlength="64" autocapitalize="off" spellcheck="false"
+			data-bind="textInput: newKey, attr: {placeholder: newKeyAuto() || t('KEY'), title: t('KEY_HINT'), 'aria-label': t('KEY')}">
+		<button type="submit" class="btn" data-icon="✚" data-bind="text: t('ADD')"></button>
+	</form>
+	<div class="tags-found" data-bind="visible: found().length">
+		<span data-bind="text: t('FOUND')"></span>
+		<!-- ko foreach: found -->
+		<a class="btn btn-small" href="#" data-icon="✚" data-bind="click: () => $parent.adopt($data), text: $data"></a>
+		<!-- /ko -->
+	</div>
+	<div class="tags-save" data-bind="visible: message, text: message, css: {'alert alert-error': error}"></div>
+</div>
