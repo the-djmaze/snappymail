@@ -78,7 +78,7 @@ const
 	 * @returns {string}
 	 */
 	emailArrayToStringLineHelper = (aList, bFriendly) =>
-		aList.filter(item => item.email).map(item => item.toLine(bFriendly)).join(', '),
+		aList.filter(item => item.email).map(item => item.toHTML(false, bFriendly)).join(', '),
 
 	reloadDraftFolder = () => {
 		const draftsFolder = FolderUserStore.draftsFolder();
@@ -104,7 +104,7 @@ const
 	addEmailsTo = (fKoValue, emails) => {
 		if (arrayLength(emails)) {
 			const value = fKoValue().trim(),
-				values = emails.map(item => item ? item.toLine() : null)
+				values = emails.map(item => item ? item.toHTML() : null)
 					.validUnique();
 
 			fKoValue(value + (value ? ', ' :  '') + values.join(', ').trim());
@@ -746,7 +746,7 @@ export class ComposePopupView extends AbstractViewPopup {
 			(iError, data) => {
 				if (!iError && isArray(data.Result)) {
 					fResponse(
-						data.Result.map(item => (item?.[0] ? (new EmailModel(item[0], item[1])).toLine() : null))
+						data.Result.map(item => (item?.[0] ? (new EmailModel(item[0], item[1])).toHTML() : null))
 						.filter(v => v)
 					);
 				} else if (Notifications.RequestAborted !== iError) {
@@ -1066,19 +1066,19 @@ export class ComposePopupView extends AbstractViewPopup {
 				case ComposeType.Reply:
 				case ComposeType.ReplyAll:
 					sText = '<br><br><p>'
-						+ i18n('COMPOSE/REPLY_MESSAGE_TITLE', { DATETIME: sDate, EMAIL: oLastMessage.from.toString(false, true) })
+						+ i18n('COMPOSE/REPLY_MESSAGE_TITLE', { DATETIME: sDate, EMAIL: oLastMessage.from.toHTML(true) })
 						+ ':</p><blockquote>'
 						+ sText.trim()
 						+ '</blockquote>';
 					break;
 
 				case ComposeType.Forward:
-					sCc = oLastMessage.cc.toString(false, true);
+					sCc = oLastMessage.cc.toHTML(true);
 					sText = '<br><br><p>' + i18n('COMPOSE/FORWARD_MESSAGE_TOP_TITLE') + '</p><div>'
-						+ i18n('GLOBAL/FROM') + ': ' + oLastMessage.from.toString(false, true)
+						+ i18n('GLOBAL/FROM') + ': ' + oLastMessage.from.toHTML(true)
 						+ '<br>'
-						+ i18n('GLOBAL/TO') + ': ' + oLastMessage.to.toString(false, true)
-						+ (sCc.length ? '<br>' + i18n('GLOBAL/CC') + ': ' + sCc : '')
+						+ i18n('GLOBAL/TO') + ': ' + oLastMessage.to.toHTML(true)
+						+ (sCc ? '<br>' + i18n('GLOBAL/CC') + ': ' + sCc : '')
 						+ '<br>'
 						+ i18n('COMPOSE/FORWARD_MESSAGE_TOP_SENT')
 						+ ': '

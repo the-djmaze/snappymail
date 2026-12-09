@@ -12,8 +12,8 @@ export class EmailModel extends AbstractModel {
 	 */
 	constructor(email, name, dkimStatus = 'none') {
 		super();
-		this.email = email || '';
-		this.name = name || '';
+		this.email = (email || '').trim();
+		this.name = (name || '').trim();
 		this.dkimStatus = dkimStatus;
 		this.cleanup();
 	}
@@ -46,32 +46,41 @@ export class EmailModel extends AbstractModel {
 	}
 
 	/**
-	 * @param {boolean} friendlyView = false
-	 * @param {boolean} wrapWithLink = false
+	 * @param {boolean} asLink = false
+	 * @param {boolean} friendly = false
 	 * @returns {string}
 	 */
-	toLine(friendlyView, wrapWithLink) {
+	toHTML(asLink, friendly) {
 		let name = this.name,
-			result = this.email,
-			toLink = text =>
-				'<a href="mailto:'
-				+ encodeHtml(result) + (name ? '?to=' + encodeURIComponent('"' + name + '" <' + result + '>') : '')
+			html = encodeHtml(name),
+			email = this.email,
+			result = encodeHtml(email),
+			toLink = html =>
+				'<a href="mailto:' + result
+				+ (name ? '?to=' + encodeURIComponent('"' + name + '" <' + email + '>') : '')
 				+ '" target="_blank" tabindex="-1">'
-				+ encodeHtml(text || result)
+				+ (html || result)
 				+ '</a>';
 		if (result) {
-			if (name) {
-				result = friendlyView
-					? (wrapWithLink ? toLink(name) : name)
-					: (wrapWithLink
-						? encodeHtml('"' + name + '" <') + toLink() + encodeHtml('>')
-						: '"' + name + '" <' + result + '>'
-					);
-			} else if (wrapWithLink) {
-				result = toLink();
+			if (asLink) {
+				result = (friendly || !name)
+					? toLink(html)
+					: encodeHtml('"' + name + '" <') + toLink() + encodeHtml('>');
+			} else if (html) {
+				result = friendly
+					? html
+					: '"' + html + '" <' + result + '>';
 			}
 		}
-		return result || name;
+		return result || html;
+	}
+
+	toString(friendlyView) {
+		let name = this.name,
+		   email = this.email;
+		return friendlyView
+			? (name || email)
+			: (email ? (name ? '"' + name + '" <' + email + '>' : email) : name);
 	}
 
 	get domain() {

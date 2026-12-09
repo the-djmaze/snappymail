@@ -21,7 +21,7 @@ const contentType = 'snappymail/emailaddress',
 				exists = true;
 			}
 
-			result.push(address ? address.toLine() : item.name);
+			result.push(address ? address.toString() : item.name);
 		});
 		return exists ? result : null;
 	};
@@ -179,9 +179,7 @@ export class EmailAddressesComponent {
 			const self = this,
 				v = val.trim(),
 				hook = (v && [',', ';', '\n'].includes(v.slice(-1))) ? splitEmailLine(val) : null,
-				values = (hook || [val]).map(value => parseEmailLine(value))
-						.flat(Infinity)
-						.map(item => (item.toLine ? [item.toLine(), item] : [item, null]));
+				values = (hook || [val]).map(value => parseEmailLine(value)).flat(Infinity);
 
 			if (values.length) {
 				// _renderTags rebuilds every chip from scratch, so calling it per
@@ -190,8 +188,8 @@ export class EmailAddressesComponent {
 				// large draft appeared to hang. Render once, at the end.
 				let added = false;
 
-				values.forEach(a => {
-					var v = a[0].trim(),
+				values.forEach(item => {
+					var v = item.toString(),
 						exists = false,
 						lastIndex = -1,
 						obj = {
@@ -208,11 +206,11 @@ export class EmailAddressesComponent {
 						exists |= vv.value === v;
 					});
 
-					if (v !== '' && a[1] && !exists) {
+					if (v !== '' && !exists) {
 
 						obj.key = 'mi_' + Math.random().toString( 16 ).slice( 2, 10 );
 						obj.value = v;
-						obj.obj = a[1];
+						obj.obj = item;
 
 						if (-1 < lastIndex) {
 							self._chosenValues.splice(lastIndex, 0, obj);
@@ -308,9 +306,9 @@ export class EmailAddressesComponent {
 
 		self._chosenValues.forEach(v => {
 			if (v.obj) {
-				let li = createElement('li',{title:v.obj.toLine(),draggable:'true'}),
+				let li = createElement('li',{title:v.obj.toString(),draggable:'true'}),
 					el = createElement('span');
-				el.append(v.obj.toLine(true));
+				el.append(v.obj.toString(true));
 				li.append(el);
 
 				el = createElement('a',{class:'fontastic'});
@@ -367,9 +365,9 @@ export class EmailAddressesComponent {
 						dragAddress = {
 							source: self,
 							li: li,
-							value: li.emailaddress.obj.toLine()
+							value: li.emailaddress.obj.toString()
 						};
-//						e.dataTransfer.setData(contentType, li.emailaddress.obj.toLine());
+//						e.dataTransfer.setData(contentType, li.emailaddress.obj.toString());
 						e.dataTransfer.setData('text/plain', contentType);
 //						e.dataTransfer.setDragImage(li, 0, 0);
 						e.dataTransfer.effectAllowed = 'move';

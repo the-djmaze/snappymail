@@ -153,7 +153,7 @@ export class MailMessageList extends AbstractViewRight {
 						if (!current || email != current.id) {
 							current = {
 								id: email,
-								label: msg.from[0]?.toLine(),
+								label: msg.from[0]?.toString(),
 								search: 'from=' + email,
 								messages: []
 							};

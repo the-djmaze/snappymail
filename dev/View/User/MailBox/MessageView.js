@@ -253,7 +253,7 @@ export class MailMessageView extends AbstractViewRight {
 					}
 					this.viewHash = message.hash;
 					// TODO: make first param a user setting #683
-					this.viewFromShort(message.from.toString(false, true));
+					this.viewFromShort(message.from.toHTML(true));
 					this.dkimData(message.dkim[0] || ['none', '', '']);
 					this.spfData(message.spf[0] || ['none', '', '']);
 					this.dmarcData(message.dmarc[0] || ['none', '', '']);
