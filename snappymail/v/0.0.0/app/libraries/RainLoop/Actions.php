@@ -4,6 +4,13 @@ namespace RainLoop;
 
 use RainLoop\Enumerations\Capa;
 use RainLoop\Enumerations\SignMeType;
+use RainLoop\Providers\Domain as DomainProvider;
+use RainLoop\Providers\Files as FilesProvider;
+use RainLoop\Providers\Settings as SettingsProvider;
+use RainLoop\Providers\Storage as StorageProvider;
+use RainLoop\Plugins\Manager as PluginsManager;
+use MailSo\Base\Http;
+use MailSo\Mail\MailClient;
 
 class Actions
 {
@@ -41,83 +48,43 @@ class Actions
 
 	const APP_DUMMY = '********';
 
-	/**
-	 * @var \MailSo\Base\Http
-	 */
-	protected $oHttp = null;
+	private ?Http $oHttp = null;
 
-	/**
-	 * @var array
-	 */
-	protected $aCurrentActionParams = array();
+	private array $aCurrentActionParams = array();
 
-	/**
-	 * @var \MailSo\Mail\MailClient
-	 */
-	protected $oMailClient = null;
+	private ?MailClient $oMailClient = null;
 
-	/**
-	 * @var \RainLoop\Plugins\Manager
-	 */
-	protected $oPlugins = null;
+	private PluginsManager $oPlugins;
 
-	/**
-	 * @var \MailSo\Log\Logger
-	 */
-	protected $oLoggerAuth;
+	private ?\MailSo\Log\Logger $oLoggerAuth = null;
 
 	/**
 	 * @var array of \MailSo\Cache\CacheClient
 	 */
-	protected $aCachers = array();
+	private array $aCachers = array();
 
-	/**
-	 * @var \RainLoop\Providers\Storage
-	 */
-	protected $oStorageProvider = null;
+	private ?StorageProvider $oStorageProvider = null;
 
-	/**
-	 * @var \RainLoop\Providers\Storage
-	 */
-	protected $oLocalStorageProvider = null;
+	private ?StorageProvider $oLocalStorageProvider = null;
 
-	/**
-	 * @var \RainLoop\Providers\Files
-	 */
-	protected $oFilesProvider = null;
+	private ?FilesProvider $oFilesProvider = null;
 
-	/**
-	 * @var \RainLoop\Providers\Domain
-	 */
-	protected $oDomainProvider = null;
+	private ?DomainProvider $oDomainProvider = null;
 
-	/**
-	 * @var \RainLoop\Providers\Settings
-	 */
-	protected $oSettingsProvider = null;
+	private ?SettingsProvider $oSettingsProvider = null;
 
-	/**
-	 * @var \RainLoop\Providers\Settings
-	 */
-	protected $oLocalSettingsProvider = null;
+	private ?SettingsProvider $oLocalSettingsProvider = null;
 
-	/**
-	 * @var \RainLoop\Config\Application
-	 */
-	protected $oConfig = null;
+	private Config\Application $oConfig;
 
-	/**
-	 * @var bool
-	 */
-	protected $bIsJson = false;
+	private bool $bIsJson = false;
 
 	function __construct()
 	{
 		$this->oConfig = API::Config();
-
 		$this->oLogger = API::Logger();
-		if ($this->oConfig->Get('logs', 'enable', false) || $this->oConfig->Get('debug', 'enable', false)) {
 
+		if ($this->oConfig->Get('logs', 'enable', false) || $this->oConfig->Get('debug', 'enable', false)) {
 			$oDriver = null;
 			$sLogFileName = $this->oConfig->Get('logs', 'filename', '');
 			if ('syslog' === $sLogFileName) {
@@ -141,14 +108,14 @@ class Actions
 				'[SM:' . APP_VERSION . '][IP:'
 				. $oHttp->GetClientIp()
 				. '][PID:' . (\function_exists('getmypid') ? \getmypid() : 'unknown')
-				. '][' . \MailSo\Base\Http::GetServer('SERVER_SOFTWARE', '~')
+				. '][' . Http::GetServer('SERVER_SOFTWARE', '~')
 				. '][' . \PHP_SAPI
 				. '][Streams:' . \implode(',', \stream_get_transports())
-				. '][' . $oHttp->GetMethod() . ' ' . $oHttp->GetScheme() . '://' . $oHttp->GetHost(false) . \MailSo\Base\Http::GetServer('REQUEST_URI', '') . ']'
+				. '][' . $oHttp->GetMethod() . ' ' . $oHttp->GetScheme() . '://' . $oHttp->GetHost(false) . Http::GetServer('REQUEST_URI', '') . ']'
 			);
 		}
 
-		$this->oPlugins = new Plugins\Manager($this);
+		$this->oPlugins = new PluginsManager($this);
 		$this->oPlugins->RunHook('filter.application-config', array($this->oConfig));
 	}
 
@@ -177,25 +144,25 @@ class Actions
 		if (null === $mResult) {
 			switch ($sName) {
 				case 'files':
-					// RainLoop\Providers\Files\IFiles
+					// \RainLoop\Providers\Files\IFiles
 					$mResult = new Providers\Files\FileStorage(APP_PRIVATE_DATA . 'storage');
 					break;
 				case 'storage':
 				case 'storage-local':
-					// RainLoop\Providers\Storage\IStorage
+					// \RainLoop\Providers\Storage\IStorage
 					$mResult = new Providers\Storage\FileStorage(
 						APP_PRIVATE_DATA . 'storage', 'storage-local' === $sName);
 					break;
 				case 'settings':
-					// RainLoop\Providers\Settings\ISettings
+					// \RainLoop\Providers\Settings\ISettings
 					$mResult = new Providers\Settings\DefaultSettings($this->StorageProvider());
 					break;
 				case 'settings-local':
-					// RainLoop\Providers\Settings\ISettings
+					// \RainLoop\Providers\Settings\ISettings
 					$mResult = new Providers\Settings\DefaultSettings($this->LocalStorageProvider());
 					break;
 				case 'domain':
-					// Providers\Domain\DomainInterface
+					// \RainLoop\Providers\Domain\DomainInterface
 					$mResult = new Providers\Domain\DefaultDomain(APP_PRIVATE_DATA . 'domains', $this->Cacher());
 					break;
 				case 'filters':
@@ -384,19 +351,19 @@ class Actions
 		return $this->getAccountFromToken($bThrowExceptionOnFalse);
 	}
 
-	public function Http(): \MailSo\Base\Http
+	public function Http(): Http
 	{
 		if (null === $this->oHttp) {
-			$this->oHttp = \MailSo\Base\Http::SingletonInstance();
+			$this->oHttp = Http::SingletonInstance();
 		}
 
 		return $this->oHttp;
 	}
 
-	public function MailClient(): \MailSo\Mail\MailClient
+	public function MailClient(): MailClient
 	{
 		if (null === $this->oMailClient) {
-			$this->oMailClient = new \MailSo\Mail\MailClient();
+			$this->oMailClient = new MailClient();
 			$this->oMailClient->SetLogger($this->oLogger);
 		}
 
@@ -410,35 +377,35 @@ class Actions
 	}
 
 	// Stores data in AdditionalAccount else MainAccount
-	public function LocalStorageProvider(): Providers\Storage
+	public function LocalStorageProvider(): StorageProvider
 	{
 		if (!$this->oLocalStorageProvider) {
-			$this->oLocalStorageProvider = new Providers\Storage($this->fabrica('storage-local'));
+			$this->oLocalStorageProvider = new StorageProvider($this->fabrica('storage-local'));
 		}
 		return $this->oLocalStorageProvider;
 	}
 
 	// Stores data in MainAccount
-	public function StorageProvider(): Providers\Storage
+	public function StorageProvider(): StorageProvider
 	{
 		if (!$this->oStorageProvider) {
-			$this->oStorageProvider = new Providers\Storage($this->fabrica('storage'));
+			$this->oStorageProvider = new StorageProvider($this->fabrica('storage'));
 		}
 		return $this->oStorageProvider;
 	}
 
-	public function SettingsProvider(bool $bLocal = false): Providers\Settings
+	public function SettingsProvider(bool $bLocal = false): SettingsProvider
 	{
 		if ($bLocal) {
 			if (null === $this->oLocalSettingsProvider) {
-				$this->oLocalSettingsProvider = new Providers\Settings(
+				$this->oLocalSettingsProvider = new SettingsProvider(
 					$this->fabrica('settings-local'));
 			}
 
 			return $this->oLocalSettingsProvider;
 		} else {
 			if (null === $this->oSettingsProvider) {
-				$this->oSettingsProvider = new Providers\Settings(
+				$this->oSettingsProvider = new SettingsProvider(
 					$this->fabrica('settings'));
 			}
 
@@ -446,20 +413,20 @@ class Actions
 		}
 	}
 
-	public function FilesProvider(): Providers\Files
+	public function FilesProvider(): FilesProvider
 	{
 		if (null === $this->oFilesProvider) {
-			$this->oFilesProvider = new Providers\Files(
+			$this->oFilesProvider = new FilesProvider(
 				$this->fabrica('files'));
 		}
 
 		return $this->oFilesProvider;
 	}
 
-	public function DomainProvider(): Providers\Domain
+	public function DomainProvider(): DomainProvider
 	{
 		if (null === $this->oDomainProvider) {
-			$this->oDomainProvider = new Providers\Domain(
+			$this->oDomainProvider = new DomainProvider(
 				$this->fabrica('domain'), $this->oPlugins);
 		}
 
@@ -499,7 +466,7 @@ class Actions
 		return $this->aCachers[$sIndexKey];
 	}
 
-	public function Plugins(): Plugins\Manager
+	public function Plugins(): PluginsManager
 	{
 		return $this->oPlugins;
 	}
@@ -900,7 +867,7 @@ class Actions
 	public function cacheByKey(string $sKey): bool
 	{
 		if ($sKey && $this->oConfig->Get('cache', 'enable', true) && $this->oConfig->Get('cache', 'http', true)) {
-			\MailSo\Base\Http::ServerUseCache(
+			Http::ServerUseCache(
 				$this->etag($sKey),
 				0, // issue with messages
 				$this->oConfig->Get('cache', 'http_expires', 3600)
@@ -914,8 +881,8 @@ class Actions
 	public function verifyCacheByKey(string $sKey): void
 	{
 		if ($sKey && $this->oConfig->Get('cache', 'enable', true) && $this->oConfig->Get('cache', 'http', true)) {
-			\MailSo\Base\Http::checkETag($this->etag($sKey));
-//			\MailSo\Base\Http::checkLastModified(0);
+			Http::checkETag($this->etag($sKey));
+//			Http::checkLastModified(0);
 		}
 	}
 
@@ -988,7 +955,7 @@ class Actions
 	public function Location(string $sUrl, int $iStatus = 302): void
 	{
 		$this->logWrite("{$iStatus} Location: {$sUrl}");
-		\MailSo\Base\Http::Location($sUrl, $iStatus);
+		Http::Location($sUrl, $iStatus);
 	}
 
 }
