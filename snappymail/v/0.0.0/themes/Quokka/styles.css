@@ -713,6 +713,10 @@ input:focus, select:focus, textarea:focus {
 :is(#V-SettingsPane, #V-AdminPane) .list-table tbody:empty { display: none; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table tbody + tbody tr:first-child > td, :is(#V-SettingsPane, #V-AdminPane) .list-table tbody + tbody tr:first-child > th { border-top: 1px solid var(--fm-line) !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table tr:hover > td { background: var(--fm-surface-2) !important; }
+/* a dropdown open in a row comes out of the table (rounded, so overflow hidden) */
+:is(#V-SettingsPane, #V-AdminPane) .list-table:has(.dropdown-menu.show) { overflow: visible; }
+/* a row of fields to edit (not a row to click) does not light up under the mouse */
+:is(#V-SettingsPane, #V-AdminPane) .list-table tr:has(input[type="text"]):hover > td { background: transparent !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table td:empty { width: 0; padding: 0 !important; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fm-muted); }
 :is(#V-SettingsPane, #V-AdminPane) .list-table .drag-handle { color: var(--fm-muted); cursor: grab; }
@@ -720,6 +724,8 @@ input:focus, select:focus, textarea:focus {
 :is(#V-SettingsPane, #V-AdminPane) .list-table .folder-name { font-weight: 500; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table .e-action.fontastic, :is(#V-SettingsPane, #V-AdminPane) .list-table .delete.fontastic { color: var(--fm-muted); cursor: pointer; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table td:has(> .button-confirm-delete:not(.delete-access)):not(:has(.e-action:not([style*="none"]))) { width: 0; padding: 0 !important; }
+/* the core only hides "Are you sure?" (it keeps its room): in a narrow cell it pushed the bin a line down */
+:is(#V-SettingsPane, #V-AdminPane) .list-table td > .button-confirm-delete:not(.delete-access) { display: none; }
 /* Security: each kind of key a card that opens */
 #V-Settings-Security > .form-horizontal { margin-bottom: 0; }
 #V-Settings-Security details {
@@ -753,7 +759,7 @@ input:focus, select:focus, textarea:focus {
 :is(#V-SettingsPane, #V-AdminPane) .control-group > span { margin: 0 !important; padding: 0 !important; flex: 1 1 260px; line-height: 1.5; }
 /* a card ends where the rows end, whatever follows (a note, a button, a title) */
 :is(#V-SettingsPane, #V-AdminPane) .control-group:not(:has(~ .control-group:not([style*="none"]))), :is(#V-SettingsPane, #V-AdminPane) .control-group:has(+ :not(.control-group)) { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
-:is(#V-SettingsPane, #V-AdminPane) :not(.control-group) + .control-group { border-top-width: 1px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+:is(#V-SettingsPane, #V-AdminPane) *:not(.control-group) + .control-group { border-top-width: 1px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
 /* second pass, details */
 :is(#V-SettingsPane, #V-AdminPane) .e-checkbox.material-design > span { margin: 0 !important; padding: 0 !important; }
 :is(#V-SettingsPane, #V-AdminPane) .control-group textarea { width: 240px; min-height: 64px; box-sizing: border-box; margin: 0 !important; }
@@ -981,7 +987,7 @@ input:focus, select:focus, textarea:focus {
 	background-color: var(--fm-surface-2) !important; border: 1px solid transparent !important; border-radius: 10px !important;
 	color: var(--fm-ink) !important; box-shadow: none !important;
 }
-:is(input, select, textarea):not(.inputSearch):not(#V-PopupsCompose .b-header *):not(#V-Login *):focus {
+:is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):not(.inputSearch):not(#V-PopupsCompose .b-header *):not(#V-Login *):focus {
 	background-color: var(--fm-surface) !important; border-color: var(--fm-primary) !important; outline: 3px solid var(--fm-primary-soft);
 }
 /* advanced search: each label beside its field (above it, every field cost a line more); on a phone one column as wide
@@ -1047,7 +1053,7 @@ input:focus, select:focus, textarea:focus {
 	height: 38px; padding: 0 14px; border: 1px solid var(--fm-line-strong); border-radius: 10px; background: var(--fm-surface); color: var(--fm-ink); font: inherit; font-size: 14px; cursor: pointer;
 }
 /* admin: fields straight in their row (Security → credentials) as tall as the others; on a phone as wide as the card */
-#V-AdminPane .control-group :is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { height: 38px !important; box-sizing: border-box; padding: 0 10px; margin: 0 !important; }
+#V-AdminPane .control-group *:is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { height: 38px !important; box-sizing: border-box; padding: 0 10px; margin: 0 !important; }
 #V-AdminPane .control-group > label:empty { display: none; }
 @media screen and (max-width: 799px) {
 	#V-AdminPane .control-group > :is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { flex: 1 1 0; width: auto !important; min-width: 0; }
@@ -1216,7 +1222,7 @@ footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner) { --qi: var(
 .icon-import { --qi: var(--qi-upload); }
 .icon-export { --qi: var(--qi-download); }
 /* the settings and admin menus: an icon for each page, known by its address */
-:is(#V-SettingsMenu nav a[href$="/general"], #V-SettingsMenu nav a[href$="/contacts"], #V-SettingsMenu nav a[href$="/accounts"], #V-SettingsMenu nav a[href$="/filters"], #V-SettingsMenu nav a[href$="/security"], #V-SettingsMenu nav a[href$="/folders"], #V-SettingsMenu nav a[href$="/themes"], #V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/sign-in"], #V-SettingsMenu nav a[href$="/login-oidc"], #V-SettingsMenu nav a[href$="/two-factor-auth"], #V-SettingsMenu nav a[href$="/change-password"], #V-SettingsMenu nav a[href$="/searchfilters"], #V-AdminMenu nav a[href$="/general"], #V-AdminMenu nav a[href$="/domains"], #V-AdminMenu nav a[href$="/login"], #V-AdminMenu nav a[href$="/branding"], #V-AdminMenu nav a[href$="/contacts"], #V-AdminMenu nav a[href$="/security"], #V-AdminMenu nav a[href$="/packages"], #V-AdminMenu nav a[href$="/config"], #V-AdminMenu nav a[href$="/about"])::before {
+:is(#V-SettingsMenu nav a[href$="/general"], #V-SettingsMenu nav a[href$="/contacts"], #V-SettingsMenu nav a[href$="/accounts"], #V-SettingsMenu nav a[href$="/filters"], #V-SettingsMenu nav a[href$="/security"], #V-SettingsMenu nav a[href$="/folders"], #V-SettingsMenu nav a[href$="/themes"], #V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/tags"], #V-SettingsMenu nav a[href$="/sign-in"], #V-SettingsMenu nav a[href$="/login-oidc"], #V-SettingsMenu nav a[href$="/two-factor-auth"], #V-SettingsMenu nav a[href$="/change-password"], #V-SettingsMenu nav a[href$="/searchfilters"], #V-AdminMenu nav a[href$="/general"], #V-AdminMenu nav a[href$="/domains"], #V-AdminMenu nav a[href$="/login"], #V-AdminMenu nav a[href$="/branding"], #V-AdminMenu nav a[href$="/contacts"], #V-AdminMenu nav a[href$="/security"], #V-AdminMenu nav a[href$="/packages"], #V-AdminMenu nav a[href$="/config"], #V-AdminMenu nav a[href$="/about"])::before {
 	content: ""; display: inline-block; width: 18px; height: 18px; flex-shrink: 0;
 	background-color: currentColor; -webkit-mask: var(--qi) center / contain no-repeat; mask: var(--qi) center / contain no-repeat;
 }
@@ -1227,7 +1233,7 @@ footer .btn > i.fontastic[data-bind*="clearing"]:not(.icon-spinner) { --qi: var(
 #V-SettingsMenu nav a[href$="/security"] { --qi: var(--qi-lock); }
 #V-SettingsMenu nav a[href$="/folders"] { --qi: var(--qi-folder); }
 #V-SettingsMenu nav a[href$="/themes"] { --qi: var(--qi-palette); }
-#V-SettingsMenu nav a[href$="/categories"] { --qi: var(--qi-tag); }
+#V-SettingsMenu nav a[href$="/categories"], #V-SettingsMenu nav a[href$="/tags"] { --qi: var(--qi-tag); }
 #V-SettingsMenu nav a[href$="/sign-in"] { --qi: var(--qi-shield-check); }
 #V-SettingsMenu nav a[href$="/login-oidc"] { --qi: var(--qi-shield-check); }
 /* plugins of SnappyMail's own: two-step sign-in (the code comes from the phone's app), change password, search filters */
@@ -1558,3 +1564,33 @@ dialog .modal-body.form-horizontal .control-group input[type="email"], dialog .m
    others hidden but as tall, so a short tab scrolled over the empty height of the longest) */
 #V-PopupsDomain .tabs > .tab-content, #V-PopupsPlugin .tabs > .tab-content { display: none; }
 #V-PopupsDomain .tabs > [id^="tab"]:checked + label + .tab-content, #V-PopupsPlugin .tabs > [id^="tab"]:checked + label + .tab-content { display: block; }
+/* an email delivered locally: a small green check, not the ✅ emoji (the only icon there without a colour class) */
+.messageView .informationShort > i.fontastic:not([class*="iconcolor"]) { font-size: 0; display: inline-flex; }
+.messageView .informationShort > i.fontastic:not([class*="iconcolor"])::before { content: ""; width: 15px; height: 15px; background-color: var(--fm-success, #16a34a);
+	-webkit-mask: var(--qi-check) center / contain no-repeat; mask: var(--qi-check) center / contain no-repeat; }
+/* the tags menu opens to the right of its button: aligned on its right edge it went off the email's left side
+   when nothing stood before the button */
+.messageTags .dropdown-menu.right-edge { left: 0 !important; right: auto !important; }
+/* subfolders: the whole row moves in (icon too), not only the text (text-indent does not move a flex row's icon) */
+.b-folders .b-content li li a { text-indent: 0 !important; padding-left: calc(10px + 1.25em) !important; }
+.b-folders .b-content li li li a { padding-left: calc(10px + 2.5em) !important; }
+.b-folders .b-content li li li li a { padding-left: calc(10px + 3.75em) !important; }
+.b-folders .b-content li li li li li a { padding-left: calc(10px + 5em) !important; }
+/* phone: New message, Contacts and the button that closes the column stay on top while the folders and tags scroll */
+@media screen and (max-width: 1023px) {
+	#rl-left .b-folders .b-toolbar { position: sticky; top: 0; z-index: 2; background: var(--fm-bg); }
+	#V-MailFolderList .b-footer { position: fixed; z-index: 3; }
+}
+/* the search's ✕ under the open column on a phone (its z-index 100 put it above the column's 95) */
+.messageList .second-toolbar .closeSearch { z-index: 2; }
+/* the browser's own round choices: drawn like the tick boxes, in the theme's colour */
+input[type="radio"] {
+	-webkit-appearance: none; appearance: none; box-sizing: border-box; width: 18px; height: 18px; margin: 0 6px 0 0; flex-shrink: 0; vertical-align: -4px;
+	border: 1.5px solid var(--fm-muted); border-radius: 50%; background: var(--fm-surface); cursor: pointer; transition: border-color .12s, box-shadow .12s;
+}
+input[type="radio"]:hover { border-color: var(--fm-primary); }
+input[type="radio"]:checked { border-color: var(--fm-primary); box-shadow: inset 0 0 0 4px var(--fm-surface); background: var(--fm-primary); }
+input[type="radio"]:focus-visible { outline: 2px solid var(--fm-primary); outline-offset: 2px; }
+
+/* a pressed button (btn-group choices, toggles): the primary's soft colour, as the editor's toolbar */
+.btn.active, .btn-group > .btn.active { background: var(--fm-primary-soft) !important; color: var(--fm-primary) !important; border-color: var(--fm-primary-soft) !important; box-shadow: none !important; }
