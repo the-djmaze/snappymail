@@ -476,9 +476,24 @@ abstract class Utils
 	 * Replace control characters, ampersand and reserved characters (based on Win95 VFAT)
 	 * en.wikipedia.org/wiki/Filename#Reserved_characters_and_words
 	 */
-	public static function SecureFileName(string $sFileName): string
+	public static function cleanFileName(string $sFileName): string
 	{
 		return \preg_replace('#[|\\\\?*<":>+\\[\\]/&\\pC]#su', '-', $sFileName);
+	}
+
+	/**
+	 * Characters are replaced as: hash + hex + minus (#[0-9A-F]{2}-)
+	 * I don't think there is any conflicting setup this way
+	 * https://github.com/the-djmaze/snappymail/security/advisories/GHSA-m3v9-gh63-3jc8
+	 */
+	public static function SecureFileName(string $sFileName): string
+	{
+		$sFileName = \preg_replace('#[\\pC]+#u', '', $sFileName);
+		return \preg_replace_callback(
+			'#[|\\\\?*<":>+\\[\\]/&]+#',
+			fn($match) => '#' . \bin2hex($match[0]) . '-',
+			$sFileName
+		);
 	}
 
 	public static function Trim(string $sValue): string

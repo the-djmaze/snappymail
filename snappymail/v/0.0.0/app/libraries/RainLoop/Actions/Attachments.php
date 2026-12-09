@@ -14,7 +14,7 @@ trait Attachments
 	{
 		$sAction = $this->GetActionParam('target', '');
 		$sFolder = $this->GetActionParam('folder', '');
-		$sFilename = \MailSo\Base\Utils::SecureFileName($this->GetActionParam('filename', ''));
+		$sFilename = \MailSo\Base\Utils::cleanFileName($this->GetActionParam('filename', ''));
 		$aHashes = $this->GetActionParam('hashes', null);
 		$oFilesProvider = $this->FilesProvider();
 		if (empty($sAction)) {
