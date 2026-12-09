@@ -4,19 +4,21 @@ namespace SnappyMail\HTTP;
 
 class Response
 {
-	public
-		$request_uri,       # The URI that was passed to the fetcher
+	public string
+		$request_uri;       # The URI that was passed to the fetcher
+	public ?string
 		$final_uri;         # The result of following redirects from the request_uri
-	protected
-		$status = 0,        # The HTTP status code returned from the final_uri
-		$headers = array(), # The headers returned from the final_uri
+	public int
+		$status;            # The HTTP status code returned from the final_uri
+	protected array
+		$headers = array(); # The headers returned from the final_uri
+	protected string
 		$body;              # The body returned from the final_uri
 
 	function __construct(string $request_uri, int $status = 0, ?array $headers = null, string $body = '')
 	{
 		if ($headers) {
 			$name = null;
-			$this->headers = array();
 			foreach ($headers as $header) {
 				if (\strpos($header, ':')) {
 					list($name, $value) = \explode(':', $header, 2);
@@ -38,7 +40,7 @@ class Response
 		}
 		$this->request_uri = $request_uri;
 		$this->final_uri   = $request_uri;
-		$this->status      = (int) $status;
+		$this->status      = $status;
 		$this->body = $body;
 	}
 
