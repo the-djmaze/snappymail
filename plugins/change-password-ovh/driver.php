@@ -50,7 +50,7 @@ class ChangePasswordOvhDriver
 
 	public static function isSupported(): bool
 	{
-		return \function_exists('curl_init');
+		return \SnappyMail\HTTP\Request::factory()->supportsSSL();
 	}
 
 	public static function configMapping(): array
@@ -98,24 +98,24 @@ class ChangePasswordOvhDriver
 			$this->sAppSecret, $this->sConsumerKey, 'POST', $sUrl, $sBody, $iTime
 		]));
 
-		$ch = \curl_init($sUrl);
-		\curl_setopt_array($ch, [
-			CURLOPT_POST           => true,
-			CURLOPT_POSTFIELDS     => $sBody,
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_TIMEOUT        => 20,
-			CURLOPT_HTTPHEADER     => [
+		$sResult = '';
+		$iStatus = 0;
+		$sError = '';
+		try {
+			$oResponse = $this->httpRequest(20)->doRequest('POST', $sUrl, $sBody, [
 				'Content-Type: application/json',
 				'X-Ovh-Application: ' . $this->sAppKey,
 				'X-Ovh-Consumer: ' . $this->sConsumerKey,
 				'X-Ovh-Timestamp: ' . $iTime,
 				'X-Ovh-Signature: ' . $sSignature,
-			],
-		]);
-		$sResult = \curl_exec($ch);
-		$iStatus = (int) \curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-		$sError = \curl_error($ch);
-		unset($ch);
+			]);
+			if ($oResponse) {
+				$iStatus = $oResponse->status;
+				$sResult = $oResponse->body;
+			}
+		} catch (\Throwable $e) {
+			$sError = $e->getMessage();
+		}
 		$sBody = '';
 
 		if (200 === $iStatus) {
@@ -142,15 +142,22 @@ class ChangePasswordOvhDriver
 	 */
 	private function serverTime(): int
 	{
-		$ch = \curl_init($this->sEndpoint . '/auth/time');
-		\curl_setopt_array($ch, [
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_TIMEOUT        => 10,
-		]);
-		$sResult = \curl_exec($ch);
-		$iStatus = (int) \curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-		unset($ch);
-		return (200 === $iStatus && \is_numeric(\trim((string) $sResult))) ? (int) \trim($sResult) : \time();
+		try {
+			$oResponse = $this->httpRequest(10)->doRequest('GET', $this->sEndpoint . '/auth/time');
+			if ($oResponse && 200 === $oResponse->status && \is_numeric(\trim($oResponse->body))) {
+				return (int) \trim($oResponse->body);
+			}
+		} catch (\Throwable $e) {
+		}
+		return \time();
+	}
+
+	private function httpRequest(int $iTimeout): \SnappyMail\HTTP\Request
+	{
+		$oHttp = \SnappyMail\HTTP\Request::factory();
+		$oHttp->timeout = $iTimeout;
+		$oHttp->verify_peer = true;
+		return $oHttp;
 	}
 
 	private function log(string $sMessage): void
