@@ -888,16 +888,16 @@ export const
 		tmpl.innerHTML = aText.join('\n')
 			// .replace(/~~~\/blockquote~~~\n~~~blockquote~~~/g, '\n')
 			.replace(/&/g, '&amp;')
-			.replace(/>/g, '&gt;')
-			.replace(/</g, '&lt;')
+			.replace(/[<>]/g, m => htmlmap[m])
 			.replace(urlRegExp, url => {
+				url.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
 				// Strip trailing unmatched closing brackets (e.g. URL wrapped in parentheses)
 				for (const [open, close] of [['(', ')'], ['[', ']'], ['<', '>']]) {
 					while (url.endsWith(close) && (url.split(open).length - 1) < (url.split(close).length - 1)) {
 						url = url.slice(0, -1);
 					}
 				}
-				url = stripTracking(url);
+				url = encodeHtml(stripTracking(url));
 				return `<a href="${url}" target="_blank">${url}</a>`;
 			})
 			.replace(email, '$1<a href="mailto:$2">$2</a>')
