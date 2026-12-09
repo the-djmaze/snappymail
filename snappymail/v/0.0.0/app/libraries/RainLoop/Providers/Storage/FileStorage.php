@@ -117,9 +117,9 @@ class FileStorage implements \RainLoop\Providers\Storage\IStorage
 					$aEmail = \explode('@', $sEmail ?: 'nobody@unknown.tld');
 					$sDomain = \trim(1 < \count($aEmail) ? \array_pop($aEmail) : '');
 					$sFilePath = $this->sDataPath
-						.'/'.\MailSo\Base\Utils::SecureFileName($sDomain ?: 'unknown.tld')
-						.'/'.\MailSo\Base\Utils::SecureFileName(\implode('@', $aEmail) ?: '.unknown')
-						.'/'.($sSubFolder ? \MailSo\Base\Utils::SecureFileName($sSubFolder).'/' : '');
+						.'/'.\MailSo\Base\Utils::encodeFileName($sDomain ?: 'unknown.tld')
+						.'/'.\MailSo\Base\Utils::encodeFileName(\implode('@', $aEmail) ?: '.unknown')
+						.'/'.($sSubFolder ? \MailSo\Base\Utils::encodeFileName($sSubFolder).'/' : '');
 					break;
 				default:
 					throw new \Exception('Invalid storage type');
@@ -138,7 +138,7 @@ class FileStorage implements \RainLoop\Providers\Storage\IStorage
 			if (StorageType::NOBODY === $eStorageType) {
 				$sFilePath .= \sha1($sKey ?: \time());
 			} else {
-				$sFilePath .= ($sKey ? \MailSo\Base\Utils::SecureFileName($sKey) : '');
+				$sFilePath .= ($sKey ? \MailSo\Base\Utils::encodeFileName($sKey) : '');
 			}
 		}
 		return $sFilePath;

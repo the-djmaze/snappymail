@@ -135,9 +135,9 @@ class FileStorage implements \RainLoop\Providers\Files\IFiles
 		$aEmail = \explode('@', $sEmail ?: 'nobody@unknown.tld');
 		$sDomain = \trim(1 < \count($aEmail) ? \array_pop($aEmail) : '');
 		$sFilePath = $this->sDataPath
-			.'/'.\MailSo\Base\Utils::SecureFileName($sDomain ?: 'unknown.tld')
-			.'/'.\MailSo\Base\Utils::SecureFileName(\implode('@', $aEmail) ?: '.unknown')
-			.($sSubEmail ? '/'.\MailSo\Base\Utils::SecureFileName($sSubEmail) : '')
+			.'/'.\MailSo\Base\Utils::encodeFileName($sDomain ?: 'unknown.tld')
+			.'/'.\MailSo\Base\Utils::encodeFileName(\implode('@', $aEmail) ?: '.unknown')
+			.($sSubEmail ? '/'.\MailSo\Base\Utils::encodeFileName($sSubEmail) : '')
 			.'/.files/'.\sha1($sKey);
 
 		$bMkDir && \MailSo\Base\Utils::mkdir(\dirname($sFilePath));

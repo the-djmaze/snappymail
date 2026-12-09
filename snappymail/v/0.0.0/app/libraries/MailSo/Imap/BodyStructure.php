@@ -564,7 +564,7 @@ class BodyStructure implements \JsonSerializable
 			'mimeIndex' => $this->sPartID,
 			'mimeType' => $this->sContentType,
 //			'mimeTypeParams' => $this->aContentTypeParams,
-			'fileName' => \MailSo\Base\Utils::cleanFileName($this->FileName(true)),
+			'fileName' => \MailSo\Base\Utils::SecureFileName($this->FileName(true)),
 			'estimatedSize' => $this->EstimatedSize(),
 			'cId' => $this->sContentID,
 			'contentLocation' => $this->sLocation,
