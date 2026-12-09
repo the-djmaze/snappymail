@@ -30,9 +30,13 @@ class Http
 		return $oInstance;
 	}
 
+	private static ?array $_SERVER = null;
 	public static function GetServer(string $sKey, mixed $mDefault = null): mixed
 	{
-		return isset($_SERVER[$sKey]) ? $_SERVER[$sKey] : $mDefault;
+		if (null === static::$_SERVER) {
+			static::$_SERVER = $_SERVER;
+		}
+		return static::$_SERVER[$sKey] ?? $mDefault;
 	}
 
 	public function GetMethod(): string
@@ -58,6 +62,38 @@ class Http
 			$sRawBody = (false !== $sBody) ? $sBody : '';
 		}
 		return $sRawBody;
+	}
+
+	/** To handle PUT/PATCH data */
+	public static function getParsedBody(): array
+	{
+		static $aResult = null;
+		if (null === $aResult) {
+			$contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+			if (\str_starts_with($contentType, 'application/json')) {
+				$aResult = \json_decode(static::getRaw(), true) ?: [];
+				if (\json_last_error() !== JSON_ERROR_NONE) {
+					throw \RuntimeException(\json_last_error_msg());
+				}
+				$aResult = [$aResult, []];
+			} else {
+				// PHP < 8.4
+				if (!\function_exists('request_parse_body')) {
+					require_once SNAPPYMAIL_LIBRARIES_PATH . 'polyfill/request_parse_body.php';
+				}
+				// PHP 8.4
+				$aResult = \request_parse_body(/*[
+					'max_file_uploads' => 0,
+					'max_input_vars' => 0,
+					'max_multipart_body_parts' => 0,
+					'post_max_size' => 0,
+					'upload_max_filesize' => 0
+				]*/);
+			}
+//			$_POST = $aResult[0];
+//			$_FILES = $aResult[1];
+		}
+		return $aResult;
 	}
 
 	public static function GetHeader(string $sHeader): string
