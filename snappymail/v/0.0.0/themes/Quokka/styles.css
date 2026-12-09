@@ -724,6 +724,8 @@ input:focus, select:focus, textarea:focus {
 :is(#V-SettingsPane, #V-AdminPane) .list-table .folder-name { font-weight: 500; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table .e-action.fontastic, :is(#V-SettingsPane, #V-AdminPane) .list-table .delete.fontastic { color: var(--fm-muted); cursor: pointer; }
 :is(#V-SettingsPane, #V-AdminPane) .list-table td:has(> .button-confirm-delete:not(.delete-access)):not(:has(.e-action:not([style*="none"]))) { width: 0; padding: 0 !important; }
+/* the core only hides "Are you sure?" (it keeps its room): in a narrow cell it pushed the bin a line down */
+:is(#V-SettingsPane, #V-AdminPane) .list-table td > .button-confirm-delete:not(.delete-access) { display: none; }
 /* Security: each kind of key a card that opens */
 #V-Settings-Security > .form-horizontal { margin-bottom: 0; }
 #V-Settings-Security details {
@@ -757,7 +759,7 @@ input:focus, select:focus, textarea:focus {
 :is(#V-SettingsPane, #V-AdminPane) .control-group > span { margin: 0 !important; padding: 0 !important; flex: 1 1 260px; line-height: 1.5; }
 /* a card ends where the rows end, whatever follows (a note, a button, a title) */
 :is(#V-SettingsPane, #V-AdminPane) .control-group:not(:has(~ .control-group:not([style*="none"]))), :is(#V-SettingsPane, #V-AdminPane) .control-group:has(+ :not(.control-group)) { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
-:is(#V-SettingsPane, #V-AdminPane) :not(.control-group) + .control-group { border-top-width: 1px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+:is(#V-SettingsPane, #V-AdminPane) *:not(.control-group) + .control-group { border-top-width: 1px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
 /* second pass, details */
 :is(#V-SettingsPane, #V-AdminPane) .e-checkbox.material-design > span { margin: 0 !important; padding: 0 !important; }
 :is(#V-SettingsPane, #V-AdminPane) .control-group textarea { width: 240px; min-height: 64px; box-sizing: border-box; margin: 0 !important; }
@@ -1051,7 +1053,7 @@ input:focus, select:focus, textarea:focus {
 	height: 38px; padding: 0 14px; border: 1px solid var(--fm-line-strong); border-radius: 10px; background: var(--fm-surface); color: var(--fm-ink); font: inherit; font-size: 14px; cursor: pointer;
 }
 /* admin: fields straight in their row (Security → credentials) as tall as the others; on a phone as wide as the card */
-#V-AdminPane .control-group :is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { height: 38px !important; box-sizing: border-box; padding: 0 10px; margin: 0 !important; }
+#V-AdminPane .control-group *:is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { height: 38px !important; box-sizing: border-box; padding: 0 10px; margin: 0 !important; }
 #V-AdminPane .control-group > label:empty { display: none; }
 @media screen and (max-width: 799px) {
 	#V-AdminPane .control-group > :is(input[type="text"], input[type="password"], input[type="url"], input[type="email"], input:not([type])) { flex: 1 1 0; width: auto !important; min-width: 0; }
