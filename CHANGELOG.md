@@ -1,3 +1,21 @@
+## 3.3.1 – 2026-12-09
+
+### Security
+- XSS in mail addresses
+  [GHSA-63mh-fhjg-6288](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-63mh-fhjg-6288)
+- SSRF in plain message to HTML
+  [GHSA-pj4h-72xq-c8wq](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-pj4h-72xq-c8wq)
+- ProxyExternal SSRF guard checks only A records
+  [GHSA-c7cr-pr8h-mpp5](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-c7cr-pr8h-mpp5)
+- Independent IMAP Accounts Share Settings and Identity Storage - by @dpfkdlemtp
+  [GHSA-m3v9-gh63-3jc8](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-m3v9-gh63-3jc8)
+
+### Fixed
+- Don't attach pgp nor s/mime signatures on reply
+- Logout fails with "Call to a member function IsPost() on null"
+  [#2194](https://github.com/the-djmaze/snappymail/issues/2194)
+
+
 ## 3.3.0 – 2026-12-08
 
 ### Added

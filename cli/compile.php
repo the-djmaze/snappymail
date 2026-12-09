@@ -79,8 +79,8 @@ if (isset($options['source'])) {
 		execCmd("{$gzip} -k --best {$cmddir}/js/min/*.js");
 		execCmd("{$gzip} -k --best {$cmddir}/css/admin*.css");
 		execCmd("{$gzip} -k --best {$cmddir}/css/app*.css");
-//		unlink($cmddir . '/js/boot.js.gz');
-//		unlink($cmddir . '/js/min/boot.min.js.gz');
+		unlink($cmddir . '/js/boot.js.gz');
+		unlink($cmddir . '/js/min/boot.min.js.gz');
 	}
 
 	if ($brotli = trim(shell_exec('which brotli'))) {
@@ -89,8 +89,8 @@ if (isset($options['source'])) {
 		execCmd("{$brotli} -k --best {$cmddir}/js/min/*.js");
 		execCmd("{$brotli} -k --best {$cmddir}/css/admin*.css");
 		execCmd("{$brotli} -k --best {$cmddir}/css/app*.css");
-//		unlink($cmddir . '/js/boot.js.br');
-//		unlink($cmddir . '/js/min/boot.min.js.br');
+		unlink($cmddir . '/js/boot.js.br');
+		unlink($cmddir . '/js/min/boot.min.js.br');
 	}
 }
 
