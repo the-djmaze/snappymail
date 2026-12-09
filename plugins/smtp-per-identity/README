@@ -1,0 +1,47 @@
+SMTP per Identity
+=================
+
+SnappyMail configures the SMTP server per domain (or per additional account),
+never per identity: `RainLoop\Model\Identity` has no SMTP fields. A From address
+that differs from the login account therefore always leaves through the SMTP
+server of the login domain, which breaks SPF/DKIM/DMARC for that address.
+
+This plugin sends a message through the SMTP server configured for its From
+address. Everything else keeps using the domain SMTP server.
+
+Configuration
+-------------
+Settings -> SMTP per Identity, per user; no admin access needed.
+
+Every identity of the account is listed with its own row:
+
+    SMTP host    empty = send through the SMTP server of the account
+    Port         default 465
+    Security     SSL (default), STARTTLS, None, Detect
+    User         default: the From address
+    Password     empty keeps the stored one
+
+The rules are stored in the user's own settings (`Plugins` ->
+`smtp-per-identity`), so every user only sees and edits their own. The password
+is stored there in clear text, like the other settings; the settings file is
+readable by the webmail user only (0600).
+
+How it works
+------------
+    filter.smtp-from      remember the From address of the message being sent
+    smtp.before-connect   replace host, port, security and auth user
+    smtp.before-login     replace the password right before the SMTP login
+                          (the login password is assigned right before it)
+
+Rules support "*" wildcards in the From address, e.g. "*@example.org", for
+setups that do not use the settings page. They are read on every send, so
+changes apply immediately.
+
+Relation to other plugins
+-------------------------
+* `override-smtp-credentials` overrides SMTP per login account, not per From
+  address.
+* `smtp-use-from-adr-account` requires the From address to exist as an
+  additional account and reuses that account's SMTP settings. This plugin needs
+  no additional account: the SMTP server and its credentials are configured
+  explicitly.

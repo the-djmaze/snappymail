@@ -1,0 +1,58 @@
+<div>
+	<div class="form-horizontal">
+		<div class="legend">
+			<span class="i18n" data-i18n="SMTP_PER_IDENTITY/LEGEND"></span>
+			&nbsp;&nbsp;&nbsp;
+			<i class="icon-spinner animated" data-bind="visible: loading"></i>
+			<i class="icon-ok" data-bind="visible: saved"></i>
+		</div>
+
+		<table class="table">
+			<thead>
+				<tr>
+					<th><span class="i18n" data-i18n="SMTP_PER_IDENTITY/IDENTITY"></span></th>
+					<th><span class="i18n" data-i18n="SMTP_PER_IDENTITY/HOST"></span></th>
+					<th><span class="i18n" data-i18n="SMTP_PER_IDENTITY/PORT"></span></th>
+					<th><span class="i18n" data-i18n="SMTP_PER_IDENTITY/SECURE"></span></th>
+					<th><span class="i18n" data-i18n="SMTP_PER_IDENTITY/USER"></span></th>
+					<th><span class="i18n" data-i18n="SMTP_PER_IDENTITY/PASS"></span></th>
+				</tr>
+			</thead>
+			<tbody data-bind="foreach: rules">
+				<tr>
+					<td>
+						<div data-bind="text: email"></div>
+						<div class="hint" data-bind="text: name"></div>
+					</td>
+					<td><input type="text" placeholder="smtp.example.org"
+						data-bind="value: host, enable: !$root.savingOrLoading()"></td>
+					<td><input type="number" min="1" max="65535" class="input-mini"
+						data-bind="value: port, enable: !$root.savingOrLoading()"></td>
+					<td>
+						<select class="input-small" data-bind="value: secure, enable: !$root.savingOrLoading()">
+							<option value="ssl">SSL</option>
+							<option value="starttls">STARTTLS</option>
+							<option value="none">None</option>
+							<option value="detect">Detect</option>
+						</select>
+					</td>
+					<td><input type="text" data-bind="value: user, enable: !$root.savingOrLoading()"></td>
+					<td><input type="password" autocomplete="new-password"
+						data-bind="value: pass, enable: !$root.savingOrLoading(), attr: {placeholder: hasPass() ? '\u2022\u2022\u2022\u2022\u2022\u2022' : ''}"></td>
+				</tr>
+			</tbody>
+		</table>
+
+		<p class="hint" data-i18n="SMTP_PER_IDENTITY/HINT"></p>
+
+		<div class="control-group">
+			<div class="controls">
+				<button class="btn" data-bind="click: save, enable: !savingOrLoading()">
+					<i data-bind="css: {'icon-floppy': !saving(), 'icon-spinner animated': saving()}" class="icon-floppy"></i>
+					&nbsp;&nbsp;
+					<span class="i18n" data-i18n="SMTP_PER_IDENTITY/SAVE"></span>
+				</button>
+			</div>
+		</div>
+	</div>
+</div>

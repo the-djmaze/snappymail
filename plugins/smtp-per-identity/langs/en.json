@@ -1,0 +1,14 @@
+{
+	"SMTP_PER_IDENTITY": {
+		"TAB_NAME": "SMTP per Identity",
+		"LEGEND": "Send each identity through its own SMTP server",
+		"IDENTITY": "Identity",
+		"HOST": "SMTP host",
+		"PORT": "Port",
+		"SECURE": "Security",
+		"USER": "User",
+		"PASS": "Password",
+		"HINT": "Leave the host empty to send through the SMTP server of the account. An empty password keeps the stored one.",
+		"SAVE": "Save"
+	}
+}
