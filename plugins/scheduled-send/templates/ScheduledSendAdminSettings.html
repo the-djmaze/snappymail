@@ -1,0 +1,29 @@
+<div class="form-horizontal">
+	<div class="legend">
+		<span data-i18n="SCHEDULED_SEND/TAB_ADMIN"></span>
+		&nbsp;&nbsp;&nbsp;
+		<i class="icon-spinner" style="margin-top: 5px" data-bind="visible: loading"></i>
+	</div>
+	<div class="alert" data-bind="visible: !configured()" data-i18n="SCHEDULED_SEND/ADMIN_NOT_CONFIGURED"></div>
+	<div class="control-group" data-bind="visible: configured">
+		<label data-i18n="SCHEDULED_SEND/ADMIN_WAITING"></label>
+		<b data-bind="text: pending"></b>
+	</div>
+	<div class="control-group" data-bind="visible: configured">
+		<label data-i18n="SCHEDULED_SEND/ADMIN_FAILED"></label>
+		<b data-bind="text: failed"></b>
+	</div>
+	<p data-i18n="SCHEDULED_SEND/ADMIN_HELP"></p>
+	<div class="alert alert-error" data-bind="visible: confirm" data-i18n="SCHEDULED_SEND/ADMIN_CONFIRM" data-icon="⚠"></div>
+	<p>
+		<a class="btn" data-bind="click: generate, css: {'btn-danger': confirm}">
+			<span data-bind="visible: !configured()" data-i18n="SCHEDULED_SEND/ADMIN_GENERATE"></span>
+			<span data-bind="visible: configured() &amp;&amp; !confirm()" data-i18n="SCHEDULED_SEND/ADMIN_REGENERATE"></span>
+			<span data-bind="visible: confirm" data-i18n="SCHEDULED_SEND/ADMIN_SURE"></span>
+		</a>
+	</p>
+	<div data-bind="visible: secret">
+		<div class="alert alert-success" data-i18n="SCHEDULED_SEND/ADMIN_SECRET_ONCE"></div>
+		<code class="scheduled-send-secret" data-bind="text: cronLine"></code>
+	</div>
+</div>
