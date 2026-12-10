@@ -21,7 +21,10 @@ class ChangePasswordOvhDriver
 {
 	const
 		NAME        = 'OVH',
-		DESCRIPTION = 'Change the password of OVHcloud MX Plan email accounts through the OVHcloud API. The new password is active after a few minutes.';
+		AUTHOR      = 'raphaelh',
+		URL         = 'https://github.com/the-djmaze/snappymail/pull/2197',
+		DESCRIPTION = 'Change the password of OVHcloud MX Plan email accounts through the OVHcloud API. The new password is active after a few minutes.',
+		REQUIRED    = '3.0.1';
 
 	const ENDPOINTS = [
 		'ovh-eu' => 'https://eu.api.ovh.com/1.0',
@@ -50,7 +53,7 @@ class ChangePasswordOvhDriver
 
 	public static function isSupported(): bool
 	{
-		return \SnappyMail\HTTP\Request::factory()->supportsSSL();
+		return $this->httpRequest(0)->supportsSSL();
 	}
 
 	public static function configMapping(): array
