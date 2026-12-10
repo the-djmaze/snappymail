@@ -156,19 +156,51 @@ class Utils
 	public static function saveFile(string $filename, string $data): void
 	{
 		$dir = \dirname($filename);
-		if (!\is_dir($dir) && !\mkdir($dir, 0700, true)) {
+		if (!\is_dir($dir) && !\mkdir($dir, 0700, true) && !\is_dir($dir)) {
 			throw new \RuntimeException('Failed to create directory "'.$dir.'"');
 		}
-		if (false === \file_put_contents($filename, $data)) {
-			throw new \RuntimeException('Failed to save file "'.$filename.'"');
+
+		// Write to a unique file in the same directory, then atomically replace
+		// the destination. This prevents readers from seeing a truncated or
+		// partially-written settings file.
+		$tempFile = $dir . DIRECTORY_SEPARATOR . '.' . \basename($filename)
+			. '.' . \bin2hex(\random_bytes(8)) . '.tmp';
+		$handle = @\fopen($tempFile, 'xb');
+		if (false === $handle) {
+			throw new \RuntimeException('Failed to create temporary file for "'.$filename.'"');
 		}
-		\clearstatcache(true, $filename);
-		\chmod($filename, 0600);
-/*
+
 		try {
-		} catch (\Throwable $oException) {
-			throw new \RuntimeException($oException->getMessage() . ': ' . \error_get_last()['message']);
+			$length = \strlen($data);
+			$written = 0;
+			while ($written < $length) {
+				$count = \fwrite($handle, \substr($data, $written, 8192));
+				if (false === $count || 0 === $count) {
+					throw new \RuntimeException('Failed to write temporary file for "'.$filename.'"');
+				}
+				$written += $count;
+			}
+
+			if (!\fflush($handle)) {
+				throw new \RuntimeException('Failed to flush temporary file for "'.$filename.'"');
+			}
+		} catch (\Throwable $exception) {
+			\fclose($handle);
+			@\unlink($tempFile);
+			throw $exception;
 		}
-*/
+		\fclose($handle);
+
+		if (!@\chmod($tempFile, 0600)) {
+			@\unlink($tempFile);
+			throw new \RuntimeException('Failed to set permissions on temporary file for "'.$filename.'"');
+		}
+
+		if (!@\rename($tempFile, $filename)) {
+			@\unlink($tempFile);
+			throw new \RuntimeException('Failed to replace file "'.$filename.'"');
+		}
+
+		\clearstatcache(true, $filename);
 	}
 }

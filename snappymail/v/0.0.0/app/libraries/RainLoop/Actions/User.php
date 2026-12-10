@@ -130,96 +130,125 @@ trait User
 	public function DoSettingsUpdate(): array
 	{
 		$oAccount = $this->getAccountFromToken();
-
-		$self = $this;
-		$oConfig = $this->Config();
-
-		$oSettings = $this->SettingsProvider()->Load($oAccount);
-		$oSettingsLocal = $this->SettingsProvider(true)->Load($oAccount);
-
-		if ($oConfig->Get('webmail', 'allow_languages_on_settings', true)) {
-			$this->setSettingsFromParams($oSettings, 'language', 'string', function ($sLanguage) use ($self) {
-				return $self->ValidateLanguage($sLanguage);
-			});
-		} else {
-//			$oSettings->SetConf('language', $this->ValidateLanguage($oConfig->Get('webmail', 'language', 'en')));
-		}
-		$this->setSettingsFromParams($oSettings, 'hourCycle', 'string');
-
-		if ($this->GetCapa(Capa::THEMES)) {
-			$this->setSettingsFromParams($oSettingsLocal, 'Theme', 'string', function ($sTheme) use ($self) {
-				return $self->ValidateTheme($sTheme);
-			});
-			$this->setSettingsFromParams($oSettings, 'fontSansSerif', 'string');
-			$this->setSettingsFromParams($oSettings, 'fontSerif', 'string');
-			$this->setSettingsFromParams($oSettings, 'fontMono', 'string');
-		} else {
-//			$oSettingsLocal->SetConf('Theme', $this->ValidateTheme($oConfig->Get('webmail', 'theme', 'Default')));
-		}
-
-		$this->setSettingsFromParams($oSettings, 'MessagesPerPage', 'int', function ($iValue) {
-			return \min(100, \max(10, $iValue));
-		});
-
-		$this->setSettingsFromParams($oSettings, 'Layout', 'int',
-			fn(int $iValue) => (
-				\RainLoop\Enumerations\Layout::tryFrom($iValue) ?: \RainLoop\Enumerations\Layout::SIDE_PREVIEW
-			)->value
+		// Serialize settings updates for this account. Both settings files are
+		// loaded and saved by this action, so the lock must cover the full
+		// read-modify-write sequence, not just the individual file writes.
+		$sSettingsPath = $this->StorageProvider()->GenerateFilePath(
+			$oAccount,
+			StorageType::CONFIG,
+			true
 		);
+		$oSettingsLock = null;
+		if ($sSettingsPath) {
+			$oSettingsLock = @\fopen($sSettingsPath . '.settings.lock', 'c');
+			if (false === $oSettingsLock) {
+				throw new \RuntimeException('Unable to open settings lock file');
+			}
+			@\chmod($sSettingsPath . '.settings.lock', 0600);
+			if (!\flock($oSettingsLock, LOCK_EX)) {
+				\fclose($oSettingsLock);
+				throw new \RuntimeException('Unable to acquire settings lock');
+			}
+		}
 
-		$this->setSettingsFromParams($oSettings, 'EditorDefaultType', 'string');
-		$this->setSettingsFromParams($oSettings, 'editorWysiwyg', 'string');
-		$this->setSettingsFromParams($oSettings, 'requestReadReceipt', 'bool');
-		$this->setSettingsFromParams($oSettings, 'requestDsn', 'bool');
-		$this->setSettingsFromParams($oSettings, 'requireTLS', 'bool');
-		$this->setSettingsFromParams($oSettings, 'pgpSign', 'bool');
-		$this->setSettingsFromParams($oSettings, 'pgpEncrypt', 'bool');
-		$this->setSettingsFromParams($oSettings, 'allowSpellcheck', 'bool');
-		$this->setSettingsFromParams($oSettings, 'composeFloating', 'bool');
-		$this->setSettingsFromParams($oSettings, 'autofillFrom', 'bool');
+		try {
 
-		$this->setSettingsFromParams($oSettings, 'ViewHTML', 'bool');
-		$this->setSettingsFromParams($oSettings, 'ViewImages', 'string');
-		$this->setSettingsFromParams($oSettings, 'ViewImagesWhitelist', 'string');
-		$this->setSettingsFromParams($oSettings, 'RemoveColors', 'bool');
-		$this->setSettingsFromParams($oSettings, 'AllowStyles', 'bool');
-		$this->setSettingsFromParams($oSettings, 'ListInlineAttachments', 'bool');
-		$this->setSettingsFromParams($oSettings, 'CollapseBlockquotes', 'bool');
-		$this->setSettingsFromParams($oSettings, 'MaxBlockquotesLevel', 'int');
-		$this->setSettingsFromParams($oSettings, 'minFontSize', 'int');
-		$this->setSettingsFromParams($oSettings, 'simpleAttachmentsList', 'bool');
-		$this->setSettingsFromParams($oSettings, 'listGrouped', 'bool');
-		$this->setSettingsFromParams($oSettings, 'ContactsAutosave', 'bool');
-		$this->setSettingsFromParams($oSettings, 'MainAccountName', 'string');
-		$this->setSettingsFromParams($oSettings, 'DesktopNotifications', 'bool');
-		$this->setSettingsFromParams($oSettings, 'SoundNotification', 'bool');
-		$this->setSettingsFromParams($oSettings, 'NotificationSound', 'string');
-		$this->setSettingsFromParams($oSettings, 'UseCheckboxesInList', 'bool');
-		$this->setSettingsFromParams($oSettings, 'AllowDraftAutosave', 'bool');
-		$this->setSettingsFromParams($oSettings, 'AutoLogout', 'int');
-		$this->setSettingsFromParams($oSettings, 'keyPassForget', 'int');
-		$this->setSettingsFromParams($oSettings, 'messageNewWindow', 'bool');
-		$this->setSettingsFromParams($oSettings, 'messageReadAuto', 'bool');
-		$this->setSettingsFromParams($oSettings, 'MessageReadDelay', 'int');
-		$this->setSettingsFromParams($oSettings, 'MsgDefaultAction', 'int');
-		$this->setSettingsFromParams($oSettings, 'showNextMessage', 'bool');
-		$this->setSettingsFromParams($oSettings, 'markdown', 'bool');
+			$self = $this;
+			$oConfig = $this->Config();
 
-		$this->setSettingsFromParams($oSettings, 'Resizer4Width', 'int');
-		$this->setSettingsFromParams($oSettings, 'Resizer5Width', 'int');
-		$this->setSettingsFromParams($oSettings, 'Resizer5Height', 'int');
+			$oSettings = $this->SettingsProvider()->Load($oAccount);
+			$oSettingsLocal = $this->SettingsProvider(true)->Load($oAccount);
 
-		$this->setSettingsFromParams($oSettingsLocal, 'defaultSort', 'string');
-		$this->setSettingsFromParams($oSettingsLocal, 'UseThreads', 'bool');
-		$this->setSettingsFromParams($oSettingsLocal, 'threadAlgorithm', 'string');
-		$this->setSettingsFromParams($oSettingsLocal, 'ReplySameFolder', 'bool');
-		$this->setSettingsFromParams($oSettingsLocal, 'HideUnsubscribed', 'bool');
-		$this->setSettingsFromParams($oSettingsLocal, 'HideDeleted', 'bool');
-		$this->setSettingsFromParams($oSettingsLocal, 'UnhideKolabFolders', 'bool');
-		$this->setSettingsFromParams($oSettingsLocal, 'ShowUnreadCount', 'bool');
-		$this->setSettingsFromParams($oSettingsLocal, 'CheckMailInterval', 'int');
+			if ($oConfig->Get('webmail', 'allow_languages_on_settings', true)) {
+				$this->setSettingsFromParams($oSettings, 'language', 'string', function ($sLanguage) use ($self) {
+					return $self->ValidateLanguage($sLanguage);
+				});
+			} else {
+	//			$oSettings->SetConf('language', $this->ValidateLanguage($oConfig->Get('webmail', 'language', 'en')));
+			}
+			$this->setSettingsFromParams($oSettings, 'hourCycle', 'string');
 
-		return $this->DefaultResponse($oSettings->save() && $oSettingsLocal->save());
+			if ($this->GetCapa(Capa::THEMES)) {
+				$this->setSettingsFromParams($oSettingsLocal, 'Theme', 'string', function ($sTheme) use ($self) {
+					return $self->ValidateTheme($sTheme);
+				});
+				$this->setSettingsFromParams($oSettings, 'fontSansSerif', 'string');
+				$this->setSettingsFromParams($oSettings, 'fontSerif', 'string');
+				$this->setSettingsFromParams($oSettings, 'fontMono', 'string');
+			} else {
+	//			$oSettingsLocal->SetConf('Theme', $this->ValidateTheme($oConfig->Get('webmail', 'theme', 'Default')));
+			}
+
+			$this->setSettingsFromParams($oSettings, 'MessagesPerPage', 'int', function ($iValue) {
+				return \min(100, \max(10, $iValue));
+			});
+
+			$this->setSettingsFromParams($oSettings, 'Layout', 'int',
+				fn(int $iValue) => (
+					\RainLoop\Enumerations\Layout::tryFrom($iValue) ?: \RainLoop\Enumerations\Layout::SIDE_PREVIEW
+				)->value
+			);
+
+			$this->setSettingsFromParams($oSettings, 'EditorDefaultType', 'string');
+			$this->setSettingsFromParams($oSettings, 'editorWysiwyg', 'string');
+			$this->setSettingsFromParams($oSettings, 'requestReadReceipt', 'bool');
+			$this->setSettingsFromParams($oSettings, 'requestDsn', 'bool');
+			$this->setSettingsFromParams($oSettings, 'requireTLS', 'bool');
+			$this->setSettingsFromParams($oSettings, 'pgpSign', 'bool');
+			$this->setSettingsFromParams($oSettings, 'pgpEncrypt', 'bool');
+			$this->setSettingsFromParams($oSettings, 'allowSpellcheck', 'bool');
+			$this->setSettingsFromParams($oSettings, 'composeFloating', 'bool');
+			$this->setSettingsFromParams($oSettings, 'autofillFrom', 'bool');
+
+			$this->setSettingsFromParams($oSettings, 'ViewHTML', 'bool');
+			$this->setSettingsFromParams($oSettings, 'ViewImages', 'string');
+			$this->setSettingsFromParams($oSettings, 'ViewImagesWhitelist', 'string');
+			$this->setSettingsFromParams($oSettings, 'RemoveColors', 'bool');
+			$this->setSettingsFromParams($oSettings, 'AllowStyles', 'bool');
+			$this->setSettingsFromParams($oSettings, 'ListInlineAttachments', 'bool');
+			$this->setSettingsFromParams($oSettings, 'CollapseBlockquotes', 'bool');
+			$this->setSettingsFromParams($oSettings, 'MaxBlockquotesLevel', 'int');
+			$this->setSettingsFromParams($oSettings, 'minFontSize', 'int');
+			$this->setSettingsFromParams($oSettings, 'simpleAttachmentsList', 'bool');
+			$this->setSettingsFromParams($oSettings, 'listGrouped', 'bool');
+			$this->setSettingsFromParams($oSettings, 'ContactsAutosave', 'bool');
+			$this->setSettingsFromParams($oSettings, 'MainAccountName', 'string');
+			$this->setSettingsFromParams($oSettings, 'DesktopNotifications', 'bool');
+			$this->setSettingsFromParams($oSettings, 'SoundNotification', 'bool');
+			$this->setSettingsFromParams($oSettings, 'NotificationSound', 'string');
+			$this->setSettingsFromParams($oSettings, 'UseCheckboxesInList', 'bool');
+			$this->setSettingsFromParams($oSettings, 'AllowDraftAutosave', 'bool');
+			$this->setSettingsFromParams($oSettings, 'AutoLogout', 'int');
+			$this->setSettingsFromParams($oSettings, 'keyPassForget', 'int');
+			$this->setSettingsFromParams($oSettings, 'messageNewWindow', 'bool');
+			$this->setSettingsFromParams($oSettings, 'messageReadAuto', 'bool');
+			$this->setSettingsFromParams($oSettings, 'MessageReadDelay', 'int');
+			$this->setSettingsFromParams($oSettings, 'MsgDefaultAction', 'int');
+			$this->setSettingsFromParams($oSettings, 'showNextMessage', 'bool');
+			$this->setSettingsFromParams($oSettings, 'markdown', 'bool');
+
+			$this->setSettingsFromParams($oSettings, 'Resizer4Width', 'int');
+			$this->setSettingsFromParams($oSettings, 'Resizer5Width', 'int');
+			$this->setSettingsFromParams($oSettings, 'Resizer5Height', 'int');
+
+			$this->setSettingsFromParams($oSettingsLocal, 'defaultSort', 'string');
+			$this->setSettingsFromParams($oSettingsLocal, 'UseThreads', 'bool');
+			$this->setSettingsFromParams($oSettingsLocal, 'threadAlgorithm', 'string');
+			$this->setSettingsFromParams($oSettingsLocal, 'ReplySameFolder', 'bool');
+			$this->setSettingsFromParams($oSettingsLocal, 'HideUnsubscribed', 'bool');
+			$this->setSettingsFromParams($oSettingsLocal, 'HideDeleted', 'bool');
+			$this->setSettingsFromParams($oSettingsLocal, 'UnhideKolabFolders', 'bool');
+			$this->setSettingsFromParams($oSettingsLocal, 'ShowUnreadCount', 'bool');
+			$this->setSettingsFromParams($oSettingsLocal, 'CheckMailInterval', 'int');
+
+			return $this->DefaultResponse($oSettings->save() && $oSettingsLocal->save());
+		} finally {
+			if (is_resource($oSettingsLock)) {
+				\flock($oSettingsLock, LOCK_UN);
+				\fclose($oSettingsLock);
+			}
+		}
+
 	}
 
 	public function DoQuota(): array
