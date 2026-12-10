@@ -804,7 +804,7 @@ class MailClient
 		$aUids = null;
 
 		$message_list_limit = $this->oImapClient->Settings->message_list_limit;
-		if (100 > $message_list_limit || $message_list_limit > $oInfo->MESSAGES) {
+		if ($oParams->bUseThreads || 100 > $message_list_limit || $message_list_limit > $oInfo->MESSAGES) {
 			$message_list_limit = 0;
 		}
 
