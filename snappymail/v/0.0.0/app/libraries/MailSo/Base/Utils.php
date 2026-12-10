@@ -490,7 +490,7 @@ abstract class Utils
 	{
 		$sFileName = \preg_replace('#[\\pC]+#u', '', $sFileName);
 		return \preg_replace_callback(
-			'#[|\\\\?*<":>+\\[\\]/&]+#',
+			'@[#|\\\\?*<":>+\\[\\]/&]+@',
 			fn($match) => '#' . \bin2hex($match[0]) . '-',
 			$sFileName
 		);
