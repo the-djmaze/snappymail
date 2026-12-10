@@ -841,7 +841,28 @@ trait Messages
 			$oSmtpClient = new \MailSo\Smtp\SmtpClient();
 			$oSmtpClient->SetLogger($this->Logger());
 
-			$oAccount->SmtpConnectAndLogin($this->Plugins(), $oSmtpClient);
+			// The identity may send through its own SMTP server or another account
+			$oSmtpAccount = $oAccount;
+			$aSmtp = null;
+			$oIdentity = $this->GetIdentityByFrom($oAccount, $sFrom);
+			if ($oIdentity && ($aIdentitySmtp = $oIdentity->Smtp())) {
+				if ('account' === ($aIdentitySmtp['mode'] ?? '')) {
+					$oSmtpAccount = $this->getAdditionalAccountByEmail($aIdentitySmtp['account'] ?? '') ?: $oAccount;
+				} else {
+					$aSmtp = $aIdentitySmtp;
+					if (!empty($aSmtp['pass'])) {
+						try {
+							$aSmtp['pass'] = \SnappyMail\Crypt::DecryptUrlSafe(
+								$aSmtp['pass'], $this->getMainAccountFromToken()->CryptKey());
+						} catch (\Throwable $oException) {
+							// stored in clear text, keep it
+							$this->logWrite('Identity SMTP password of '.$oIdentity->Email().' is not encrypted');
+						}
+					}
+				}
+			}
+
+			$oSmtpAccount->SmtpConnectAndLogin($this->Plugins(), $oSmtpClient, $aSmtp);
 
 			if ($oSmtpClient->Settings->usePhpMail) {
 				if (!$sFrom || !\function_exists('mail')) {
