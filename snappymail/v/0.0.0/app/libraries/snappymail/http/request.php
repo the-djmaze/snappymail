@@ -13,18 +13,23 @@ abstract class Request
 		AUTH_DIGEST = 2,
 		AUTH_BEARER = 4;
 
-	public
+	public int
 		$timeout = 5, // timeout in seconds.
 		$max_response_kb = 1024,
-		$user_agent,
-		$max_redirects = 0,
-		$verify_peer = false,
+		$max_redirects = 0;
+	public string
+		$user_agent;
+	public ?string
+		// https://www.php.net/manual/en/curl.constants.php#constant.curlopt-proxy
 		$proxy = null,
-		$proxy_auth = null,
+		// https://www.php.net/manual/en/curl.constants.php#constant.curlopt-proxyuserpwd
+		$proxy_auth = null;
+	public bool
+		$verify_peer = true,
 		// When true, refuse to fetch URLs whose host resolves to a
 		// private, reserved, loopback or link-local IP. Enable for
 		// request paths where the URL is attacker-influenced.
-		$block_private_ips = false;
+		$block_private_ips = true;
 
 	protected
 		$auth = [
@@ -41,12 +46,17 @@ abstract class Request
 		'https' => 443
 	);
 
-	public static function factory(string $type = 'curl'): self
+	public static function factory(string $type = 'curl', bool $loadConfig = true): self
 	{
-		if ('curl' === $type && \function_exists('curl_init')) {
-			return new Request\CURL();
+		$oHTTP = ('curl' === $type && \function_exists('curl_init'))
+			? new Request\CURL()
+			: new Request\Socket();
+		if ($loadConfig) {
+			$oHTTP->curl_proxy = \RainLoop\Api::Config()->Get('labs', 'curl_proxy', '');
+			$oHTTP->curl_proxy_auth = \RainLoop\Api::Config()->Get('labs', 'curl_proxy_auth', '');
+			$oHTTP->verify_peer = \RainLoop\Api::Config()->Get('labs', 'curl_verify_peer', true);
 		}
-		return new Request\Socket();
+		return $oHTTP;
 	}
 
 	function __construct()

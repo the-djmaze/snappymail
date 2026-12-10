@@ -49,6 +49,7 @@ class ChangePasswordHestiaDriver
 		$sPort = $this->oConfig->Get('plugin', 'hestia_port');
 
 		$HTTP = \SnappyMail\HTTP\Request::factory();
+		$HTTP->block_private_ips = false;
 		$postvars = array(
 			'email'    => $oAccount->Email(),
 			'password' => $oPrevPassword->getValue(),

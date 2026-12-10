@@ -492,9 +492,6 @@ trait Messages
 		try {
 			$oHTTP = \SnappyMail\HTTP\Request::factory();
 			$oHTTP->timeout = 20;
-			// the address is written by whoever sent the message
-			$oHTTP->block_private_ips = true;
-			$oHTTP->verify_peer = true;
 			$oResponse = $oHTTP->doRequest('POST', $sUrl, 'List-Unsubscribe=One-Click',
 				array('Content-Type: application/x-www-form-urlencoded'));
 			$iStatus = $oResponse ? (int) $oResponse->status : 0;

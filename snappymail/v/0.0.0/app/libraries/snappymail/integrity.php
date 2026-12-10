@@ -40,6 +40,7 @@ abstract class Integrity
 		$uri = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST']
 			. \RainLoop\Utils::WebVersionPath();
 		$HTTP = \SnappyMail\HTTP\Request::factory();
+		$HTTP->verify_peer = false;
 		$files = [
 //			'static/css/app.css',
 //			'static/js/libs.js',

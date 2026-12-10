@@ -21,7 +21,7 @@ abstract class URL
 			$oHTTP->timeout = 5;
 			$oHTTP->max_redirects = 0;
 			$oHTTP->max_response_kb = 64;
-			$oHTTP->block_private_ips = true;
+			$oHTTP->verify_peer = false;
 			for ($i = 0; $i < $maxRedirects; ++$i) {
 				$oResponse = $oHTTP->doRequest('HEAD', $sUrl);
 				if ($oResponse && \in_array($oResponse->status, array(403, 405, 501))) {

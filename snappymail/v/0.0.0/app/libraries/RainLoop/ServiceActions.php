@@ -332,7 +332,6 @@ class ServiceActions
 					\header('X-Content-Location: '.$sUrl);
 					$tmp = \tmpfile();
 					$HTTP = \SnappyMail\HTTP\Request::factory();
-					$HTTP->block_private_ips = true;
 					$HTTP->max_redirects = 2;
 					$HTTP->streamBodyTo($tmp);
 					$bDebug = $this->Config()->Get('debug', 'enable', false);

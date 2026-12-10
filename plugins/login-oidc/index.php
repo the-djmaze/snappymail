@@ -39,7 +39,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 		AUTHOR   = 'Filippo Giuliani',
 		VERSION  = '1.0',
 		RELEASE  = '2026-12-03',
-		REQUIRED = '2.38.0',
+		REQUIRED = '3.0.1',
 		CATEGORY = 'Login',
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Sign in with an OpenID Connect provider; the mailbox password is kept encrypted per device.';

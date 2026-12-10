@@ -9,10 +9,7 @@ abstract class Repository
 
 	private static function httpGet(string $url, array $headers = []): string
 	{
-		$oHTTP = HTTP\Request::factory(/*'socket' or 'curl'*/);
-		$oHTTP->proxy = \RainLoop\Api::Config()->Get('labs', 'curl_proxy', '');
-		$oHTTP->proxy_auth = \RainLoop\Api::Config()->Get('labs', 'curl_proxy_auth', '');
-		$oHTTP->verify_peer = \RainLoop\Api::Config()->Get('labs', 'curl_verify_peer', true);
+		$oHTTP = HTTP\Request::factory();
 		$oHTTP->max_response_kb = 0;
 		$oHTTP->timeout = 15;
 		$oResponse = $oHTTP->doRequest('GET', $url, null, $headers);
@@ -35,10 +32,7 @@ abstract class Repository
 			throw new \Exception('Cannot create temp file: ' . $sTmp);
 		}
 
-		$oHTTP = HTTP\Request::factory(/*'socket' or 'curl'*/);
-		$oHTTP->proxy = \RainLoop\Api::Config()->Get('labs', 'curl_proxy', '');
-		$oHTTP->proxy_auth = \RainLoop\Api::Config()->Get('labs', 'curl_proxy_auth', '');
-		$oHTTP->verify_peer = \RainLoop\Api::Config()->Get('labs', 'curl_verify_peer', true);
+		$oHTTP = HTTP\Request::factory();
 		$oHTTP->max_response_kb = 0;
 		$oHTTP->timeout = 15;
 		$oHTTP->streamBodyTo($pDest);

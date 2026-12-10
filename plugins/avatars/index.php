@@ -10,9 +10,9 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Avatars',
 		AUTHOR   = 'SnappyMail',
 		URL      = 'https://snappymail.eu/',
-		VERSION  = '1.25',
-		RELEASE  = '2026-11-30',
-		REQUIRED = '2.33.0',
+		VERSION  = '3.0',
+		RELEASE  = '2026-12-10',
+		REQUIRED = '3.0.1',
 		CATEGORY = 'Contacts',
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Show graphic of sender in message and messages list (supports Contacts, BIMI, Gravatar, favicon and identicon)';
@@ -472,10 +472,9 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	private static function getUrl(string $sUrl): ?array
 	{
-		$oHTTP = \SnappyMail\HTTP\Request::factory(/*'socket' or 'curl'*/);
-		$oHTTP->proxy = \RainLoop\Api::Config()->Get('labs', 'curl_proxy', '');
-		$oHTTP->proxy_auth = \RainLoop\Api::Config()->Get('labs', 'curl_proxy_auth', '');
+		$oHTTP = \SnappyMail\HTTP\Request::factory();
 		$oHTTP->max_response_kb = 0;
+		$oHTTP->verify_peer = false;
 		$oHTTP->timeout = 15; // timeout in seconds.
 		try {
 			$oResponse = $oHTTP->doRequest('GET', $sUrl);

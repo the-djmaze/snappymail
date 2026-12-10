@@ -48,7 +48,7 @@ abstract class Keyservers
 	private static function HTTP(): \SnappyMail\HTTP\Request
 	{
 		if (!static::$HTTP) {
-			static::$HTTP = \SnappyMail\HTTP\Request::factory(/*'socket' or 'curl'*/);
+			static::$HTTP = \SnappyMail\HTTP\Request::factory();
 			static::$HTTP->max_response_kb = 0;
 			static::$HTTP->timeout = 15; // timeout in seconds.
 		}
