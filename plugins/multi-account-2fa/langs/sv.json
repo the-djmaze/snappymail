@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Verifieringskod",
+		"CODE_OF_ACCOUNT": "Verifieringskod",
+		"REMEMBER": "Kom ihåg i den här webbläsaren",
+		"VERIFY": "Verifiera",
+		"CANCEL": "Avbryt",
+		"INVALID": "Fel kod.",
+		"LOCKED": "För många felaktiga koder. Försök igen senare.",
+		"NOT_ENROLLED": "Logga först in direkt på %EMAIL% och ställ in tvåstegsverifiering.",
+		"UNAVAILABLE": "Det gick inte att kontrollera %EMAIL%. Försök igen."
+	}
+}

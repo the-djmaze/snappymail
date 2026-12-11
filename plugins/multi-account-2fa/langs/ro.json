@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Cod de verificare",
+		"CODE_OF_ACCOUNT": "Cod de verificare",
+		"REMEMBER": "Ține minte în acest browser",
+		"VERIFY": "Verifică",
+		"CANCEL": "Anulează",
+		"INVALID": "Cod greșit.",
+		"LOCKED": "Prea multe coduri greșite. Încercați din nou mai târziu.",
+		"NOT_ENROLLED": "Autentificați-vă mai întâi direct în %EMAIL% și configurați verificarea în doi pași.",
+		"UNAVAILABLE": "Nu s-a putut verifica %EMAIL%. Încercați din nou."
+	}
+}

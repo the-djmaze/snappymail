@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Staðfestingarkóði",
+		"CODE_OF_ACCOUNT": "Staðfestingarkóði",
+		"REMEMBER": "Muna í þessum vafra",
+		"VERIFY": "Staðfesta",
+		"CANCEL": "Hætta við",
+		"INVALID": "Rangur kóði.",
+		"LOCKED": "Of margir rangir kóðar. Reyndu aftur síðar.",
+		"NOT_ENROLLED": "Skráðu þig fyrst beint inn á %EMAIL% og settu upp tveggja þrepa staðfestingu.",
+		"UNAVAILABLE": "Ekki tókst að athuga %EMAIL%. Reyndu aftur."
+	}
+}
