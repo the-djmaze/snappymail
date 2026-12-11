@@ -43,6 +43,7 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->UseLangs(true);
 		$this->addJs('js/multi-account-2fa.js');
 		$this->addHook('imap.after-login', 'GuardLogin');
+		$this->addHook('smtp.before-connect', 'GuardPhpMail');
 		$this->addHook('smtp.after-login', 'GuardLogin');
 		$this->addHook('sieve.after-login', 'GuardLogin');
 		$this->addJsonHook('LinkedTwoFactorStatus', 'DoStatus');
@@ -77,6 +78,23 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 	public function GuardLogin(Account $oAccount, $oClient, bool $bResult, $oSettings): void
 	{
 		if ($bResult && $oAccount instanceof AdditionalAccount) {
+			$this->authorize(
+				$this->normalize($oAccount->ParentEmail()),
+				$oAccount->Email(),
+				\trim((string) $this->jsonParam('totp_code', '')),
+				!empty($this->jsonParam('totp_remember', '')),
+				$oAccount
+			);
+		}
+	}
+
+	/**
+	 * Hook: sending through PHP mail() never connects or logs in, so smtp.after-login does not
+	 * run. SnappyMail still runs smtp.before-connect there, which is where it is checked.
+	 */
+	public function GuardPhpMail(Account $oAccount, $oClient, $oSettings): void
+	{
+		if ($oSettings->usePhpMail && $oAccount instanceof AdditionalAccount) {
 			$this->authorize(
 				$this->normalize($oAccount->ParentEmail()),
 				$oAccount->Email(),
