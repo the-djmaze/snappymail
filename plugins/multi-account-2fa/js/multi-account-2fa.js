@@ -14,6 +14,15 @@
 					params
 				)
 			),
+		// Text for a reason code the server sent (linked-2fa:<reason>), in the user's language.
+		reasonText = (reason, email) =>
+			'not-enrolled' === reason
+				? t('NOT_ENROLLED').replace('%EMAIL%', email)
+				: 'locked' === reason
+					? t('LOCKED')
+					: 'invalid' === reason || 'required' === reason
+						? t('INVALID')
+						: t('UNAVAILABLE').replace('%EMAIL%', email),
 		// Dialog asking for the code of `email`; resolves true once the server accepted it.
 		askCode = (email) =>
 			new Promise((resolve) => {
@@ -66,7 +75,7 @@
 					if (true === answer.result) {
 						done(true);
 					} else {
-						error.textContent = t('locked' === answer.reason ? 'LOCKED' : 'INVALID');
+						error.textContent = reasonText(answer.reason || 'invalid', email);
 						error.hidden = false;
 						form.code.select();
 					}
@@ -138,5 +147,11 @@
 		vm.isMain?.subscribe(sync);
 		vm.email?.subscribe(sync);
 		sync();
+		// The server answers with a reason code; show it as the translated text. Replaced after
+		// the other subscribers ran, so the page never keeps the code.
+		vm.submitErrorAdditional?.subscribe((text) => {
+			const reason = /linked-2fa:([a-z-]+)/.exec(text || '')?.[1];
+			reason && queueMicrotask(() => vm.submitErrorAdditional(reasonText(reason, vm.email?.() || '')));
+		});
 	});
 })(window.rl);

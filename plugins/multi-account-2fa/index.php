@@ -20,7 +20,7 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Multi-Account 2FA',
 		AUTHOR   = 'Heber Holanda',
 		URL      = 'https://github.com/heberholanda/snappymail-multi-account-2fa',
-		VERSION  = '1.3.0',
+		VERSION  = '1.3.1',
 		RELEASE  = '2026-12-11',
 		REQUIRED = '3.3.1',
 		CATEGORY = 'Login',
@@ -174,7 +174,7 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$sLinked = $this->normalize($sAddress);
 		if (null === $sSecret) {
 			if ($this->Config()->Get('plugin', 'require_enrolled', true)) {
-				$this->refuse('not-enrolled', 'Sign in to this account directly and set up 2-step verification first.');
+				$this->refuse('not-enrolled');
 			}
 			return;
 		}
@@ -182,7 +182,7 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 			return;
 		}
 		if ('' === $sCode) {
-			$this->refuse('required', 'This account requires its own verification code.');
+			$this->refuse('required');
 		}
 		$this->checkCode($sLinked, $sSecret, $sCode, $oAccount);
 		$this->trust($sMain, $sLinked, $sSecret, $bRemember);
@@ -196,7 +196,7 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$aFails = \array_values(\array_filter($aState['fails'] ?? [], fn($t) => $t > $iNow - $iWindow));
 
 		if (\count($aFails) >= \max(1, (int) $this->Config()->Get('plugin', 'max_attempts', 5))) {
-			$this->refuse('locked', 'Too many wrong codes. Try again later.');
+			$this->refuse('locked');
 		}
 
 		// A code already used here cannot be replayed while it is still valid.
@@ -210,7 +210,7 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 			$oActions = $this->Manager()->Actions();
 			$oActions->LoggerAuthHelper($oAccount, $oAccount ? '' : $sLinked); // names the linked account
 			$oActions->Logger()->Write(self::MARKER . ": wrong code for {$sLinked}", \LOG_WARNING);
-			$this->refuse('invalid', 'Wrong verification code.');
+			$this->refuse('invalid');
 		}
 
 		$this->saveState($sLinked, ['fails' => [], 'used' => $sUsed, 'used_at' => $iNow]);
@@ -343,8 +343,12 @@ class MultiAccount2faPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->Manager()->Actions()->StorageProvider();
 	}
 
-	private function refuse(string $sReason, string $sMessage): void
+	/**
+	 * The additional message is only a reason code for the script (linked-2fa:<reason>);
+	 * the text a person reads comes from the translations.
+	 */
+	private function refuse(string $sReason): void
 	{
-		throw new ClientException(Notifications::AuthError, null, self::MARKER . ":{$sReason} - {$sMessage}");
+		throw new ClientException(Notifications::AuthError, null, self::MARKER . ":{$sReason}");
 	}
 }
