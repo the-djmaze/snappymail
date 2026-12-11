@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "验证码",
+		"CODE_OF_ACCOUNT": "验证码",
+		"REMEMBER": "在此浏览器上记住",
+		"VERIFY": "验证",
+		"CANCEL": "取消",
+		"INVALID": "验证码错误。",
+		"LOCKED": "错误验证码次数过多，请稍后再试。",
+		"NOT_ENROLLED": "请先直接登录 %EMAIL% 并设置两步验证。",
+		"UNAVAILABLE": "无法检查 %EMAIL%，请重试。"
+	}
+}

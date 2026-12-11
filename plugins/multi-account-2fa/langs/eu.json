@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Egiaztapen-kodea",
+		"CODE_OF_ACCOUNT": "Egiaztapen-kodea",
+		"REMEMBER": "Gogoratu nabigatzaile honetan",
+		"VERIFY": "Egiaztatu",
+		"CANCEL": "Utzi",
+		"INVALID": "Kode okerra.",
+		"LOCKED": "Kode oker gehiegi. Saiatu berriro geroago.",
+		"NOT_ENROLLED": "Hasi saioa zuzenean %EMAIL% kontuan eta konfiguratu aurrena bi urratseko egiaztapena.",
+		"UNAVAILABLE": "Ezin izan da %EMAIL% egiaztatu. Saiatu berriro."
+	}
+}

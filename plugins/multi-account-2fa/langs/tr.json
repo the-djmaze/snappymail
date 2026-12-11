@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Doğrulama kodu",
+		"CODE_OF_ACCOUNT": "Doğrulama kodu",
+		"REMEMBER": "Bu tarayıcıda hatırla",
+		"VERIFY": "Doğrula",
+		"CANCEL": "İptal",
+		"INVALID": "Yanlış kod.",
+		"LOCKED": "Çok fazla yanlış kod girildi. Daha sonra tekrar deneyin.",
+		"NOT_ENROLLED": "Önce doğrudan %EMAIL% hesabında oturum açın ve iki adımlı doğrulamayı ayarlayın.",
+		"UNAVAILABLE": "%EMAIL% denetlenemedi. Tekrar deneyin."
+	}
+}

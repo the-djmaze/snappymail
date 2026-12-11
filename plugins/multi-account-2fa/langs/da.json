@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Bekræftelseskode",
+		"CODE_OF_ACCOUNT": "Bekræftelseskode",
+		"REMEMBER": "Husk i denne browser",
+		"VERIFY": "Bekræft",
+		"CANCEL": "Annuller",
+		"INVALID": "Forkert kode.",
+		"LOCKED": "For mange forkerte koder. Prøv igen senere.",
+		"NOT_ENROLLED": "Log ind direkte på %EMAIL% og opsæt først totrinsbekræftelse.",
+		"UNAVAILABLE": "Kunne ikke kontrollere %EMAIL%. Prøv igen."
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Overovací kód",
+		"CODE_OF_ACCOUNT": "Overovací kód",
+		"REMEMBER": "Zapamätať v tomto prehliadači",
+		"VERIFY": "Overiť",
+		"CANCEL": "Zrušiť",
+		"INVALID": "Nesprávny kód.",
+		"LOCKED": "Príliš veľa nesprávnych kódov. Skúste to neskôr.",
+		"NOT_ENROLLED": "Najprv sa prihláste priamo do účtu %EMAIL% a nastavte dvojstupňové overenie.",
+		"UNAVAILABLE": "Účet %EMAIL% sa nepodarilo skontrolovať. Skúste to znova."
+	}
+}
