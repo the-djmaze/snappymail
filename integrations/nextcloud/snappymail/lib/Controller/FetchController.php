@@ -139,7 +139,7 @@ class FetchController extends Controller
 
 			// Logout as the credentials have changed
 			SnappyMailHelper::loadApp();
-			\RainLoop\Api::Actions()->DoLogout();
+			\RainLoop\Api::Actions()->postLogout();
 
 			return new JSONResponse([
 				'status' => 'success',
@@ -150,7 +150,7 @@ class FetchController extends Controller
 			// Logout as the credentials might have changed, as exception could be in one attribute
 			// TODO: Handle both exceptions separately?
 			SnappyMailHelper::loadApp();
-			\RainLoop\Api::Actions()->DoLogout();
+			\RainLoop\Api::Actions()->postLogout();
 
 			return new JSONResponse([
 				'status' => 'error',
