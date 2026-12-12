@@ -231,11 +231,29 @@ abstract class Account implements \JsonSerializable
 		return $this->netClientLogin($oImapClient, $oPlugins);
 	}
 
-	public function SmtpConnectAndLogin(\RainLoop\Plugins\Manager $oPlugins, \MailSo\Smtp\SmtpClient $oSmtpClient): bool
+	/**
+	 * @param ?array $aSmtp outbound settings of the identity, null = the SMTP server of the domain
+	 */
+	public function SmtpConnectAndLogin(\RainLoop\Plugins\Manager $oPlugins, \MailSo\Smtp\SmtpClient $oSmtpClient, ?array $aSmtp = null): bool
 	{
 		$oSettings = $this->Domain()->SmtpSettings();
 		$oSettings->username = $this->SmtpUser();
 		$oSettings->Ehlo = \MailSo\Smtp\SmtpClient::EhloHelper();
+
+		if ($aSmtp) {
+			$oSettings->host = $aSmtp['host'];
+			$oSettings->port = (int) $aSmtp['port'];
+			$oSettings->type = match ($aSmtp['secure']) {
+				'none' => \MailSo\Net\Enumerations\ConnectionSecurityType::NONE,
+				'starttls' => \MailSo\Net\Enumerations\ConnectionSecurityType::STARTTLS,
+				'detect' => \MailSo\Net\Enumerations\ConnectionSecurityType::AUTO_DETECT,
+				default => \MailSo\Net\Enumerations\ConnectionSecurityType::SSL
+			};
+			$oSettings->useAuth = !empty($aSmtp['auth']);
+			if (!empty($aSmtp['user'])) {
+				$oSettings->username = $aSmtp['user'];
+			}
+		}
 
 		$oSmtpClient->Settings = $oSettings;
 
@@ -251,7 +269,9 @@ abstract class Account implements \JsonSerializable
 			throw new RequireCredentialsException
 		}
 */
-		$oSettings->passphrase = $this->oSmtpPass ?: $this->oImapPass;
+		$oSettings->passphrase = $aSmtp
+			? (string) ($aSmtp['pass'] ?? '')
+			: ($this->oSmtpPass ?: $this->oImapPass);
 		return $this->netClientLogin($oSmtpClient, $oPlugins);
 	}
 

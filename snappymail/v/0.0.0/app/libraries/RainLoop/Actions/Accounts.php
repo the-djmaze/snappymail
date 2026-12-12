@@ -271,6 +271,21 @@ trait Accounts
 		if (!$oIdentity->FromJSON($this->GetActionParams(), true)) {
 			throw new ClientException(Notifications::InvalidInputArgument);
 		}
+
+		// SMTP password: the form shows a dummy, keep the stored one; store new
+		// passwords encrypted with the user's crypt key, like an additional account
+		$aIdentitySmtp = $oIdentity->Smtp();
+		if ($aIdentitySmtp && 'manual' === ($aIdentitySmtp['mode'] ?? '')) {
+			if (static::APP_DUMMY === ($aIdentitySmtp['pass'] ?? '')) {
+				// unchanged: keep the stored (encrypted) password
+				$oOldIdentity = $this->GetIdentityByID($oAccount, $oIdentity->Id());
+				$aIdentitySmtp['pass'] = $oOldIdentity ? ($oOldIdentity->Smtp()['pass'] ?? '') : '';
+			} else if ('' !== ($aIdentitySmtp['pass'] ?? '')) {
+				$aIdentitySmtp['pass'] = \SnappyMail\Crypt::EncryptUrlSafe(
+					$aIdentitySmtp['pass'], $this->getMainAccountFromToken()->CryptKey());
+			}
+			$oIdentity->SetSmtp($aIdentitySmtp);
+		}
 /*		// TODO: verify private key for certificate?
 		if ($oIdentity->smimeCertificate && $oIdentity->smimeKey) {
 			new \SnappyMail\SMime\Certificate($oIdentity->smimeCertificate, $oIdentity->smimeKey);
@@ -391,6 +406,37 @@ trait Accounts
 		}
 
 		return $identities;
+	}
+
+	/**
+	 * The identity that sends as $sEmail, or null.
+	 */
+	public function GetIdentityByFrom(Account $oAccount, string $sEmail): ?Identity
+	{
+		foreach ($this->GetIdentities($oAccount) as $oIdentity) {
+			if (0 === \strcasecmp($oIdentity->Email(), $sEmail)) {
+				return $oIdentity;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * An additional account of the logged in user, or null.
+	 */
+	public function getAdditionalAccountByEmail(string $sEmail): ?Account
+	{
+		if ('' !== $sEmail) {
+			$oMainAccount = $this->getMainAccountFromToken(false);
+			if ($oMainAccount) {
+				foreach ($this->GetAccounts($oMainAccount) as $aAccount) {
+					if (0 === \strcasecmp($aAccount['email'] ?? '', $sEmail)) {
+						return \RainLoop\Model\AdditionalAccount::NewInstanceFromTokenArray($this, $aAccount);
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	public function GetIdentityByID(Account $oAccount, string $sID, bool $bFirstOnEmpty = false): ?Identity
