@@ -105,6 +105,17 @@ class Message implements \JsonSerializable
 		return $this->oFrom;
 	}
 
+	/** The preview MailClient works out when the server has no PREVIEW (RFC 8970) */
+	public function SetPreview(?string $sPreview): void
+	{
+		$this->sPreview = $sPreview;
+	}
+
+	public function HasPreview(): bool
+	{
+		return null !== $this->sPreview && '' !== $this->sPreview;
+	}
+
 	public function Uid(): int
 	{
 		return $this->Uid;

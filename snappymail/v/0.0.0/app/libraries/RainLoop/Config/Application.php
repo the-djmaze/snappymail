@@ -434,6 +434,7 @@ Enables caching in the system'),
 				'message_all_headers' => array(false),
 				'show_login_alert' => array(true),
 				'fetch_new_messages' => array(true),
+				'message_list_force_preview' => array(false, 'On IMAP servers without PREVIEW (RFC 8970), fetch the first 1200 bytes of each message for a preview in the message list'),
 			),
 
 			'labs' => array(
