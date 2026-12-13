@@ -75,7 +75,7 @@
 		"SINCE_3_MONTHS": "3か月前まで",
 		"SINCE_6_MONTHS": "6か月前まで",
 		"SINCE_YEAR": "1年前まで",
-		"SUBFOLDERS": "サブフォルダ",
+		"SUBFOLDERS": "サブフォルダー",
 		"SUBFOLDERS_NONE": "なし",
 		"SUBFOLDERS_SUBTREE": "全て",
 		"SUBFOLDERS_SUBTREE_ONE": "一段のみ",
@@ -107,7 +107,7 @@
 	},
 	"MESSAGE_LIST": {
 		"BUTTON_RELOAD": "リスト更新",
-		"BUTTON_EMPTY_FOLDER": "フォルダを空にする",
+		"BUTTON_EMPTY_FOLDER": "フォルダーを空にする",
 		"BUTTON_MULTY_FORWARD": "転送(元のメッセージを添付)",
 		"BUTTON_DELETE_WITHOUT_MOVE": "完全に削除",
 		"MENU_SET_SEEN": "既読にする",
@@ -174,7 +174,7 @@
 		"LABEL_TO_SHORT": "宛先",
 		"PRINT_LABEL_ATTACHMENTS": "添付ファイル",
 		"MESSAGE_VIEW_DESC": "選択したメールがここに表示されます。",
-		"MESSAGE_VIEW_MOVE_DESC": "左側のパネルでフォルダ名をクリックして移動先を選択します。",
+		"MESSAGE_VIEW_MOVE_DESC": "左側のパネルでフォルダー名をクリックして移動先を選択します。",
 		"LINK_DOWNLOAD_AS_ZIP": "Zipとしてダウンロード",
 		"SPAM_SCORE": "Spam Score",
 		"HAS_VIRUS_WARNING": "警告: ウィルスが検出されました",
@@ -268,7 +268,7 @@
 		"BUTTON_REQUEST_READ_RECEIPT": "開封確認を要求する",
 		"BUTTON_MARK_AS_IMPORTANT": "重要フラグをつける",
 		"BUTTON_REQUEST_DSN": "配信確認を要求する",
-		"BUTTON_REQUIRE_TLS": "Require secure delivery",
+		"BUTTON_REQUIRE_TLS": "暗号化通信を要求する",
 		"ERROR_EMPTY_BODY": "Message body is empty"
 	},
 	"POPUPS_ASK": {
@@ -293,17 +293,17 @@
 		"LABEL_SIGNATURE_INSERT_BEFORE": "返信の引用テキストの前に署名を挿入する"
 	},
 	"POPUPS_CREATE_FOLDER": {
-		"TITLE_CREATE_FOLDER": "フォルダを作成しますか",
-		"LABEL_PARENT": "親フォルダ",
+		"TITLE_CREATE_FOLDER": "フォルダーを作成しますか",
+		"LABEL_PARENT": "親フォルダー",
 		"BUTTON_CREATE": "作成",
-		"TITLE_CREATING_PROCESS": "フォルダを作成中"
+		"TITLE_CREATING_PROCESS": "フォルダーを作成中"
 	},
 	"POPUPS_CLEAR_FOLDER": {
-		"TITLE_CLEAR_FOLDER": "フォルダ内のすべてのメールを消去しますか？",
+		"TITLE_CLEAR_FOLDER": "フォルダー内のすべてのメールを消去しますか？",
 		"DANGER_DESC_WARNING": "警告！",
-		"DANGER_DESC_HTML_1": "この操作をすると、<strong>%FOLDER%<\/strong>フォルダからすべてのメールを完全に消去してしまいます。",
+		"DANGER_DESC_HTML_1": "この操作をすると、<strong>%FOLDER%<\/strong>フォルダーからすべてのメールを完全に消去してしまいます。",
 		"DANGER_DESC_HTML_2": "一度始めると、中止やキャンセルができません。",
-		"TITLE_CLEARING_PROCESS": "フォルダを消去しています..."
+		"TITLE_CLEARING_PROCESS": "フォルダーを消去しています..."
 	},
 	"CRYPTO": {
 		"SIGN": "署名",
@@ -403,11 +403,11 @@
 		"TITLE_SYSTEM_FOLDERS": "システムフォルダーを選択",
 		"SELECT_CHOOSE_ONE": "1つ選択",
 		"SELECT_UNUSE_NAME": "使用しない",
-		"NOTIFICATION_SENT": "送信済みメッセージを置くための\"Sent\"システムフォルダが選択されていません。\n送信済みメッセージを保存する必要がないのなら、\"使用しない\"オプションを選択してください。\n",
-		"NOTIFICATION_DRAFTS": "下書きメッセージを置くための\"Sent\"システムフォルダが選択されていません。",
-		"NOTIFICATION_SPAM": "迷惑メールを置くための\"Spam\"システムフォルダが選択されていません。\n迷惑メールが完全に削除されるのを望むのなら、\"使用しない\"オプションを選択してください。\n",
-		"NOTIFICATION_TRASH": "削除されたメッセージを置くための\"Trash\"システムフォルダが選択されていません。\n削除されたメッセージが完全に削除されるのを望むのなら、\"使用しない\"オプションを選択してください。\n",
-		"NOTIFICATION_ARCHIVE": "アーカイブされたメッセージを置くための\"Archive\"システムフォルダが選択されていません。"
+		"NOTIFICATION_SENT": "送信済みメッセージを置くための\"Sent\"システムフォルダーが選択されていません。\n送信済みメッセージを保存する必要がないのなら、\"使用しない\"オプションを選択してください。\n",
+		"NOTIFICATION_DRAFTS": "下書きメッセージを置くための\"Sent\"システムフォルダーが選択されていません。",
+		"NOTIFICATION_SPAM": "迷惑メールを置くための\"Spam\"システムフォルダーが選択されていません。\n迷惑メールが完全に削除されるのを望むのなら、\"使用しない\"オプションを選択してください。\n",
+		"NOTIFICATION_TRASH": "削除されたメッセージを置くための\"Trash\"システムフォルダーが選択されていません。\n削除されたメッセージが完全に削除されるのを望むのなら、\"使用しない\"オプションを選択してください。\n",
+		"NOTIFICATION_ARCHIVE": "アーカイブされたメッセージを置くための\"Archive\"システムフォルダーが選択されていません。"
 	},
 	"TITLES": {
 		"MAILBOX": "メールボックス",
@@ -495,7 +495,7 @@
 		"USE_CHECKBOXES_IN_LIST": "メッセージ一覧にチェックボックスを表示",
 		"USE_THREADS": "スレッド表示を有効にする",
 		"THREAD_ALGORITHM": "Threads algorithm",
-		"REPLY_SAME_FOLDER": "返信元のメッセージと同じフォルダに送信メールを保存する",
+		"REPLY_SAME_FOLDER": "返信元のメッセージと同じフォルダーに送信メールを保存する",
 		"PREFER_HTML": "テキスト形式よりHTMLを優先する",
 		"PREFER_HTML_INFO": "メッセージがHTMLとテキスト形式の両方を含むとき、どちらの形式を表示するか",
 		"REMOVE_COLORS": "本文の文字色及び背景色の設定を無視する",
@@ -522,7 +522,7 @@
 		"IMAGES_OPTION_ALWAYS": "常に表示",
 		"IMAGES_WHITELIST": "外部画像の許可リスト",
 		"MESSAGE_POPUP_WINDOW": "新しいタブのかわりに新しいウィンドウを開く",
-		"MAILTO": "'mailto:'リンクをクリックした際に立ち上がるようにブラウザに設定",
+		"MAILTO": "'mailto:'リンクをクリックしたときに立ち上がるようにブラウザに設定",
 		"HTML_TO_MD": "HTMLをテキスト形式ではなくMarkdownに変換する"
 	},
 	"SETTINGS_CONTACTS": {
@@ -545,10 +545,10 @@
 	},
 	"SETTINGS_FOLDERS": {
 		"LEGEND_FOLDERS": "フォルダー一覧",
-		"BUTTON_CREATE": "フォルダを作成",
+		"BUTTON_CREATE": "フォルダーを作成",
 		"BUTTON_SYSTEM": "システムフォルダー",
-		"BUTTON_SUBSCRIBE": "購読",
-		"BUTTON_UNSUBSCRIBE": "購読解除",
+		"BUTTON_SUBSCRIBE": "フォルダー表示",
+		"BUTTON_UNSUBSCRIBE": "フォルダー表示の解除",
 		"LOADING_PROCESS": "フォルダーリストの更新",
 		"CREATING_PROCESS": "フォルダーの作成",
 		"DELETING_PROCESS": "フォルダーの削除",
@@ -558,7 +558,7 @@
 		"HELP_DELETE_FOLDER": "フォルダーを削除",
 		"HELP_SHOW_HIDE_FOLDER": "フォルダーの表示\/非表示",
 		"HELP_CHECK_FOR_NEW_MESSAGES": "新しいメッセージを確認する",
-		"HIDE_UNSUBSCRIBED": "購読していないフォルダを隠す",
+		"HIDE_UNSUBSCRIBED": "フォルダー表示していないフォルダーを隠す",
 		"UNHIDE_KOLAB_FOLDERS": "Unhide Kolab folders",
 		"TYPE_CALENDAR": "Calendar",
 		"TYPE_CONFIGURATION": "Configuration",
@@ -650,12 +650,12 @@
 		"CantActivateFiltersScript": "フィルタースクリプトを有効にできません",
 		"CantDeleteFiltersScript": "フィルタースクリプトを削除できません",
 		"FiltersAreNotCorrect": "フィルターが正しくありません",
-		"CantCreateFolder": "フォルダを作成できません",
-		"CantRenameFolder": "フォルダの名前を変更できません",
-		"CantDeleteFolder": "フォルダを削除できません",
+		"CantCreateFolder": "フォルダーを作成できません",
+		"CantRenameFolder": "フォルダーの名前を変更できません",
+		"CantDeleteFolder": "フォルダーを削除できません",
 		"CantDeleteNonEmptyFolder": "空ではないディレクトリを削除できません",
-		"CantSubscribeFolder": "フォルダを購読できません",
-		"CantUnsubscribeFolder": "フォルダを購読解除できません",
+		"CantSubscribeFolder": "フォルダーを表示できません",
+		"CantUnsubscribeFolder": "フォルダー表示を解除できません",
 		"DemoSendMessageError": "セキュリティ上の理由から、アカウントは、外部の電子メールアドレスにメッセージを送信することを許可されていません！",
 		"DemoAccountError": "セキュリティ上の理由から、アカウントには、このアクションが許可されていません！",
 		"AccountAlreadyExists": "アカウントがすでに存在します",
