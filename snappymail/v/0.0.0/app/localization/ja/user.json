@@ -259,8 +259,8 @@
 		"NO_ATTACHMENTS_HERE_DESC": "添付ファイルがありません",
 		"ATTACHMENTS_ERROR_DESC": "警告！すべての添付ファイルがアップロードされているわけではありません。",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "すべての添付ファイルがアップロードされているわけではありません。",
-		"ALLOW_SPELLCHECK": "Enable browser spelling checker",
-		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"ALLOW_SPELLCHECK": "ブラウザーのスペルチェックを有効にする",
+		"AUTO_FILL_FROM": "返信時に差出人アドレスを自動判定する",
 		"FLOATING": "Compose in a small window at the bottom right",
 		"BUTTON_FLOATING": "Small window",
 		"BUTTON_FULL_SIZE": "Large window",
@@ -495,7 +495,7 @@
 		"USE_CHECKBOXES_IN_LIST": "メッセージ一覧にチェックボックスを表示",
 		"USE_THREADS": "スレッド表示を有効にする",
 		"THREAD_ALGORITHM": "Threads algorithm",
-		"REPLY_SAME_FOLDER": "返信したメッセージのフォルダに送信メールを置く",
+		"REPLY_SAME_FOLDER": "返信元のメッセージと同じフォルダに送信メールを保存する",
 		"PREFER_HTML": "テキスト形式よりHTMLを優先する",
 		"PREFER_HTML_INFO": "メッセージがHTMLとテキスト形式の両方を含むとき、どちらの形式を表示するか",
 		"REMOVE_COLORS": "本文の文字色及び背景色の設定を無視する",
@@ -522,8 +522,8 @@
 		"IMAGES_OPTION_ALWAYS": "常に表示",
 		"IMAGES_WHITELIST": "外部画像の許可リスト",
 		"MESSAGE_POPUP_WINDOW": "タブではなく新しいウィンドウで開く",
-		"MAILTO": "Register as 'mailto:' links handler",
-		"HTML_TO_MD": "Convert HTML to Markdown instead of plain text"
+		"MAILTO": "'mailto:'リンクをクリックした際に立ち上がるようにブラウザに設定",
+		"HTML_TO_MD": "HTMLをテキスト形式ではなくMarkdownに変換する"
 	},
 	"SETTINGS_CONTACTS": {
 		"LABEL_CONTACTS_AUTOSAVE": "返信したアドレスをアドレス帳へ自動的に追加する",
