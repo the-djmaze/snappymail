@@ -135,14 +135,14 @@
 		"NO_SORT": "Mail server does not support sorting",
 		"SORT_ARRIVAL_ASC": "Arrived ascending",
 		"SORT_ARRIVAL_DESC": "Arrived descending",
-		"SORT_DATE_ASC": "日付で昇順",
-		"SORT_DATE_DESC": "日付で降順",
-		"SORT_SIZE_ASC": "サイズで昇順",
-		"SORT_SIZE_DESC": "サイズで降順",
-		"SORT_SUBJECT_ASC": "件名で昇順",
-		"SORT_SUBJECT_DESC": "件名で降順",
-		"SORT_FROM_ASC": "差出人で昇順",
-		"SORT_FROM_DESC": "差出人で降順"
+		"SORT_DATE_ASC": "日付の古い順",
+		"SORT_DATE_DESC": "日付の新しい順",
+		"SORT_SIZE_ASC": "サイズの小さい順",
+		"SORT_SIZE_DESC": "サイズの大きい順",
+		"SORT_SUBJECT_ASC": "件名の昇順",
+		"SORT_SUBJECT_DESC": "件名の降順",
+		"SORT_FROM_ASC": "差出人名の昇順",
+		"SORT_FROM_DESC": "差出人名の降順"
 	},
 	"MESSAGE": {
 		"BUTTON_EDIT": "編集",
