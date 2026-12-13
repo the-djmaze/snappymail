@@ -79,8 +79,8 @@
 		"SUBFOLDERS_NONE": "なし",
 		"SUBFOLDERS_SUBTREE": "全て",
 		"SUBFOLDERS_SUBTREE_ONE": "一段のみ",
-		"REPLIED": "回答済み",
-		"KEYWORD": "Tag"
+		"REPLIED": "返信済み",
+		"KEYWORD": "タグ"
 	},
 	"FOLDER_LIST": {
 		"BUTTON_COMPOSE": "作成",
@@ -121,7 +121,7 @@
 		"MENU_SELECT_SEEN": "既読",
 		"MENU_SELECT_FLAGGED": "フラグ付き",
 		"MENU_SELECT_UNFLAGGED": "フラグなし",
-		"DOWNLOAD_ALL_ATTACHMENTS": "Download all attachments",
+		"DOWNLOAD_ALL_ATTACHMENTS": "すべての添付ファイルをダウンロード",
 		"EMPTY_LIST": "メッセージはありません",
 		"EMPTY_SEARCH_LIST": "検索条件に一致するメールは見つかりませんでした。高度な検索を試してみてください。",
 		"SEARCH_RESULT_FOR": "\"%SEARCH%\"の検索結果",
