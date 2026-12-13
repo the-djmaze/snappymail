@@ -106,7 +106,7 @@
 		"ACL_X": "Delete\/Rename folder"
 	},
 	"MESSAGE_LIST": {
-		"BUTTON_RELOAD": "リスト更新",
+		"BUTTON_RELOAD": "更新",
 		"BUTTON_EMPTY_FOLDER": "フォルダーを空にする",
 		"BUTTON_MULTY_FORWARD": "転送(元のメッセージを添付)",
 		"BUTTON_DELETE_WITHOUT_MOVE": "完全に削除",
