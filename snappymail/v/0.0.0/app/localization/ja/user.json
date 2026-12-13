@@ -41,7 +41,7 @@
 		"SERVER_MESSAGE": "Server message",
 		"YES": "はい",
 		"NO": "いいえ",
-		"INACTIVE": "Inactive",
+		"INACTIVE": "無効",
 		"DEFAULT": "デフォルト",
 		"HELP": "ヘルプ",
 		"TEXT": "本文",
@@ -461,8 +461,8 @@
 		"THEMES": "テーマ"
 	},
 	"SETTINGS_FILTERS": {
-		"SIMPLE": "Simple",
-		"ADVANCED": "Advanced",
+		"SIMPLE": "簡易設定",
+		"ADVANCED": "高度な設定",
 		"BUTTON_ADD_SCRIPT": "スクリプトを追加",
 		"SUBNAME_MOVE_TO": "\"%FOLDER%\"へ移動",
 		"SUBNAME_FORWARD_TO": "\"%EMAIL%\"へ転送",
