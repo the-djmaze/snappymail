@@ -521,7 +521,7 @@
 		"IMAGES_OPTION_WHITELIST": "許可リストおよび確認",
 		"IMAGES_OPTION_ALWAYS": "常に表示",
 		"IMAGES_WHITELIST": "外部画像の許可リスト",
-		"MESSAGE_POPUP_WINDOW": "タブではなく新しいウィンドウで開く",
+		"MESSAGE_POPUP_WINDOW": "新しいタブのかわりに新しいウィンドウを開く",
 		"MAILTO": "'mailto:'リンクをクリックした際に立ち上がるようにブラウザに設定",
 		"HTML_TO_MD": "HTMLをテキスト形式ではなくMarkdownに変換する"
 	},
