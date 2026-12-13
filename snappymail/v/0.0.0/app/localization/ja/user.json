@@ -344,10 +344,10 @@
 		"BACKUP_PRIVATE_KEY_ON_SERVER": "Backup private key on server"
 	},
 	"SMIME": {
-		"POPUP_IMPORT_TITLE": "Import S\/MIME certificate",
+		"POPUP_IMPORT_TITLE": "S\/MIME証明書をインポート",
 		"CERTIFICATE": "Certificate",
 		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
-		"CERTIFICATES": "S\/MIME Certificates",
+		"CERTIFICATES": "S\/MIME証明書",
 		"SIGNED_MESSAGE": "S\/MIME署名済みメッセージ",
 		"ENCRYPTED_MESSAGE": "S\/MIME暗号化メッセージ",
 		"PRIVATE_KEY_OF": "S\/MIME private key of %EMAIL%"
@@ -473,7 +473,7 @@
 	"SETTINGS_SECURITY": {
 		"LEGEND_SECURITY": "セキュリティ",
 		"LABEL_AUTOLOGOUT": "自動ログアウト",
-		"FORGET_KEY_PASS": "Forget private key passphrase",
+		"FORGET_KEY_PASS": "入力したパスフレーズの削除",
 		"NEVER": "しない",
 		"LABEL_STORED_PASS": "Remembered Passphrase"
 	},
