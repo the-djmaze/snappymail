@@ -215,9 +215,6 @@ class Message implements \JsonSerializable
 				$oHeaders->ValueByName(MimeHeader::DATE)
 			);
 
-			// Delivery Receipt
-//			$oMessage->sDeliveryReceipt = \trim($oHeaders->ValueByName(MimeHeader::RETURN_RECEIPT_TO));
-
 			// Read Receipt
 			$sReadReceipt = \trim($oHeaders->ValueByName(MimeHeader::DISPOSITION_NOTIFICATION_TO));
 			if ($sReadReceipt) {
