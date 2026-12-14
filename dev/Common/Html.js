@@ -439,6 +439,12 @@ export const
 //			 || (oStyle.maxHeight && 1 > parseFloat(oStyle.maxHeight)
 //			 || (oStyle.maxWidth && 1 > parseFloat(oStyle.maxWidth)
 //			 || ('0' === oStyle.opacity
+			 // A reply chain through iPhone Mail and FairEmail leaves empty quotes
+			 // behind, and each one became an empty fold
+			 || (isMsg
+				 && 'BLOCKQUOTE' === name
+				 && !oElement.textContent.trim()
+				 && !oElement.querySelector('img,svg'))
 			) {
 				oElement.remove();
 				return;
