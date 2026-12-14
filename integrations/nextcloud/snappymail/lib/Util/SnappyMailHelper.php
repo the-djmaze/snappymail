@@ -46,50 +46,33 @@ class SnappyMailHelper
 
 	public static function getConfig(): object
 	{
-		return \method_exists(\OC::$server, 'getConfig')
-			? \OC::$server->getConfig()
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\IConfig::class);
+		return \OCP\Server::get(\OCP\IConfig::class);
+//		return \OC::$server->get(\OCP\IConfig::class);
 	}
 
 	public static function getAppConfigValue(string $key, mixed $default = null): mixed
 	{
-		return \method_exists(\OC::$server, 'getConfig')
-			? \OC::$server->getConfig()->getAppValue('snappymail', $key, $default)
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\IAppConfig::class)->getValue('snappymail', $key, $default);
+		return \OCP\Server::get(\OCP\IAppConfig::class)->getValue('snappymail', $key, $default);
 	}
 
 	public static function getAppManager(): mixed
 	{
-		return \method_exists(\OC::$server, 'getAppManager')
-			? \OC::$server->getAppManager()
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\App\IAppManager::class);
+		return \OCP\Server::get(\OCP\App\IAppManager::class);
 	}
 
 	public static function getContactsManager(): object
 	{
-		return \method_exists(\OC::$server, 'getContactsManager')
-			? \OC::$server->getContactsManager()
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\Contacts\IManager::class);
+		return \OCP\Server::get(\OCP\Contacts\IManager::class);
 	}
 
 	public static function getNavigationManager(): object
 	{
-		return \method_exists(\OC::$server, 'getNavigationManager')
-			? \OC::$server->getNavigationManager()
-			// Nextcloud 32+
-			: \OCP\Server::get(\OCP\INavigationManager::class);
+		return \OCP\Server::get(\OCP\INavigationManager::class);
 	}
 
 	public static function getSystemConfigValue(string $key, mixed $default = null): mixed
 	{
-		return \method_exists(\OC::$server, 'getSystemConfig')
-			? \OC::$server->getSystemConfig()->getValue($key, $default)
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\IConfig::class)->getSystemValue($key, $default);
+		return \OCP\Server::get(\OCP\IConfig::class)->getSystemValue($key, $default);
 	}
 
 	public static function getUID(): mixed
@@ -104,18 +87,12 @@ class SnappyMailHelper
 
 	public static function getUserSession(): object
 	{
-		return \method_exists(\OC::$server, 'getUserSession')
-			? \OC::$server->getUserSession()
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\IUserSession::class);
+		return \OCP\Server::get(\OCP\IUserSession::class);
 	}
 
 	public static function getSession(): object
 	{
-		return \method_exists(\OC::$server, 'getSession')
-			? \OC::$server->getSession()
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\ISession::class);
+		return \OCP\Server::get(\OCP\ISession::class);
 	}
 
 	public static function getSessionValue(string $key): mixed
@@ -125,21 +102,12 @@ class SnappyMailHelper
 
 	public static function setSessionValue(string $key, mixed $value): void
 	{
-		if (\method_exists(\OC::$server, 'getSession')) {
-			\OC::$server->getSession()[$key] = $value;
-		} else {
-			// Nextcloud 34+
-			\OCP\Server::get(\OCP\ISession::class)->set($key, $value);
-		}
+		\OCP\Server::get(\OCP\ISession::class)->set($key, $value);
 	}
 
 	public static function getURLGenerator(): object
 	{
-		return (\method_exists(\OC::$server, 'getURLGenerator')
-			? \OC::$server->getURLGenerator()
-			// Nextcloud 34+
-			: \OCP\Server::get(\OCP\IURLGenerator::class)
-		);
+		return \OCP\Server::get(\OCP\IURLGenerator::class);
 	}
 
 	public static function linkToRoute(string $value): string

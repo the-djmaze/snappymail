@@ -18,11 +18,7 @@ class ContentSecurityPolicy extends \OCP\AppFramework\Http\ContentSecurityPolicy
 			}
 		}
 
-		if (\method_exists($this, 'useStrictDynamic')) {
-			$this->useStrictDynamic(true);
-		} else {
-			$this->addAllowedScriptDomain("'strict-dynamic'");
-		}
+		$this->useStrictDynamic(true);
 
 		foreach ($CSP->get('img-src') as $domain) {
 			$this->addAllowedImageDomain($domain);
@@ -38,10 +34,8 @@ class ContentSecurityPolicy extends \OCP\AppFramework\Http\ContentSecurityPolicy
 			$this->addAllowedFrameDomain($domain);
 		}
 /*
-		if (\method_exists($this, 'addReportTo')) {
-			foreach ($CSP->report_to as $reportTo) {
-				$this->addReportTo($reportTo);
-			}
+		foreach ($CSP->report_to as $reportTo) {
+			$this->addReportTo($reportTo);
 		}
 */
 		$this->nonce = \SnappyMail\UUID::generate();
