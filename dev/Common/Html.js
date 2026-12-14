@@ -18,43 +18,27 @@ const
 		"'": '&#x27;'
 	},
 
+	units = {
+		'': 1, px: 1,
+		// Common desktop monitor is 110 DPI, but the fixed ratio is 96px
+		in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6, pt: 96 / 72, pc: 96 / 16,
+		// Based on default font-size 16px
+		'%': 16 / 100, em: 16, rem: 16, ex: 16 / 2, ch: 16 / 2,
+		// the most common minimum viewport is 320px
+		vw: 3.2, vh: 3.2, vmin: 3.2, vmax: 3.2
+	},
 	getSize = (oElement, property) => {
 		let unit,
-			// Common desktop monitor is 110 PPI
-			ppi = 110,
 			value = (oElement.style[property] || '').toLowerCase(),
-			size = value.match(/([0-9.]+)\s*([a-z%]*)?/);
+			size = value.match(/([0-9.-]+)\s*([a-z%]*)?/);
 		if (size) {
 			unit = size[2];
 			size = parseFloat(size[1]);
-			switch (unit)
-			{
-			case 'px':
-			case '':
-				return size;
-			case 'em':
-			case 'rem':
-			case '%':
-				// Just take a default of a 14px font
-				return size * 14;
-			case 'mm': size *= 10; // fallthrough
-			case 'cm': size *= 2.54; // fallthrough
-			case 'in':
-				return size * ppi;
-			case 'pt': size *= 12; // fallthrough
-			case 'pc':
-				return size * 6 * ppi;
-			case 'vw':
-			case 'vh':
-			case 'vmin':
-			case 'vmax':
-				// the most common minimum CSS viewport
-				return size * 320;
-			}
+			return size * (units[unit] || 0);
 		}
 		// font-size: math, xx-small=60%, x-small=75%, small=89%, medium=100%
 //		if ('auto' === value) {
-		return 14;
+		return 16;
 /*
 		let size = getComputedStyle(oElement)[property];
 		console.log('CSS ' + property + ': ' + size);
