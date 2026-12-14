@@ -49,6 +49,13 @@ class Attachment
 		string $sContentLocation = '',
 		string $sContentType = ''
 	) {
+		if (!\is_resource($rResource)) {
+			if (\is_string($rResource) && \strlen($rResource)) {
+				$rResource = \MailSo\Base\ResourceRegistry::CreateMemoryResourceFromString($rResource);
+			} else {
+				throw new \Exception('Invalid attachment resource');
+			}
+		}
 		$this->rResource = $rResource;
 		$this->sFileName = $sFileName;
 		$this->bIsInline = $bIsInline;

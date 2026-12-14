@@ -324,11 +324,7 @@ class Message extends Part
 					);
 
 					if ($resource = $aAttachments[0]->Resource()) {
-						if (\is_resource($resource)) {
-							$oPart->Body = $resource;
-						} else if (\is_string($resource) && \strlen($resource)) {
-							$oPart->Body = \MailSo\Base\ResourceRegistry::CreateMemoryResourceFromString($resource);
-						}
+						$oPart->Body = $resource;
 					}
 					if (!\is_resource($oPart->Body)) {
 						$oPart->Body = '';
