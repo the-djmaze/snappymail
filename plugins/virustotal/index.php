@@ -21,9 +21,9 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'VirusTotal',
 		AUTHOR   = 'master3395',
 		URL      = 'https://github.com/Control-Panel-Network/CPN-Plugins',
-		VERSION  = '1.0.1',
-		RELEASE  = '2026-12-01',
-		REQUIRED = '4.7.0',
+		VERSION  = '1.0.2',
+		RELEASE  = '2026-12-14',
+		REQUIRED = '3.0.0',
 		CATEGORY = 'Security',
 		LICENSE  = 'AGPL-3.0',
 		DESCRIPTION = 'Check attachments and links on VirusTotal. Works without an API key via GUI links; optional free public API key for inline results.';
@@ -309,7 +309,7 @@ class VirustotalPlugin extends \RainLoop\Plugins\AbstractPlugin
 				return 'no-account';
 			}
 			$oMailClient = $oActions->MailClient();
-			if (!$oMailClient->IsLoggined()) {
+			if (!$oMailClient->ImapClient()->IsLoggined()) {
 				$oAccount->ImapConnectAndLogin($oActions->Plugins(), $oMailClient->ImapClient(), $oActions->Config());
 			}
 		} catch (\Throwable $e) {
