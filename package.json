@@ -63,7 +63,6 @@
     "gulp-rollup-2": "^2.2.0",
     "gulp-size": "5.0.0",
     "gulp-terser": "^2.1.0",
-    "rollup": "^4.68.3",
     "rollup-plugin-external-globals": "^0.13.0",
     "rollup-plugin-includepaths": "^0.2.4"
   },
