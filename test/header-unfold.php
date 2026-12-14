@@ -5,17 +5,9 @@
 // whitespace BETWEEN two encoded words. A plain word followed by a folded
 // encoded word lost its space: "de vos\r\n =?utf-8?Q?=C3=A9quipements?="
 // was shown as "voséquipements" (Symfony Mailer folds subjects this way).
-define('APP_VERSION', 'test');
-spl_autoload_register(static function (string $class): void {
-	if (str_starts_with($class, 'SnappyMail\\')) {
-		$file = dirname(__DIR__).'/snappymail/v/0.0.0/app/libraries/snappymail/'.strtolower(str_replace('\\', '/', substr($class, 11))).'.php';
-	} else {
-		$file = dirname(__DIR__).'/snappymail/v/0.0.0/app/libraries/'.str_replace('\\', '/', $class).'.php';
-	}
-	if (is_file($file)) {
-		require_once $file;
-	}
-});
+
+$_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
+require dirname(__DIR__) . '/index.php';
 
 function check(bool $condition, string $message): void
 {

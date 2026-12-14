@@ -8,7 +8,7 @@ require __DIR__ . '/../index.php';
  * Get SSO hash
  */
 $aAdditionalOptions = array(
-	// One of /snappymail/v/0.0.0/app/localization/*
+	// One of /snappymail/0.0.0/app/localization/*
 //	'Language' = 'en-US'
 );
 $bUseTimeout = true; // 10 seconds
