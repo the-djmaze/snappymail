@@ -14,7 +14,7 @@ class ImapContactsSuggestions implements \RainLoop\Providers\Suggestions\ISugges
 
 		$oActions = \RainLoop\Api::Actions();
 		$oMailClient = $oActions->MailClient();
-		if (!$oMailClient->IsLoggined()) {
+		if (!$oMailClient->ImapClient()->IsLoggined()) {
 			$oAccount = $oActions->getAccountFromToken();
 			$oAccount->ImapConnectAndLogin($oActions->Plugins(), $oMailClient->ImapClient(), $oActions->Config());
 		}

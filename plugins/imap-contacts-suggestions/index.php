@@ -4,8 +4,8 @@ class ImapContactsSuggestionsPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME = 'Contacts suggestions (IMAP folder)',
-		VERSION = '3.1',
-		RELEASE  = '2026-11-18',
+		VERSION = '3.2',
+		RELEASE  = '2026-12-14',
 		CATEGORY = 'Contacts',
 		DESCRIPTION = 'Get contacts suggestions from IMAP INBOX folder.',
 		REQUIRED = '3.1.0';

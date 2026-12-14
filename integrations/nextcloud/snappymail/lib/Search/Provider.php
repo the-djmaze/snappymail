@@ -83,7 +83,7 @@ class Provider implements IProvider
 //			$oParams->iThreadUid = 0;
 
 			$oMailClient = $oActions->MailClient();
-			if (!$oMailClient->IsLoggined()) {
+			if (!$oMailClient->ImapClient()->IsLoggined()) {
 				$oAccount->ImapConnectAndLogin($oActions->Plugins(), $oMailClient->ImapClient(), $oConfig);
 			}
 

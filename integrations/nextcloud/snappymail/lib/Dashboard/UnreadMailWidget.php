@@ -115,7 +115,7 @@ class UnreadMailWidget implements IAPIWidget, IIconWidget/*, IOptionWidget*/
 			$oParams->iLimit = $iLimit;
 
 			$oMailClient = $oActions->MailClient();
-			if (!$oMailClient->IsLoggined()) {
+			if (!$oMailClient->ImapClient()->IsLoggined()) {
 				$oAccount->ImapConnectAndLogin($oActions->Plugins(), $oMailClient->ImapClient(), $oConfig);
 			}
 

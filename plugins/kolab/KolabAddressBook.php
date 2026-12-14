@@ -26,7 +26,7 @@ class KolabAddressBook implements \RainLoop\Providers\AddressBook\AddressBookInt
 	{
 		$oActions = \RainLoop\Api::Actions();
 		$oMailClient = $oActions->MailClient();
-		if (!$oMailClient->IsLoggined()) {
+		if (!$oMailClient->ImapClient()->IsLoggined()) {
 			$oActions->getAccountFromToken()->ImapConnectAndLogin($oActions->Plugins(), $oMailClient->ImapClient(), $oActions->Config());
 		}
 		return $oMailClient;

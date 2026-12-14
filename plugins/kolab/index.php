@@ -4,8 +4,8 @@ class KolabPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME = 'Kolab',
-		VERSION = '3.1',
-		RELEASE  = '2026-11-18',
+		VERSION = '3.2',
+		RELEASE  = '2026-12-14',
 		CATEGORY = 'Contacts',
 		DESCRIPTION = 'Use an Address Book of Kolab.',
 		REQUIRED = '3.1.0';
