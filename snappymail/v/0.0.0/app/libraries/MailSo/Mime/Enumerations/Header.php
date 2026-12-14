@@ -89,9 +89,11 @@ abstract class Header
 		X_VIRUS_SCANNED = 'X-Virus-Scanned',
 		X_VIRUS_STATUS  = 'X-Virus-Status',  // clean/infected/not-scanned
 
-		RETURN_RECEIPT_TO = 'Return-Receipt-To',
+		// https://www.rfc-editor.org/info/rfc8098/
 		DISPOSITION_NOTIFICATION_TO = 'Disposition-Notification-To',
-		X_CONFIRM_READING_TO = 'X-Confirm-Reading-To',
+		// Obsolete
+//		RETURN_RECEIPT_TO = 'Return-Receipt-To',
+//		X_CONFIRM_READING_TO = 'X-Confirm-Reading-To',
 
 		MIME_VERSION = 'MIME-Version',
 		X_MAILER = 'X-Mailer',
