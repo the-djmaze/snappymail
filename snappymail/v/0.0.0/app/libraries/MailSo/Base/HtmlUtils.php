@@ -107,6 +107,13 @@ abstract class HtmlUtils
 
 		$xpath = new \DomXpath($oDoc);
 
+		foreach ($xpath->query('//img[@src]') as $oElement) {
+			$sSrc = $oElement->getAttribute('src');
+			if (\str_starts_with(\strtolower($sSrc), 'cid:')) {
+				$aFoundCids[] = \trim(\substr($sSrc, 4), '<>');
+			}
+		}
+
 		foreach ($xpath->query('//*[@data-x-src-broken]') as $oElement) {
 			if (isset($oElement->parentNode)) {
 				@$oElement->parentNode->removeChild($oElement);
