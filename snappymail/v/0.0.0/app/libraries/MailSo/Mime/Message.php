@@ -32,7 +32,6 @@ class Message extends Part
 		Enumerations\Header::SENDER => '',
 		Enumerations\Header::SUBJECT => '',
 		Enumerations\Header::TO => '',
-		Enumerations\Header::X_CONFIRM_READING_TO => '',
 		Enumerations\Header::X_DRAFT_INFO => '',
 		Enumerations\Header::X_MAILER => '',
 		Enumerations\Header::X_PRIORITY => '',
@@ -191,8 +190,6 @@ class Message extends Part
 	public function SetReadReceipt(string $sEmail): self
 	{
 		$this->aHeadersValue[Enumerations\Header::DISPOSITION_NOTIFICATION_TO] = $sEmail;
-		$this->aHeadersValue[Enumerations\Header::X_CONFIRM_READING_TO] = $sEmail;
-
 		return $this;
 	}
 
