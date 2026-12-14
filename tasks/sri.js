@@ -1,7 +1,6 @@
 /* Tachyon Webmail (c) Tachyon | Licensed under AGPL v3 */
 import fs from 'fs';
 import crypto from 'crypto';
-import path from 'path';
 
 import { config } from './config.js';
 
@@ -30,7 +29,7 @@ export const sri = (done) => {
 		}
 	}
 
-	const outPath = path.join('snappymail/v/' + config.devVersion, 'static/sri.json');
+	const outPath = config.versionPath + '/static/sri.json';
 	fs.writeFileSync(outPath, JSON.stringify(hashes, null, '\t') + '\n');
 	console.log('[sri] wrote ' + outPath);
 	done();

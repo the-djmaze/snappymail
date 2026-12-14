@@ -245,9 +245,8 @@ abstract class Upgrade
 	{
 		\clearstatcache(true);
 		\umask(0022);
-		$target = \rtrim(APP_INDEX_ROOT_PATH, '\\/');
 		// Prevent Apache access error due to directories being 0700
-		foreach (\glob("{$target}/snappymail/v/*", \GLOB_ONLYDIR) as $dir) {
+		foreach (\glob(\dirname(APP_VERSION_ROOT_PATH) . '/*', \GLOB_ONLYDIR) as $dir) {
 			\chmod($dir, 0755);
 			foreach (['static','themes'] as $folder) {
 				\chmod("{$dir}/{$folder}", 0755);

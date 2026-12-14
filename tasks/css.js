@@ -31,16 +31,14 @@ const cssBootBuild = () => {
 const cssMainBuild = () => {
 	const
 		lessFilter = filter('**/*.less', { restore: true }),
-		src = config.paths.css.main.src.concat([config.paths.less.main.src]);
+		src = config.paths.css.main.src;
 
 	return gulp
 		.src(src)
 		.pipe(expect.real({ errorOnFailure: true }, src))
 		.pipe(lessFilter)
 		.pipe(
-			less({
-				'paths': config.paths.less.main.options.paths
-			})
+			less(config.paths.less)
 		)
 		.pipe(lessFilter.restore)
 		.pipe(concat(config.paths.css.main.name))
@@ -59,9 +57,7 @@ const cssAdminBuild = () => {
 		.pipe(expect.real({ errorOnFailure: true }, src))
 		.pipe(lessFilter)
 		.pipe(
-			less({
-				'paths': config.paths.less.main.options.paths
-			})
+			less(config.paths.less)
 		)
 		.pipe(lessFilter.restore)
 		.pipe(concat(config.paths.css.admin.name))

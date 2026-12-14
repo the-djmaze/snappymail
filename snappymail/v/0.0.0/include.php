@@ -38,6 +38,9 @@ if (!defined('SNAPPYMAIL_DEV')) {
 if (!defined('APP_INDEX_ROOT_PATH')) {
 	define('APP_INDEX_ROOT_PATH', dirname(dirname(dirname(__DIR__))) . DIRECTORY_SEPARATOR);
 }
+if (!defined('APP_VERSION_PATH')) {
+	define('APP_VERSION_PATH', str_replace(APP_INDEX_ROOT_PATH, '', __DIR__));
+}
 
 // revoke permissions
 umask(0077);

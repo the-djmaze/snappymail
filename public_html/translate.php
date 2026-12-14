@@ -41,7 +41,6 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
 	exit;
 }
 
-// /home/rainloop/public_html/snappymail/v/0.0.0/static/js
 $_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
 require 'demo/index.php';
 

@@ -2,9 +2,16 @@
 <?php
 define('ROOT_DIR', dirname(__DIR__));
 chdir(ROOT_DIR);
-require ROOT_DIR . '/snappymail/v/0.0.0/app/libraries/snappymail/tar.php';
+
+$_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
+require dirname(__DIR__) . '/index.php';
 
 $options = getopt('', ['aur','docker','plugin::','plugins','plugins-all','skip-gulp','debian','nextcloud','owncloud','cpanel','sign::','phar']);
+
+if (!isset($options['phar'])) {
+	require SNAPPYMAIL_LIBRARIES_PATH . 'snappymail/tar.php';
+}
+
 
 /**
  * Set the key which --sign signs with.
@@ -68,7 +75,7 @@ if (!isset($options['skip-gulp'])) {
 		exit("gulp failed with error code {$return_var}\n");
 	}
 
-	$cmddir = ROOT_DIR . '/snappymail/v/0.0.0/static';
+	$cmddir = APP_VERSION_ROOT_PATH . 'static';
 
 	if ($gzip = trim(shell_exec('which gzip'))) {
 		echo "\x1b[33;1m === Gzip *.js and *.css === \x1b[0m\n";
@@ -76,8 +83,8 @@ if (!isset($options['skip-gulp'])) {
 		passthru("{$gzip} -k --best {$cmddir}/js/min/*.js");
 		passthru("{$gzip} -k --best {$cmddir}/css/admin*.css");
 		passthru("{$gzip} -k --best {$cmddir}/css/app*.css");
-		unlink(ROOT_DIR . '/snappymail/v/0.0.0/static/js/boot.js.gz');
-		unlink(ROOT_DIR . '/snappymail/v/0.0.0/static/js/min/boot.min.js.gz');
+		unlink($cmddir . '/js/boot.js.gz');
+		unlink($cmddir . '/js/min/boot.min.js.gz');
 	}
 
 	if ($brotli = trim(shell_exec('which brotli'))) {
@@ -86,19 +93,20 @@ if (!isset($options['skip-gulp'])) {
 		passthru("{$brotli} -k --best {$cmddir}/js/min/*.js");
 		passthru("{$brotli} -k --best {$cmddir}/css/admin*.css");
 		passthru("{$brotli} -k --best {$cmddir}/css/app*.css");
-		unlink(ROOT_DIR . '/snappymail/v/0.0.0/static/js/boot.js.br');
-		unlink(ROOT_DIR . '/snappymail/v/0.0.0/static/js/min/boot.min.js.br');
+		unlink($cmddir . '/js/boot.js.br');
+		unlink($cmddir . '/js/min/boot.min.js.br');
 	}
 }
 
 // Temporary rename folder to speed up PharData
-if (!rename('snappymail/v/0.0.0', "snappymail/v/{$package->version}")
- && false === system("mv snappymail/v/0.0.0 snappymail/v/{$package->version}")) {
-	exit('Failed to temporary rename snappymail/v/0.0.0');
+$target = str_replace('0.0.0', $package->version, APP_VERSION_PATH);
+if (!rename(APP_VERSION_PATH, $target)
+ && false === system('mv '.APP_VERSION_PATH." {$target}")) {
+	exit('Failed to temporary rename '.APP_VERSION_PATH);
 }
 register_shutdown_function(function(){
 	// Rename folder back to original
-	@rename("snappymail/v/{$GLOBALS['package']->version}", 'snappymail/v/0.0.0');
+	@rename($target, APP_VERSION_ROOT_PATH);
 });
 
 echo "\x1b[33;1m === Zip/Tar === \x1b[0m\n";
@@ -132,7 +140,7 @@ foreach ($files as $file) {
 if ($options['docker']) {
 	$tar->buildFromDirectory('./snappymail/', "@v/{$package->version}@");
 } else {
-	$tar->buildFromDirectory('./', "@snappymail/v/{$package->version}@");
+	$tar->buildFromDirectory('./', "@{$target}@");
 }
 
 //$zip->addFile('cli/upgrade.sh');
@@ -194,7 +202,7 @@ if (isset($options['cpanel'])) {
 	require(ROOT_DIR . '/build/cpanel.php');
 }
 
-rename("snappymail/v/{$package->version}", 'snappymail/v/0.0.0');
+rename($target, APP_VERSION_PATH);
 
 file_put_contents("{$destPath}core.json", '{
 	"version": "'.$package->version.'",

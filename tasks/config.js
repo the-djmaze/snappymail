@@ -1,5 +1,4 @@
 /* SnappyMail Webmail (c) SnappyMail Team | Licensed under MIT */
-import path from 'path';
 
 export const config = {
 	head: {
@@ -13,21 +12,18 @@ export const config = {
 	paths: {}
 };
 
+config.versionPath = 'snappymail/v/' + config.devVersion;
+
 config.paths.globjs = 'dev/**/*.js';
-config.paths.staticJS = 'snappymail/v/' + config.devVersion + '/static/js/';
-config.paths.staticMinJS = 'snappymail/v/' + config.devVersion + '/static/js/min/';
-config.paths.staticCSS = 'snappymail/v/' + config.devVersion + '/static/css/';
+config.paths.staticJS = config.versionPath + '/static/js/';
+config.paths.staticMinJS = config.versionPath + '/static/js/min/';
+config.paths.staticCSS = config.versionPath + '/static/css/';
 
 config.paths.less = {
-	main: {
-		src: 'dev/Styles/@Main.less',
-		options: {
-			paths: [
-				path.join(import.meta.dirname, 'dev', 'Styles'),
-				path.join(import.meta.dirname, 'vendors', 'bootstrap', 'less')
-			]
-		}
-	}
+	paths: [
+		import.meta.dirname + '/dev/Styles',
+		import.meta.dirname + 'vendors/bootstrap/less'
+	]
 };
 
 config.paths.css = {
@@ -35,7 +31,8 @@ config.paths.css = {
 		name: 'app.css',
 		src: [
 			'vendors/normalize.css/normalize.css',
-			'vendors/fontastic/styles.css'
+			'vendors/fontastic/styles.css',
+			'dev/Styles/@Main.less'
 		]
 	},
 	admin: {

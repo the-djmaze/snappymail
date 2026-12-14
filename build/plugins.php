@@ -35,7 +35,7 @@ foreach ($files as $fileinfo) {
 $terser = ROOT_DIR . '/node_modules/terser/bin/terser';
 
 $manifest = [];
-require ROOT_DIR . '/snappymail/v/0.0.0/app/libraries/RainLoop/Plugins/AbstractPlugin.php';
+
 $keys = [
 	'author',
 	'category',

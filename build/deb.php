@@ -34,7 +34,8 @@ $dir = DEB_DEST_DIR . '/usr/share/snappymail';
 mkdir($dir, 0755, true);
 passthru('cp -r "' . dirname(__DIR__) . '/snappymail" "' . $dir . '"');
 
-rename("{$dir}/snappymail/v/0.0.0", "{$dir}/snappymail/v/{$package->version}");
+$source_dir = "{$dir}/" . APP_VERSION_PATH;
+rename($source_dir, str_replace('0.0.0', $package->version, $source_dir));
 
 $data = file_get_contents('index.php');
 file_put_contents("{$dir}/index.php", str_replace('0.0.0', $package->version, $data));

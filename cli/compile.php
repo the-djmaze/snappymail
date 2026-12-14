@@ -3,6 +3,9 @@
 define('ROOT_DIR', dirname(__DIR__));
 chdir(ROOT_DIR);
 
+$_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
+require dirname(__DIR__) . '/index.php';
+
 $options = getopt('', ['readme','source','knockout','openpgp','squire']);
 $return_var = '';
 
@@ -69,9 +72,7 @@ if (isset($options['source'])) {
 		exit('gulp not installed, run as root: npm install --global gulp-cli');
 	}
 
-	#rollup -c
-
-	$cmddir = ROOT_DIR . '/snappymail/v/0.0.0/static';
+	$cmddir = ROOT_DIR . '/' . APP_VERSION_PATH . '/static';
 
 	if ($gzip = trim(shell_exec('which gzip'))) {
 		echo "\x1b[33;1m === Gzip *.js and *.css === \x1b[0m\n";
@@ -79,7 +80,7 @@ if (isset($options['source'])) {
 		execCmd("{$gzip} -k --best {$cmddir}/js/min/*.js");
 		execCmd("{$gzip} -k --best {$cmddir}/css/admin*.css");
 		execCmd("{$gzip} -k --best {$cmddir}/css/app*.css");
-		unlink($cmddir . '/js/boot.js.gz');
+//		unlink($cmddir . '/js/boot.js.gz');
 		unlink($cmddir . '/js/min/boot.min.js.gz');
 	}
 
@@ -89,14 +90,14 @@ if (isset($options['source'])) {
 		execCmd("{$brotli} -k --best {$cmddir}/js/min/*.js");
 		execCmd("{$brotli} -k --best {$cmddir}/css/admin*.css");
 		execCmd("{$brotli} -k --best {$cmddir}/css/app*.css");
-		unlink($cmddir . '/js/boot.js.br');
+//		unlink($cmddir . '/js/boot.js.br');
 		unlink($cmddir . '/js/min/boot.min.js.br');
 	}
 }
 
 if (isset($options['readme'])) {
 
-	$basedir = ROOT_DIR . '/snappymail/v/0.0.0';
+	$basedir = ROOT_DIR . '/' . APP_VERSION_PATH;
 
 	$readme = file_get_contents(ROOT_DIR . '/README.md');
 
