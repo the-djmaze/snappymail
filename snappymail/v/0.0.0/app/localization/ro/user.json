@@ -28,8 +28,8 @@
 		"PASSWORD": "Parolă",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Ține minte pentru această sesiune",
+		"REMEMBER_PERMANENT": "Ține minte permanent",
 		"REPLY_TO": "Reply-To",
 		"SAVE": "Salvează",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Auto Logout",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Never",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Frază de acces memorată"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Limbă",

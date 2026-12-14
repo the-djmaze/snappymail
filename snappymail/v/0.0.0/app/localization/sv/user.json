@@ -28,8 +28,8 @@
 		"PASSWORD": "Lösenord",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Kom ihåg för denna session",
+		"REMEMBER_PERMANENT": "Kom ihåg permanent",
 		"REPLY_TO": "Svara till",
 		"SAVE": "Spara",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Automatisk utloggning",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Aldrig",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Sparad lösenfras"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Språk",

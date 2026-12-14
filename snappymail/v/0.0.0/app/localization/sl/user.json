@@ -28,8 +28,8 @@
 		"PASSWORD": "Geslo",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Zapomni si za to sejo",
+		"REMEMBER_PERMANENT": "Zapomni si trajno",
 		"REPLY_TO": "Odgovor na",
 		"SAVE": "Shrani",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Samodejna odjava",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Nikoli",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Zapomnjena geslo"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Jezik",

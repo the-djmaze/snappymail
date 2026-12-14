@@ -28,8 +28,8 @@
 		"PASSWORD": "パスワード",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "このセッションを記憶する",
+		"REMEMBER_PERMANENT": "永続的に記憶する",
 		"REPLY_TO": "Reply-To",
 		"SAVE": "保存",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "自動ログアウト",
 		"FORGET_KEY_PASS": "入力したパスフレーズの削除",
 		"NEVER": "しない",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "記憶されたパスフレーズ"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "言語",

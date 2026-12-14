@@ -28,8 +28,8 @@
 		"PASSWORD": "Pasahitza",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Gogoratu",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Gogoratu saio honetarako",
+		"REMEMBER_PERMANENT": "Gogoratu betirako",
 		"REPLY_TO": "Erantzun",
 		"SAVE": "Gorde",
 		"SAVE_CHANGES": "Aldaketak gorde?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Saioa automatikoki itxi",
 		"FORGET_KEY_PASS": "Ahaztu gako pribatuaren pasaesaldia",
 		"NEVER": "Inoiz ez",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Gordetako pasahitza"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Hizkuntza",

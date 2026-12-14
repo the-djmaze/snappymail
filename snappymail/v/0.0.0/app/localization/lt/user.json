@@ -28,8 +28,8 @@
 		"PASSWORD": "Slaptažodis",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Prisiminti šiam seansui",
+		"REMEMBER_PERMANENT": "Prisiminti visam laikui",
 		"REPLY_TO": "Kam atsakyti",
 		"SAVE": "Išsaugoti",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Automatinis atsijungimas",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Niekada",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Įsiminta slaptažodžio frazė"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Kalba",

@@ -72,7 +72,7 @@
 		"LABEL_STORAGE_PASSWORD": "Heslo",
 		"SQLITE_GLOBAL": "Použít globální databázi místo databáze pro každý účet",
 		"ALERT_NOTICE": "Upozornění!",
-		"SUGGESTIONS_LIMIT": "Suggestions limit",
+		"SUGGESTIONS_LIMIT": "Limit návrhů",
 		"HTML_ALERT_DO_NOT_USE_THIS_DATABASE": "Nepoužívejte tento typ databáze při velkém počtu aktivních uživatelů.",
 		"HTML_ALERT_DOES_NOT_SUPPORTED": "Váš systém nepodporuje kontakty.\n<br>\nJe potřeba nainstalovat nebo povolit <strong>PDO (SQLite \/ MySQL \/ PostgreSQL)<\/strong>\nrozšíření na vašem serveru.\n"
 	},
@@ -112,7 +112,7 @@
 		"HTML_NEW_VERSION": "Nová verze <b>%VERSION%<\/b> je k dispozici.",
 		"LABEL_UPDATING": "Aktualizuji",
 		"LABEL_CHECKING": "Kontroluji nové aktualizace",
-		"BUTTON_RELEASES": "Releases"
+		"BUTTON_RELEASES": "Vydání"
 	},
 	"POPUPS_DOMAIN_ALIAS": {
 		"TITLE_ADD_DOMAIN_ALIAS": "Přidat alias",
@@ -136,7 +136,7 @@
 		"SECURE_OPTION_NONE": "Žádné",
 		"LABEL_ALLOW_SIEVE_SCRIPTS": "Povolit SIEVE skripty",
 		"LABEL_USE_SHORT_LOGIN": "Používat krátký login",
-		"LABEL_LOWERCASE_LOGIN": "Lowercase login (case-insensitive)",
+		"LABEL_LOWERCASE_LOGIN": "Přihlašovací jméno malými písmeny (nerozlišuje velikost písmen)",
 		"LABEL_USE_AUTH": "Používat autorizaci",
 		"LABEL_SET_SENDER": "Použít přihlašovací jméno jako odesílatele",
 		"LABEL_AUTH_PLAIN_LINE": "Vynutit přihlášení pomocí jednoho příkazu AUTH PLAIN",
@@ -144,8 +144,8 @@
 		"BUTTON_WHITE_LIST": "White List",
 		"NEW_DOMAIN_DESC": "Konfigurace této domény umožní používat <strong>%NAME%<\/strong> adresy.",
 		"WHITE_LIST_ALERT": "Seznam domén s povoleným uživatelským přístupem\nPoužijte mezeru pro jejich oddělení.\n",
-		"VALID_SPAM_HEADERS": "Valid SPAM headers",
-		"VALID_VIRUS_HEADERS": "Valid virus headers"
+		"VALID_SPAM_HEADERS": "Platné spamové hlavičky",
+		"VALID_VIRUS_HEADERS": "Platné virové hlavičky"
 	},
 	"POPUPS_PLUGIN": {
 		"TITLE_PLUGIN": "Plugin",

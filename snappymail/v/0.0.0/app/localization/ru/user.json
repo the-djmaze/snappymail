@@ -92,18 +92,18 @@
 		"ARCHIVE_NAME": "Архив"
 	},
 	"IMAP": {
-		"ACL_RIGHTS": "Rights",
-		"ACL_A": "Administer",
-		"ACL_E": "Expunge",
-		"ACL_I": "Insert messages",
-		"ACL_K": "Create sub-folders",
-		"ACL_L": "Show messages",
-		"ACL_P": "Send mail",
-		"ACL_R": "Select folder",
-		"ACL_S": "\\SEEN tag",
-		"ACL_T": "\\DELETED tag",
-		"ACL_W": "Other tags",
-		"ACL_X": "Delete\/Rename folder"
+		"ACL_RIGHTS": "Права",
+		"ACL_A": "Администрировать",
+		"ACL_E": "Стереть",
+		"ACL_I": "Вставить сообщения",
+		"ACL_K": "Создание подпапок",
+		"ACL_L": "Показать сообщения",
+		"ACL_P": "Отправить письмо",
+		"ACL_R": "Выберите папку",
+		"ACL_S": "Тэг \"прочитано\"",
+		"ACL_T": "Тэг \"удалено\"",
+		"ACL_W": "Другие теги",
+		"ACL_X": "Удалить\/Переименовать папку"
 	},
 	"MESSAGE_LIST": {
 		"BUTTON_RELOAD": "Обновить Список Писем",
@@ -228,7 +228,7 @@
 		"FIRST_NAME": "Фамилию",
 		"MIDDLE_NAME": "Middle name",
 		"NAME_PREFIX": "Name prefix",
-		"NAME_SUFFIX": "Name suffix",
+		"NAME_SUFFIX": "Суффикс имени",
 		"NICK_NAME": "Ник",
 		"LABEL_READ_ONLY": "Только чтение",
 		"ADD_MENU_LABEL": "Добавить",
@@ -241,7 +241,7 @@
 		"ADD_MENU_TAGS": "Теги",
 		"BUTTON_SHARE_ALL": "Всем",
 		"BUTTON_SYNC": "Синхронизация (CardDAV)",
-		"SEND_TO_ALL_CONTACT_EMAILS": "Send to all contact emails"
+		"SEND_TO_ALL_CONTACT_EMAILS": "Отправить всем контактам"
 	},
 	"COMPOSE": {
 		"LINK_SHOW_INPUTS": "Показать все поля",
@@ -289,7 +289,7 @@
 		"TITLE_UPDATE_IDENTITY": "Обновить Профиль",
 		"LABEL": "Label",
 		"BUTTON_ADD_IDENTITY": "Добавить",
-		"SIGNATURE": "Signature",
+		"SIGNATURE": "Подпись",
 		"LABEL_SIGNATURE_INSERT_BEFORE": "Вставлять подпись перед цитированием текста в ответах"
 	},
 	"POPUPS_CREATE_FOLDER": {
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Автоматический выход",
 		"FORGET_KEY_PASS": "Забыть парольную фразу закрытого ключа",
 		"NEVER": "Никогда",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Сохраненная парольная фраза"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Язык",

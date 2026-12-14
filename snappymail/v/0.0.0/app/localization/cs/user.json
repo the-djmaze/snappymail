@@ -28,8 +28,8 @@
 		"PASSWORD": "Heslo",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Zapamatovat",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Zapamatovat pro tuto relaci",
+		"REMEMBER_PERMANENT": "Zapamatovat trvale",
 		"REPLY_TO": "Adresa odpovědi",
 		"SAVE": "Uložit",
 		"SAVE_CHANGES": "Uložit změny?",
@@ -133,8 +133,8 @@
 		"QUOTA_SIZE": "Používáte <strong>%SIZE% (%PROC%%)<\/strong> z vašich <strong>%LIMIT%<\/strong>",
 		"SORT": "Seřadit",
 		"NO_SORT": "Server nepodporuje řazení",
-		"SORT_ARRIVAL_ASC": "Arrived ascending",
-		"SORT_ARRIVAL_DESC": "Arrived descending",
+		"SORT_ARRIVAL_ASC": "Přijaté vzestupně",
+		"SORT_ARRIVAL_DESC": "Přijaté sestupně",
 		"SORT_DATE_ASC": "Datum vzestupně",
 		"SORT_DATE_DESC": "Datum sestupně",
 		"SORT_SIZE_ASC": "Velikost vzestupně",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Automatické odhlášení",
 		"FORGET_KEY_PASS": "Zapomenout heslo k soukromému klíči",
 		"NEVER": "Nikdy",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Zapamatovaná přístupová fráze"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Jazyk",

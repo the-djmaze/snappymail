@@ -28,8 +28,8 @@
 		"PASSWORD": "Parole",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Atcerēties šai sesijai",
+		"REMEMBER_PERMANENT": "Atcerēties pastāvīgi",
 		"REPLY_TO": "Reply-To",
 		"SAVE": "Saglabāt",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Auto Logout",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Never",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Atcerētā paroles frāze"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Valoda",

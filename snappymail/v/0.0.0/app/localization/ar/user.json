@@ -28,8 +28,8 @@
 		"PASSWORD": "كلمة السر",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "تذكر لهذه الجلسة",
+		"REMEMBER_PERMANENT": "تذكر بشكل دائم",
 		"REPLY_TO": "الرد-الى",
 		"SAVE": "حفظ",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "تسجيل الخروج التلقائي",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "أبداَ",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "عبارة المرور المحفوظة"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "اللغة",

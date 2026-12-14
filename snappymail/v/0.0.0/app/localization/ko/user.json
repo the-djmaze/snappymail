@@ -28,8 +28,8 @@
 		"PASSWORD": "비밀번호",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "이 세션 동안 기억",
+		"REMEMBER_PERMANENT": "영구적으로 기억",
 		"REPLY_TO": "회신 주소",
 		"SAVE": "저장",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "자동 로그아웃",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "설정하지 않음",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "저장된 암호 문구"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "언어",

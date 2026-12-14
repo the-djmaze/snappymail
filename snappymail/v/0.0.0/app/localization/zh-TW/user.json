@@ -28,8 +28,8 @@
 		"PASSWORD": "密碼",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "記住",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "記住此次工作階段",
+		"REMEMBER_PERMANENT": "永久記住",
 		"REPLY_TO": "回覆",
 		"SAVE": "儲存",
 		"SAVE_CHANGES": "是否要儲存變更？",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "自動登出",
 		"FORGET_KEY_PASS": "忘記私鑰密碼",
 		"NEVER": "永不",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "已記住的密語"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "語言",

@@ -28,8 +28,8 @@
 		"PASSWORD": "Парола",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Запомни за тази сесия",
+		"REMEMBER_PERMANENT": "Запомни за постоянно",
 		"REPLY_TO": "Отговори на",
 		"SAVE": "Запази",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Автоматично излизане",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Никога",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Запомнена парола"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Език",

@@ -28,8 +28,8 @@
 		"PASSWORD": "Salasõna",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Meenuta selle seansi jaoks",
+		"REMEMBER_PERMANENT": "Meenuta püsivalt",
 		"REPLY_TO": "Vastuse saaja",
 		"SAVE": "Salvesta",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Automaatne välja logimine",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Mitte kunagi",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Mäletatud parool"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Keel",

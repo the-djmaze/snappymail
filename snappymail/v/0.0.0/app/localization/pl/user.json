@@ -28,8 +28,8 @@
 		"PASSWORD": "Hasło",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Zapamiętaj",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Zapamiętaj na tę sesję",
+		"REMEMBER_PERMANENT": "Zapamiętaj na stałe",
 		"REPLY_TO": "Odpisz do",
 		"SAVE": "Zapisz",
 		"SAVE_CHANGES": "Zapisać zmiany?",
@@ -345,7 +345,7 @@
 	},
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Importuj certyfikat S\/MIME",
-		"CERTIFICATE": "Certificate",
+		"CERTIFICATE": "Certyfikat",
 		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "Certyfikaty S\/MIME",
 		"SIGNED_MESSAGE": "Wiadomość podpisana S\/MIME",
@@ -449,7 +449,7 @@
 		"IMAGEUPLOAD": "Wybierz obraz",
 		"UNDO": "Cofnij",
 		"REDO": "Ponów",
-		"REMOVESTYLE": "Remove style"
+		"REMOVESTYLE": "Usuń style"
 	},
 	"SETTINGS_LABELS": {
 		"GENERAL": "Ogólne",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Automatyczne wylogowanie",
 		"FORGET_KEY_PASS": "Zapomnij hasło klucza prywatnego",
 		"NEVER": "Nigdy",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Zapamiętane hasło"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Język",
@@ -635,7 +635,7 @@
 		"DomainAlreadyExists": "Domena już istnieje",
 		"DomainNotAllowed": "Domena jest niedozwolona",
 		"AccountNotAllowed": "Konto nie jest dozwolone",
-		"CryptKeyError": "Your login passphrase has changed",
+		"CryptKeyError": "Twoje hasło logowania zostało zmienione",
 		"ContactsSyncError": "Błąd synchronizacji kontaktów",
 		"CantGetMessageList": "Nie można pobrać listy wiadomości",
 		"CantGetMessage": "Nie można pobrać wiadomości",

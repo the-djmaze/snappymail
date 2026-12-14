@@ -28,8 +28,8 @@
 		"PASSWORD": "Mật khẩu",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Nhớ cho phiên này",
+		"REMEMBER_PERMANENT": "Nhớ vĩnh viễn",
 		"REPLY_TO": "Nhận thư phản hồi về",
 		"SAVE": "Lưu",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Tự động đăng xuất",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Không tự động đăng xuất",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Cụm mật khẩu đã ghi nhớ"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Ngôn ngữ",

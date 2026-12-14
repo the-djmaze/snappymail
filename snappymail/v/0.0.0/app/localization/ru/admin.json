@@ -14,7 +14,7 @@
 	},
 	"LOGIN": {
 		"LABEL_LOGIN": "Логин",
-		"LABEL_TOTP": "TOTP code",
+		"LABEL_TOTP": "Код подтверждения",
 		"BUTTON_LOGIN": "Войти в админ панель"
 	},
 	"TOP_PANEL": {
@@ -70,7 +70,7 @@
 		"LABEL_STORAGE_DSN": "Dsn",
 		"LABEL_STORAGE_USER": "Пользователь",
 		"LABEL_STORAGE_PASSWORD": "Пароль",
-		"SQLITE_GLOBAL": "Use a global DB instead of per account",
+		"SQLITE_GLOBAL": "Используйте глобальную базу данных вместо базы данных для каждой учетной записи",
 		"ALERT_NOTICE": "Внимание!",
 		"SUGGESTIONS_LIMIT": "Лимит предложений",
 		"HTML_ALERT_DO_NOT_USE_THIS_DATABASE": "Не используйте этот тип базы данных с большим числом активных пользователей.",
@@ -86,7 +86,7 @@
 	"TAB_SECURITY": {
 		"LEGEND_SECURITY": "Безопасность",
 		"LABEL_USE_IMAGE_PROXY": "Использовать локальный прокси для внешних изображений",
-		"LABEL_AUTO_VERIFY": "Verify signatures automatically",
+		"LABEL_AUTO_VERIFY": "Автоматическая проверка подписей",
 		"LABEL_SHOW_PHP_INFO": "Показать PHP информацию",
 		"LEGEND_ADMIN_PANEL_ACCESS_CREDENTIALS": "Учетные данные для доступа к панели администратора",
 		"LABEL_CURRENT_PASSWORD": "Текущий пароль",
@@ -136,7 +136,7 @@
 		"SECURE_OPTION_NONE": "Нет",
 		"LABEL_ALLOW_SIEVE_SCRIPTS": "Разрешить Sieve сценарии",
 		"LABEL_USE_SHORT_LOGIN": "Использовать короткий логин",
-		"LABEL_LOWERCASE_LOGIN": "Lowercase login (case-insensitive)",
+		"LABEL_LOWERCASE_LOGIN": "Логин в нижнем регистре (регистр нечувствителен)",
 		"LABEL_USE_AUTH": "Использовать аутентификацию",
 		"LABEL_SET_SENDER": "Использовать логин в качестве отправителя",
 		"LABEL_AUTH_PLAIN_LINE": "Принудительный вход командой AUTH PLAIN",
@@ -144,8 +144,8 @@
 		"BUTTON_WHITE_LIST": "Белый список",
 		"NEW_DOMAIN_DESC": "Эта конфигурация позволит вам работать с <strong>%NAME%<\/strong> адресами.",
 		"WHITE_LIST_ALERT": "Список пользователей домена к которым разрешен доступ.\nИспользуйте пробел в качестве разделителя.\n",
-		"VALID_SPAM_HEADERS": "Valid SPAM headers",
-		"VALID_VIRUS_HEADERS": "Valid virus headers"
+		"VALID_SPAM_HEADERS": "Оценка спам-заголовков",
+		"VALID_VIRUS_HEADERS": "Оценка антивирусных заголовков"
 	},
 	"POPUPS_PLUGIN": {
 		"TITLE_PLUGIN": "Плагин",

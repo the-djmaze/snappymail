@@ -28,8 +28,8 @@
 		"PASSWORD": "گذرواژه",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "برای این جلسه به خاطر بسپار",
+		"REMEMBER_PERMANENT": "به خاطر بسپار به طور دائمی",
 		"REPLY_TO": "پاسخ به",
 		"SAVE": "ذخیره کن",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "خروج خودکار",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "هرگز",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "عبارت عبور به خاطر سپرده شده"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "زبان",

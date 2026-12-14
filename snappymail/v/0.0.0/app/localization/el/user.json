@@ -28,8 +28,8 @@
 		"PASSWORD": "Κωδικός πρόσβασης",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Να θυμάσαι για αυτή τη συνεδρία",
+		"REMEMBER_PERMANENT": "Να θυμάσαι μόνιμα",
 		"REPLY_TO": "Απάντηση στον",
 		"SAVE": "Αποθήκευση",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Αυτόματη αποσύνδεση",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Ποτέ",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Αποθηκευμένη φράση πρόσβασης"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Γλώσσα",

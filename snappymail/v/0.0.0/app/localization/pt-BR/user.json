@@ -28,8 +28,8 @@
 		"PASSWORD": "Senha",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Remember",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Lembrar para esta sessão",
+		"REMEMBER_PERMANENT": "Lembrar permanentemente",
 		"REPLY_TO": "Responder para",
 		"SAVE": "Salvar",
 		"SAVE_CHANGES": "Save changes?",
@@ -475,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Deslogar Automaticamente",
 		"FORGET_KEY_PASS": "Forget private key passphrase",
 		"NEVER": "Nunca",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Senha guardada"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Idioma",
