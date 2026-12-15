@@ -52,8 +52,8 @@ abstract class Request
 			? new Request\CURL()
 			: new Request\Socket();
 		if ($loadConfig) {
-			$oHTTP->curl_proxy = \RainLoop\Api::Config()->Get('labs', 'curl_proxy', '');
-			$oHTTP->curl_proxy_auth = \RainLoop\Api::Config()->Get('labs', 'curl_proxy_auth', '');
+			$oHTTP->proxy = \RainLoop\Api::Config()->Get('labs', 'curl_proxy', '');
+			$oHTTP->proxy_auth = \RainLoop\Api::Config()->Get('labs', 'curl_proxy_auth', '');
 			$oHTTP->verify_peer = \RainLoop\Api::Config()->Get('labs', 'curl_verify_peer', true);
 		}
 		return $oHTTP;
