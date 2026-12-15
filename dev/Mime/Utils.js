@@ -70,14 +70,14 @@ export function MimeToMessage(data, message)
 				if ('application/pgp-signature' === protocol) {
 					message.pgpSigned({
 						micAlg: type.micalg,
-						bodyPart: part.parts[0],
-						sigPart: part.parts[1]
+						bodyPart: part.children[0],
+						sigPart: part.children[1]
 					});
 				} else if ('application/pkcs7-signature' === protocol.replace('x-')) {
 					message.smimeSigned({
 						micAlg: type.micalg,
 						bodyPart: part,
-						sigPart: part.parts[1], // For importing
+						sigPart: part.children[1], // For importing
 						detached: true
 					});
 				}

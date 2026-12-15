@@ -11,7 +11,7 @@ import {
 	FolderType
 } from 'Common/EnumsUser';
 
-import { pInt, isArray, arrayLength, b64Encode } from 'Common/Utils';
+import { pInt, isArray, arrayLength } from 'Common/Utils';
 import { encodeHtml, htmlToPlain } from 'Common/Html';
 import { HtmlEditor } from 'Common/HtmlEditor';
 import { koArrayWithDestroy, addObservablesTo, addComputablesTo, addSubscribablesTo } from 'External/ko';
@@ -58,6 +58,8 @@ import { ContactsPopupView } from 'View/Popup/Contacts';
 
 import { ThemeStore } from 'Stores/Theme';
 
+import { MimePart } from 'Mime/Part';
+
 /*
 let alreadyFullscreen;
 */
@@ -67,8 +69,6 @@ const
 	MAILVELOPE = 'Mailvelope',
 
 	tpl = createElement('template'),
-
-	base64_encode = text => text ? b64Encode(text).match(/.{1,76}/g).join('\r\n') : '',
 
 	getEmail = value => addressparser(value)[0]?.email || false,
 
@@ -162,33 +162,6 @@ ko.extenders.toggleSubscribe = (target, options) => {
 	target.subscribe(options[2], options[0]);
 	return target;
 };
-
-class MimePart {
-	constructor() {
-		this.headers = {};
-		this.body = '';
-		this.boundary = '';
-		this.children = [];
-	}
-
-	toString() {
-		const hasSub = this.children.length,
-			boundary = this.boundary || (this.boundary = 'part' + Jua.randomId()),
-			headers = this.headers;
-		if (hasSub && !headers['Content-Type'].includes(boundary)) {
-			headers['Content-Type'] += `; boundary="${boundary}"`;
-		}
-		let result = Object.entries(headers).map(([key, value]) => `${key}: ${value}`).join('\r\n') + '\r\n';
-		if (this.body) {
-			result += '\r\n' + this.body.replace(/\r?\n/g, '\r\n');
-		}
-		if (hasSub) {
-			this.children.forEach(part => result += '\r\n--' + boundary + '\r\n' + part);
-			result += '\r\n--' + boundary + '--\r\n';
-		}
-		return result;
-	}
-}
 
 export class ComposePopupView extends AbstractViewPopup {
 	constructor() {
@@ -1713,13 +1686,12 @@ export class ComposePopupView extends AbstractViewPopup {
 			let data = new MimePart;
 			data.headers['Content-Type'] = 'text/'+(isHtml?'html':'plain')+'; charset="utf-8"';
 			data.headers['Content-Transfer-Encoding'] = 'base64';
-			data.body = base64_encode(Text);
+			data.setBody(Text);
 			if (isHtml) {
 				const alternative = new MimePart, plain = new MimePart;
 				alternative.headers['Content-Type'] = 'multipart/alternative';
 				plain.headers['Content-Type'] = 'text/plain; charset="utf-8"';
-				plain.headers['Content-Transfer-Encoding'] = 'base64';
-				plain.body = base64_encode(params.plain);
+				plain.setBody(params.plain);
 				// First add plain
 				alternative.children.push(plain);
 				// Now add HTML
@@ -1746,8 +1718,7 @@ export class ComposePopupView extends AbstractViewPopup {
 							signed.children.push(data);
 							let signature = new MimePart;
 							signature.headers['Content-Type'] = 'application/pgp-signature; name="signature.asc"';
-							signature.headers['Content-Transfer-Encoding'] = '7Bit';
-							signature.body = await OpenPGPUserStore.sign(data.toString(), opts[i][1], 1);
+							signature.setBody(await OpenPGPUserStore.sign(data.toString(), opts[i][1], 1));
 							signed.children.push(signature);
 							isSigned = true;
 							params.html = params.plain = '';

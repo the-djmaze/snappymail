@@ -1,142 +1,9 @@
-import { decodeEncodedWords, BDecode, BEncode, QPDecode, decodeText } from 'Mime/Encoding';
+import { decodeEncodedWords } from 'Mime/Encoding';
 import { addressparser } from 'Mime/Address';
+import { MimePart } from 'Mime/Part';
 
 export function ParseMime(text)
 {
-	class MimePart
-	{
-/*
-		constructor() {
-			this.id = 0;
-			this.start = 0;
-			this.end = 0;
-			this.parts = [];
-			this.bodyStart = 0;
-			this.bodyEnd = 0;
-			this.boundary = '';
-			this.bodyText = '';
-			// https://datatracker.ietf.org/doc/html/rfc5322#section-3.6
-			// https://datatracker.ietf.org/doc/html/rfc4021
-			this.headers = {
-				// Required
-				date = null,
-				from = [], // mailbox-list
-				// Optional
-				sender          = [], // mailbox MUST occur with multi-address
-				'reply-to'      = [], // address-list
-				to              = [], // address-list
-				cc              = [], // address-list
-				bcc             = [], // address-list
-				'message-id'    = '', // msg-id SHOULD be present
-				'in-reply-to'   = '', // 1*msg-id SHOULD occur in some replies
-				references      = '', // 1*msg-id SHOULD occur in some replies
-				subject         = '', // unstructured
-				// Optional unlimited
-				comments        = [], // unstructured
-				keywords        = [], // phrase *("," phrase)
-				// https://datatracker.ietf.org/doc/html/rfc5322#section-3.6.6
-				'resent-date'   = [],
-				'resent-from'   = [],
-				'resent-sender' = [],
-				'resent-to'     = [],
-				'resent-cc'     = [],
-				'resent-bcc'    = [],
-				'resent-msg-id' = [],
-				// https://datatracker.ietf.org/doc/html/rfc5322#section-3.6.7
-				trace           = [],
-				'return-path'   = '', // angle-addr
-				received        = [],
-				// optional others outside RFC5322
-				'mime-version'              = '', // RFC2045
-				'content-transfer-encoding' = '',
-				'content-type'              = '',
-				'delivered-to'              = [], // RFC9228 addr-spec
-				'authentication-results'    = '', // dkim, spf, dmarc
-				'dkim-signature'            = '',
-				'x-rspamd-queue-id'         = '',
-				'x-rspamd-action'           = '',
-				'x-spamd-bar'               = '',
-				'x-rspamd-server'           = '',
-				'x-spamd-result'            = '',
-				'x-remote-address'          = '',
-				// etc.
-			};
-		}
-*/
-
-		header(name) {
-			return this.headers?.[name];
-		}
-
-		headerValue(name) {
-			return this.header(name)?.value;
-		}
-
-		get raw() {
-			return text.slice(this.start, this.end);
-		}
-/*
-		get headRaw() {
-			return this.hasHeader ? text.slice(this.start, this.bodyStart) : '';
-		}
-*/
-		get hasHeader() {
-			for (const prop in this.headers) {
-				if (Object.hasOwn(this.headers, prop)) {
-					return true;
-				}
-			}
-			return false;
-		}
-
-		get bodyRaw() {
-			return text.slice(this.bodyStart, this.bodyEnd);
-		}
-
-		get body() {
-			let body = this.bodyRaw,
-				charset = this.header('content-type')?.params.charset,
-				encoding = this.headerValue('content-transfer-encoding')?.toLowerCase();
-			if ('quoted-printable' == encoding) {
-				body = QPDecode(body);
-			} else if ('base64' == encoding) {
-				body = BDecode(body.replace(/\r?\n/g, ''));
-			}
-			return decodeText(charset, body);
-		}
-
-		get dataUrl() {
-			let body = this.bodyRaw,
-				encoding = this.headerValue('content-transfer-encoding')?.toLowerCase();
-			if ('base64' == encoding) {
-				body = body.replace(/\r?\n/g, '');
-			} else {
-				if ('quoted-printable' == encoding) {
-					body = QPDecode(body);
-				}
-				body = BEncode(body);
-			}
-			return 'data:' + this.headerValue('content-type') + ';base64,' + body;
-		}
-
-		forEach(fn) {
-			fn(this);
-			this.parts.forEach(part => part.forEach(fn));
-		}
-
-		getByContentType(type) {
-			if (type == this.headerValue('content-type')?.toLowerCase()) {
-				return this;
-			}
-			let i = 0, p = this.parts, part;
-			for (i; i < p.length; ++i) {
-				if ((part = p[i].getByContentType(type))) {
-					return part;
-				}
-			}
-		}
-	}
-
 	// mailbox-list or address-list
 	const lists = ['from','reply-to','to','cc','bcc'];
 
@@ -156,11 +23,9 @@ export function ParseMime(text)
 			head = mimePart.match(/^[\s\S]+?\r?\n\r?\n/)?.[0],
 			headers = {};
 		if (id) {
+			part = new MimePart(text.slice(start_pos, start_pos + mimePart.length)),
 			part.id = id;
-			part.start = start_pos;
-			part.end = start_pos + mimePart.length;
 		}
-		part.parts = [];
 
 		// get headers
 		if (head && isHead(head)) {
@@ -192,7 +57,6 @@ export function ParseMime(text)
 
 			// get body
 			part.bodyStart = start_pos + head.length;
-			part.bodyEnd = start_pos + mimePart.length;
 
 			// get child parts
 			let boundary = headers['content-type']?.params.boundary;
@@ -205,12 +69,12 @@ export function ParseMime(text)
 				[...body.matchAll(regex)].forEach(([boundary], index) => {
 					if (!index) {
 						// Mostly something like: "This is a multi-part message in MIME format."
-						part.bodyText = bodies[0];
+						part.setBody(bodies[0]);
 					}
 					// Not the end?
 					if ('--' != boundary.trim().slice(-2)) {
 						pos += bodies[index].length + boundary.length;
-						part.parts.push(ParsePart(bodies[1+index], pos, ((id ? id + '.' : '') + (1+index))));
+						part.children.push(ParsePart(bodies[1+index], pos, ((id ? id + '.' : '') + (1+index))));
 					}
 				});
 			}
