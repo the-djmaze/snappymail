@@ -4,7 +4,7 @@
 //	"extends": ["eslint:recommended", "plugin:prettier/recommended"],
 	"extends": ["eslint:recommended"],
 	"parserOptions": {
-		"ecmaVersion": 11,
+		"ecmaVersion": 13,
 		"sourceType": "module"
 	},
 	"env": {

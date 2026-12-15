@@ -91,9 +91,9 @@ const jsMin = () =>
 				output: {
 					comments: false
 				},
-				keep_classnames: true, // Required for AbstractModel and AbstractCollectionModel
+				keep_classnames: true, // Required for reviveFromJson() in AbstractModel and AbstractCollectionModel
 				compress:{
-					ecma: 6,
+					ecma: 2022,
 					drop_console: true
 /*
 					,hoist_props: false
