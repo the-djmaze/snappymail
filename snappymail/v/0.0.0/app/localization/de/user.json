@@ -290,7 +290,16 @@
 		"LABEL": "Label",
 		"BUTTON_ADD_IDENTITY": "Hinzufügen",
 		"SIGNATURE": "Signatur",
-		"LABEL_SIGNATURE_INSERT_BEFORE": "Diese Signatur in Antworten vor dem zitierten Text einfügen"
+		"LABEL_SIGNATURE_INSERT_BEFORE": "Diese Signatur in Antworten vor dem zitierten Text einfügen",
+		"TAB_SENDING": "Versand",
+		"SMTP_MODE": "Ausgehender Server",
+		"SMTP_MANUAL": "Manuell",
+		"SMTP_ACCOUNT": "Anderes Konto",
+		"SMTP_HOST": "SMTP-Host",
+		"SMTP_PORT": "Port",
+		"SMTP_SECURE": "Verschlüsselung",
+		"SMTP_USER": "Benutzer",
+		"SMTP_PASS": "Passwort"
 	},
 	"POPUPS_CREATE_FOLDER": {
 		"TITLE_CREATE_FOLDER": "Ordner anlegen",
