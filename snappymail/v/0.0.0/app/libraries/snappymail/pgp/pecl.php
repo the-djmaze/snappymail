@@ -39,11 +39,11 @@ class PECL implements \SnappyMail\PGP\PGPInterface
 /*
 		$conf = "{$homedir}/gpg-agent.conf";
 		if (!\file_exists($conf)) {
-			\file_put_contents($conf, 'default-cache-ttl 1');
+			\RainLoop\Utils::saveFile($conf, 'default-cache-ttl 1');
 		}
 		$conf = "{$homedir}/gpg.conf";
 		if (!\file_exists($conf)) {
-			\file_put_contents($conf, "batch\nno-comments");
+			\RainLoop\Utils::saveFile($conf, "batch\nno-comments");
 		}
 */
 	}

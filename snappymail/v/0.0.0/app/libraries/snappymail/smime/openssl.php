@@ -42,7 +42,7 @@ class OpenSSL
 		if (\file_exists($filename)) {
 			\SnappyMail\Log::debug('OpenSSL', "certificate {$key} already imported");
 		} else {
-			\file_put_contents("{$this->homedir}/{$key}.crt", $certificate);
+			\RainLoop\Utils::saveFile("{$this->homedir}/{$key}.crt", $certificate);
 //			\unlink("{$this->homedir}/certificates.json");
 			$this->certificates(true);
 			\SnappyMail\Log::debug('OpenSSL', "certificate {$key} imported");
@@ -104,7 +104,7 @@ class OpenSSL
 					\SnappyMail\Log::error('OpenSSL', "parse({$file}): " . \openssl_error_string());
 				}
 			}
-			\file_put_contents($cacheFile, \json_encode($result));
+			\RainLoop\Utils::saveFile($cacheFile, \json_encode($result));
 		}
 
 		return $result;
