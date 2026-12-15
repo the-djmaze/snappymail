@@ -5,3 +5,6 @@
 	path = vendors/squire2
 	url = git@github.com:the-djmaze/Squire.git
 	branch = snappymail
+[submodule "vendors/turndown"]
+	path = vendors/turndown
+	url = git@github.com:mixmark-io/turndown.git

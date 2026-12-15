@@ -6,7 +6,7 @@ chdir(ROOT_DIR);
 $_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
 require dirname(__DIR__) . '/index.php';
 
-$options = getopt('', ['readme','source','knockout','openpgp','squire']);
+$options = getopt('', ['readme','source','knockout','openpgp','squire','turndown']);
 $return_var = '';
 
 function execCmd($cmd)
@@ -58,6 +58,14 @@ if (isset($options['squire'])) {
 //	execCmd('git pull', $return_var);
 //	execCmd('git checkout snappymail', $return_var);
 	execCmd('./build.sh', $return_var);
+	exit;
+}
+
+if (isset($options['turndown'])) {
+	chdir(ROOT_DIR . '/vendors/turndown');
+//	execCmd('git pull', $return_var);
+//	execCmd('git checkout snappymail', $return_var);
+	execCmd('rollup -c config/rollup.config.iife.mjs', $return_var);
 	exit;
 }
 

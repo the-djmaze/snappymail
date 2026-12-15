@@ -26,6 +26,8 @@
 !/vendors/openpgp-5/dist
 /vendors/squire2/*
 !/vendors/squire2/dist
+/vendors/turndown/*
+!/vendors/turndown/dist
 /vendors/vanillaqr.js/
 /integrations/nextcloud/rainloop
 /integrations/owncloud/rainloop
