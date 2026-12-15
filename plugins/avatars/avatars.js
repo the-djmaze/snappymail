@@ -80,18 +80,18 @@
 			.slice(0,2)
 			.toUpperCase(),
 		setIdenticon = (msg, fn, cb) => {
-			const from = email(msg);
-			if (identicons.get(from)) {
-				fn(identicons.get(from));
+			const id = email(msg), uri = identicons.get(id);
+			if (uri) {
+				fn(uri);
 			} else {
-				hash(from).then(hash => {
+				hash(id).then(hash => {
 					const uri = 'data:image/svg+xml;base64,' + b64(window.identiconSvg(
 						hash,
 						fromChars(msg.from[0]),
 						window.getComputedStyle(getEl('rl-app'), null).getPropertyValue('font-family')
 					));
 					fn(uri);
-					identicons.set(email(msg), uri);
+					identicons.set(id, uri);
 					cb?.(uri);
 				});
 			}
@@ -198,10 +198,10 @@
 			try {
 				if (msg?.from?.[0]) {
 					let url = getAvatar(msg),
-						fn = url=>{element.src = url};
+						fn = url => element.src = url;
 					element.onerror = ()=>{
 						element.onerror = null;
-						setIdenticon(msg, fn, uri=>avatars.set(getAvatarUid(msg), uri));
+						setIdenticon(msg, uri => avatars.set(getAvatarUid(msg), fn(uri)));
 					};
 					if (url) {
 						fn(url);

@@ -10,8 +10,8 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Avatars',
 		AUTHOR   = 'SnappyMail',
 		URL      = 'https://snappymail.eu/',
-		VERSION  = '3.0',
-		RELEASE  = '2026-12-10',
+		VERSION  = '3.1',
+		RELEASE  = '2026-12-15',
 		REQUIRED = '3.0.1',
 		CATEGORY = 'Contacts',
 		LICENSE  = 'MIT',
@@ -128,6 +128,7 @@ class AvatarsPlugin extends \RainLoop\Plugins\AbstractPlugin
 			\header('Content-Type: '.$aResult[0]);
 			echo $aResult[1];
 		} else {
+			\header('Expires: '.\gmdate('D, j M Y H:i:s', 3600 + \time()).' UTC');
 //			\MailSo\Base\Http::StatusHeader(404);
 			\MailSo\Base\Http::StatusHeader(418);
 		}
