@@ -109,8 +109,8 @@ abstract class Request
 			\trigger_error('URI fetching not allowed for '.$uri, E_USER_WARNING);
 			return false;
 		}
-		if ($this->block_private_ips && !\SnappyMail\Host::URIHasPublicHost($uri)) {
-			\trigger_error('URI host is not a public IP for '.$uri, E_USER_WARNING);
+		if ($this->block_private_ips && !\SnappyMail\Host::URIHasPublicHost($uri, $failedIP)) {
+			\trigger_error("IP {$failedIP} of {$uri} is not public", E_USER_WARNING);
 			return false;
 		}
 		return true;

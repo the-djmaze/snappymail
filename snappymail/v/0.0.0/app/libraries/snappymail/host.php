@@ -100,7 +100,7 @@ abstract class Host
 	 * services that listen on every address but are firewalled from outside,
 	 * since the connection never leaves the host.
 	 */
-	public static function IsPublicIP(string $ip): bool
+	public static function IsPublicIP(string $ip, bool $allowLocal = false): bool
 	{
 		if (!\filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
 			return false;
@@ -128,6 +128,10 @@ abstract class Host
 			if (\strlen($net) === \strlen($bin) && self::PrefixMatches($bin, $net, (int) $bits)) {
 				return false;
 			}
+		}
+
+		if ($allowLocal) {
+			return true;
 		}
 
 		if (null === self::$aLocalAddresses) {
@@ -171,7 +175,7 @@ abstract class Host
 	 * check; a hostile DNS that rebinds between check and connect (TOCTOU)
 	 * is not covered.
 	 */
-	public static function URIHasPublicHost(string $uri): bool
+	public static function URIHasPublicHost(string $uri, ?string &$failedIP = null): bool
 	{
 		$ips = static::getIPs($uri);
 		if (!$ips) {
@@ -195,7 +199,11 @@ abstract class Host
 			// hostnames, so normalize to dotted decimal before validation.
 			$ips = self::NormalizeNumericIPv4($ip) ?: $ip;
 
-			if (!self::IsPublicIP($ip)) {
+			// Must allow net_get_interfaces addresses,
+			// else websites (shared hosting?) on this server are not accessible
+			$allowLocal = \preg_match('#://[^/]+\\.[a-z]+(:[0-9]+)?/#', $uri);
+			if (!self::IsPublicIP($ip, $allowLocal)) {
+				$failedIP = $ip;
 				return false;
 			}
 		}
