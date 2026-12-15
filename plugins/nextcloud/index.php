@@ -90,13 +90,15 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$selectedUri = $this->UserSettings()->GetConf(self::ADDRESSBOOK_SETTINGS_KEY, $defaultUri);
 		$ignoreSystemAddressbook = $this->Config()->Get('plugin', self::IGNORE_SYSTEM_ADDRESSBOOK_KEY, self::IGNORE_SYSTEM_ADDRESSBOOK_DEFAULT_VALUE);
 
+		include_once __DIR__ . '/NextcloudUserAddressBook.php';
+
 		foreach ($contactsManager->getUserAddressBooks() as $addressBook) {
 			if ($ignoreSystemAddressbook && $addressBook->isSystemAddressBook()) {
 				$contactsManager->unregisterAddressBook($addressBook);
 				continue;
 			}
 
-			$book = new AddressBook();
+			$book = new NextcloudUserAddressBook();
 			$book->uri = $addressBook->getUri();
 			$book->name = $addressBook->getDisplayName();
 			if (strcmp($selectedUri, $book->uri) === 0) {
@@ -572,11 +574,4 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 	{
 		return $this->SettingsProvider()->Load($this->Account());
 	}
-}
-
-class AddressBook
-{
-	public string $uri;
-	public string $name;
-	public bool $selected = false;
 }
