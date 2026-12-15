@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Patvirtinimo kodas",
+		"CODE_OF_ACCOUNT": "Patvirtinimo kodas",
+		"REMEMBER": "Prisiminti šioje naršyklėje",
+		"VERIFY": "Patvirtinti",
+		"CANCEL": "Atšaukti",
+		"INVALID": "Neteisingas kodas.",
+		"LOCKED": "Per daug neteisingų kodų. Bandykite vėliau.",
+		"NOT_ENROLLED": "Pirmiausia tiesiogiai prisijunkite prie %EMAIL% ir nustatykite dviejų žingsnių patvirtinimą.",
+		"UNAVAILABLE": "Nepavyko patikrinti %EMAIL%. Bandykite dar kartą."
+	}
+}

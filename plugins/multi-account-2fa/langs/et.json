@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Kinnituskood",
+		"CODE_OF_ACCOUNT": "Kinnituskood",
+		"REMEMBER": "Jäta see brauser meelde",
+		"VERIFY": "Kinnita",
+		"CANCEL": "Tühista",
+		"INVALID": "Vale kood.",
+		"LOCKED": "Liiga palju valesid koode. Proovige hiljem uuesti.",
+		"NOT_ENROLLED": "Logige esmalt otse sisse kontole %EMAIL% ja seadistage kaheastmeline kinnitus.",
+		"UNAVAILABLE": "Kontot %EMAIL% ei saanud kontrollida. Proovige uuesti."
+	}
+}

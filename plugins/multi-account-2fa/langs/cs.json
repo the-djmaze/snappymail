@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Ověřovací kód",
+		"CODE_OF_ACCOUNT": "Ověřovací kód",
+		"REMEMBER": "Zapamatovat v tomto prohlížeči",
+		"VERIFY": "Ověřit",
+		"CANCEL": "Zrušit",
+		"INVALID": "Nesprávný kód.",
+		"LOCKED": "Příliš mnoho nesprávných kódů. Zkuste to později.",
+		"NOT_ENROLLED": "Nejprve se přihlaste přímo k účtu %EMAIL% a nastavte dvoufázové ověření.",
+		"UNAVAILABLE": "Účet %EMAIL% se nepodařilo zkontrolovat. Zkuste to znovu."
+	}
+}
