@@ -2,99 +2,67 @@
 
 namespace OCA\SnappyMail\Dashboard;
 
+use OCA\SnappyMail\AppInfo\Application;
 use OCA\SnappyMail\Util\SnappyMailHelper;
 
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Dashboard\IAPIWidget;
+use OCP\Dashboard\IAPIWidgetV2;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IOptionWidget;
+use OCP\Dashboard\IButtonWidget;
 use OCP\Dashboard\Model\WidgetItem;
 use OCP\Dashboard\Model\WidgetOptions;
+use OCP\Dashboard\Model\WidgetButton;
+use OCP\Dashboard\Model\WidgetItems;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-//use OCP\Util;
+use OCP\Util;
 
-class UnreadMailWidget implements IAPIWidget, IIconWidget/*, IOptionWidget*/
+/**
+ * Requires Nextcloud >= 27.1.0
+ */
+class UnreadMailWidget implements IAPIWidgetV2, IButtonWidget, IAPIWidget, IIconWidget, IOptionWidget
 {
-	protected IL10N $l10n;
-	protected IURLGenerator $urlGenerator;
-	protected IInitialState $initialState;
-
-	public function __construct(IL10N $l10n, IURLGenerator $urlGenerator,
-		IInitialState $initialState,
-		?string $userId)
-	{
-		$this->l10n = $l10n;
-		$this->urlGenerator = $urlGenerator;
-		$this->initialState = $initialState;
-		$this->userId = $userId;
+	public function __construct(
+		protected IL10N $l10n,
+		protected IURLGenerator $urlGenerator,
+		protected IInitialState $initialState,
+		protected ?string $userId
+	) {
 	}
 
-	// IWidget
-
-	/**
-	 * @return string Unique id that identifies the widget, e.g. the app id
-	 * @since 20.0.0
-	 */
 	public function getId(): string
 	{
 		return 'snappymail-unread';
 	}
 
-	/**
-	 * @return string User facing title of the widget
-	 * @since 20.0.0
-	 */
 	public function getTitle(): string
 	{
 		return $this->l10n->t('Unread mail');
 	}
 
-	/**
-	 * @return int Initial order for widget sorting
-	 * @since 20.0.0
-	 */
 	public function getOrder(): int
 	{
 		return 3;
 	}
 
-	/**
-	 * @return string css class that displays an icon next to the widget title
-	 * @since 20.0.0
-	 */
 	public function getIconClass(): string
 	{
 		return 'icon-mail';
 	}
 
-	/**
-	 * @return string|null The absolute url to the apps own view
-	 * @since 20.0.0
-	 */
 	public function getUrl(): ?string
 	{
 		return $this->urlGenerator->getAbsoluteURL($this->urlGenerator->linkToRoute('snappymail.page.index'));
 	}
 
-	/**
-	 * Execute widget bootstrap code like loading scripts and providing initial state
-	 * @since 20.0.0
-	 */
 	public function load(): void
 	{
-//		Util::addScript(Application::APP_ID, 'dashboard');
-		if ($this->userId !== null) {
-			$this->initialStateService->provideInitialState('dashboard-widget-items', $this->getItems($this->userId));
-		}
+		Util::addScript(Application::APP_ID, 'dashboard');
+		// No assets need to be loaded anymore as the widget is rendered from the API
 	}
 
-	// IAPIWidget
-
-	/**
-	 * @return \OCP\Dashboard\Model\WidgetItem[] The widget items
-	 * @since 22.0.0
-	 */
 	public function getItems(string $userId, ?string $since = null, int $limit = 7): array
 	{
 		$result = [];
@@ -143,14 +111,36 @@ class UnreadMailWidget implements IAPIWidget, IIconWidget/*, IOptionWidget*/
 		return $result;
 	}
 
-	// IIconWidget
+	public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems
+	{
+		$items = $this->getItems($userId, $since, $limit);
+		return new WidgetItems(
+			$items,
+			empty($items) ? $this->l10n->t('No messages') : '',
+		);
+	}
 
-	/**
-	 * Get the absolute url for the widget icon
-	 *
-	 * @return string
-	 * @since 25.0.0
-	 */
+	public function getWidgetButtons(string $userId): array
+	{
+		return [
+			new WidgetButton(
+				WidgetButton::TYPE_MORE,
+				$this->urlGenerator->linkToRouteAbsolute('snappymail.page.index'),
+				$this->l10n->t('Open SnappyMail'),
+			),
+
+			new WidgetButton(
+				WidgetButton::TYPE_SETUP,
+//				$this->urlGenerator->linkToRouteAbsolute('snappymail.page.index'),
+				$this->urlGenerator->linkToRouteAbsolute(
+					'settings.PersonalSettings.index',
+					['section' => 'snappymail']
+				),
+				$this->l10n->t('Set up an account'),
+			)
+		];
+	}
+
 	public function getIconUrl(): string
 	{
 		SnappyMailHelper::loadApp();
@@ -158,12 +148,6 @@ class UnreadMailWidget implements IAPIWidget, IIconWidget/*, IOptionWidget*/
 		return \RainLoop\Utils::WebStaticPath('images/snappymail-logo.png');
 	}
 
-	// IOptionWidget
-
-	/**
-	 * Get additional options for the widget
-	 * @since 25.0.0
-	 */
 	public function getWidgetOptions(): WidgetOptions
 	{
 		return new WidgetOptions(true);

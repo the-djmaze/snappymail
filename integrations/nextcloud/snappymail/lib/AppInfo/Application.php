@@ -67,8 +67,7 @@ class Application extends App implements IBootstrap
 		$context->registerSearchProvider(Provider::class);
 		$context->registerEventListener(AccessTokenUpdatedEvent::class, AccessTokenUpdatedListener::class);
 
-		// TODO: Not working yet, needs a Vue UI
-//		$context->registerDashboardWidget(\OCA\SnappyMail\Dashboard\UnreadMailWidget::class);
+		$context->registerDashboardWidget(\OCA\SnappyMail\Dashboard\UnreadMailWidget::class);
 	}
 
 	public function boot(IBootContext $context): void
