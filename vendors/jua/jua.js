@@ -9,8 +9,7 @@
 		 */
 		getDataFromFiles = (aItems, fFileCallback, iLimit) =>
 		{
-			if (aItems?.length)
-			{
+			if (aItems?.length) {
 				let
 					oFile,
 					iCount = 0,
@@ -55,16 +54,17 @@
 
 	class Queue extends Array
 	{
+		#running;
 		push(fn, ...args) {
 			super.push([fn, args]);
 			this.call();
 		}
 		call() {
-			if (!this.running) {
-				this.running = true;
+			if (!this.#running) {
+				this.#running = true;
 				let f;
 				while ((f = this.shift())) f[0](...f[1]);
-				this.running = false;
+				this.#running = false;
 			}
 		}
 	}
@@ -75,42 +75,177 @@
 	 */
 	class Jua
 	{
+		#oEvents = {
+			onSelect: null,
+			onStart: null,
+			onComplete: null,
+			onProgress: null,
+			onDragEnter: null,
+			onDragLeave: null,
+			onBodyDragEnter: null,
+			onBodyDragLeave: null
+		};
+
 		constructor(options)
 		{
 			let timer,
 				el = options.clickElement;
 
 			const self = this,
+
+				oXhrs = {},
+
+				oUids = {},
+
+				oQueue = new Queue(),
+
 				timerStart = fn => {
 					timerStop();
 					timer = setTimeout(fn, 200);
 				},
+
 				timerStop = () => {
 					timer && clearTimeout(timer);
 					timer = 0;
+				},
+
+				runEvent = (sName, ...aArgs) =>
+					self.#oEvents[sName]?.apply(null, aArgs),
+
+				addFile = oFileInfo => {
+					const sUid = 'jua-uid-' + Jua.randomId(16) + '-' + (Date.now().toString()),
+						fOnSelect = self.#oEvents['onSelect'];
+					if (oFileInfo && (!fOnSelect || (false !== fOnSelect(sUid, oFileInfo)))) {
+						oUids[sUid] = true;
+						oQueue.push((...args) => uploadTask(...args), sUid, oFileInfo);
+					} else {
+						self.cancel(sUid);
+					}
+				},
+
+				uploadTask = (sUid, oFileInfo) => {
+					if (false === oUids[sUid] || !oFileInfo || !oFileInfo.file) {
+						return false;
+					}
+
+					try
+					{
+						const
+							oXhr = new XMLHttpRequest(),
+							oFormData = new FormData(),
+							sAction = options.action,
+							fProgressFunction = self.#oEvents['onProgress']
+						;
+
+						oXhr.open('POST', sAction, true);
+						// The server refuses uploads without the CSRF token
+						const sToken = rl.settings.app('token');
+						sToken && oXhr.setRequestHeader('X-SM-Token', sToken);
+
+						if (fProgressFunction && oXhr.upload) {
+							oXhr.upload.onprogress = oEvent => {
+								if (oEvent && oEvent.lengthComputable && defined(oEvent.loaded) && defined(oEvent.total)) {
+									fProgressFunction(sUid, oEvent.loaded, oEvent.total);
+								}
+							};
+						}
+
+						oXhr.onreadystatechange = () => {
+							if (4 === oXhr.readyState) {
+								delete oXhrs[sUid];
+								let bResult = false,
+									oResult = null;
+								if (200 === oXhr.status) {
+									try
+									{
+										oResult = JSON.parse(oXhr.responseText);
+										bResult = true;
+									}
+									catch (e)
+									{
+										console.error(e);
+									}
+								}
+								runEvent('onComplete', sUid, bResult, oResult);
+							}
+						};
+
+						runEvent('onStart', sUid);
+
+						oFormData.append(options.name, oFileInfo.file);
+
+						oXhr.send(oFormData);
+
+						oXhrs[sUid] = oXhr;
+						return true;
+					}
+					catch (oError)
+					{
+						console.error(oError)
+					}
+
+					return false;
+				},
+
+				createInput = oClickElement => {
+					if (oClickElement) {
+						const
+							limit = options.limit,
+							oInput = doc.createElement('input'),
+							onClick = ()=>oInput.click();
+
+						oInput.type = 'file';
+						oInput.tabIndex = -1;
+						oInput.style.display = 'none';
+						oInput.multiple = 1 != limit;
+
+						oClickElement.addEventListener('click', onClick);
+
+						oInput.addEventListener('input', () => {
+							const fFileCallback = oFile => {
+								addFile(oFile);
+								setTimeout(() => {
+									oInput.remove();
+									oClickElement.removeEventListener('click', onClick);
+									createInput(oClickElement);
+								}, 10);
+							};
+							if (oInput.files?.length) {
+								getDataFromFiles(oInput.files, fFileCallback, limit);
+							} else {
+								fFileCallback({
+									fileName: oInput.value.split(/\\\//).pop(),
+									size: null,
+									file : null
+								});
+							}
+						});
+					}
 				};
 
-			self.oEvents = {
-				onSelect: null,
-				onStart: null,
-				onComplete: null,
-				onProgress: null,
-				onDragEnter: null,
-				onDragLeave: null,
-				onBodyDragEnter: null,
-				onBodyDragLeave: null
+			self.cancel = sUid => {
+				oUids[sUid] = false;
+				if (oXhrs[sUid]) {
+					try
+					{
+						oXhrs[sUid].abort && oXhrs[sUid].abort();
+					}
+					catch (oError)
+					{
+						console.error(oError);
+					}
+
+					delete oXhrs[sUid];
+				}
 			};
 
-			self.oXhrs = {};
-			self.oUids = {};
-			self.options = Object.assign({
-					action: '',
-					name: 'uploader',
-					limit: 0,
-//					clickElement:
-//					dragAndDropElement:
-				}, options || {});
-			self.oQueue = new Queue();
+			options = Object.assign({
+				action: '',
+				name: 'uploader',
+				limit: 0,
+//				clickElement:
+//				dragAndDropElement:
+			}, options || {});
 
 			// clickElement
 			if (el) {
@@ -120,7 +255,7 @@
 					el.style.display = 'inline-block';
 				}
 
-				self.generateNewInput(el);
+				createInput(el);
 			}
 
 			el = options.dragAndDropElement;
@@ -142,10 +277,10 @@
 						if (eventContainsFiles(oEvent)) {
 							timerStop();
 							oEvent.preventDefault();
-							self.runEvent('onBodyDragEnter', oEvent);
+							runEvent('onBodyDragEnter', oEvent);
 							if (el.contains(oEvent.target)) {
 								timerStop();
-								self.runEvent('onDragEnter', el, oEvent);
+								runEvent('onDragEnter', el, oEvent);
 							}
 						}
 					},
@@ -153,9 +288,9 @@
 						if (eventContainsFiles(oEvent)) {
 							let oRelatedTarget = doc.elementFromPoint(oEvent.clientX, oEvent.clientY);
 							if (!oRelatedTarget || !el.contains(oRelatedTarget)) {
-								self.runEvent('onDragLeave', el, oEvent);
+								runEvent('onDragLeave', el, oEvent);
 							}
-							timerStart(() => self.runEvent('onBodyDragLeave', oEvent))
+							timerStart(() => runEvent('onBodyDragLeave', oEvent))
 						}
 					},
 					drop: oEvent => {
@@ -167,15 +302,15 @@
 									oEvent.files || oEvent.dataTransfer.files,
 									oFile => {
 										if (oFile) {
-											self.addFile(oFile);
+											addFile(oFile);
 										}
 									},
-									self.options.limit
+									options.limit
 								);
 							}
 						}
-						self.runEvent('onDragLeave', oEvent);
-						self.runEvent('onBodyDragLeave', oEvent);
+						runEvent('onDragLeave', oEvent);
+						runEvent('onBodyDragLeave', oEvent);
 					}
 				});
 			}
@@ -187,177 +322,8 @@
 		 */
 		on(sName, fFunc)
 		{
-			this.oEvents[sName] = fFunc;
+			this.#oEvents[sName] = fFunc;
 			return this;
-		}
-
-		/**
-		 * @param {string} sName
-		 */
-		runEvent(sName, ...aArgs)
-		{
-			this.oEvents[sName]?.apply(null, aArgs);
-		}
-
-		/**
-		 * @param {string} sName
-		 */
-		getEvent(sName)
-		{
-			return this.oEvents[sName] || null;
-		}
-
-		/**
-		 * @param {Object} oFileInfo
-		 */
-		addFile(oFileInfo)
-		{
-			const sUid = 'jua-uid-' + Jua.randomId(16) + '-' + (Date.now().toString()),
-				fOnSelect = this.getEvent('onSelect');
-			if (oFileInfo && (!fOnSelect || (false !== fOnSelect(sUid, oFileInfo))))
-			{
-				this.oUids[sUid] = true;
-				this.oQueue.push((...args) => this.uploadTask(...args), sUid, oFileInfo);
-			}
-			else
-			{
-				this.cancel(sUid);
-			}
-		}
-
-		/**
-		 * @param {string} sUid
-		 * @param {?} oFileInfo
-		 */
-		uploadTask(sUid, oFileInfo)
-		{
-			if (false === this.oUids[sUid] || !oFileInfo || !oFileInfo.file)
-			{
-				return false;
-			}
-
-			try
-			{
-				const
-					self = this,
-					oXhr = new XMLHttpRequest(),
-					oFormData = new FormData(),
-					sAction = this.options.action,
-					fStartFunction = this.getEvent('onStart'),
-					fProgressFunction = this.getEvent('onProgress')
-				;
-
-				oXhr.open('POST', sAction, true);
-				// The server refuses uploads without the CSRF token
-				const sToken = rl.settings.app('token');
-				sToken && oXhr.setRequestHeader('X-SM-Token', sToken);
-
-				if (fProgressFunction && oXhr.upload)
-				{
-					oXhr.upload.onprogress = oEvent => {
-						if (oEvent && oEvent.lengthComputable && defined(oEvent.loaded) && defined(oEvent.total))
-						{
-							fProgressFunction(sUid, oEvent.loaded, oEvent.total);
-						}
-					};
-				}
-
-				oXhr.onreadystatechange = () => {
-					if (4 === oXhr.readyState)
-					{
-						delete self.oXhrs[sUid];
-						let bResult = false,
-							oResult = null;
-						if (200 === oXhr.status)
-						{
-							try
-							{
-								oResult = JSON.parse(oXhr.responseText);
-								bResult = true;
-							}
-							catch (e)
-							{
-								console.error(e);
-							}
-						}
-						this.getEvent('onComplete')(sUid, bResult, oResult);
-					}
-				};
-
-				fStartFunction && fStartFunction(sUid);
-
-				oFormData.append(this.options.name, oFileInfo.file);
-
-				oXhr.send(oFormData);
-
-				this.oXhrs[sUid] = oXhr;
-				return true;
-			}
-			catch (oError)
-			{
-				console.error(oError)
-			}
-
-			return false;
-		}
-
-		generateNewInput(oClickElement)
-		{
-			if (oClickElement)
-			{
-				const self = this,
-					limit = self.options.limit,
-					oInput = doc.createElement('input'),
-					onClick = ()=>oInput.click();
-
-				oInput.type = 'file';
-				oInput.tabIndex = -1;
-				oInput.style.display = 'none';
-				oInput.multiple = 1 != limit;
-
-				oClickElement.addEventListener('click', onClick);
-
-				oInput.addEventListener('input', () => {
-					const fFileCallback = oFile => {
-						self.addFile(oFile);
-						setTimeout(() => {
-							oInput.remove();
-							oClickElement.removeEventListener('click', onClick);
-							self.generateNewInput(oClickElement);
-						}, 10);
-					};
-					if (oInput.files?.length) {
-						getDataFromFiles(oInput.files, fFileCallback, limit);
-					} else {
-						fFileCallback({
-							fileName: oInput.value.split(/\\\//).pop(),
-							size: null,
-							file : null
-						});
-					}
-				});
-			}
-		}
-
-		/**
-		 * @param {string} sUid
-		 */
-		cancel(sUid)
-		{
-			this.oUids[sUid] = false;
-			if (this.oXhrs[sUid])
-			{
-				try
-				{
-					this.oXhrs[sUid].abort && this.oXhrs[sUid].abort();
-				}
-				catch (oError)
-				{
-					console.error(oError);
-				}
-
-				delete this.oXhrs[sUid];
-			}
 		}
 	}
 
