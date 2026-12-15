@@ -795,7 +795,7 @@ export const
 		forEach('a', a => {
 			let txt = a.textContent, href = a.href;
 			return a.replaceWith(
-				txt.replace(/[\s()-]+/g, '').includes(href.replace(/^[a-z]:/, '').replace(/[\s()-]+/g, ''))
+				txt.replace(/[\s()-]+/g, '').includes(href.replace(/^[a-z]+:/, '').replace(/[\s()-]+/g, ''))
 				? txt
 				: txt + ' ' + href + ' '
 			);
