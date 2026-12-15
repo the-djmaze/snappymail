@@ -126,7 +126,7 @@ class Utils
 		 * TODO: solve this to support other paths.
 		 * https://github.com/the-djmaze/snappymail/issues/685
 		 */
-		return self::WebPath() . \str_replace('\\', '/', APP_VERSION_PATH) . '/';
+		return self::WebPath() . \str_replace('\\', '/', \APP_VERSION_PATH) . '/';
 	}
 
 	public static function WebStaticPath(string $path = ''): string
