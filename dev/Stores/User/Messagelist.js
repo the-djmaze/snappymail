@@ -35,6 +35,8 @@ import { AppUserStore } from 'Stores/User/App';
 
 import { baseCollator } from 'Common/Translator';
 
+//import { unrouteMessage } from 'Common/UtilsUser';
+
 const
 	isChecked = item => item.checked(),
 	isDeleted = item => item.isDeleted(),
@@ -533,6 +535,7 @@ MessagelistUserStore.moveMessages = (
 				if (currentMessage && currentMessage.hash === item.hash) {
 					currentMessage = null;
 //					history.back();
+//					unrouteMessage();
 					MessageUserStore.message(null);
 				}
 				MessagelistUserStore.remove(item);

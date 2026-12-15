@@ -12,7 +12,7 @@ import { doc,
 } from 'Common/Globals';
 import { arrayLength } from 'Common/Utils';
 import { computedPaginatorHelper, showMessageComposer, populateMessageBody,
-	downloadZip, moveAction, unrouteMessage
+	downloadZip, moveAction
 } from 'Common/UtilsUser';
 import { FileInfo, RFC822 } from 'Common/File';
 import { isFullscreen, toggleFullscreen } from 'Common/Fullscreen';
