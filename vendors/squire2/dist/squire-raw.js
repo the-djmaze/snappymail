@@ -576,8 +576,9 @@
         (wrapper.children.length || wrapper.textContent.trim().length) && container.insertBefore(wrapper, child);
         wrapper = null;
       }
+      isContainer(child) && fixContainer(child);
     });
-    wrapper && container.append(fixCursor(wrapper));
+    wrapper && (wrapper.children.length || wrapper.textContent.trim().length || !container.firstChild) && container.append(fixCursor(wrapper));
     return container;
   };
   var split = (node, offset, stopNode, root) => {
