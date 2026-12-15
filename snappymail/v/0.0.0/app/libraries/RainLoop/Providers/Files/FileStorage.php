@@ -140,7 +140,7 @@ class FileStorage implements \RainLoop\Providers\Files\IFiles
 			.($sSubEmail ? '/'.\MailSo\Base\Utils::encodeFileName($sSubEmail) : '')
 			.'/.files/'.\sha1($sKey);
 
-		$bMkDir && \MailSo\Base\Utils::mkdir(\dirname($sFilePath));
+		$bMkDir && \RainLoop\Utils::mkdir(\dirname($sFilePath));
 
 		return $sFilePath;
 	}

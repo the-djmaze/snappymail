@@ -10,7 +10,7 @@ class Temporary
 	{
 		$tmpdir = \sys_get_temp_dir() . '/snappymail';
 //		if (\RainLoop\Utils::inOpenBasedir($tmpdir) &&
-		\MailSo\Base\Utils::mkdir($tmpdir);
+		\RainLoop\Utils::mkdir($tmpdir);
 		if ($prefix) {
 			$this->filename = @\tempnam($tmpdir, $name);
 		} else {

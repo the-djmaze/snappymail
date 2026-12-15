@@ -25,7 +25,7 @@ class File implements \MailSo\Cache\DriverInterface
 	function __construct(string $sCacheFolder)
 	{
 		$this->sCacheFolder = \rtrim(\trim($sCacheFolder), '\\/').'/';
-		\MailSo\Base\Utils::mkdir($this->sCacheFolder);
+		\RainLoop\Utils::mkdir($this->sCacheFolder);
 
 		// http://www.brynosaurus.com/cachedir/
 		$tag = $this->sCacheFolder . 'CACHEDIR.TAG';
@@ -88,7 +88,7 @@ class File implements \MailSo\Cache\DriverInterface
 				. \substr($sKeyPath, 0, 2) . '/' . \substr($sKeyPath, 2, 2) . '/' . $sKeyPath;
 			if ($bMkDir) {
 				$dir = \dirname($sFilePath);
-				if (!\is_dir($dir) && !\mkdir($dir, 0700, true)) {
+				if (\RainLoop\Utils($dir, false)) {
 					\error_log("mkdir({$dir}) failed");
 					$sFilePath = '';
 				}

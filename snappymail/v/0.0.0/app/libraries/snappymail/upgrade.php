@@ -17,8 +17,7 @@ abstract class Upgrade
 				$sNewDir = $sDataPath
 					.'/'.\MailSo\Base\Utils::encodeFileName($sDomain ?: 'unknown.tld')
 					.'/'.\MailSo\Base\Utils::encodeFileName(\implode('@', $aEmail) ?: '.unknown');
-//				\MailSo\Base\Utils::mkdir($sNewDir)
-				if (\is_dir($sNewDir) || \mkdir($sNewDir, 0700, true)) {
+				if (\RainLoop\Utils::mkdir($sNewDir, false)) {
 					foreach (\glob("{$sDomainDir}/*") as $sItem) {
 						$sName = \basename($sItem);
 						if ('sign_me' === $sName) {

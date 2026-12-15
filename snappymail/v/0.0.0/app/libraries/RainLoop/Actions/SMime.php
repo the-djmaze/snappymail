@@ -23,8 +23,7 @@ trait SMime
 				\RainLoop\Providers\Storage\Enumerations\StorageType::ROOT
 			), '/') . '/.smime';
 
-			\MailSo\Base\Utils::mkdir($homedir);
-			if (!\is_writable($homedir)) {
+			if (!\RainLoop\Utils::mkdir($homedir, false)) {
 				throw new \Exception("smime homedir '{$homedir}' not writable");
 			}
 

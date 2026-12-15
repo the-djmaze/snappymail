@@ -126,7 +126,7 @@ class FileStorage implements \RainLoop\Providers\Storage\IStorage
 			}
 		}
 
-		$bMkDir && !empty($sFilePath) && \MailSo\Base\Utils::mkdir($sFilePath);
+		$bMkDir && !empty($sFilePath) && \RainLoop\Utils::mkdir($sFilePath);
 
 		return $sFilePath;
 	}

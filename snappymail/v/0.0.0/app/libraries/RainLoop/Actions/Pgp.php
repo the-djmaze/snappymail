@@ -59,7 +59,7 @@ trait Pgp
 			\RainLoop\Providers\Storage\Enumerations\StorageType::ROOT
 		), '/') . '/.gnupg';
 
-		\MailSo\Base\Utils::mkdir($homedir);
+		\RainLoop\Utils::mkdir($homedir);
 		if (!\is_writable($homedir)) {
 			throw new \Exception("gpg homedir '{$homedir}' not writable");
 		}
@@ -73,9 +73,8 @@ trait Pgp
 			// First try a symbolic link
 			$tmpdir = \sys_get_temp_dir() . '/snappymail';
 //			if (\RainLoop\Utils::inOpenBasedir($tmpdir)) {
-			\is_dir($tmpdir) || \mkdir($tmpdir, 0700);
 //			\sprintf("%06u ", \substr(\decoct(\lstat($tmpdir)['mode']),-3))
-			if (\is_dir($tmpdir) && \is_writable($tmpdir) && \substr(\sprintf('%o', \fileperms($tmpdir)), -4) === "0700") {
+			if (\RainLoop\Utils::mkdir($tmpdir, false) && \substr(\sprintf('%o', \fileperms($tmpdir)), -4) === "0700") {
 				$link = $tmpdir . '/' . \md5($homedir . APP_SALT);
 				// Make sure the symbolic link points to $homedir
 				$target = \is_link($link) ? \readlink($link) : '';
@@ -102,7 +101,7 @@ trait Pgp
 					$tmpdir .= \sha1($oAccount->Email());
 				}
 //				if (\RainLoop\Utils::inOpenBasedir($tmpdir) &&
-				if (\is_dir($tmpdir) || \is_link($tmpdir) || \symlink($homedir, $tmpdir) || \mkdir($tmpdir, 0700, true)) {
+				if (\is_dir($tmpdir) || \is_link($tmpdir) || \symlink($homedir, $tmpdir) || \RainLoop\Utils::mkdir($tmpdir, false)) {
 					$homedir = $tmpdir;
 				}
 			}

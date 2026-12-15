@@ -680,21 +680,6 @@ abstract class Utils
 
 	public static function mkdir(string $directory): void
 	{
-		\clearstatcache();
-		if (!\is_dir($directory)) {
-			if (!\mkdir($directory, 0700, true)) {
-				// Another request may create it concurrently, so only fail when it still doesn't exist
-				\clearstatcache();
-				if (!\is_dir($directory)) {
-					throw new \RuntimeException("Failed to create directory {$directory}");
-				}
-			}
-			\clearstatcache();
-		}
-/*
-		if (!\is_writable($directory)) {
-			throw new \Exception("Failed to access directory {$directory}");
-		}
-*/
+		\RainLoop\Utils::mkdir($directory);
 	}
 }

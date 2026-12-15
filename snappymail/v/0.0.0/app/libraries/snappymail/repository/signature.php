@@ -32,7 +32,7 @@ abstract class Signature
 		// Keep the repository verification keyring in SnappyMail's data directory,
 		// rather than relying on the webserver process's HOME.
 		$homedir = APP_PRIVATE_DATA . 'gnupg/repository';
-		if (!\is_dir($homedir) && !\mkdir($homedir, 0700, true) && !\is_dir($homedir)) {
+		if (!\RainLoop\Utils::mkdir($homedir, false)) {
 			throw new \RuntimeException("Could not create GnuPG home '{$homedir}'");
 		}
 		if ((\fileperms($homedir) & 0777) !== 0700 && !\chmod($homedir, 0700)) {

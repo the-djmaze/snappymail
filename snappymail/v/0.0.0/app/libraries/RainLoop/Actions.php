@@ -95,7 +95,7 @@ class Actions
 				// https://github.com/the-djmaze/snappymail/security/advisories/GHSA-9cmw-3ghj-9q55
 				$sLogFileName = \preg_replace('/\\.(php|pl|cgi|js|css|go|exe|dll|app|ipa|dmg)/', '.txt', $sLogFileName);
 				$sLogFileFullPath = \trim($this->oConfig->Get('logs', 'path', '')) ?: \APP_PRIVATE_DATA . 'logs';
-				\is_dir($sLogFileFullPath) || \mkdir($sLogFileFullPath, 0700, true);
+				\RainLoop\Utils::mkdir($sLogFileFullPath, false);
 				$oDriver = new \MailSo\Log\Drivers\File($sLogFileFullPath . '/' . $this->compileLogFileName($sLogFileName));
 			}
 			$this->oLogger->append($oDriver
