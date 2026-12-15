@@ -379,8 +379,6 @@ export class MailMessageList extends AbstractViewRight {
 			);
 		} else {
 			moveMessagesToFolderType(FolderType.Trash);
-//			history.back();
-//			unrouteMessage();
 		}
 	}
 
