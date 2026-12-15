@@ -65,7 +65,7 @@ config.paths.js = {
 //			'vendors/knockout/build/output/knockout-latest.debug.js',
 			'vendors/squire2/dist/squire-raw.js',
 			'vendors/mathiasbynens/punycode.js',
-			'vendors/turndown/dist/turndown.js',
+			'vendors/turndown/dist/turndown.snappymail.js',
 			'dev/External/SquireUI.js'
 		]
 	},

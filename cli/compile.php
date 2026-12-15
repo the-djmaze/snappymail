@@ -65,7 +65,7 @@ if (isset($options['turndown'])) {
 	chdir(ROOT_DIR . '/vendors/turndown');
 //	execCmd('git pull', $return_var);
 //	execCmd('git checkout snappymail', $return_var);
-	execCmd('rollup -c config/rollup.config.iife.mjs', $return_var);
+	execCmd('rollup -c config/rollup.config.snappymail.mjs', $return_var);
 	exit;
 }
 
