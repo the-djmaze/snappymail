@@ -26,7 +26,7 @@
 		"NOT_SPAM": "Geen ongewenste e-mail",
 		"USERNAME": "Gebruikersnaam",
 		"PASSWORD": "Wachtwoord",
-		"SHOW_PASSPHRASE": "Show passphrase",
+		"SHOW_PASSPHRASE": "Toon wachtwoord",
 		"REMEMBER": "Onthouden",
 		"REMEMBER_FOR_SESSION": "Onthoud voor deze sessie",
 		"REMEMBER_PERMANENT": "Onthoud permanent",
@@ -147,7 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Aanpassen",
 		"BUTTON_UNSUBSCRIBE": "Abonnement op deze e-mail lijst opzeggen",
-		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
+		"UNSUBSCRIBED": "Je bent afgemeld voor deze lijst.",
 		"BUTTON_REPLY": "Beantwoorden",
 		"BUTTON_REPLY_ALL": "Allen beantwoorden",
 		"BUTTON_FORWARD": "Doorsturen",
@@ -182,7 +182,7 @@
 		"NEW_TAG": "Nieuw label",
 		"ENABLE_TRACKING_LINKS": "Schakel trackinglinks in",
 		"TRACKING_ENABLED": "Links worden nu bijgehouden wanneer erop wordt geklikt!",
-		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
+		"LOCAL_DELIVERY_TITLE": "Lokaal afgeleverd op deze mailserver; SPF-, DKIM- en DMARC-controles zijn niet van toepassing."
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Belangrijk",
@@ -260,10 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Waarschuwing! Nog niet alle bijlagen zijn klaar met uploaden",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Toevoegen van bijlage(n) is nog niet gereed",
 		"ALLOW_SPELLCHECK": "De browser spellingcontrole toestaan",
-		"AUTO_FILL_FROM": "Autodetect From email address on reply",
-		"FLOATING": "Compose in a small window at the bottom right",
-		"BUTTON_FLOATING": "Small window",
-		"BUTTON_FULL_SIZE": "Large window",
+		"AUTO_FILL_FROM": "Automatisch het afzender e-mailadres detecteren bij het beantwoorden.",
+		"FLOATING": "In een klein venster rechtsonder",
+		"BUTTON_FLOATING": "Klein venster",
+		"BUTTON_FULL_SIZE": "Groot venster",
 		"ALLOW_DRAFT_AUTOSAVE": "Automatisch opslaan as concept",
 		"BUTTON_REQUEST_READ_RECEIPT": "Leesbevestiging vragen",
 		"BUTTON_MARK_AS_IMPORTANT": "Markeer als belangrijk",
@@ -319,12 +319,12 @@
 		"CURRENT_PASS": "Huidige wachtwoord",
 		"NEW_PASS": "Nieuwe wachtwoord",
 		"ASK_CRYPTKEY_PASS": "Uw login wachtwoord is veranderd. Vul uw oude login wachtwoord in om de data te ontsleutelen.",
-		"NO_SIGNING_KEY": "No signing key for this identity",
-		"NO_KEY_FOR": "No public key for %EMAIL%",
-		"NO_RECIPIENTS": "Add a recipient first",
-		"SIGN_METHOD": "Signing method",
-		"ENCRYPT_METHOD": "Encryption method",
-		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
+		"NO_SIGNING_KEY": "Geen ondertekeningssleutel voor deze identiteit",
+		"NO_KEY_FOR": "Geen publieke sleutel voor %EMAIL%",
+		"NO_RECIPIENTS": "Voeg eerst een ontvanger toe",
+		"SIGN_METHOD": "Ondertekenmethode",
+		"ENCRYPT_METHOD": "Encryptiemethode",
+		"ASK_FALLBACK": "%FAILED% is mislukt. Dan maar %NEXT% gebruiken?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importeer OpenPGP sleutel",
@@ -346,7 +346,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Importeer S\/MIME certificaat",
 		"CERTIFICATE": "Certificaat",
-		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
+		"CERTIFICATECHAIN": "Tussenliggende Certificate(n)",
 		"CERTIFICATES": "S\/MIME Certificaten",
 		"SIGNED_MESSAGE": "S\/MIME ondertekend bericht",
 		"ENCRYPTED_MESSAGE": "S\/MIME versleuteld bericht",
@@ -512,7 +512,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Geblokkeerd door de browser)",
 		"COLLAPSE_BLOCKQUOTES": "Geciteerde tekst inklappen",
 		"MAX_QUOTE_LEVEL": "Maximaal zichtbare geciteerde tekstniveaus",
-		"MIN_FONT_SIZE": "Minimum Font Size",
+		"MIN_FONT_SIZE": "Minimale lettergrootte",
 		"LIST_INLINE_ATTACHMENTS": "Toon inline bijlagen in lijst",
 		"LIST_SIMPLE_ATTACHMENTS": "Simpele bijlagen lijst",
 		"LIST_MESSAGES_GROUPED": "Toon berichten gegroepeerd (bij sorteren op Datum of Van)",
@@ -584,9 +584,9 @@
 		"TITLE_PRIVATE": "Privé sleutel",
 		"TITLE_PUBLIC": "Publieke sleutel",
 		"GET_MAILVELOPE": "Verkrijg Mailvelope browser add-on.",
-		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
-		"IMPORT_ADDED": "%COUNT% key(s) imported.",
-		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
+		"IMPORT_NONE_FOUND": "Er zijn geen OpenPGP-sleutels op de server opgeslagen.",
+		"IMPORT_ADDED": "%COUNT% sleutel(s) geïmporteerd.",
+		"IMPORT_ALL_KNOWN": "Alle %COUNT% sleutel(s) op de server bevinden zich al in uw sleutelring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Hulp bij toetsenbord sneltoetsen",

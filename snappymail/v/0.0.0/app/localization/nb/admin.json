@@ -70,7 +70,7 @@
 		"LABEL_STORAGE_DSN": "Dsn",
 		"LABEL_STORAGE_USER": "Bruker",
 		"LABEL_STORAGE_PASSWORD": "Passord",
-		"SQLITE_GLOBAL": "Use a global DB instead of per account",
+		"SQLITE_GLOBAL": "Bruk én felles database i stedet for én per konto",
 		"ALERT_NOTICE": "Varsel!",
 		"SUGGESTIONS_LIMIT": "Forslagsbegrensning",
 		"HTML_ALERT_DO_NOT_USE_THIS_DATABASE": "Ikke bruk denne databasetypen hvis dette systemet har mange brukere.",
@@ -86,7 +86,7 @@
 	"TAB_SECURITY": {
 		"LEGEND_SECURITY": "Sikkerhet",
 		"LABEL_USE_IMAGE_PROXY": "Bruk lokal mellomtjener for eksterne bilder",
-		"LABEL_AUTO_VERIFY": "Verify signatures automatically",
+		"LABEL_AUTO_VERIFY": "Verifiser signaturer automatisk",
 		"LABEL_SHOW_PHP_INFO": "Vis PHP-informasjon",
 		"LEGEND_ADMIN_PANEL_ACCESS_CREDENTIALS": "Akkreditiver for admin-panel",
 		"LABEL_CURRENT_PASSWORD": "Gjeldende passord",
@@ -136,16 +136,16 @@
 		"SECURE_OPTION_NONE": "Ingen",
 		"LABEL_ALLOW_SIEVE_SCRIPTS": "Tillat sieve-skript",
 		"LABEL_USE_SHORT_LOGIN": "Bruk forkortet brukernavn",
-		"LABEL_LOWERCASE_LOGIN": "Lowercase login (case-insensitive)",
+		"LABEL_LOWERCASE_LOGIN": "Små bokstaver i innlogging (ikke skill mellom store\/små)",
 		"LABEL_USE_AUTH": "Bruk autentisering",
 		"LABEL_SET_SENDER": "Bruk pålogging som avsender",
-		"LABEL_AUTH_PLAIN_LINE": "Force single command AUTH PLAIN login",
+		"LABEL_AUTH_PLAIN_LINE": "Tving innlogging med én AUTH PLAIN-kommando",
 		"LABEL_USE_PHP_MAIL": "Bruk php-funksjonen «mail()»",
 		"BUTTON_WHITE_LIST": "Hvitliste",
 		"NEW_DOMAIN_DESC": "Dette domeneoppsettet lar deg jobbe  med e-postadresser ved <strong>%NAME%<\/strong>.",
 		"WHITE_LIST_ALERT": "Liste over domenebrukere som programmet skal ha tilgang til.\nHold verdier adskilt med mellomrom.",
-		"VALID_SPAM_HEADERS": "Valid SPAM headers",
-		"VALID_VIRUS_HEADERS": "Valid virus headers"
+		"VALID_SPAM_HEADERS": "Gyldige spam-headere",
+		"VALID_VIRUS_HEADERS": "Gyldige virus-headere"
 	},
 	"POPUPS_PLUGIN": {
 		"TITLE_PLUGIN": "Tillegg",
