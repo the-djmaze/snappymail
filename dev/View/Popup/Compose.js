@@ -22,6 +22,7 @@ import { serverRequest } from 'Common/Links';
 import { i18n, getNotification, getUploadErrorDescByCode, timestampToString } from 'Common/Translator';
 import { setFolderETag } from 'Common/Cache';
 import { SettingsCapa, SettingsGet, elementById, addShortcut, createElement } from 'Common/Globals';
+import { FileInfo } from 'Common/File';
 //import { exitFullscreen, isFullscreen, toggleFullscreen } from 'Common/Fullscreen';
 
 import { AppUserStore } from 'Stores/User/App';
@@ -1207,7 +1208,7 @@ export class ComposePopupView extends AbstractViewPopup {
 						.waiting(false)
 						.uploading(true)
 						.complete(true)
-						.error(i18n('UPLOAD/ERROR_FILE_IS_TOO_BIG'));
+						.error(i18n('UPLOAD/ERROR_FILE_IS_TOO_BIG') + ` (< ${FileInfo.friendlySize(attachmentSizeLimit)})`);
 
 					return false;
 				}
