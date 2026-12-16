@@ -1,5 +1,6 @@
 <?php
 echo "\x1b[33;1m === Debian === \x1b[0m\n";
+umask(0);
 
 // Debian Repository
 define('DEB_SOURCE_DIR', __DIR__ . '/deb');
@@ -43,7 +44,10 @@ file_put_contents("{$dir}/index.php", str_replace('0.0.0', $package->version, $d
 $data = file_get_contents('_include.php');
 file_put_contents("{$dir}/include.php", preg_replace('@(external-snappymail-data-folder/\'\);)@', "\$1\ndefine('APP_DATA_FOLDER_PATH', '/var/lib/snappymail/');", $data));
 
-passthru('dpkg --build ' . escapeshellarg(DEB_DEST_DIR));
+passthru('dpkg --build ' . escapeshellarg(DEB_DEST_DIR), $result_code);
+if ($result_code) {
+	return;
+}
 
 $TARGET_DIR = __DIR__ . "/dist/releases/webmail/{$package->version}/";
 
