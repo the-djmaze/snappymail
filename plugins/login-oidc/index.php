@@ -37,8 +37,8 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	const
 		NAME     = 'Login OpenID Connect',
 		AUTHOR   = 'Filippo Giuliani',
-		VERSION  = '1.0',
-		RELEASE  = '2026-12-03',
+		VERSION  = '1.1',
+		RELEASE  = '2026-12-16',
 		REQUIRED = '3.0.1',
 		CATEGORY = 'Login',
 		LICENSE  = 'MIT',
@@ -179,6 +179,14 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 */
 	public function HttpPaths(array &$aPaths): void
 	{
+		if (!empty($_SERVER['PATH_INFO'])) {
+			if (\str_ends_with($_SERVER['PATH_INFO'], 'LoginOidcCallback')) {
+				\array_unshift($aPaths, 'LoginOidcCallback');
+			} else if (\str_ends_with($_SERVER['PATH_INFO'], 'LoginOidc')) {
+				\array_unshift($aPaths, 'LoginOidc');
+			}
+		}
+
 		if (empty($aPaths[0])) {
 			return;
 		}
