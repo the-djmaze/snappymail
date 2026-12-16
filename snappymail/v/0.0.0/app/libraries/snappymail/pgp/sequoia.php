@@ -1,6 +1,5 @@
 <?php
 /* RFC 9980 - Post-Quantum Cryptography in OpenPGP
- * https://github.com/openpgpjs/openpgpjs/pull/2077
  *
  * Sequoia PGP
  * https://sequoia-pgp.org/
@@ -8,10 +7,24 @@
 
 namespace SnappyMail\PGP;
 
+use SnappyMail\GPG\ProcPipes;
 use SnappyMail\SensitiveString;
 
 class Sequoia implements \SnappyMail\PGP\PGPInterface
 {
+	const
+		// @see https://pear.php.net/bugs/bug.php?id=21077
+		CHUNK_SIZE = 65536,
+
+		// This is used to pass data to the process.
+		FD_INPUT = 0,
+
+		// This is used to receive normal output from the process.
+		FD_OUTPUT = 1,
+
+		// This is used to receive error output from the process.
+		FD_ERROR = 2;
+
 /*
 A command-line frontend for Sequoia, an implementation of OpenPGP
 
@@ -50,6 +63,12 @@ Commands:
 			'batch' => false        // Prevents any kind of prompting
 		];
 
+	protected
+		$_input,
+		$_output,
+		$proc_resource;
+	protected ?ProcPipes $_openPipes;
+
 	function __construct(string $homedir)
 	{
 		$this->binary = static::findBinary('sq');
@@ -71,23 +90,6 @@ Commands:
 	public static function isSupported(): bool
 	{
 		return \is_callable('shell_exec') && \is_callable('proc_open') && static::findBinary('sq');
-	}
-
-	private function exec(string $command, array $arguments, bool $throw = true): array|false
-	{
-		$defaultArguments = [];
-
-		foreach ($this->options as $option => $value) {
-			if (\is_string($value)) {
-				if (\strlen($value)) {
-					$defaultArguments[] = "--{$option} " . \escapeshellarg($value);
-				}
-			} else if (true === $value) {
-				$defaultArguments[] = "--{$option}";
-			}
-		}
-
-		$commandLine = "{$this->binary} {$command} " . \implode(' ', \array_merge($defaultArguments, $arguments));
 	}
 
 	public function addDecryptKey(string $fingerprint, SensitiveString $passphrase): bool
@@ -301,9 +303,8 @@ Commands:
 
 	public function getEngineInfo(): array
 	{
-		$this->exec('version');
 		return [
-			'version' => '1.5.0'
+			'version' => \implode(' ', $this->exec('version')['info'])
 		];
 	}
 
@@ -348,17 +349,53 @@ Commands:
 		return false;
 	}
 
+	private static function parseKeysInfo(string $data): array
+	{
+		$keys = [];
+		foreach (\explode("\n -", $data) as $i => $key) {
+			if (!$key) {
+				continue;
+			}
+			$fingerprint = \trim(\explode("\n", $key)[0]);
+			if (!\preg_match('/^[A-Z0-p]+/', $fingerprint)) {
+				continue;
+			}
+			$subkeys = \explode("\n\n   -", $key);
+			$key = \array_shift($subkeys);
+			if (\preg_match_all('#\n   - (user ID:|created|usable for|@gpg-agent/default:) (.+)#', $key, $matches)) {
+				$matches = \array_combine($matches[1], $matches[2]);
+			}
+			foreach ($subkeys as $si => $key) {
+				$sk_fingerprint = \trim(\explode("\n", $key)[0]);
+				if (\preg_match_all('#- (created|usable for|@gpg-agent/default:) (.+)#', $key, $smatches)) {
+					$smatches = \array_combine($smatches[1], $smatches[2]);
+				}
+				$subkeys[$si] = [
+					'fingerprint' => $sk_fingerprint,
+					'created' => $smatches['created'] ?? '',
+					'usage' => $smatches['usable for'] ?? '',
+					'agent' => $smatches['@gpg-agent/default:'] ?? ''
+				];
+			}
+
+			$keys[] = [
+				'fingerprint' => $fingerprint,
+				'user' => $matches['user ID:'] ?? '',
+				'created' => $matches['created'] ?? '',
+				'usage' => $matches['usable for'] ?? '',
+				'agent' => $matches['@gpg-agent/default:'] ?? '',
+				'subkeys' => $subkeys,
+			];
+		}
+		return $keys;
+	}
+
 	public function allKeysInfo(string $pattern): array
 	{
-		$keys = [
-			'public' => [
-				// sq cert list
-			],
-			'private' => [
-				// sq key list
-			]
+		return [
+			'public' => static::parseKeysInfo($this->exec('cert list')['data']),
+			'private' => static::parseKeysInfo($this->exec('key list')['data'])
 		];
-		return $keys;
 	}
 
 	public function setArmor(bool $armor = true): bool
@@ -409,6 +446,12 @@ Commands:
 		return false;
 	}
 
+	protected function _debug(string $msg): void
+	{
+//		\SnappyMail\Log::debug('Sequoia', $msg);
+//		\error_log('Sequoia ' . $msg);
+	}
+
 	protected static function findBinary($name): ?string
 	{
 		$which = (\strtoupper(\substr(\PHP_OS, 0, 3)) === 'WIN') ? 'where.exe ' : 'which ';
@@ -431,5 +474,278 @@ Commands:
 			}
 		}
 		return null;
+	}
+
+	protected function exec(string $command, array $arguments = [], bool $throw = true): array|false
+	{
+		$defaultArguments = [];
+
+		foreach ($this->options as $option => $value) {
+			if (\is_string($value)) {
+				if (\strlen($value)) {
+					$defaultArguments[] = "--{$option} " . \escapeshellarg($value);
+				}
+			} else if (true === $value) {
+				$defaultArguments[] = "--{$option}";
+			}
+		}
+
+		$commandLine = "{$this->binary} {$command} " . \implode(' ', \array_merge($defaultArguments, $arguments));
+
+		$descriptorSpec = [
+			self::FD_INPUT   => array('pipe', 'rb'), // stdin
+			self::FD_OUTPUT  => array('pipe', 'wb'), // stdout
+			self::FD_ERROR   => array('pipe', 'wb'), // stderr
+		];
+
+		$this->_debug('OPENING SUBPROCESS WITH THE FOLLOWING COMMAND:');
+		$this->_debug($commandLine);
+
+		// Don't localize results.
+		$env = $_ENV;
+		$env['LC_ALL'] = 'C';
+		$env = \array_filter($env, fn($var) => \is_scalar($var));
+
+		$proc_pipes = [];
+
+		$this->proc_resource = \proc_open(
+			$commandLine,
+			$descriptorSpec,
+			$proc_pipes,
+			null,
+			$env,
+			['binary_pipes' => true]
+		);
+
+		if (!\is_resource($this->proc_resource)) {
+			throw new \Exception('Unable to open process.');
+		}
+
+		$this->_openPipes = new ProcPipes($proc_pipes);
+
+		$this->_debug('BEGIN PROCESSING');
+
+		$inputBuffer     = '';    // buffers input to Sequoia
+		$outputBuffer    = '';    // buffers output from Sequoia
+		$inputComplete   = false; // input stream is completely buffered
+
+		if (\is_string($this->_input)) {
+			$inputBuffer   = $this->_input;
+			$inputComplete = true;
+		}
+
+		$errors = [];
+
+		// convenience variables
+		$fdInput   = $proc_pipes[self::FD_INPUT];
+		$fdOutput  = $proc_pipes[self::FD_OUTPUT];
+		$fdError   = $proc_pipes[self::FD_ERROR];
+
+		// select loop delay in milliseconds
+		$delay         = 0;
+		$inputPosition = 0;
+
+		$start = \microtime(1);
+
+		while (true) {
+			// Timeout after 5 seconds
+			if (5 < \microtime(1) - $start) {
+				$errors[] = 'timeout';
+				throw new \RuntimeException(\implode("\n", $errors));
+			}
+
+			$inputStreams     = [];
+			$outputStreams    = [];
+			$exceptionStreams = [];
+
+			// set up input streams
+			if (!$inputComplete && \is_resource($this->_input)) {
+				if (\feof($this->_input)) {
+					$inputComplete = true;
+				} else {
+					$inputStreams[] = $this->_input;
+				}
+			}
+
+			// close input pipe if there is no more data
+			if ('' == $inputBuffer && $inputComplete) {
+				$this->_debug('=> closing input pipe');
+				$this->_openPipes->close(self::FD_INPUT);
+			}
+
+			if (!\feof($fdOutput)) {
+				$inputStreams[] = $fdOutput;
+			}
+
+			if (!\feof($fdError)) {
+				$inputStreams[] = $fdError;
+			}
+
+			// set up output streams
+			if ('' != $outputBuffer && $this->_output) {
+				$outputStreams[] = $this->_output;
+			}
+
+			if ($inputBuffer != '' && \is_resource($fdInput)) {
+				$outputStreams[] = $fdInput;
+			}
+
+			// no streams left to read or write, we're all done
+			if (!\count($inputStreams) && !\count($outputStreams)) {
+				break;
+			}
+
+			$this->_debug('selecting streams');
+
+			$ready = \stream_select(
+				$inputStreams,
+				$outputStreams,
+				$exceptionStreams,
+				5
+			);
+
+			$this->_debug('=> got ' . $ready);
+
+			if ($ready === false) {
+				throw new \Exception(
+					'Error selecting stream for communication with Sequoia subprocess'
+				);
+			}
+
+			if ($ready === 0) {
+				throw new \Exception(
+					'stream_select() returned 0. This can not happen!'
+				);
+			}
+
+			// write input
+			if (\in_array($fdInput, $outputStreams, true)) {
+				$this->_debug('ready for input');
+				$chunk  = \substr($inputBuffer, $inputPosition, self::CHUNK_SIZE);
+				$length = \strlen($chunk);
+				$this->_debug('=> about to write ' . $length . ' bytes to input');
+				$length = $this->_openPipes->writePipe(self::FD_INPUT, $chunk, $length);
+				if ($length) {
+					$this->_debug('=> wrote ' . $length . ' bytes');
+					// Move the position pointer, don't modify $inputBuffer (#21081)
+					if (\is_string($this->_input)) {
+						$inputPosition += $length;
+					} else {
+						$inputPosition = 0;
+						$inputBuffer   = \substr($inputBuffer, $length);
+					}
+				} else {
+					$this->_debug('=> pipe broken and closed');
+				}
+			}
+
+			// read input (from PHP stream)
+			// If the buffer is too big wait until it's smaller, we don't want
+			// to use too much memory
+			if (\in_array($this->_input, $inputStreams, true) && \strlen($inputBuffer) < self::CHUNK_SIZE) {
+				$this->_debug('input stream is ready for reading');
+				$chunk        = \fread($this->_input, self::CHUNK_SIZE);
+				$length       = \strlen($chunk);
+				$inputBuffer .= $chunk;
+				$this->_debug('=> read ' . $length . ' bytes');
+			}
+
+			// read output (from Sequoia)
+			if (\in_array($fdOutput, $inputStreams, true)) {
+				$this->_debug('output stream ready for reading');
+				$chunk         = \fread($fdOutput, self::CHUNK_SIZE);
+				$length        = \strlen($chunk);
+				$outputBuffer .= $chunk;
+				$this->_debug('=> read ' . $length . ' bytes');
+			}
+
+			// write output (to PHP stream)
+			if (\in_array($this->_output, $outputStreams, true)) {
+				$this->_debug('output stream is ready for data');
+				$chunk  = \substr($outputBuffer, 0, self::CHUNK_SIZE);
+				$length = \strlen($chunk);
+				$this->_debug('=> about to write ' . $length . ' bytes to output stream');
+				$length = \fwrite($this->_output, $chunk, $length);
+				if (!$length) {
+					$this->_debug('=> broken pipe on output stream');
+					$this->_debug('=> closing pipe output stream');
+					$this->_openPipes->close(self::FD_OUTPUT);
+				} else {
+					$this->_debug('=> wrote ' . $length . ' bytes');
+					$outputBuffer = \substr($outputBuffer, $length);
+				}
+			}
+
+			// read error (from Sequoia)
+			if (\in_array($fdError, $inputStreams, true)) {
+				$this->_debug('error stream ready for reading');
+				foreach ($this->_openPipes->readPipeLines(self::FD_ERROR) as $line) {
+					$this->_debug("\t{$line}");
+					$errors[] = \preg_replace('/^gpg: /', '', $line);
+					if ($throw && (\str_contains($line, 'error') || \str_contains($line, 'failed'))) {
+						break 2;
+					}
+				}
+			}
+
+			if (\count($outputStreams) === 0 || \count($inputStreams) === 0) {
+				// we have an I/O imbalance, increase the select loop delay
+				// to smooth things out
+				$delay += 10;
+			} else {
+				// things are running smoothly, decrease the delay
+				$delay -= 8;
+				$delay = \max(0, $delay);
+			}
+
+			if ($delay > 0) {
+				\usleep($delay);
+			}
+
+		} // end loop while streams are open
+
+		$this->_debug('END PROCESSING');
+
+		$exitCode = $this->proc_close();
+
+		$this->_input   = null;
+		$this->_output  = null;
+
+		if ($throw && $exitCode && $errors) {
+			throw new \RuntimeException(\implode(".\n", $errors), $exitCode);
+		}
+
+		return [
+			'data' => $outputBuffer,
+			'info' => $errors
+		];
+	}
+
+	protected function proc_close(): int
+	{
+		$exitCode = 0;
+
+		if (\is_resource($this->proc_resource)) {
+			$this->_debug('CLOSING SUBPROCESS');
+
+			// close remaining open pipes
+			$this->_openPipes->closeAll();
+
+			$status   = \proc_get_status($this->proc_resource);
+			$exitCode = \proc_close($this->proc_resource);
+			$this->proc_resource = null;
+
+			// proc_close() can return -1 in some cases,
+			// get the real exit code from the process status
+			if ($exitCode < 0 && $status && !$status['running']) {
+				$exitCode = $status['exitcode'];
+			}
+
+			if ($exitCode > 0) {
+				$this->_debug('=> subprocess returned an unexpected exit code: ' . $exitCode);
+			}
+		}
+
+		return $exitCode;
 	}
 }
