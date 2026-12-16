@@ -577,8 +577,23 @@
         wrapper = null;
       }
     });
-    wrapper && container.append(fixCursor(wrapper));
+    wrapper && (wrapper.children.length || wrapper.textContent.trim().length || !container.firstChild) && container.append(fixCursor(wrapper));
     return container;
+  };
+  var fixContainersAround = (node, root, backwards) => {
+    while (node !== root) {
+      const parent = node.parentNode;
+      fixContainer(parent);
+      let sibling = backwards ? node.previousSibling : node.nextSibling;
+      if (sibling) {
+        while (sibling && isContainer(sibling)) {
+          fixContainer(sibling);
+          sibling = backwards ? sibling.lastChild : sibling.firstChild;
+        }
+        return;
+      }
+      node = parent;
+    }
   };
   var split = (node, offset, stopNode, root) => {
     if (!stopNode.contains(node)) {
@@ -1555,7 +1570,7 @@
         return;
       }
       let current = startBlock;
-      fixContainer(current.parentNode);
+      fixContainersAround(current, root, true);
       const previous = getPreviousBlock(current, root);
       if (previous) {
         if (!previous.isContentEditable) {
@@ -1622,7 +1637,7 @@
       if (!current) {
         return;
       }
-      fixContainer(current.parentNode);
+      fixContainersAround(current, root, false);
       next = getNextBlock(current, root);
       if (next) {
         if (!next.isContentEditable) {
