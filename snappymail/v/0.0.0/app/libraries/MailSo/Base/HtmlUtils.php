@@ -107,11 +107,8 @@ abstract class HtmlUtils
 
 		$xpath = new \DomXpath($oDoc);
 
-		foreach ($xpath->query('//img[@src]') as $oElement) {
-			$sSrc = $oElement->getAttribute('src');
-			if (\str_starts_with(\strtolower($sSrc), 'cid:')) {
-				$aFoundCids[] = \trim(\substr($sSrc, 4), '<>');
-			}
+		foreach ($xpath->query('//img[starts-with(@src, "cid:")]') as $oElement) {
+			$aFoundCids[] = \trim(\substr($oElement->getAttribute('src'), 4), '<>');
 		}
 
 		foreach ($xpath->query('//*[@data-x-src-broken]') as $oElement) {
@@ -136,8 +133,12 @@ abstract class HtmlUtils
 		}
 
 		foreach ($xpath->query('//*[@data-x-src]') as $oElement) {
-			$oElement->setAttribute('src', $oElement->getAttribute('data-x-src'));
+			$sSrc = $oElement->getAttribute('data-x-src');
 			$oElement->removeAttribute('data-x-src');
+			if (\str_starts_with(\strtolower($sSrc), 'cid:')) {
+				$aFoundCids[] = \trim(\substr($sSrc, 4), '<>');
+			}
+			$oElement->setAttribute('src', $sSrc);
 		}
 
 		// style attribute images
