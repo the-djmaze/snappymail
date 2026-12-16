@@ -55,16 +55,23 @@ if (isset($options['openpgp'])) {
 
 if (isset($options['squire'])) {
 	chdir(ROOT_DIR . '/vendors/squire2');
-//	execCmd('git pull', $return_var);
-//	execCmd('git checkout snappymail', $return_var);
+	if (isset($options['update'])) {
+//		execCmd('git pull', $return_var);
+//		execCmd('git checkout snappymail', $return_var);
+//		execCmd('git remote add upstream git@github.com:fastmail/Squire.git', $return_var);
+//		execCmd('git fetch upstream', $return_var);
+//		execCmd('git merge upstream/master', $return_var);
+	}
 	execCmd('./build.sh', $return_var);
 	exit;
 }
 
 if (isset($options['turndown'])) {
 	chdir(ROOT_DIR . '/vendors/turndown');
-//	execCmd('git pull', $return_var);
-//	execCmd('git checkout snappymail', $return_var);
+	if (isset($options['update'])) {
+//		execCmd('git pull', $return_var);
+//		execCmd('git checkout tags/v7.2.5', $return_var);
+	}
 	execCmd('rollup -c config/rollup.config.snappymail.mjs', $return_var);
 	exit;
 }

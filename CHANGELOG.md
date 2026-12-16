@@ -1,3 +1,41 @@
+## 3.3.2 – 2026-12-15
+
+### Added
+- Show attachment max file size on upload error
+- APP_VERSION_PATH for custom version path
+  [#685](https://github.com/the-djmaze/snappymail/issues/685)
+
+### Changed
+- Now block_private_ips is on instead of off, by default
+- Now verify_peer is on instead of off, by default
+- Remove empty BLOCKQUOTE elements - by @kimusan
+- Updated translations
+- Remove unused obsolete old Return-Receipt-To and X-Confirm-Reading-To
+
+### Fixed
+- CSS element size reader wrong vw calculation
+- Call to a member function length() on null
+- Call to undefined method MailSo\Mail\MailClient::IsLoggined()
+- Forgot to encode the hash in encodeFileName - found by @kimusan
+- Squire fix Backspace and Delete jumping into nested quotes in the composer - by @zdimension
+  [Squire #4](https://github.com/the-djmaze/Squire/pull/4)
+- Deleting an e-mail does not select a new one like before
+  [#2178](https://github.com/the-djmaze/snappymail/issues/2178)
+- Error when sending fails before the SMTP connection - by @gnomii
+  [#2200](https://github.com/the-djmaze/snappymail/pull/2200)
+- Send `multipart/related` incorrectly send as `multipart/mixed`
+  [#2208](https://github.com/the-djmaze/snappymail/issues/2208)
+- Plain text reply attribution still contains `mailto:` link
+  [#2209](https://github.com/the-djmaze/snappymail/issues/2209)
+- Threads disappear when folder has more messages than message_list_limit - by @zdimension
+  [#2213](https://github.com/the-djmaze/snappymail/pull/2213)
+
+### Nextcloud
+- Nextcloud 27+ so that the "unread mail" widget works
+- SensitiveString::__toString deprecated, use SensitiveString::getValue()
+- Cleanup old \OC::$server code
+
+
 ## 3.3.1 – 2026-12-09
 
 ### Security

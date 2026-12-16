@@ -229,6 +229,8 @@ class SearchCriterias
 							$aCriteriasResult[] = 'OR OR OR';
 							$aCriteriasResult[] = 'HEADER Content-Type application/';
 							$aCriteriasResult[] = 'HEADER Content-Type multipart/m';
+//							$aCriteriasResult[] = 'HEADER Content-Type multipart/mixed';
+//							$aCriteriasResult[] = 'HEADER Content-Type multipart/related';
 							$aCriteriasResult[] = 'HEADER Content-Type multipart/signed';
 							$aCriteriasResult[] = 'HEADER Content-Type multipart/report';
 							break;
