@@ -496,11 +496,13 @@ abstract class Base
 
 	protected static function findBinary($name): ?string
 	{
-		$binary = \function_exists('shell_exec') ? \trim((string) \shell_exec('which ' . \escapeshellarg($name))) : '';
+		$which = (\strtoupper(\substr(\PHP_OS, 0, 3)) === 'WIN') ? 'where.exe ' : 'which ';
+		$binary = \function_exists('shell_exec') ? \trim((string) \shell_exec($which . \escapeshellarg($name))) : '';
 		if ($binary && \RainLoop\Utils::inOpenBasedir($binary) && \is_executable($binary)) {
 			return $binary;
 		}
 		$locations = \array_filter([
+			'/bin/',
 			'/sw/bin/',
 			'/usr/bin/',
 			'/usr/local/bin/',
