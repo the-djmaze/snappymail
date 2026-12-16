@@ -12,7 +12,7 @@ abstract class GnuPG
 {
 	public static function isSupported(): bool
 	{
-		return GPG::isSupported() || PECL::isSupported();
+		return GPG::isSupported() || PECL::isSupported()/* || Sequoia::isSupported()*/;
 	}
 
 	private static $instances = [];
@@ -21,9 +21,10 @@ abstract class GnuPG
 		if (!\array_key_exists($homedir, static::$instances)) {
 			if (GPG::isSupported()) {
 				static::$instances[$homedir] = new GPG($homedir);
-			}
-			else if (PECL::isSupported()) {
+			} else if (PECL::isSupported()) {
 				static::$instances[$homedir] = new PECL($homedir);
+//			} else if (Sequoia::isSupported()) {
+//				static::$instances[$homedir] = new Sequoia(\str_replace('.gnupg', '.sequoia', $homedir));
 			} else {
 				static::$instances[$homedir] = null;
 			}

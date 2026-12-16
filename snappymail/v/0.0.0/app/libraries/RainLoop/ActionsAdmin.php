@@ -459,6 +459,17 @@ class ActionsAdmin extends Actions
 
 			$gnupg = \SnappyMail\PGP\GnuPG::getInstance('');
 			$aResult['gnupg'] = $gnupg ? $gnupg->getEngineInfo()['version'] : null;
+			$aResult['crypto'] = [
+				'smime' => [
+					'openssl' => \SnappyMail\SMime\OpenSSL::isSupported(),
+					'gpgsm' => \SnappyMail\GPG\SMIME::isSupported()
+				],
+				'pgp' => [
+					'gpg' => \SnappyMail\GPG\PGP::isSupported(),
+					'pecl' => \SnappyMail\PGP\PECL::isSupported(),
+					'sequoia' => \SnappyMail\PGP\Sequoia::isSupported()
+				]
+			];
 		} else {
 			$passfile = APP_PRIVATE_DATA.'admin_password.txt';
 			$sPassword = $oConfig->Get('security', 'admin_password', '');
