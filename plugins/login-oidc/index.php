@@ -105,7 +105,9 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 				$P('client_secret')->SetLabel('Client secret')->SetType($T::PASSWORD)->SetEncrypted()
 					->SetDescription('The secret the provider gave for that client.'),
 				$P('provider')->SetLabel('Button text')->SetType($T::STRING)->SetDefaultValue('OpenID Connect')
-					->SetDescription('The provider\'s name, under the sign-in form: "Sign in with …" (e.g. Pocket ID).')
+					->SetDescription('The provider\'s name, under the sign-in form: "Sign in with …" (e.g. Pocket ID).'),
+				$P('no_query')->SetLabel('Query workaround')->SetType($T::BOOL)
+					->SetDescription('Microsoft and Authentik disallow query parameters. This will try to use rewrite engine')
 			)),
 			$fGroup('2. This webmail', array(
 				$P('public_url')->SetLabel('Webmail address')->SetType($T::URL)->SetPlaceholder('https://mail.example.com/')
@@ -136,6 +138,7 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 				'client_id' => \trim((string) $oConfig->Get('plugin', 'client_id', '')),
 				'client_secret' => \trim((string) $oConfig->getDecrypted('plugin', 'client_secret', '')),
 				'provider' => \trim((string) $oConfig->Get('plugin', 'provider', '')) ?: 'OpenID Connect',
+				'no_query' => !empty($oConfig->Get('plugin', 'no_query', '')),
 				'public_url' => \trim((string) $oConfig->Get('plugin', 'public_url', '')),
 				'secret' => \trim((string) \getenv('LOGIN_OIDC_SECRET')) ?: \trim((string) $oConfig->Get('plugin', 'secret', '')),
 				'token_domains' => \strtolower(\trim((string) $oConfig->Get('plugin', 'token_domains', ''))),
@@ -149,7 +152,8 @@ class LoginOidcPlugin extends \RainLoop\Plugins\AbstractPlugin
 					. \preg_replace('/[?#].*$/', '', (string) ($_SERVER['REQUEST_URI'] ?? '/'));
 			}
 			$aSettings['public_url'] = \rtrim($aSettings['public_url'], '/') . '/';
-			$aSettings['redirect_uri'] = $aSettings['redirect_uri'] ?: $aSettings['public_url'] . '?LoginOidcCallback';
+			$aSettings['redirect_uri'] = $aSettings['redirect_uri'] ?:
+				($aSettings['public_url'] . ($aSettings['no_query'] ? '' : '?') . 'LoginOidcCallback');
 			self::$aSettings = $aSettings;
 		}
 		return self::$aSettings;
