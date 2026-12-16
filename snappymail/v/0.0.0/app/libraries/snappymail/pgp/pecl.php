@@ -60,7 +60,7 @@ class PECL implements \SnappyMail\PGP\PGPInterface
 		return false && \class_exists('gnupg') && \version_compare(\phpversion('gnupg'), '1.5', '>=');
 	}
 
-	public function gnupgError()
+	private function gnupgError()
 	{
 		$error = $this->GnuPG->geterrorinfo();
 		if ($error) {
@@ -68,7 +68,7 @@ class PECL implements \SnappyMail\PGP\PGPInterface
 		}
 	}
 
-	public function getGPG(bool $throw = true): ?GPG
+	private function getGPG(bool $throw = true): ?GPG
 	{
 		if (!$this->GPG) {
 			if (GPG::isSupported()) {
