@@ -64,7 +64,15 @@ abstract class Service
 		} else {
 			\ob_start();
 		}
-
+/*
+		if (empty($_SERVER['QUERY_STRING']) && !empty($_SERVER['PATH_INFO'])) {
+			$_SERVER['QUERY_STRING'] = \substr($_SERVER['PATH_INFO'], 1);
+			$_SERVER['REQUEST_URI'] = '/' . \substr($_SERVER['REQUEST_URI'], 1, -\strlen($_SERVER['PATH_INFO']))
+				. '?' . \substr($_SERVER['PATH_INFO'], 1);
+			$_SERVER['PHP_SELF'] = \substr($_SERVER['PHP_SELF'], 0, -\strlen($_SERVER['PATH_INFO']));
+			unset($_SERVER['PATH_INFO']);
+		}
+*/
 		$sQuery = \trim($_SERVER['QUERY_STRING'] ?? '');
 		$iPos = \strpos($sQuery, '&');
 		if (0 < $iPos) {
