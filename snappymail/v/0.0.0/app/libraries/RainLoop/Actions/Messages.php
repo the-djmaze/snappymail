@@ -1185,7 +1185,7 @@ trait Messages
 							rResource: $rResource,
 							sFileName: (string) $aData['name'],
 							bIsInline: (bool) $aData['inline'],
-							bIsLinked: \in_array(\trim(\trim($sCID), '<>'), $aFoundCids),
+							bIsLinked: \in_array(\trim(\trim((string) $aData['cId']), '<>'), $aFoundCids),
 							sContentID: (string) $aData['cId'],
 							sContentLocation: (string) $aData['location'],
 							sContentType: (string) $aData['type']
