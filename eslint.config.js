@@ -7,7 +7,7 @@ export default defineConfig([
 	{
 		ignores: ['node_modules/**', 'vendors/**', 'snappymail/**']
 	},
-	globalIgnores(["**/*.*", "!/dev/**/*.js", "!/tasks/**/*.js", "!/*.js"]),
+//	globalIgnores(["**/*.*", "!/dev/**/*.js", "!/tasks/**/*.js", "!/*.js"]),
 	{
 		extends: [
 			js.configs.recommended
