@@ -520,6 +520,16 @@ MessagelistUserStore.moveMessages = (
 		} else {
 			MessagelistUserStore.isIncomplete(true);
 
+			const focused = MessagelistUserStore.focusedMessage();
+			if (focused && messages.includes(focused)) {
+				const list = MessagelistUserStore(),
+					index = list.indexOf(focused),
+					isKept = item => !messages.includes(item);
+				MessagelistUserStore.focusedMessage(
+					list.slice(index + 1).find(isKept) || list.slice(0, index).reverse().find(isKept) || null
+				);
+			}
+
 			// Select next email https://github.com/the-djmaze/snappymail/issues/968
 			if (currentMessage && SettingsUserStore.showNextMessage()) {
 				let i = MessagelistUserStore.indexOf(currentMessage),
