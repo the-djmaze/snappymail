@@ -100,7 +100,7 @@ export class FilterModel extends AbstractModel {
 			},
 
 			actionTemplate: () => {
-				const result = 'SettingsFiltersAction';
+				const result = 'SieveRainLoopFilterAction';
 				switch (this.actionType()) {
 					case FilterAction.Forward:
 						return result + 'Forward';

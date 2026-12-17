@@ -706,6 +706,19 @@ class ServiceActions
 			}
 		}
 
+		if (!$bAdmin) {
+//			if ($this->oActions->GetCapa(Enumerations\Capa::SIEVE, $this->oActions->getAccountFromToken(false))) {
+				foreach (\glob(APP_VERSION_ROOT_PATH."app/templates/Views/Sieve/*.html") as $file) {
+					$aTemplates['Sieve' . \basename($file, '.html')] = $file;
+				}
+				foreach (['RainLoop'/*, 'Command', 'Commonent', 'Test'*/] as $dir) {
+					foreach (\glob(APP_VERSION_ROOT_PATH."app/templates/Views/Sieve/{$dir}/*.html") as $file) {
+						$aTemplates["Sieve{$dir}" . \basename($file, '.html')] = $file;
+					}
+				}
+//			}
+		}
+
 		$this->oActions->Plugins()->CompileTemplate($aTemplates, $bAdmin);
 
 		$sHtml = '';

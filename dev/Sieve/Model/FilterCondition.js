@@ -44,7 +44,7 @@ export class FilterConditionModel extends AbstractModel {
 		});
 
 		this.template = koComputable(() => {
-			const template = 'SettingsFiltersCondition';
+			const template = 'SieveRainLoopFilterCondition';
 			switch (this.field()) {
 				case FilterConditionField.Body:
 					return template + 'Body';

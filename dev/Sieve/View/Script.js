@@ -1,7 +1,4 @@
-import { FilterModel } from 'Sieve/Model/Filter';
 import { SieveScriptModel } from 'Sieve/Model/Script';
-
-import { FilterPopupView } from 'Sieve/View/Filter';
 
 import { parseScript } from 'Sieve/Parser';
 
@@ -17,11 +14,11 @@ import {
 export class SieveScriptPopupView extends rl.pluginPopupView {
 	constructor() {
 		super('SieveScript');
+		this.viewModelTemplateID = 'SieveScriptPopup';
 
 		this.addObservables({
 			saveError: false,
 			errorText: '',
-			rawActive: false,
 			script: null,
 			saving: false,
 
@@ -30,8 +27,6 @@ export class SieveScriptPopupView extends rl.pluginPopupView {
 			availableControls: '',
 			availableTests: ''
 		});
-
-		this.filterForDeletion = ko.observable(null).askDeleteHelper();
 	}
 
 	validateScript() {
@@ -68,10 +63,6 @@ export class SieveScriptPopupView extends rl.pluginPopupView {
 
 			self.saving(true);
 
-			if (script.allowFilters()) {
-				script.body(script.filtersToRaw());
-			}
-
 			Remote.request('FiltersScriptSave',
 				(iError, data) => {
 					self.saving(false);
@@ -91,39 +82,6 @@ export class SieveScriptPopupView extends rl.pluginPopupView {
 		}
 	}
 
-	deleteFilter(filter) {
-		this.script().filters.remove(filter);
-	}
-
-	addFilter() {
-		/* this = SieveScriptModel */
-		const filter = new FilterModel();
-		filter.generateID();
-		FilterPopupView.showModal([
-			filter,
-			() => this.filters.push(filter.assignTo())
-		]);
-	}
-
-	editFilter(filter) {
-		const clonedFilter = filter.assignTo();
-		FilterPopupView.showModal([
-			clonedFilter,
-			() => {
-				clonedFilter.assignTo(filter);
-				const script = this.script();
-				script.hasChanges(script.body() != script.filtersToRaw());
-			},
-			true
-		]);
-	}
-
-	toggleFiltersRaw() {
-		const script = this.script(), notRaw = !this.rawActive();
-		notRaw && script.body(script.filtersToRaw());
-		this.rawActive(notRaw);
-	}
-
 	onBuild(oDom) {
 		oDom.addEventListener('click', event => {
 			const el = event.target.closestWithin('td.e-action', oDom),
@@ -141,7 +99,6 @@ export class SieveScriptPopupView extends rl.pluginPopupView {
 
 		oScript = oScript || new SieveScriptModel();
 		this.script(oScript);
-		this.rawActive(!oScript.allowFilters());
 		this.saveError(false);
 		this.errorText('');
 

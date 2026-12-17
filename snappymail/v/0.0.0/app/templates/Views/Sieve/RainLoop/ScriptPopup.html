@@ -47,7 +47,7 @@
 				<col style="width: 140px">
 				<col style="width: 1em">
 			</colgroup>
-			<tbody data-bind="foreach: filters, i18nUpdate: filters">
+			<tbody data-bind="foreach: $root.filters, i18nUpdate: filters">
 				<tr class="filter-item" draggable="true" data-bind="sortableItem: { list: $parent.filters }">
 					<td class="fontastic" data-bind="click: function () { $parent.hasChanges(true); enabled(!enabled()); }, text: enabled() ? '☑' : '☐'"></td>
 					<td class="drag-wrapper fontastic drag-handle">⬍</td>
@@ -70,7 +70,7 @@
 	</div>
 </form>
 <footer>
-	<a class="btn" data-bind="visible: allowFilters(), click: function() { $root.toggleFiltersRaw(); }, css: {'active': $root.rawActive }" data-i18n="[title]POPUPS_SIEVE_SCRIPT/BUTTON_RAW_SCRIPT">
+	<a class="btn" data-bind="click: function() { $root.toggleFiltersRaw(); }, css: {'active': $root.rawActive }" data-i18n="[title]POPUPS_SIEVE_SCRIPT/BUTTON_RAW_SCRIPT">
 		<i class="icon-file-code"></i>
 	</a>
 <!--

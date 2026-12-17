@@ -75,15 +75,16 @@ export class AbstractModel {
 	 * @param {FetchJson} json
 	 * @returns {*Model}
 	 */
-	static reviveFromJson(json) {
-		let obj = this.validJson(json) ? new this() : null;
-		obj?.revivePropertiesFromJson(json);
+	static reviveFromJson(json, ignoreValidation) {
+		let valid = ignoreValidation || this.validJson(json),
+			obj = valid ? new this() : null;
+		obj?.revivePropertiesFromJson(json, valid);
 		return obj;
 	}
 
-	revivePropertiesFromJson(json) {
-		const model = this.constructor,
-			valid = model.validJson(json);
+	revivePropertiesFromJson(json, valid) {
+		const model = this.constructor;
+		valid = valid || model.validJson(json);
 		valid && forEachObjectEntry(json, (key, value) => {
 			if ('@' !== key[0]) try {
 				key = key[0].toLowerCase() + key.slice(1);

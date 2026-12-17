@@ -10,8 +10,9 @@ import {
 	setError
 } from 'Sieve/Utils';
 
-import { SieveScriptModel } from 'Sieve/Model/Script';
+import { SieveScriptModel, RainLoopScriptModel } from 'Sieve/Model/Script';
 import { SieveScriptPopupView } from 'Sieve/View/Script';
+import { RainLoopScriptPopupView } from 'Sieve/View/RainLoop';
 
 // SieveUserStore
 window.Sieve = {
@@ -20,7 +21,6 @@ window.Sieve = {
 	loading: loading,
 	serverError: serverError,
 	serverErrorDesc: serverErrorDesc,
-	ScriptView: SieveScriptPopupView,
 
 	folderList: null,
 
@@ -44,8 +44,13 @@ window.Sieve = {
 					);
 */
 					forEachObjectValue(data.Result.Scripts, value => {
-						value = SieveScriptModel.reviveFromJson(value);
-						value && (value.allowFilters() ? scripts.unshift(value) : scripts.push(value))
+						if ('rainloop.user' === value.name) {
+							value = RainLoopScriptModel.reviveFromJson(value, 1);
+							value && scripts.unshift(value);
+						} else {
+							value = SieveScriptModel.reviveFromJson(value);
+							value && scripts.push(value);
+						}
 					});
 				}
 			});
@@ -62,6 +67,14 @@ window.Sieve = {
 			,
 			{name:script.name()}
 		);
+	},
+
+	editScript: script => {
+		if (script instanceof RainLoopScriptModel) {
+			RainLoopScriptPopupView.showModal([script]);
+		} else {1
+			SieveScriptPopupView.showModal(script ? [script] : null);
+		}
 	},
 
 	setActiveScript(name) {

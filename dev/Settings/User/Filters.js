@@ -40,7 +40,7 @@ export class UserSettingsFilters /*extends AbstractViewSettings*/ {
 	}
 
 	editScript(script) {
-		window.Sieve.ScriptView.showModal(script ? [script] : null);
+		window.Sieve.editScript(script);
 	}
 
 	deleteScript(script) {

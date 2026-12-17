@@ -57,6 +57,7 @@ const
 export class FilterPopupView extends rl.pluginPopupView {
 	constructor() {
 		super('Filter');
+		this.viewModelTemplateID = 'SieveRainLoopFilterPopup';
 
 		this.addObservables({
 			isNew: true,
