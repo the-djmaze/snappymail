@@ -1,0 +1,43 @@
+<div class="form-horizontal">
+	<div class="legend">
+		<span data-i18n="SCHEDULED_SEND/TAB"></span>
+		&nbsp;&nbsp;&nbsp;
+		<i class="icon-spinner" style="margin-top: 5px" data-bind="visible: loading"></i>
+	</div>
+</div>
+<div class="alert" data-bind="visible: !configured()" data-i18n="SCHEDULED_SEND/NOT_CONFIGURED"></div>
+<div class="alert alert-error" data-bind="visible: error, text: error" data-icon="⚠"></div>
+<div class="alert alert-success" data-bind="visible: notice, text: notice"></div>
+<p data-bind="visible: !list().length && !loading()" data-i18n="SCHEDULED_SEND/EMPTY"></p>
+<table class="table table-hover list-table scheduled-send-list" data-bind="visible: list().length">
+	<thead>
+		<tr>
+			<th data-i18n="SCHEDULED_SEND/COL_DATE"></th>
+			<th data-i18n="SCHEDULED_SEND/COL_MESSAGE"></th>
+			<th data-i18n="SCHEDULED_SEND/COL_STATE"></th>
+			<th></th>
+		</tr>
+	</thead>
+	<tbody data-bind="foreach: list, i18nUpdate: list">
+		<tr>
+			<td data-bind="text: date"></td>
+			<td>
+				<b data-bind="text: subject"></b>
+				<div data-bind="text: to"></div>
+				<small data-bind="visible: !current, text: account"></small>
+			</td>
+			<td>
+				<span data-bind="text: status"></span>
+				<div class="scheduled-send-error" data-bind="visible: error, text: error"></div>
+			</td>
+			<td style="white-space: nowrap">
+				<a class="btn btn-small" data-bind="visible: current, click: function(job) { $root.sendNow(job); }, css: {disabled: busy}"
+					data-i18n="SCHEDULED_SEND/SEND_NOW"></a>
+				<a class="btn btn-small" data-bind="visible: current, click: function(job) { $root.cancel(job); }, css: {disabled: busy}"
+					data-i18n="SCHEDULED_SEND/CANCEL"></a>
+				<small data-bind="visible: !current" data-i18n="SCHEDULED_SEND/SWITCH_ACCOUNT"></small>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p><small data-i18n="SCHEDULED_SEND/CANCEL_HELP"></small></p>
