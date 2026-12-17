@@ -880,7 +880,7 @@ export const
 			.replace(/&/g, '&amp;')
 			.replace(/[<>]/g, m => htmlmap[m])
 			.replace(urlRegExp, url => {
-				url.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+				url = url.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
 				// Strip trailing unmatched closing brackets (e.g. URL wrapped in parentheses)
 				for (const [open, close] of [['(', ')'], ['[', ']'], ['<', '>']]) {
 					while (url.endsWith(close) && (url.split(open).length - 1) < (url.split(close).length - 1)) {
