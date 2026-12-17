@@ -72,6 +72,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "eslint-formatter-compact": "^9.0.1",
     "globals": "^17.14.0"
   }
 }
