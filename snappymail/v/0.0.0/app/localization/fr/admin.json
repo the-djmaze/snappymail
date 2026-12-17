@@ -128,7 +128,7 @@
 		"LABEL_SERVER": "Serveur",
 		"LABEL_PORT": "Port",
 		"LABEL_SECURE": "Sécurité",
-		"TIMEOUT": "Timeout",
+		"TIMEOUT": "Délai d'expiration",
 		"DISABLE_CAPABILITIES": "Désactiver les fonctionnalités",
 		"LIMITS": "Limites",
 		"FOLDERS": "Dossiers",
