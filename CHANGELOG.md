@@ -1,4 +1,15 @@
-## 3.3.2 – 2026-12-15
+## 3.3.3 – 2026-12-17
+
+### Fixed
+- Undefined $sCID in buildMessage()
+  [#2219](https://github.com/the-djmaze/snappymail/issues/2219)
+- Invalid links in plain/text mails
+  [#2221](https://github.com/the-djmaze/snappymail/issues/2221)
+- CSP worker-src error
+  [#2223](https://github.com/the-djmaze/snappymail/issues/2223)
+
+
+## 3.3.2 – 2026-12-16
 
 ### Added
 - Show attachment max file size on upload error

@@ -257,6 +257,10 @@ pkgname = snappymail
 		file_put_contents($file, $PKGBUILD);
 	}
 }
+// Debian Repository
+else if (isset($options['debian'])) {
+	require(ROOT_DIR . '/build/deb.php');
+}
 // Docker build
 else if (isset($options['docker'])) {
 	echo "\x1b[33;1m === Docker === \x1b[0m\n";
