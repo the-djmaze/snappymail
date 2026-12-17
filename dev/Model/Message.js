@@ -347,7 +347,8 @@ export class MessageModel extends AbstractModel {
 					link => link.replace(/^[ <>]+|[ <>]+$/g, '')
 				));
 				// RFC 8058
-				this.unsubscribeOneClick = /List-Unsubscribe\s*=\s*One-Click/i.test(headers.valueByName('List-Unsubscribe-Post'))
+				this.unsubscribeOneClick = /List-Unsubscribe\s*=\s*One-Click/i
+					.test(headers.valueByName('List-Unsubscribe-Post'))
 					&& this.unsubsribeLinks().some(link => link.toLowerCase().startsWith('https:'));
 			}
 

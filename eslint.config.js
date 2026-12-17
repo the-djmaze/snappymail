@@ -37,7 +37,7 @@ export default defineConfig([
 			},
 
 //			parser: babelParser,
-			ecmaVersion: 11,
+			ecmaVersion: 13,
 			sourceType: "module",
 		},
 
