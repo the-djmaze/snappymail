@@ -1,10 +1,6 @@
 #!/usr/bin/php
 <?php
-define('ROOT_DIR', dirname(__DIR__));
-chdir(ROOT_DIR);
-
-$_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
-require dirname(__DIR__) . '/index.php';
+require  dirname(__DIR__) . '/build/config.php';
 
 $options = getopt('', ['readme','source','knockout','openpgp','squire','turndown']);
 $return_var = '';

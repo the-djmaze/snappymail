@@ -1,17 +1,12 @@
 #!/usr/bin/php
 <?php
-define('ROOT_DIR', dirname(__DIR__));
-chdir(ROOT_DIR);
-
-$_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
-require dirname(__DIR__) . '/index.php';
+require  dirname(__DIR__) . '/build/config.php';
 
 $options = getopt('', ['aur','docker','plugin::','plugins','plugins-all','skip-gulp','debian','nextcloud','owncloud','cpanel','sign::','phar']);
 
 if (!isset($options['phar'])) {
 	require SNAPPYMAIL_LIBRARIES_PATH . 'snappymail/tar.php';
 }
-
 
 /**
  * Set the key which --sign signs with.
@@ -23,6 +18,7 @@ define('SIGNING_KEY', escapeshellarg(empty($options['sign']) ? '1016E47079145542
 
 if (isset($options['plugin']) || isset($options['plugins']) || isset($options['plugins-all'])) {
 	require(ROOT_DIR . '/build/plugins.php');
+	return;
 }
 
 $gulp = trim(shell_exec('which gulp'));
@@ -44,29 +40,16 @@ file_put_contents($file, preg_replace('/<upstream>[^<]*</', "<upstream>{$package
 $file = ROOT_DIR . '/integrations/virtualmin/snappymail.pl';
 file_put_contents($file, preg_replace('/return \\( "[0-9]+\\.[0-9]+\\.[0-9]+" \\)/', "return ( \"{$package->version}\" )", file_get_contents($file)));
 
-// Arch User Repository
-// https://aur.archlinux.org/packages/snappymail/
-$options['aur'] = isset($options['aur']);
-
 // Docker build
-$options['docker'] = isset($options['docker']);
-if ($options['docker'] && !($docker = trim(shell_exec('which docker')))) {
+if (isset($options['docker']) && !($docker = trim(shell_exec('which docker')))) {
 	exit('docker not found');
 }
-if ($options['docker'] && $options['aur']) {
+if (isset($options['docker']) && isset($options['aur'])) {
 	exit('Conflict between docker and aur');
 }
 
 $destPath = "build/dist/releases/webmail/{$package->version}/";
 is_dir($destPath) || mkdir($destPath, 0777, true);
-
-$zip_destination = "{$destPath}snappymail-{$package->version}.zip";
-$tar_destination = "{$destPath}snappymail-{$package->version}.tar";
-$tgz_destination = "{$tar_destination}.gz";
-
-@unlink($zip_destination);
-@unlink($tar_destination);
-@unlink($tgz_destination);
 
 if (!isset($options['skip-gulp'])) {
 	echo "\x1b[33;1m === Gulp === \x1b[0m\n";
@@ -97,6 +80,20 @@ if (!isset($options['skip-gulp'])) {
 		unlink($cmddir . '/js/min/boot.min.js.br');
 	}
 }
+
+// Debian Repository
+if (isset($options['debian']) && \count($options) == (isset($options['sign']) ? 2 : 1)) {
+	require(ROOT_DIR . '/build/deb.php');
+	return;
+}
+
+$zip_destination = "{$destPath}snappymail-{$package->version}.zip";
+$tar_destination = "{$destPath}snappymail-{$package->version}.tar";
+$tgz_destination = "{$tar_destination}.gz";
+
+@unlink($zip_destination);
+@unlink($tar_destination);
+@unlink($tgz_destination);
 
 // Temporary rename folder to speed up PharData
 $target = str_replace('0.0.0', $package->version, APP_VERSION_PATH);
@@ -137,7 +134,7 @@ foreach ($files as $file) {
 	}
 }
 
-if ($options['docker']) {
+if (isset($options['docker'])) {
 	$tar->buildFromDirectory('./snappymail/', "@v/{$package->version}@");
 } else {
 	$tar->buildFromDirectory('./', "@{$target}@");
@@ -155,7 +152,7 @@ $tar->addFromString('data/VERSION', $package->version);
 $zip->addFile('data/README.md');
 $tar->addFile('data/README.md');
 
-if ($options['aur']) {
+if (isset($options['aur'])) {
 	$data = '<?php
 function __get_custom_data_full_path()
 {
@@ -211,7 +208,8 @@ file_put_contents("{$destPath}core.json", '{
 }');
 
 // Arch User Repository
-if ($options['aur']) {
+// https://aur.archlinux.org/packages/snappymail/
+if (isset($options['aur'])) {
 	// extension_loaded('blake2')
 	if (!function_exists('b2sum') && $b2sum = trim(shell_exec('which b2sum'))) {
 		function b2sum($file) {
@@ -259,12 +257,8 @@ pkgname = snappymail
 		file_put_contents($file, $PKGBUILD);
 	}
 }
-// Debian Repository
-else if (isset($options['debian'])) {
-	require(ROOT_DIR . '/build/deb.php');
-}
 // Docker build
-else if ($options['docker']) {
+else if (isset($options['docker'])) {
 	echo "\x1b[33;1m === Docker === \x1b[0m\n";
 	$zip_filename = "snappymail-{$package->version}.zip";
 	copy($zip_destination, "./.docker/release/{$zip_filename}");
@@ -290,18 +284,6 @@ if (isset($options['sign'])) {
 	if (isset($options['cpanel'])) {
 		passthru($gpg_sign . escapeshellarg("{$destPath}snappymail-{$package->version}-cpanel.tar.gz"), $return_var);
 	}
-	if (isset($options['debian'])) {
-		passthru($gpg_sign
-			. escapeshellarg(ROOT_DIR . "/build/dist/releases/webmail/{$package->version}/" . basename(DEB_DEST_DIR.'.deb')), $return_var);
-		// https://github.com/the-djmaze/snappymail/issues/185#issuecomment-1059420588
-		passthru($gpg . '--digest-algo SHA512 --clearsign --output '
-			. escapeshellarg(ROOT_DIR . "/build/dist/releases/webmail/{$package->version}/InRelease") . ' '
-			. escapeshellarg(ROOT_DIR . "/build/dist/releases/webmail/{$package->version}/Release"), $return_var);
-		passthru($gpg . '--digest-algo SHA512 -abs --output '
-			. escapeshellarg(ROOT_DIR . "/build/dist/releases/webmail/{$package->version}/Release.gpg") . ' '
-			. escapeshellarg(ROOT_DIR . "/build/dist/releases/webmail/{$package->version}/Release"), $return_var);
-	}
-
 // 	passthru("git tag v{$package->version}");
 //	passthru('git push origin --tags');
 }

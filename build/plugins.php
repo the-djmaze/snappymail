@@ -36,6 +36,8 @@ $terser = ROOT_DIR . '/node_modules/terser/bin/terser';
 
 $manifest = [];
 
+require_once SNAPPYMAIL_LIBRARIES_PATH . 'RainLoop/Plugins/AbstractPlugin.php';
+
 $keys = [
 	'author',
 	'category',
@@ -227,5 +229,3 @@ if (!isset($options['plugin'])) {
 		file_put_contents(dirname(PLUGINS_DEST_DIR) . "/packages.json", $manifest);
 	}
 }
-
-exit;
