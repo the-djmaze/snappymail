@@ -20,7 +20,7 @@ import { isFullscreen, toggleFullscreen } from 'Common/Fullscreen';
 import { mailBox } from 'Common/Links';
 import { Selector } from 'Common/Selector';
 
-import { i18n } from 'Common/Translator';
+import { i18n, translateTrigger } from 'Common/Translator';
 
 import { dropFilesInFolder } from 'Common/Folders';
 
@@ -249,6 +249,30 @@ export class MailMessageList extends AbstractViewRight {
 						currentMessage.isFlagged() ? MessageSetAction.UnsetFlag : MessageSetAction.SetFlag,
 						checked.find(message => message.uid == currentMessage.uid) ? checked : [currentMessage]
 					);
+				}
+			} else if (el.closest('.seenParent')) {
+				if (currentMessage) {
+					listAction(
+						currentMessage.folder,
+						currentMessage.isUnseen() ? MessageSetAction.SetSeen : MessageSetAction.UnsetSeen,
+						[currentMessage]
+					);
+				}
+			} else if (el.closest('.deleteParent')) {
+				if (currentMessage) {
+					if (UNUSED_OPTION_VALUE === FolderUserStore.trashFolder()) {
+						listAction(
+							currentMessage.folder,
+							currentMessage.isDeleted() ? MessageSetAction.UnsetDeleted : MessageSetAction.SetDeleted,
+							[currentMessage]
+						);
+					} else {
+						const uids = new Set([currentMessage.uid]);
+						if (1 < currentMessage.threadsLen()) {
+							currentMessage.threads().forEach(uids.add, uids);
+						}
+						rl.app.moveMessagesToFolderType(FolderType.Trash, currentMessage.folder, uids);
+					}
 				}
 			} else if (el.closest('.threads-len')) {
 				this.gotoThread(currentMessage);
@@ -590,7 +614,9 @@ export class MailMessageList extends AbstractViewRight {
 				}
 			},
 			dblclick: event => {
-				let msg = eqs(event, '.checkboxMessage') ? null : ko.dataFor(eqs(event, '.messageListItem'));
+				let msg = eqs(event, '.checkboxMessage, .deleteParent, .seenParent, .flagParent')
+					? null
+					: ko.dataFor(eqs(event, '.messageListItem'));
 				if (msg) {
 					msg.threadsLen() ? this.gotoThread(msg) : toggleFullscreen();
 				}
@@ -792,6 +818,25 @@ export class MailMessageList extends AbstractViewRight {
 
 	groupCheck(group) {
 		group.messages.forEach(message => message.checked(!message.checked()));
+	}
+
+	deleteActionTitle(message) {
+		translateTrigger();
+		return i18n(
+			UNUSED_OPTION_VALUE === FolderUserStore.trashFolder() && message?.isDeleted()
+				? 'GLOBAL/UNDELETE'
+				: 'GLOBAL/DELETE'
+		);
+	}
+
+	seenActionTitle(message) {
+		translateTrigger();
+		return i18n(message?.isUnseen() ? 'MESSAGE_LIST/MENU_SET_SEEN' : 'MESSAGE_LIST/MENU_UNSET_SEEN');
+	}
+
+	flagActionTitle(message) {
+		translateTrigger();
+		return i18n(message?.isFlagged() ? 'MESSAGE_LIST/MENU_UNSET_FLAG' : 'MESSAGE_LIST/MENU_SET_FLAG');
 	}
 
 	quotaTooltip() {
