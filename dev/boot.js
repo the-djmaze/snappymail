@@ -21,7 +21,7 @@ const
 			script.onload = () => resolve();
 			script.onerror = () => reject('Failed loading ' + src);
 			script.src = src;
-//			script.async = true;
+			script.async = false;
 //			script.crossorigin = ''; // same as 'anonymous'
 			if (integrity) { script.integrity = integrity; }
 			doc.head.append(script);
@@ -147,10 +147,13 @@ if (!navigator.cookieEnabled) {
 	.then(appData => {
 		RL_APP_DATA = appData;
 		const url = appData.StaticLibsJs,
-			cb = () => rl.app.bootstart();
-		loadScript(url, appData.StaticLibsJsSri)
-			.then(() => loadScript(url.replace('/libs.', `/${admin?'admin':'app'}.`), appData.StaticAppJsSri))
-			.then(() => appData.PluginsLink ? loadScript(qUri(appData.PluginsLink)) : Promise.resolve())
+			cb = () => rl.app.bootstart(),
+			loads = [
+				loadScript(url, appData.StaticLibsJsSri),
+				loadScript(url.replace('/libs.', `/${admin?'admin':'app'}.`), appData.StaticAppJsSri)
+			];
+		appData.PluginsLink && loads.push(loadScript(qUri(appData.PluginsLink)));
+		Promise.all(loads)
 			.then(() => rl.app
 				? cb()
 				: doc.addEventListener('readystatechange', () => 'complete' == doc.readyState && cb())
