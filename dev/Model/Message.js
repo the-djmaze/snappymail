@@ -86,7 +86,7 @@ body > * {
 <body></body>
 </html>`,
 
-	msgHtml = msg => cleanHtml(msg.html(), msg.attachments(), '#rl-msg-' + msg.hash),
+	msgHtml = (msg, asFragment) => cleanHtml(msg.html(), msg.attachments(), '#rl-msg-' + msg.hash, asFragment),
 
 	toggleTag = (message, keyword) => {
 		const lower = keyword.toLowerCase(),
@@ -449,12 +449,13 @@ export class MessageModel extends AbstractModel {
 		const body = this.body;
 		if (body) {
 			if (html) {
-				let result = msgHtml(this);
+				let result = msgHtml(this, true);
 				this.hasExternals(result.hasExternals);
 				this.hasImages(!!result.hasExternals);
 				this.hasTracking(!!result.tracking);
 				this.linkedData(result.linkedData);
-				body.innerHTML = result.html;
+				body.textContent = '';
+				body.append(result.fragment);
 				if (!this.isSpam && FolderUserStore.spamFolder() != this.folder) {
 					if ('always' === SettingsUserStore.viewImages()) {
 						this.showExternalImages();
@@ -517,7 +518,7 @@ export class MessageModel extends AbstractModel {
 			prop = property => style.getPropertyValue(property);
 		let attachments = '';
 		this.attachments.forEach(attachment => {
-			attachments += `<a href="${attachment.linkDownload()}">${attachment.fileName}</a>`;
+			attachments += `<a href="${encodeHtml(attachment.linkDownload())}">${encodeHtml(attachment.fileName)}</a>`;
 		});
 		sdoc.write(PreviewHTML
 			.replace('<title>', '<title>'+subject)
