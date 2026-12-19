@@ -40,6 +40,7 @@ abstract class Request
 		$stream = null,
 		$headers = array(),
 		$ca_bundle = null;
+	protected ?array $resolved_ips = null;
 
 	protected static $scheme_ports = array(
 		'http'  => 80,
@@ -109,9 +110,14 @@ abstract class Request
 			\trigger_error('URI fetching not allowed for '.$uri, E_USER_WARNING);
 			return false;
 		}
-		if ($this->block_private_ips && !\SnappyMail\Host::URIHasPublicHost($uri, $failedIP)) {
-			\trigger_error("IP {$failedIP} of {$uri} is not public", E_USER_WARNING);
-			return false;
+		if ($this->block_private_ips) {
+			$this->resolved_ips = \SnappyMail\Host::ResolvePublicIPs($uri, $failedIP);
+			if (!$this->resolved_ips) {
+				\trigger_error("IP {$failedIP} of {$uri} is not public", E_USER_WARNING);
+				return false;
+			}
+		} else {
+			$this->resolved_ips = null;
 		}
 		return true;
 	}

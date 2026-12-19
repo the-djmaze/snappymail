@@ -57,7 +57,7 @@ abstract class DNS
 	public static function MX(string $domain): array
 	{
 		$mxhosts = array();
-		foreach (\dns_get_record($host, \DNS_MX) ?: array() as $record) {
+		foreach (\dns_get_record($domain, \DNS_MX) ?: array() as $record) {
 			$mxhosts[$record['pri']] = $record['target'];
 		}
 		if (!$mxhosts) {
@@ -89,7 +89,7 @@ abstract class DNS
 			}
 		}
 		if (!$ips) {
-			$ips = \gethostbynamel($host);
+			$ips = \gethostbynamel($domain);
 		}
 		return $ips ?: array();
 	}
