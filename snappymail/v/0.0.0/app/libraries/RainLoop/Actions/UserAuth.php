@@ -172,6 +172,19 @@ trait UserAuth
 
 		$this->imapConnect($oAccount, true);
 		if ($bMainAccount) {
+			$sOldToken = Utils::GetSessionToken(false);
+			if ($sOldToken) {
+				try {
+					$aOldData = Cookies::getSecure(self::AUTH_SPEC_TOKEN_KEY);
+					$oOldAccount = $aOldData ? MainAccount::NewInstanceFromTokenArray($this, $aOldData, false) : null;
+					if ($oOldAccount) {
+						$this->StorageProvider()->Clear($oOldAccount, StorageType::SESSION, $sOldToken);
+					}
+				} catch (\Throwable $e) {
+					// Best-effort cleanup of prior session record
+				}
+			}
+			Cookies::clear(Utils::SESSION_TOKEN);
 			$this->StorageProvider()->Put($oAccount, StorageType::SESSION, Utils::GetSessionToken(), 'true');
 
 			// Must be here due to bug #1241
@@ -455,9 +468,29 @@ trait UserAuth
 
 	public function Logout(bool $bMain): void
 	{
-//		Cookies::clear(Utils::SESSION_TOKEN);
+		if ($bMain) {
+			$sToken = Utils::GetSessionToken(false);
+			if ($sToken) {
+				$oAccount = ($this->oMainAuthAccount instanceof MainAccount) ? $this->oMainAuthAccount : null;
+				if (!$oAccount && false === $this->oMainAuthAccount) {
+					try {
+						$aData = Cookies::getSecure(self::AUTH_SPEC_TOKEN_KEY);
+						if ($aData) {
+							$oAccount = MainAccount::NewInstanceFromTokenArray($this, $aData, false);
+						}
+					} catch (\Throwable $e) {
+						$oAccount = null;
+					}
+				}
+				if ($oAccount) {
+					$this->StorageProvider()->Clear($oAccount, StorageType::SESSION, $sToken);
+				}
+			}
+			$this->oMainAuthAccount = null;
+			Cookies::clear(Utils::SESSION_TOKEN);
+			Cookies::clear(self::AUTH_SPEC_TOKEN_KEY);
+		}
 		Cookies::clear(self::AUTH_ADDITIONAL_TOKEN_KEY);
-		$bMain && Cookies::clear(self::AUTH_SPEC_TOKEN_KEY);
 		// TODO: kill SignMe data to prevent automatic login?
 	}
 
