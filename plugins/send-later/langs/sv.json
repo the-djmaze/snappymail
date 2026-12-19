@@ -1,0 +1,21 @@
+{
+	"SEND_LATER": {
+		"BUTTON": "Senare",
+		"BUTTON_TITLE": "Schemalägg utskick",
+		"TITLE": "Skicka…",
+		"FOLDER": "Schemalagt",
+		"LATER_TODAY": "Senare idag",
+		"TOMORROW_MORNING": "Imorgon bitti",
+		"TOMORROW_AFTERNOON": "Imorgon eftermiddag",
+		"WEEKEND": "I helgen",
+		"NEXT_WEEK": "Nästa vecka",
+		"CUSTOM": "Välj dag och tid",
+		"OK": "OK",
+		"PAST": "Välj en tidpunkt i framtiden.",
+		"SCHEDULED": "Meddelandet skickas %WHEN%. För att avbryta tar du bort det från mappen Schemalagt.",
+		"SCHEDULED_FOR": "Meddelandet skickas %WHEN%. Ta bort det härifrån för att avbryta.",
+		"FAILED_NOTE": "Meddelandet skickades inte (planerat till %WHEN%): öppna det och skicka igen.",
+		"FAILED": "Det gick inte att schemalägga utskicket: försök igen om en stund.",
+		"ONLY_WHILE_OPEN": "Meddelandet skickas bara medan SnappyMail är öppet i en webbläsare eller app med den här brevlådan. Om det är stängt vid den tidpunkten skickas det nästa gång du öppnar det."
+	}
+}

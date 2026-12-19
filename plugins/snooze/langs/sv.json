@@ -1,0 +1,15 @@
+{
+	"SNOOZE": {
+		"TITLE": "Snooza",
+		"BUTTON": "Snooza meddelande",
+		"QUICK_TOMORROW": "Imorgon",
+		"QUICK_NEXT_WEEK": "Nästa vecka",
+		"QUICK_LATER": "Om 5 timmar",
+		"UNTIL": "Snoozad till",
+		"RETURNED": "Åter från snooze",
+		"FOLDER": "Mapp för snoozade",
+		"FOLDER_AUTO": "Automatisk (Snoozed)",
+		"INVALID_DATE": "Välj ett datum och en tid i framtiden.",
+		"ERROR": "Det gick inte att snooza meddelandet."
+	}
+}

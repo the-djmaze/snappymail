@@ -1,0 +1,15 @@
+{
+	"NEXTCLOUD": {
+		"SAVE_ATTACHMENTS": "Spara i Nextcloud",
+		"SAVE_EML": "Spara som .eml i Nextcloud",
+		"SAVE_ICS": "Lägg till i kalender",
+		"SELECT_FOLDER": "Välj mapp",
+		"SELECT_FILES": "Välj fil(er)",
+		"ATTACH_FILES": "Bifoga Nextcloud-filer",
+		"SELECT_CALENDAR": "Välj kalender",
+		"FILE_ATTACH": "bifoga",
+		"FILE_INTERNAL": "intern",
+		"ADDRESS_BOOK": "Adressbok",
+		"FILE_PUBLIC": "offentlig"
+	}
+}

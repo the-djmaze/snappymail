@@ -4,7 +4,7 @@
 		"LABEL_REGISTRATION": "Registrera"
 	},
 	"TAB_LOGIN": {
-		"LABEL_FORGOT_PASSWORD_LINK_URL": "Forgot password url",
-		"LABEL_REGISTRATION_LINK_URL": "Register url"
+		"LABEL_FORGOT_PASSWORD_LINK_URL": "URL för glömt lösenord",
+		"LABEL_REGISTRATION_LINK_URL": "URL för registrering"
 	}
 }
