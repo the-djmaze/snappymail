@@ -534,41 +534,49 @@ class MailClient
 
 		$aUids = [];
 
-		if ($bThreadSort) {
+		if ($bThreadSort && $aAllThreads) {
 			$oParams = new MessageListParams;
 			$oParams->sFolderName = $oFolderInfo->FullName;
 			$oParams->sSort = 'DATE';
 			$oParams->bUseSort = true;
 			$oParams->bHideDeleted = false;
-			foreach ($aAllThreads as $aThreadUIDs) {
-				$oParams->oSequenceSet = new \MailSo\Imap\SequenceSet($aThreadUIDs);
-				$aThreadUIDs = $this->GetUids($oParams, $oFolderInfo);
-				if ($aThreadUIDs) {
-					// Remove the most recent UID
-					\array_pop($aThreadUIDs);
-					$aUids = \array_merge($aUids, $aThreadUIDs);
+
+			$aUidToThread = [];
+			$aSortUids = [];
+			foreach ($aAllThreads as $iThreadIdx => $aThreadUIDs) {
+				foreach ($aThreadUIDs as $iUid) {
+					$aUidToThread[$iUid] = $iThreadIdx;
+					$aSortUids[] = $iUid;
 				}
 			}
-/*
-			// Idea to use one SORT for all threads instead of per thread
-			$aSortUids = \array_reduce($aAllThreads, 'array_merge', []);
-			$oParams->oSequenceSet = new \MailSo\Imap\SequenceSet($aSortUids);
-			$aSortUids = $this->GetUids($oParams, $oFolderInfo);
+
 			if ($aSortUids) {
-				foreach ($aAllThreads as $aThreadUIDs) {
-					$aThreadUIDs = \array_intersect($aSortUids, $aThreadUIDs);
-					// Remove the most recent UID
-					\array_pop($aThreadUIDs);
-					$aUids = \array_merge($aUids, $aThreadUIDs);
+				$oParams->oSequenceSet = new \MailSo\Imap\SequenceSet($aSortUids);
+				$aSortedUids = $this->GetUids($oParams, $oFolderInfo);
+				if ($aSortedUids) {
+					// $aSortedUids is sorted by DATE ascending; the last UID seen
+					// per thread is its most recent message, so emit every earlier
+					// UID and withhold only the latest one per thread.
+					$aLatestByThread = [];
+					foreach ($aSortedUids as $iUid) {
+						if (isset($aUidToThread[$iUid])) {
+							$iThreadIdx = $aUidToThread[$iUid];
+							if (isset($aLatestByThread[$iThreadIdx])) {
+								$aUids[] = $aLatestByThread[$iThreadIdx];
+							}
+							$aLatestByThread[$iThreadIdx] = $iUid;
+						}
+					}
 				}
 			}
-*/
 		} else {
 			// Not the best solution to remove the most recent UID,
 			// as older messages could have a higher UID
 			foreach ($aAllThreads as $aThreadUIDs) {
 				unset($aThreadUIDs[\array_search(\max($aThreadUIDs), $aThreadUIDs)]);
-				$aUids = \array_merge($aUids, $aThreadUIDs);
+				foreach ($aThreadUIDs as $iUid) {
+					$aUids[] = $iUid;
+				}
 			}
 		}
 
@@ -601,6 +609,16 @@ class MailClient
 			}
 			$aFetchItems[] = $this->getEnvelopeOrHeadersRequestString();
 			$aFetchIterator = $this->oImapClient->FetchIterate($aFetchItems, (string) $oRange, $oRange->UID);
+			// Build O(1) lookup tables before iterating fetched messages
+			$aUidToThread = [];
+			if ($aAllThreads) {
+				foreach ($aAllThreads as $aMap) {
+					foreach ($aMap as $iThreadUid) {
+						$aUidToThread[$iThreadUid] = $aMap;
+					}
+				}
+			}
+			$aUnseenSet = $aUnseenUIDs ? \array_flip($aUnseenUIDs) : [];
 			// FETCH does not respond in the id order of the SequenceSet, so we prefill $aCollection for the right sort order.
 			$aCollection = \array_fill_keys($oRange->getArrayCopy(), null);
 			foreach ($aFetchIterator as $oFetchResponse) {
@@ -609,16 +627,21 @@ class MailClient
 					: $oFetchResponse->oImapResponse->ResponseList[1];
 				$oMessage = Message::fromFetchResponse($oMessageCollection->FolderName, $oFetchResponse);
 				if ($oMessage) {
-					if ($aAllThreads) {
-						$iUid = $oMessage->Uid;
+					if ($aUidToThread && isset($aUidToThread[$oMessage->Uid])) {
 						// Find thread and set it.
 						// Used by GUI to delete/move the whole thread or other features
-						foreach ($aAllThreads as $aMap) {
-							if (\in_array($iUid, $aMap)) {
-								$oMessage->SetThreads($aMap);
-								$oMessage->SetThreadUnseen(\array_values(\array_intersect($aUnseenUIDs, $aMap)));
-								break;
+						$aMap = $aUidToThread[$oMessage->Uid];
+						$oMessage->SetThreads($aMap);
+						if ($aUnseenSet) {
+							$aThreadUnseen = [];
+							foreach ($aMap as $iThreadUid) {
+								if (isset($aUnseenSet[$iThreadUid])) {
+									$aThreadUnseen[] = $iThreadUid;
+								}
 							}
+							$oMessage->SetThreadUnseen($aThreadUnseen);
+						} else {
+							$oMessage->SetThreadUnseen([]);
 						}
 					}
 					$aCollection[$id] = $oMessage;
@@ -885,19 +908,25 @@ class MailClient
 			if ($aUids && \strlen($sSearch)) {
 				$oParams->bUseSort = false;
 				$aSearchedUids = $this->GetUids($oParams, $oInfo);
+				$aSearchedSet = \array_flip($aSearchedUids);
 				if ($oParams->bUseThreads && !$oParams->iThreadUid) {
 					$matchingThreadUids = [];
 					foreach ($aAllThreads as $aMap) {
-						if (\array_intersect($aSearchedUids, $aMap)) {
-							$matchingThreadUids = \array_merge($matchingThreadUids, $aMap);
+						foreach ($aMap as $iMapUid) {
+							if (isset($aSearchedSet[$iMapUid])) {
+								foreach ($aMap as $iThreadUid) {
+									$matchingThreadUids[$iThreadUid] = true;
+								}
+								break;
+							}
 						}
 					}
-					$aUids = \array_filter($aUids, function($iUid) use ($aSearchedUids, $matchingThreadUids) {
-						return \in_array($iUid, $aSearchedUids) || \in_array($iUid, $matchingThreadUids);
+					$aUids = \array_filter($aUids, function($iUid) use ($aSearchedSet, $matchingThreadUids) {
+						return isset($aSearchedSet[$iUid]) || isset($matchingThreadUids[$iUid]);
 					});
 				} else {
-					$aUids = \array_filter($aUids, function($iUid) use ($aSearchedUids) {
-						return \in_array($iUid, $aSearchedUids);
+					$aUids = \array_filter($aUids, function($iUid) use ($aSearchedSet) {
+						return isset($aSearchedSet[$iUid]);
 					});
 				}
 			}
