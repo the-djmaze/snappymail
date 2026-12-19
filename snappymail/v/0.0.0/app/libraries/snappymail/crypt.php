@@ -111,12 +111,18 @@ abstract class Crypt
 			// derivation fix below its 16 byte salt was the entire key, so anyone
 			// could mint one.
 			$algo = \strtolower($data[0]);
-			$fn = "{$algo}Decrypt";
+			$fn = match ($algo) {
+				'sodium' => 'SodiumDecrypt',
+				'openssl' => 'OpenSSLDecrypt',
+				'openssl-hmac' => 'OpenSSLHmacDecrypt',
+				'xxtea' => 'XxteaDecrypt',
+				default => '',
+			};
 			if ($refuseXXTEA && 'xxtea' === $algo
 			 && (\is_callable('sodium_crypto_aead_xchacha20poly1305_ietf_decrypt') || static::openSSLUsable())
 			) {
 				Log::warning('Crypt', 'xxtea token refused, a stronger algorithm is available');
-			} else if (\in_array($algo, ['sodium', 'openssl', 'xxtea'], true) && \method_exists(__CLASS__, $fn)) {
+			} else if ($fn && \method_exists(__CLASS__, $fn)) {
 				try {
 					$result = static::{$fn}($data[2], $data[1], $key);
 					if (\is_string($result)) {
@@ -182,10 +188,10 @@ abstract class Crypt
 
 		// Too much OpenSSL v3 issues ?
 //		if (\is_callable('openssl_encrypt') && OPENSSL_VERSION_NUMBER < 805306368) {
-		if (\is_callable('openssl_encrypt')) {
+		if (\is_callable('openssl_encrypt') && static::$cipher) {
 			try {
 				$iv = \random_bytes(\openssl_cipher_iv_length(static::$cipher));
-				return ['openssl', $iv, static::OpenSSLEncrypt($data, $iv, $key)];
+				return ['openssl-hmac', $iv, static::OpenSSLHmacEncrypt($data, $iv, $key)];
 			} catch (\Throwable $e) {
 				Log::error('Crypt', 'OpenSSL ' . $e->getMessage());
 			}
@@ -312,6 +318,82 @@ abstract class Crypt
 			throw new \RuntimeException('OpenSSL encryption with ' . static::$cipher . ' failed');
 		}
 		return $result;
+	}
+
+	private static function deriveOpenSSLHmacKeys(
+		#[\SensitiveParameter]
+		?string $key
+	): array
+	{
+		$master = static::Passphrase($key);
+		return [
+			\hash_hkdf('sha256', $master, 32, 'snappymail-openssl-enc:' . APP_SALT),
+			\hash_hkdf('sha256', $master, 32, 'snappymail-openssl-mac:' . APP_SALT),
+		];
+	}
+
+	public static function OpenSSLHmacDecrypt(string $data, string $iv,
+		#[\SensitiveParameter]
+		?string $key = null
+	): string|false
+	{
+		if (\strlen($data) <= 32 || !$iv) {
+			throw new \ValueError('$data too short or $iv is empty string');
+		}
+		if (!\is_callable('openssl_decrypt')) {
+			throw new \Exception('openssl_decrypt not callable');
+		}
+		if (!static::$cipher) {
+			throw new \RuntimeException('openssl $cipher not set');
+		}
+		$mac = \substr($data, 0, 32);
+		$ciphertext = \substr($data, 32);
+		[$encKey, $macKey] = static::deriveOpenSSLHmacKeys($key);
+		$expected = \hash_hmac('sha256', static::$cipher . "\0" . $iv . "\0" . $ciphertext, $macKey, true);
+		if (!\hash_equals($expected, $mac)) {
+			throw new \RuntimeException('OpenSSL HMAC verification failed');
+		}
+		Log::debug('Crypt', 'openssl_decrypt() with cipher ' . static::$cipher);
+		return \openssl_decrypt(
+			$ciphertext,
+			static::$cipher,
+			$encKey,
+			OPENSSL_RAW_DATA,
+			$iv
+		);
+	}
+
+	public static function OpenSSLHmacEncrypt(
+		#[\SensitiveParameter]
+		string $data,
+		string $iv,
+		#[\SensitiveParameter]
+		?string $key = null
+	): string
+	{
+		if (!$data || !$iv) {
+			throw new \ValueError('$data or $iv is empty string');
+		}
+		if (!\is_callable('openssl_encrypt')) {
+			throw new \Exception('openssl_encrypt not callable');
+		}
+		if (!static::$cipher) {
+			throw new \RuntimeException('openssl $cipher not set');
+		}
+		[$encKey, $macKey] = static::deriveOpenSSLHmacKeys($key);
+		Log::debug('Crypt', 'openssl_encrypt() with cipher ' . static::$cipher);
+		$ciphertext = \openssl_encrypt(
+			$data,
+			static::$cipher,
+			$encKey,
+			OPENSSL_RAW_DATA,
+			$iv
+		);
+		if (!$ciphertext) {
+			throw new \RuntimeException('OpenSSL encryption with ' . static::$cipher . ' failed');
+		}
+		$mac = \hash_hmac('sha256', static::$cipher . "\0" . $iv . "\0" . $ciphertext, $macKey, true);
+		return $mac . $ciphertext;
 	}
 
 	/**
