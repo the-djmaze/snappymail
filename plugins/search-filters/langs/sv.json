@@ -1,0 +1,21 @@
+{
+	"SFILTERS": {
+		"WHEN_MESSAGE_MATCH_SEARCH_CRITERIA": "När ett meddelande exakt matchar dina sökkriterier:",
+		"FILTERS": "Filter",
+		"FILTER": "Filter",
+		"MOVE_TO_FOLDER": "Flytta till mapp: ",
+		"CREATE_FILTER": "Skapa filter",
+		"EDIT_FILTERS": "Redigera filter",
+		"MATCHES": "Matchar: ",
+		"DO_THIS": "Gör detta: ",
+		"SAVE": "Spara",
+		"EDIT": "Redigera",
+		"REMOVE": "Ta bort",
+		"NO_FILTERS": "Du har inte lagt till några filter ännu.",
+		"THE_FOLLOWING_FILTERS_ARE_APPLIED": "Följande filter tillämpas på all inkommande e-post: ",
+		"MARK_AS_READ": "Markera som läst",
+		"STAR_IT": "Stjärnmarkera",
+		"PRIORITY_LABLE": "Prioritetspoäng (högre värde tillämpas först)",
+		"PRIORITY_POINTS": "Prioritetspoäng"
+	}
+}

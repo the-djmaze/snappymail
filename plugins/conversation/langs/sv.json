@@ -1,0 +1,19 @@
+{
+	"CONVERSATION": {
+		"TITLE": "Konversation",
+		"MESSAGES": "meddelanden",
+		"PARTIAL": "(minst)",
+		"SHOW": "Visa konversation",
+		"HIDE": "Dölj konversation",
+		"SENT": "skickat",
+		"NO_SUBJECT": "(inget ämne)",
+		"UNKNOWN": "(okänd avsändare)",
+		"LOADING": "Laddar…",
+		"FAILED": "Det gick inte att läsa in meddelandet. Klicka igen för att försöka på nytt.",
+		"ENCRYPTED": "Krypterat meddelande: öppna det för att läsa det.",
+		"EMPTY": "(ingen text)",
+		"IMAGES": "Externa bilder har blockerats.",
+		"OPEN": "Öppna det här meddelandet",
+		"HERE": "Meddelandet visas nedan"
+	}
+}

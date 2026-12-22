@@ -2,67 +2,72 @@
 	long: {
 		year: {
 			past: {
-				one: "{0} jahki árat",
-				other: "{0} jahkki árat"
+				one: "för {0} år sedan",
+				other: "för {0} år sedan"
 			},
 			future: {
-				one: "{0} jahki maŋŋilit",
-				other: "{0} jahkki maŋŋilit"
+				one: "om {0} år",
+				other: "om {0} år"
 			}
 		},
 		month: {
-			past: "{0} mánotbadji árat",
-			future: "{0} mánotbadji maŋŋilit"
+			past: {
+				one: "för {0} månad sedan",
+				other: "för {0} månader sedan"
+			},
+			future: {
+				one: "om {0} månad",
+				other: "om {0} månader"
+			}
 		},
 		week: {
 			past: {
-				one: "{0} vahku árat",
-				other: "{0} vahkku árat"
+				one: "för {0} vecka sedan",
+				other: "för {0} veckor sedan"
 			},
 			future: {
-				one: "{0} vahku maŋŋilit",
-				other: "{0} vahkku maŋŋilit"
+				one: "om {0} vecka",
+				other: "om {0} veckor"
 			}
 		},
 		day: {
 			past: {
-				one: "{0} jándor árat",
-				other: "{0} jándora árat"
+				one: "för {0} dag sedan",
+				other: "för {0} dagar sedan"
 			},
 			future: {
-				one: "{0} jándor maŋŋilit",
-				two: "{0} jándor amaŋŋilit",
-				other: "{0} jándora maŋŋilit"
+				one: "om {0} dag",
+				other: "om {0} dagar"
 			}
 		},
 		hour: {
 			past: {
-				one: "{0} diibmu árat",
-				other: "{0} diibmur árat"
+				one: "för {0} timme sedan",
+				other: "för {0} timmar sedan"
 			},
 			future: {
-				one: "{0} diibmu maŋŋilit",
-				other: "{0} diibmur maŋŋilit"
+				one: "om {0} timme",
+				other: "om {0} timmar"
 			}
 		},
 		minute: {
 			past: {
-				one: "{0} minuhta árat",
-				other: "{0} minuhtta árat"
+				one: "för {0} minut sedan",
+				other: "för {0} minuter sedan"
 			},
 			future: {
-				one: "{0} minuhta maŋŋilit",
-				other: "{0} minuhtta maŋŋilit"
+				one: "om {0} minut",
+				other: "om {0} minuter"
 			}
 		},
 		second: {
 			past: {
-				one: "{0} sekunda árat",
-				other: "{0} sekundda árat"
+				one: "för {0} sekund sedan",
+				other: "för {0} sekunder sedan"
 			},
 			future: {
-				one: "{0} sekunda maŋŋilit",
-				other: "{0} sekundda maŋŋilit"
+				one: "om {0} sekund",
+				other: "om {0} sekunder"
 			}
 		}
 	},
