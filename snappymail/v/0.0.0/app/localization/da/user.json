@@ -89,7 +89,10 @@
 		"SENT_NAME": "Sendte meddelelser",
 		"DRAFTS_NAME": "Kladder",
 		"TRASH_NAME": "Slettede meddelelser",
-		"ARCHIVE_NAME": "Arkiverede meddelelser"
+		"ARCHIVE_NAME": "Arkiverede meddelelser",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rettigheder",

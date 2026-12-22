@@ -89,7 +89,10 @@
 		"SENT_NAME": "送信済み",
 		"DRAFTS_NAME": "下書き",
 		"TRASH_NAME": "ごみ箱",
-		"ARCHIVE_NAME": "アーカイブ"
+		"ARCHIVE_NAME": "アーカイブ",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

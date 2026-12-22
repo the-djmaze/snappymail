@@ -46,7 +46,11 @@ const
 		Drafts:  0,
 		Junk:    0, // Spam
 		Trash:   0,
-		Archive: 0
+		Archive: 0,
+		// https://www.rfc-editor.org/info/rfc9979/#section-8
+		Snoozed: 0,
+		Scheduled: 0,
+		Memos: 0
 	},
 
 	kolabTypes = {
@@ -68,6 +72,9 @@ const
 			case FolderType.Drafts:
 			case FolderType.Trash:
 			case FolderType.Archive:
+			case FolderType.Snoozed:
+			case FolderType.Scheduled:
+			case FolderType.Memos:
 				return i18n('FOLDER_LIST/' + getKeyByValue(FolderType, type).toUpperCase() + '_NAME');
 			case FolderType.Junk:
 				return i18n('GLOBAL/SPAM');
@@ -295,6 +302,10 @@ export class FolderCollectionModel extends AbstractCollectionModel
 		FolderUserStore.spamFolder(normalizeFolder(SystemFolders.Junk));
 		FolderUserStore.trashFolder(normalizeFolder(SystemFolders.Trash));
 		FolderUserStore.archiveFolder(normalizeFolder(SystemFolders.Archive));
+		// https://www.rfc-editor.org/info/rfc9979/#section-8
+		FolderUserStore.snoozedFolder(normalizeFolder(SystemFolders.Snoozed));
+		FolderUserStore.scheduledFolder(normalizeFolder(SystemFolders.Scheduled));
+		FolderUserStore.memosFolder(normalizeFolder(SystemFolders.Memos));
 
 //		FolderUserStore.folderList.valueHasMutated();
 	}
@@ -446,6 +457,10 @@ export class FolderModel extends AbstractModel {
 //				return ((!this.isSystemFolder() || type == FolderType.Inbox) && unread) ? unread : null;
 			},
 */
+
+			label: () => {
+				return IDN.toUnicode(this.name());
+			},
 
 			localName: () => {
 				let name = this.name();

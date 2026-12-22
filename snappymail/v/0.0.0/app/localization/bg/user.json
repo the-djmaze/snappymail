@@ -89,7 +89,10 @@
 		"SENT_NAME": "Изпратени",
 		"DRAFTS_NAME": "Чернови",
 		"TRASH_NAME": "Кошче",
-		"ARCHIVE_NAME": "Архив"
+		"ARCHIVE_NAME": "Архив",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

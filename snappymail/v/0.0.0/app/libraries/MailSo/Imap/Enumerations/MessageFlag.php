@@ -37,5 +37,20 @@ abstract class MessageFlag
 		// https://datatracker.ietf.org/doc/html/rfc9051#section-2.3.2
 		JUNK = '$Junk',
 		NOTJUNK = '$NotJunk',
-		PHISHING = '$Phishing';
+		PHISHING = '$Phishing',
+/*
+		// https://www.rfc-editor.org/info/rfc9979/#section-3.1
+		$MailFlagBit0
+		$MailFlagBit1
+		$MailFlagBit2
+		// https://www.rfc-editor.org/info/rfc9979/#section-4
+		$hasattachment
+		$hasnoattachment
+		// https://www.rfc-editor.org/info/rfc9979/#section-5
+		$hasmemo
+		$memo
+		// https://www.rfc-editor.org/info/rfc9979/#section-6
+		$canunsubscribe
+*/
+		UNSUBSCRIBED => '$unsubscribed';
 }

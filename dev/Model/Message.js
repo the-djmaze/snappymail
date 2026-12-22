@@ -198,6 +198,17 @@ export class MessageModel extends AbstractModel {
 			linkedData: []
 		});
 
+		const hasKeyword = t => this.flags().includes(t),
+			flagcolors = [
+				'red',
+				'orange',
+				'yellow',
+				'green',
+				'blue',
+				'purple',
+				'gray'
+			];
+
 		addComputablesTo(this, {
 			attachmentIconClass: () =>
 				this.encrypted() ? 'icon-lock' : FileInfo.getAttachmentsIconClass(this.attachments()),
@@ -209,11 +220,20 @@ export class MessageModel extends AbstractModel {
 				return this.threadsLen() + (unseenLen > 0 ? '/' + unseenLen : '');
 			},
 
-			isUnseen: () => !this.flags().includes('\\seen'),
-			isFlagged: () => this.flags().includes('\\flagged'),
-			isDeleted: () => this.flags().includes('\\deleted'),
-//			isJunk: () => this.flags().includes('$junk') && !this.flags().includes('$nonjunk'),
-//			isPhishing: () => this.flags().includes('$phishing'),
+			isUnseen: () => !hasKeyword('\\seen'),
+			isFlagged: () => hasKeyword('\\flagged'),
+			isDeleted: () => hasKeyword('\\deleted'),
+//			isJunk: () => hasKeyword('$junk') && !hasKeyword('$nonjunk'),
+//			isPhishing: () => hasKeyword('$phishing'),
+
+			flagColor: () => {
+				return hasKeyword('\\flagged')
+					? flagcolors[
+						(hasKeyword('$mailflagbit0') ? 1 : 0)
+						+ (hasKeyword('$mailflagbit1') ? 2 : 0)
+						+ (hasKeyword('$mailflagbit2') ? 4 : 0)
+					] : null;
+			},
 
 			tagOptions: () => {
 				const tagOptions = [];
@@ -222,7 +242,7 @@ export class MessageModel extends AbstractModel {
 					tagOptions.push({
 						css: 'msgflag-' + lower,
 						value: value,
-						checked: this.flags().includes(lower),
+						checked: hasKeyword(lower),
 						label: i18n('MESSAGE_TAGS/'+lower, 0, value),
 						toggle: (/*obj*/) => toggleTag(this, value)
 					});

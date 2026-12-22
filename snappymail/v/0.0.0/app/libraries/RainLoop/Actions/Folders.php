@@ -4,7 +4,6 @@ namespace RainLoop\Actions;
 
 use RainLoop\Exceptions\ClientException;
 use RainLoop\Notifications;
-use MailSo\Imap\Enumerations\FolderType;
 
 trait Folders
 {
@@ -406,6 +405,10 @@ trait Folders
 		$oSettingsLocal->SetConf('JunkFolder', $this->GetActionParam('junk', ''));
 		$oSettingsLocal->SetConf('TrashFolder', $this->GetActionParam('trash', ''));
 		$oSettingsLocal->SetConf('ArchiveFolder', $this->GetActionParam('archive', ''));
+		// https://www.rfc-editor.org/info/rfc9979/#section-8
+		$oSettingsLocal->SetConf('SnoozedFolder', $this->GetActionParam('snoozed', ''));
+		$oSettingsLocal->SetConf('ScheduledFolder', $this->GetActionParam('scheduled', ''));
+		$oSettingsLocal->SetConf('MemosFolder', $this->GetActionParam('memos', ''));
 
 		return $this->DefaultResponse($oSettingsLocal->save());
 	}

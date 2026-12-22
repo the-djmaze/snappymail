@@ -89,7 +89,10 @@
 		"SENT_NAME": "Απεσταλμένα",
 		"DRAFTS_NAME": "Πρόχειρα",
 		"TRASH_NAME": "Άχρηστα",
-		"ARCHIVE_NAME": "Αρχείο"
+		"ARCHIVE_NAME": "Αρχείο",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

@@ -122,6 +122,30 @@ class MailClient
 			if ($this->oImapClient->FolderSelect($sFolderName)->IsFlagSupported($sMessageFlag)) {
 				$eStoreAction = $bSetAction ? StoreAction::ADD_FLAGS_SILENT : StoreAction::REMOVE_FLAGS_SILENT;
 				$this->oImapClient->MessageStoreFlag($oRange, array($sMessageFlag), $eStoreAction);
+				$aRemove = [];
+				if ($bSetAction) {
+					// https://www.rfc-editor.org/info/rfc9979/#section-4
+					if ('$hasattachment' === strtolower($sMessageFlag)) {
+						$aRemove[] = '$hasnoattachment';
+					} else if ('$hasnoattachment' === strtolower($sMessageFlag)) {
+						$aRemove[] = '$hasattachment';
+					}
+					// https://www.rfc-editor.org/info/rfc9979/#section-5
+					if ('$hasmemo' === strtolower($sMessageFlag)) {
+						$aRemove[] = '$memo';
+					} else if ('$memo' === strtolower($sMessageFlag)) {
+						$aRemove[] = '$hasmemo';
+					}
+				} else {
+					// https://www.rfc-editor.org/info/rfc9979/#section-3
+					// Remove $MailFlagBit_ when \Flagged is removed
+					if ('\\flagged' === strtolower($sMessageFlag)) {
+						$aRemove = ['$MailFlagBit0', '$MailFlagBit1', '$MailFlagBit2'];
+					}
+				}
+				if ($aRemove) {
+					$this->oImapClient->MessageStoreFlag($oRange, $aRemove, StoreAction::REMOVE_FLAGS_SILENT);
+				}
 			} else if (!$bSkipUnsupportedFlag) {
 				throw new \MailSo\RuntimeException('Message flag "'.$sMessageFlag.'" is not supported.');
 			}

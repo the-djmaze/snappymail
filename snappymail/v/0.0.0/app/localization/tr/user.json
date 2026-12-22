@@ -89,7 +89,10 @@
 		"SENT_NAME": "Gönderilen",
 		"DRAFTS_NAME": "Taslaklar",
 		"TRASH_NAME": "Çöp Kutusu",
-		"ARCHIVE_NAME": "Arşiv"
+		"ARCHIVE_NAME": "Arşiv",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

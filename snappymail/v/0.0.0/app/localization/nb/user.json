@@ -89,7 +89,10 @@
 		"SENT_NAME": "Sendt",
 		"DRAFTS_NAME": "Kladd",
 		"TRASH_NAME": "Papirkurv",
-		"ARCHIVE_NAME": "Arkiv"
+		"ARCHIVE_NAME": "Arkiv",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rettigheter",

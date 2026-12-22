@@ -89,7 +89,10 @@
 		"SENT_NAME": "보낸 편지함",
 		"DRAFTS_NAME": "임시 보관함",
 		"TRASH_NAME": "휴지통",
-		"ARCHIVE_NAME": "보관함"
+		"ARCHIVE_NAME": "보관함",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

@@ -483,8 +483,8 @@ class Message implements \JsonSerializable
 	protected function getFlags(): array
 	{
 		return \array_unique(\str_replace(
-			['$readreceipt', '$replied',  /* 'junk',  'nonjunk',  '$queued',        '$sent',      'sent'*/],
-			['$mdnsent',     '\\answered',/* '$junk', '$notjunk', '$submitpending', '$submitted', '$submitted'*/],
+			['$readreceipt', '$replied',   '$attachment'   /* 'junk',  'nonjunk',  '$queued',        '$sent',      'sent'*/],
+			['$mdnsent',     '\\answered', '$hasattachment'/* '$junk', '$notjunk', '$submitpending', '$submitted', '$submitted'*/],
 			$this->aFlagsLowerCase
 		));
 	}
@@ -582,6 +582,12 @@ class Message implements \JsonSerializable
 		}
 		if ($this->aThreadUnseenUIDs) {
 			$result['threadUnseen'] = $this->aThreadUnseenUIDs;
+		}
+
+		if (\in_array('$hasattachment', $result['flags'])) {
+			$result['hasAttachment'] = true;
+		} else if (\in_array('$hasnoattachment', $result['flags'])) {
+			$result['hasAttachment'] = true;
 		}
 
 		return $result;

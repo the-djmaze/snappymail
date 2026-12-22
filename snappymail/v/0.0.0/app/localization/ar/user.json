@@ -89,7 +89,10 @@
 		"SENT_NAME": "البريد المرسل",
 		"DRAFTS_NAME": "المسودات",
 		"TRASH_NAME": "المهملات",
-		"ARCHIVE_NAME": "الأرشيف"
+		"ARCHIVE_NAME": "الأرشيف",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

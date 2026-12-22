@@ -32,6 +32,10 @@ export class FolderSystemPopupView extends AbstractViewPopup {
 		this.spamFolder = FolderUserStore.spamFolder;
 		this.trashFolder = FolderUserStore.trashFolder;
 		this.archiveFolder = FolderUserStore.archiveFolder;
+		// https://www.rfc-editor.org/info/rfc9979/#section-8
+		this.snoozedFolder = FolderUserStore.snoozedFolder;
+		this.scheduledFolder = FolderUserStore.scheduledFolder;
+		this.memosFolder = FolderUserStore.memosFolder;
 
 		const fSaveSystemFolders = (()=>FolderUserStore.saveSystemFolders()).debounce(1000);
 
@@ -40,7 +44,10 @@ export class FolderSystemPopupView extends AbstractViewPopup {
 			draftsFolder: fSaveSystemFolders,
 			spamFolder: fSaveSystemFolders,
 			trashFolder: fSaveSystemFolders,
-			archiveFolder: fSaveSystemFolders
+			archiveFolder: fSaveSystemFolders,
+			snoozedFolder: fSaveSystemFolders,
+			scheduledFolder: fSaveSystemFolders,
+			memosFolder: fSaveSystemFolders
 		});
 
 		this.defaultOptionsAfterRender = defaultOptionsAfterRender;
@@ -67,6 +74,17 @@ export class FolderSystemPopupView extends AbstractViewPopup {
 			case FolderType.Archive:
 				notification = i18n(prefix + 'ARCHIVE');
 				break;
+/*
+			case FolderType.Snoozed:
+				notification = i18n(prefix + 'SNOOZED');
+				break;
+			case FolderType.Scheduled:
+				notification = i18n(prefix + 'SCHEDULED');
+				break;
+			case FolderType.Memos:
+				notification = i18n(prefix + 'MEMOS');
+				break;
+*/
 			// no default
 		}
 

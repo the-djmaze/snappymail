@@ -87,6 +87,10 @@ FolderUserStore = new class {
 			spamFolder: '',
 			trashFolder: '',
 			archiveFolder: '',
+			// https://www.rfc-editor.org/info/rfc9979/#section-8
+			snoozedFolder: '',
+			scheduledFolder: '',
+			memosFolder: '',
 
 			optimized: false,
 			error: '',
@@ -119,7 +123,10 @@ FolderUserStore = new class {
 
 			systemFoldersNames: () => {
 				const list = [getFolderInboxName()],
-				others = [self.sentFolder(), self.draftsFolder(), self.spamFolder(), self.trashFolder(), self.archiveFolder()];
+				others = [self.sentFolder(), self.draftsFolder(), self.spamFolder(), self.trashFolder(), self.archiveFolder(),
+					// https://www.rfc-editor.org/info/rfc9979/#section-8
+					self.snoozedFolder(), self.scheduledFolder(), self.memosFolder()
+				];
 
 				self.folderList().length &&
 					others.forEach(name => name && UNUSED_OPTION_VALUE !== name && list.push(name));
@@ -142,13 +149,21 @@ FolderUserStore = new class {
 		subscribeRemoveSystemFolder(self.spamFolder);
 		subscribeRemoveSystemFolder(self.trashFolder);
 		subscribeRemoveSystemFolder(self.archiveFolder);
+		// https://www.rfc-editor.org/info/rfc9979/#section-8
+		subscribeRemoveSystemFolder(self.snoozedFolder);
+		subscribeRemoveSystemFolder(self.scheduledFolder);
+		subscribeRemoveSystemFolder(self.memosFolder);
 
 		addSubscribablesTo(self, {
 			sentFolder: fSetSystemFolderType(FolderType.Sent),
 			draftsFolder: fSetSystemFolderType(FolderType.Drafts),
 			spamFolder: fSetSystemFolderType(FolderType.Junk),
 			trashFolder: fSetSystemFolderType(FolderType.Trash),
-			archiveFolder: fSetSystemFolderType(FolderType.Archive)
+			archiveFolder: fSetSystemFolderType(FolderType.Archive),
+			// https://www.rfc-editor.org/info/rfc9979/#section-8
+			snoozedFolder: fSetSystemFolderType(FolderType.Snoozed),
+			scheduledFolder: fSetSystemFolderType(FolderType.Scheduled),
+			memosFolder: fSetSystemFolderType(FolderType.Memos)
 		});
 
 		self.quotaPercentage = koComputable(() => {
@@ -227,7 +242,11 @@ FolderUserStore = new class {
 			drafts: FolderUserStore.draftsFolder(),
 			junk: FolderUserStore.spamFolder(),
 			trash: FolderUserStore.trashFolder(),
-			archive: FolderUserStore.archiveFolder()
+			archive: FolderUserStore.archiveFolder(),
+			// https://www.rfc-editor.org/info/rfc9979/#section-8
+			snoozed: FolderUserStore.snoozedFolder(),
+			scheduled: FolderUserStore.scheduledFolder(),
+			memos: FolderUserStore.memosFolder()
 		};
 		forEachObjectEntry(folders, (k,v)=>Settings.set(k+'Folder',v));
 		rl.app.Remote.request('SystemFoldersUpdate', null, folders);

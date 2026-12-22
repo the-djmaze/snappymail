@@ -89,7 +89,10 @@
 		"SENT_NAME": "Вихідні",
 		"DRAFTS_NAME": "Чернетки",
 		"TRASH_NAME": "Кошик",
-		"ARCHIVE_NAME": "Архів"
+		"ARCHIVE_NAME": "Архів",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Права",

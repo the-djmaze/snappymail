@@ -89,7 +89,10 @@
 		"SENT_NAME": "Elküldött levelek",
 		"DRAFTS_NAME": "Piszkozatok",
 		"TRASH_NAME": "Lomtár",
-		"ARCHIVE_NAME": "Archívum"
+		"ARCHIVE_NAME": "Archívum",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

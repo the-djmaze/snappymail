@@ -89,7 +89,10 @@
 		"SENT_NAME": "Nosūtītie",
 		"DRAFTS_NAME": "Melnraksti",
 		"TRASH_NAME": "Miskaste",
-		"ARCHIVE_NAME": "Arhīvs"
+		"ARCHIVE_NAME": "Arhīvs",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

@@ -89,7 +89,10 @@
 		"SENT_NAME": "Poslano",
 		"DRAFTS_NAME": "Osnutki",
 		"TRASH_NAME": "Smeti",
-		"ARCHIVE_NAME": "Arhiv"
+		"ARCHIVE_NAME": "Arhiv",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

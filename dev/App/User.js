@@ -123,6 +123,9 @@ export class AppUser extends AbstractApp {
 				nSetSystemFoldersNotification = iFolderType;
 				bDelete = bDelete || UNUSED_OPTION_VALUE === FolderUserStore.archiveFolder();
 				break;
+//			case FolderType.Snoozed:
+//			case FolderType.Scheduled:
+//			case FolderType.Memos:
 			// no default
 		}
 

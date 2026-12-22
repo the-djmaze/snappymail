@@ -89,7 +89,10 @@
 		"SENT_NAME": "Skickat",
 		"DRAFTS_NAME": "Utkast",
 		"TRASH_NAME": "Papperskorg",
-		"ARCHIVE_NAME": "Arkiv"
+		"ARCHIVE_NAME": "Arkiv",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

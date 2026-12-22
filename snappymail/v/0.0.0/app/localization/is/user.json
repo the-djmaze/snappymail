@@ -89,7 +89,10 @@
 		"SENT_NAME": "Sent",
 		"DRAFTS_NAME": "Drög",
 		"TRASH_NAME": "Ruslafata",
-		"ARCHIVE_NAME": "Safnskrá"
+		"ARCHIVE_NAME": "Safnskrá",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

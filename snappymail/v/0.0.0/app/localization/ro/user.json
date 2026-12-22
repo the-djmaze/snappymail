@@ -89,7 +89,10 @@
 		"SENT_NAME": "Trimise",
 		"DRAFTS_NAME": "Salvate",
 		"TRASH_NAME": "Șterse",
-		"ARCHIVE_NAME": "Archive"
+		"ARCHIVE_NAME": "Archive",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

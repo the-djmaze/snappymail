@@ -89,7 +89,10 @@
 		"SENT_NAME": "Išsiųsti",
 		"DRAFTS_NAME": "Juodraščiai",
 		"TRASH_NAME": "Šiukšlynas",
-		"ARCHIVE_NAME": "Archyvas"
+		"ARCHIVE_NAME": "Archyvas",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

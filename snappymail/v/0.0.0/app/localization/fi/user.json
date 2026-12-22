@@ -89,7 +89,10 @@
 		"SENT_NAME": "Lähetetyt",
 		"DRAFTS_NAME": "Luonnokset",
 		"TRASH_NAME": "Roskakori",
-		"ARCHIVE_NAME": "Arkisto"
+		"ARCHIVE_NAME": "Arkisto",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

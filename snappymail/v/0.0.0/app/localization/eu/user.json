@@ -89,7 +89,10 @@
 		"SENT_NAME": "Bidalitakoak",
 		"DRAFTS_NAME": "Zirriborroak",
 		"TRASH_NAME": "Zakarrontzia",
-		"ARCHIVE_NAME": "Artxiboa"
+		"ARCHIVE_NAME": "Artxiboa",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Baimenak",

@@ -89,7 +89,10 @@
 		"SENT_NAME": "Odoslané",
 		"DRAFTS_NAME": "Koncepty",
 		"TRASH_NAME": "Kôš",
-		"ARCHIVE_NAME": "Archív"
+		"ARCHIVE_NAME": "Archív",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

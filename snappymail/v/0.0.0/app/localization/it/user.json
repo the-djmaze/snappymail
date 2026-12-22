@@ -89,7 +89,10 @@
 		"SENT_NAME": "Posta inviata",
 		"DRAFTS_NAME": "Bozze",
 		"TRASH_NAME": "Cestino",
-		"ARCHIVE_NAME": "Archivio"
+		"ARCHIVE_NAME": "Archivio",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

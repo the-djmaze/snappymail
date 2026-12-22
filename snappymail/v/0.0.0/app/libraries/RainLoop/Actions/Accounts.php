@@ -225,6 +225,9 @@ trait Accounts
 			$aResult['JunkFolder'] = (string) $oSettingsLocal->GetConf('JunkFolder', '');
 			$aResult['TrashFolder'] = (string) $oSettingsLocal->GetConf('TrashFolder', '');
 			$aResult['ArchiveFolder'] = (string) $oSettingsLocal->GetConf('ArchiveFolder', '');
+			$aResult['SnoozedFolder'] = (string) $oSettingsLocal->GetConf('SnoozedFolder', '');
+			$aResult['ScheduledFolder'] = (string) $oSettingsLocal->GetConf('ScheduledFolder', '');
+			$aResult['MemosFolder'] = (string) $oSettingsLocal->GetConf('MemosFolder', '');
 			$aResult['HideUnsubscribed'] = (bool) $oSettingsLocal->GetConf('HideUnsubscribed', $aResult['HideUnsubscribed']);
 			$aResult['defaultSort'] = (string) $oSettingsLocal->GetConf('defaultSort', $aResult['defaultSort']);
 			$aResult['useThreads'] = (bool) $oSettingsLocal->GetConf('UseThreads', $aResult['useThreads']);

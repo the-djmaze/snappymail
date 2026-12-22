@@ -9,7 +9,11 @@ export const FolderType = {
 	Drafts: 3,
 	Junk: 4, // Spam
 	Trash: 5,
-	Archive: 6
+	Archive: 6,
+	// https://www.rfc-editor.org/info/rfc9979/#section-8
+	Snoozed: 7,
+	Scheduled: 8,
+	Memos: 9
 /*
 	IMPORTANT : 10;
 	FLAGGED : 11;

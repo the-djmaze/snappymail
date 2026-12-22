@@ -495,6 +495,16 @@ trait Messages
 			$oResponse = $oHTTP->doRequest('POST', $sUrl, 'List-Unsubscribe=One-Click',
 				array('Content-Type: application/x-www-form-urlencoded'));
 			$iStatus = $oResponse ? (int) $oResponse->status : 0;
+			// https://www.rfc-editor.org/info/rfc9979/#section-6.2
+			if (200 <= $iStatus && 300 > $iStatus) {
+				$this->MailClient()->MessageSetFlag(
+					$this->GetActionParam('folder', ''),
+					new SequenceSet([$this->GetActionParam('uid', '')]),
+					MessageFlag::UNSUBSCRIBED,
+					true,
+					true
+				);
+			}
 		} catch (\Throwable $oException) {
 			$this->logException($oException);
 			$iStatus = 0;

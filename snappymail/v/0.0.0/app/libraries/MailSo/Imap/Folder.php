@@ -134,6 +134,10 @@ class Folder implements \JsonSerializable
 				'\\junk',      // '\\spam'
 				'\\sent',      // '\\sentmail'
 				'\\trash',     // '\\bin'
+				// https://www.rfc-editor.org/info/rfc9979/#section-8
+				'snoozed',
+				'scheduled',
+				'memos'
 			], $this->aAttributes);
 			if ($match) {
 				$role = \array_shift($match);

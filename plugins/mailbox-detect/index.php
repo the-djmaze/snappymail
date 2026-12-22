@@ -9,9 +9,9 @@ class MailboxDetectPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'MailboxDetect',
 		AUTHOR   = 'SnappyMail',
 		URL      = 'https://snappymail.eu/',
-		VERSION  = '2.6',
-		RELEASE  = '2023-03-13',
-		REQUIRED = '2.27.0',
+		VERSION  = '3.0',
+		RELEASE  = '2026-22-12',
+		REQUIRED = '3.4.0',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Autodetect system folders and/or create them when needed';
@@ -51,14 +51,22 @@ class MailboxDetectPlugin extends \RainLoop\Plugins\AbstractPlugin
 				'drafts'  => !!$oSettingsLocal->GetConf('DraftsFolder', ''),
 				'junk'    => !!$oSettingsLocal->GetConf('JunkFolder', ''),
 				'trash'   => !!$oSettingsLocal->GetConf('TrashFolder', ''),
-				'archive' => !!$oSettingsLocal->GetConf('ArchiveFolder', '')
+				'archive' => !!$oSettingsLocal->GetConf('ArchiveFolder', ''),
+				// https://www.rfc-editor.org/info/rfc9979/#section-8
+				'snoozed' => !!$oSettingsLocal->GetConf('SnoozedFolder', ''),
+				'scheduled' => !!$oSettingsLocal->GetConf('ScheduledFolder', ''),
+				'memos'   => !!$oSettingsLocal->GetConf('MemosFolder', '')
 			];
 			$types = [
 				FolderType::SENT => 'sent',
 				FolderType::DRAFTS => 'drafts',
 				FolderType::JUNK => 'junk',
 				FolderType::TRASH => 'trash',
-				FolderType::ARCHIVE => 'archive'
+				FolderType::ARCHIVE => 'archive',
+				// https://www.rfc-editor.org/info/rfc9979/#section-8
+				FolderType::SNOOZED => 'snoozed',
+				FolderType::SCHEDULED => 'scheduled',
+				FolderType::MEMOS => 'memos'
 			];
 			$found = [
 				'inbox'   => [],
@@ -66,7 +74,11 @@ class MailboxDetectPlugin extends \RainLoop\Plugins\AbstractPlugin
 				'drafts'  => [],
 				'junk'    => [],
 				'trash'   => [],
-				'archive' => []
+				'archive' => [],
+				// https://www.rfc-editor.org/info/rfc9979/#section-8
+				'snoozed' => [],
+				'scheduled' => [],
+				'memos' => []
 			];
 			$aMap = $this->systemFoldersNames($oAccount);
 			$sDelimiter = '';
@@ -82,6 +94,13 @@ class MailboxDetectPlugin extends \RainLoop\Plugins\AbstractPlugin
 					$found['trash'][] = $i;
 				} else if (\in_array('\\starred', $folder['attributes'])) {
 					$found['flagged'][] = $i;
+				// https://www.rfc-editor.org/info/rfc9979/#section-8
+				} else if (\in_array('snoozed', $folder['attributes'])) {
+					$found['snoozed'][] = $i;
+				} else if (\in_array('scheduled', $folder['attributes'])) {
+					$found['scheduled'][] = $i;
+				} else if (\in_array('memos', $folder['attributes'])) {
+					$found['memos'][] = $i;
 				} else {
 					// Kolab
 					$kolab = $folder['metadata'][MetadataKeys::KOLAB_CTYPE]

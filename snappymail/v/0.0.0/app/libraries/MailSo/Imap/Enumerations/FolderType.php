@@ -26,7 +26,15 @@ abstract class FolderType
 	const JUNK = 4;
 	const TRASH = 5;
 	const ARCHIVE = 6;
+
+	// https://www.rfc-editor.org/info/rfc9979/#section-8
+	const SNOOZED = 7,
+	const SCHEDULED = 8,
+	const MEMOS = 9,
+
+	// https://www.rfc-editor.org/info/rfc8457#section-3
 	const IMPORTANT = 10;
+
 	const FLAGGED = 11;
 	const ALL = 13;
 

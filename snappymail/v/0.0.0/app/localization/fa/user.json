@@ -89,7 +89,10 @@
 		"SENT_NAME": "ارسالی‌",
 		"DRAFTS_NAME": "پیش نویس",
 		"TRASH_NAME": "سطل آشغال",
-		"ARCHIVE_NAME": "بایگانی"
+		"ARCHIVE_NAME": "بایگانی",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

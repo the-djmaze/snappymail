@@ -120,8 +120,8 @@ if (!defined('SNAPPYMAIL_LIBRARIES_PATH')) {
 	});
 /*
 	spl_autoload_register(function($sClassName){
-		if (str_starts_with($sClassName, 'Tachyon\Util')) {
-			class_alias(str_replace('Tachyon\Util', 'SnappyMail', $sClassName), $sClassName);
+		if (str_starts_with($sClassName, 'Tachyon\\Util')) {
+			class_alias(str_replace('Tachyon\\Util', 'SnappyMail', $sClassName), $sClassName);
 		} else if (str_starts_with($sClassName, 'Tachyon')) {
 			class_alias(str_replace('Tachyon', 'RainLoop', $sClassName), $sClassName);
 		}

@@ -89,7 +89,10 @@
 		"SENT_NAME": "Terkirim",
 		"DRAFTS_NAME": "Konsep",
 		"TRASH_NAME": "Sampah",
-		"ARCHIVE_NAME": "Arsip"
+		"ARCHIVE_NAME": "Arsip",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Hak akses",

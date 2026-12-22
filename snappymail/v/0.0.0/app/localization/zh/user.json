@@ -89,7 +89,10 @@
 		"SENT_NAME": "已发送邮件",
 		"DRAFTS_NAME": "草稿",
 		"TRASH_NAME": "已删除邮件",
-		"ARCHIVE_NAME": "存档"
+		"ARCHIVE_NAME": "存档",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

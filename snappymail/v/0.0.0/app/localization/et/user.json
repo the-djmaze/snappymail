@@ -89,7 +89,10 @@
 		"SENT_NAME": "Saadetud kirjad",
 		"DRAFTS_NAME": "Mustandid",
 		"TRASH_NAME": "Prügikast",
-		"ARCHIVE_NAME": "Arhiiv"
+		"ARCHIVE_NAME": "Arhiiv",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",

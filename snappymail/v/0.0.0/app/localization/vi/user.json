@@ -89,7 +89,10 @@
 		"SENT_NAME": "Thư đã gửi",
 		"DRAFTS_NAME": "Thư nháp",
 		"TRASH_NAME": "Thùng rác",
-		"ARCHIVE_NAME": "Kho lưu trữ"
+		"ARCHIVE_NAME": "Kho lưu trữ",
+		"SNOOZED_NAME": "Snoozed",
+		"SCHEDULED_NAME": "Scheduled",
+		"MEMOS_NAME": "Memos"
 	},
 	"IMAP": {
 		"ACL_RIGHTS": "Rights",
