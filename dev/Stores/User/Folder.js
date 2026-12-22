@@ -39,6 +39,24 @@ ignoredKeywords = [
 	// KMail & GMail
 	'$attachment',
 	'$replied',
+	// RFC 9979
+	'$autosent',
+	'$canunsubscribe',
+	'$followed',
+	'$hasattachment',
+	'$hasmemo',
+	'$hasnoattachment',
+	'$imported',
+	'$istrusted',
+	'$mailflagbit0',
+	'$mailflagbit1',
+	'$mailflagbit2',
+	'$maskedemail',
+	'$memo',
+	'$muted',
+	'$new',
+	'$notify',
+	'$unsubscribed',
 	// Others
 	'$readreceipt',
 	'$notdelivered'
