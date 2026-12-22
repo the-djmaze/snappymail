@@ -26,7 +26,7 @@
 		"NOT_SPAM": "Acceptable",
 		"USERNAME": "Nom d'utilisateur",
 		"PASSWORD": "Mot de passe",
-		"SHOW_PASSPHRASE": "Show passphrase",
+		"SHOW_PASSPHRASE": "Afficher la phrase secrète",
 		"REMEMBER": "Se souvenir",
 		"REMEMBER_FOR_SESSION": "Se souvenir pour cette session",
 		"REMEMBER_PERMANENT": "Se souvenir définitivement",
@@ -150,7 +150,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Modifier",
 		"BUTTON_UNSUBSCRIBE": "Se désinscrire de cette liste",
-		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
+		"UNSUBSCRIBED": "Vous avez été désinscrit de cette liste.",
 		"BUTTON_REPLY": "Répondre",
 		"BUTTON_REPLY_ALL": "Répondre à tous",
 		"BUTTON_FORWARD": "Transférer",
@@ -185,7 +185,7 @@
 		"NEW_TAG": "Nouvelle étiquette",
 		"ENABLE_TRACKING_LINKS": "Activer les liens de suivi",
 		"TRACKING_ENABLED": "Les liens sont désormais suivis lorsque vous cliquez dessus !",
-		"LOCAL_DELIVERY_TITLE": "Delivered locally on this mail server, SPF\/DKIM\/DMARC checks do not apply"
+		"LOCAL_DELIVERY_TITLE": "Distribué localement sur ce serveur de messagerie, les vérifications SPF\/DKIM\/DMARC ne s'appliquent pas"
 	},
 	"MESSAGE_TAGS": {
 		"$important": "Important",
@@ -263,7 +263,7 @@
 		"ATTACHMENTS_ERROR_DESC": "Attention ! Toutes les pièces jointes n'ont pas été téléchargées.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Toutes les pièces jointes n'ont pas encore été téléchargées",
 		"ALLOW_SPELLCHECK": "Activer le vérificateur d'orthographe du navigateur",
-		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"AUTO_FILL_FROM": "Détecter automatiquement l'adresse de l'expéditeur lors d'une réponse",
 		"FLOATING": "Rédiger dans une petite fenêtre en bas à droite",
 		"BUTTON_FLOATING": "Petite fenêtre",
 		"BUTTON_FULL_SIZE": "Grande fenêtre",
@@ -290,7 +290,7 @@
 	"POPUPS_IDENTITY": {
 		"TITLE_ADD_IDENTITY": "Ajouter une identité",
 		"TITLE_UPDATE_IDENTITY": "Mettre à jour l'identité",
-		"LABEL": "Label",
+		"LABEL": "Libellé",
 		"BUTTON_ADD_IDENTITY": "Ajouter",
 		"SIGNATURE": "Signature",
 		"LABEL_SIGNATURE_INSERT_BEFORE": "Insérer la signature avant le texte cité dans les réponses"
@@ -321,7 +321,7 @@
 		"CHANGE_PASS": "Changer la phrase secrète",
 		"CURRENT_PASS": "Phrase secrète actuelle",
 		"NEW_PASS": "Nouvelle phrase secrète",
-		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a été changé. Veuillez fournir votre ancien mot de passe de connexion pour décrypter les données",
+		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a changé. Veuillez saisir votre ancienne phrase secrète de connexion pour déchiffrer les données",
 		"NO_SIGNING_KEY": "Aucune clé de signature pour cette identité",
 		"NO_KEY_FOR": "Aucune clé publique pour %EMAIL%",
 		"NO_RECIPIENTS": "Ajoutez d'abord un destinataire",
@@ -349,7 +349,7 @@
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Importer le certificat S\/MIME",
 		"CERTIFICATE": "Certificat",
-		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
+		"CERTIFICATECHAIN": "Certificat(s) intermédiaire(s)",
 		"CERTIFICATES": "Certificats S\/MIME",
 		"SIGNED_MESSAGE": "Message signé par S\/MIME",
 		"ENCRYPTED_MESSAGE": "Message chiffré par S\/MIME",
@@ -515,7 +515,7 @@
 		"CHROME_NOTIFICATION_DESC_DENIED": "(Bloqué par le navigateur)",
 		"COLLAPSE_BLOCKQUOTES": "Réduire le texte cité",
 		"MAX_QUOTE_LEVEL": "Niveau maximum de texte cité visible",
-		"MIN_FONT_SIZE": "Minimum Font Size",
+		"MIN_FONT_SIZE": "Taille de police minimale",
 		"LIST_INLINE_ATTACHMENTS": "Afficher les pièces jointes intégrées dans la liste",
 		"LIST_SIMPLE_ATTACHMENTS": "Liste simple des pièces jointes",
 		"LIST_MESSAGES_GROUPED": "Lister les messages groupés (lors du tri par Date ou Destinataire)",
@@ -638,7 +638,7 @@
 		"DomainAlreadyExists": "Le domaine existe déjà",
 		"DomainNotAllowed": "Ce domaine n'est pas autorisé",
 		"AccountNotAllowed": "Ce compte n'est pas autorisé",
-		"CryptKeyError": "Your login passphrase has changed",
+		"CryptKeyError": "Votre phrase secrète de connexion a changé",
 		"ContactsSyncError": "Erreur de synchronisation des contacts",
 		"CantGetMessageList": "Impossible d'obtenir la liste des messages",
 		"CantGetMessage": "Impossible d'obtenir le message",
