@@ -112,6 +112,58 @@
 			</details>
 		</div>
 
+		<input type="radio" name="identitytabs" id="tab-identity-sending">
+		<label data-i18n="POPUPS_IDENTITY/TAB_SENDING" for="tab-identity-sending" role="tab" aria-selected="false" aria-controls="panel5" tabindex="0"></label>
+		<div class="form-horizontal tab-content" role="tabpanel" aria-hidden="false">
+			<div class="control-group">
+				<label data-i18n="POPUPS_IDENTITY/SMTP_MODE"></label>
+				<select name="smtp[mode]" data-bind="value: $root.smtpMode">
+					<option value="" data-i18n="GLOBAL/DEFAULT"></option>
+					<option value="manual" data-i18n="POPUPS_IDENTITY/SMTP_MANUAL"></option>
+					<option value="account" data-i18n="POPUPS_IDENTITY/SMTP_ACCOUNT"></option>
+				</select>
+			</div>
+			<div data-bind="visible: $root.smtpManual">
+				<div class="control-group">
+					<label data-i18n="POPUPS_IDENTITY/SMTP_HOST"></label>
+					<input name="smtp[host]" type="text" class="input-xlarge" placeholder="smtp.example.org"
+						autocomplete="off" autocorrect="off" autocapitalize="off"
+						data-bind="value: $root.smtpHost">
+				</div>
+				<div class="control-group">
+					<label data-i18n="POPUPS_IDENTITY/SMTP_PORT"></label>
+					<input name="smtp[port]" type="number" min="1" max="65535" class="input-mini"
+						data-bind="value: $root.smtpPort">
+				</div>
+				<div class="control-group">
+					<label data-i18n="POPUPS_IDENTITY/SMTP_SECURE"></label>
+					<select name="smtp[secure]" data-bind="value: $root.smtpSecure">
+						<option value="ssl">SSL</option>
+						<option value="starttls">STARTTLS</option>
+						<option value="none">None</option>
+						<option value="detect">Detect</option>
+					</select>
+				</div>
+				<div class="control-group">
+					<label data-i18n="POPUPS_IDENTITY/SMTP_USER"></label>
+					<input name="smtp[user]" type="text" class="input-xlarge"
+						autocomplete="off" autocorrect="off" autocapitalize="off"
+						data-bind="value: $root.smtpUser">
+				</div>
+				<div class="control-group">
+					<label data-i18n="POPUPS_IDENTITY/SMTP_PASS"></label>
+					<input name="smtp[pass]" type="password" class="input-xlarge" autocomplete="new-password"
+						data-bind="value: $root.smtpPass">
+				</div>
+			</div>
+			<div class="control-group" data-bind="visible: $root.smtpUseAccount">
+				<label data-i18n="POPUPS_IDENTITY/SMTP_ACCOUNT"></label>
+				<select name="smtp[account]"
+					data-bind="value: $root.smtpAccount, options: $root.accountSelectList,
+						optionsText: 'name', optionsValue: 'email'"></select>
+			</div>
+		</div>
+
 		<input type="radio" name="identitytabs" id="tab-identity-advanced">
 		<label data-i18n="SETTINGS_FILTERS/ADVANCED" for="tab-identity-advanced" role="tab" aria-selected="false" aria-controls="panel4" tabindex="0"></label>
 		<div class="form-horizontal tab-content" role="tabpanel" aria-hidden="false">

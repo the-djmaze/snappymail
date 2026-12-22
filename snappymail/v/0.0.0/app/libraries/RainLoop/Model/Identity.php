@@ -33,6 +33,12 @@ class Identity implements \JsonSerializable
 	private string $smimeCertificate = '';
 	private string $smimeCertificateChain = '';
 
+	/**
+	 * Outbound settings of this identity, empty = the SMTP server of the account.
+	 * mode: "manual" (host, port, secure, auth, user, pass) or "account" (account email).
+	 */
+	private array $aSmtp = array();
+
 	function __construct(string $sId = '', string $sEmail = '')
 	{
 		$this->sId = $sId;
@@ -116,6 +122,7 @@ class Identity implements \JsonSerializable
 			$this->smimeKey = new SensitiveString(isset($aData['smimeKey']) ? $aData['smimeKey'] : '');
 			$this->smimeCertificate = isset($aData['smimeCertificate']) ? $aData['smimeCertificate'] : '';
 			$this->smimeCertificateChain = isset($aData['smimeCertificateChain']) ? $aData['smimeCertificateChain'] : '';
+			$this->aSmtp = self::sanitizeSmtp($aData['smtp'] ?? array());
 			return true;
 		}
 
@@ -137,6 +144,7 @@ class Identity implements \JsonSerializable
 			'sentFolder' => $this->sSentFolder,
 			'pgpEncrypt' => $this->pgpEncrypt,
 			'pgpSign' => $this->pgpSign,
+			'smtp' => $this->aSmtp,
 			'smimeKey' => $this->smimeKey?->getValue(),
 			'smimeCertificate' => $this->smimeCertificate,
 			'smimeCertificateChain' => $this->smimeCertificateChain
@@ -159,10 +167,77 @@ class Identity implements \JsonSerializable
 			'sentFolder' => $this->sSentFolder,
 			'pgpEncrypt' => $this->pgpEncrypt,
 			'pgpSign' => $this->pgpSign,
+			'smtp' => $this->SmtpForClient(),
 			'smimeKey' => $this->smimeKey?->getValue(),
 			'smimeCertificate' => $this->smimeCertificate,
 			'smimeCertificateChain' => $this->smimeCertificateChain,
 			'exists' => $this->exists
+		);
+	}
+
+	/**
+	 * Outbound settings of this identity, empty = SMTP server of the account.
+	 */
+	public function Smtp(): array
+	{
+		return $this->aSmtp;
+	}
+
+	public function SetSmtp(array $aSmtp): self
+	{
+		$this->aSmtp = self::sanitizeSmtp($aSmtp);
+		return $this;
+	}
+
+	/**
+	 * The stored password never leaves the server: the client gets a dummy and
+	 * sends it back unchanged, so the server can keep the stored one.
+	 */
+	private function SmtpForClient(): array
+	{
+		if (!$this->aSmtp) {
+			return array();
+		}
+		$aResult = $this->aSmtp;
+		if (isset($aResult['pass'])) {
+			$aResult['pass'] = empty($aResult['pass']) ? '' : \RainLoop\Actions::APP_DUMMY;
+		}
+		return $aResult;
+	}
+
+	/**
+	 * Only "manual" and "account" are valid; an empty host drops the override.
+	 */
+	public static function sanitizeSmtp($aSmtp): array
+	{
+		if (!\is_array($aSmtp)) {
+			return array();
+		}
+		$sMode = \strtolower(\trim((string) ($aSmtp['mode'] ?? '')));
+		if ('' === $sMode || 'default' === $sMode) {
+			return array();
+		}
+		if ('account' === $sMode) {
+			$sAccount = \trim((string) ($aSmtp['account'] ?? ''));
+			return $sAccount ? array('mode' => 'account', 'account' => $sAccount) : array();
+		}
+		$sHost = \trim((string) ($aSmtp['host'] ?? ''));
+		if ('' === $sHost) {
+			return array();
+		}
+		$iPort = (int) ($aSmtp['port'] ?? 465);
+		$sSecure = \strtolower(\trim((string) ($aSmtp['secure'] ?? 'ssl')));
+		if ('tls' === $sSecure) {
+			$sSecure = 'starttls';
+		}
+		return array(
+			'mode' => 'manual',
+			'host' => $sHost,
+			'port' => (0 < $iPort && 65536 > $iPort) ? $iPort : 465,
+			'secure' => \in_array($sSecure, array('ssl', 'starttls', 'none', 'detect'), true) ? $sSecure : 'ssl',
+			'auth' => \filter_var($aSmtp['auth'] ?? true, \FILTER_VALIDATE_BOOLEAN),
+			'user' => \trim((string) ($aSmtp['user'] ?? '')),
+			'pass' => (string) ($aSmtp['pass'] ?? '')
 		);
 	}
 

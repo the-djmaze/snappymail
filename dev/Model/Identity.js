@@ -16,6 +16,9 @@ export class IdentityModel extends EmailModel /*AbstractModel*/ {
 			bcc: '',
 			sentFolder: '',
 
+			// outbound settings, empty = SMTP server of the account
+			smtp: {},
+
 			signature: '',
 			signatureInsertBefore: false,
 

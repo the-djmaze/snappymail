@@ -9,6 +9,8 @@ import { AbstractViewPopup } from 'Knoin/AbstractViews';
 
 import { IdentityModel } from 'Model/Identity';
 
+import { AccountUserStore } from 'Stores/User/Account';
+
 import { folderListOptionsBuilder } from 'Common/Folders';
 import { i18n } from 'Common/Translator';
 import { defaultOptionsAfterRender } from 'Common/Utils';
@@ -26,8 +28,23 @@ export class IdentityPopupView extends AbstractViewPopup {
 			labelFocused: false,
 			nameFocused: false,
 			submitRequest: false,
-			submitError: ''
+			submitError: '',
+
+			smtpMode: '',
+			smtpHost: '',
+			smtpPort: 465,
+			smtpSecure: 'ssl',
+			smtpUser: '',
+			smtpPass: '',
+			smtpAccount: ''
 		});
+
+		this.smtpManual = koComputable(() => 'manual' === this.smtpMode());
+		this.smtpUseAccount = koComputable(() => 'account' === this.smtpMode());
+		this.accountSelectList = koComputable(() =>
+			AccountUserStore().filter(item => item && item.isAdditional())
+				.map(item => ({ email: item.email, name: item.name || item.email }))
+		);
 /*
 		this.email.valueHasMutated();
 		this.replyTo.valueHasMutated();
@@ -97,9 +114,23 @@ export class IdentityPopupView extends AbstractViewPopup {
 			let identity = this.identity();
 			identity.signature?.__fetchEditorValue?.();
 			this.submitRequest(true);
-			const data = new FormData(form);
-			data.set('Id', identity.id());
-			data.set('Signature', identity.signature());
+			const data = new FormData(form),
+				params = {};
+			data.forEach((value, key) => {
+				// smtp fields are sent as one nested object below
+				key.startsWith('smtp[') || (params[key] = value);
+			});
+			params.Id = identity.id();
+			params.Signature = identity.signature();
+			params.smtp = {
+				mode: this.smtpMode(),
+				host: this.smtpHost(),
+				port: this.smtpPort(),
+				secure: this.smtpSecure(),
+				user: this.smtpUser(),
+				pass: this.smtpPass(),
+				account: this.smtpAccount()
+			};
 			Remote.request('IdentityUpdate', iError => {
 					this.submitRequest(false);
 					if (iError) {
@@ -108,7 +139,7 @@ export class IdentityPopupView extends AbstractViewPopup {
 						rl.app.loadAccountsAndIdentities();
 						this.close();
 					}
-				}, data
+				}, params
 			);
 		}
 	}
@@ -126,6 +157,15 @@ export class IdentityPopupView extends AbstractViewPopup {
 			identity = new IdentityModel;
 			identity.id(Jua.randomId());
 		}
+		const smtp = identity.smtp() || {};
+		this.smtpMode(smtp.mode || '');
+		this.smtpHost(smtp.host || '');
+		this.smtpPort(smtp.port || 465);
+		this.smtpSecure(smtp.secure || 'ssl');
+		this.smtpUser(smtp.user || '');
+		this.smtpPass(smtp.pass || '');
+		this.smtpAccount(smtp.account || '');
+
 		this.identity(identity);
 	}
 
