@@ -80,7 +80,7 @@ class UnreadMailWidget implements IAPIWidgetV2, IButtonWidget, IAPIWidget, IIcon
 				? $oActions->Cacher($oAccount) : null;
 			$oParams->bUseSortIfSupported = !!$oConfig->Get('labs', 'use_imap_sort', true);
 //			$oParams->sSort = 'DATE DESC';
-			$oParams->iLimit = $iLimit;
+			$oParams->iLimit = $limit;
 
 			$oMailClient = $oActions->MailClient();
 			if (!$oMailClient->ImapClient()->IsLoggined()) {
