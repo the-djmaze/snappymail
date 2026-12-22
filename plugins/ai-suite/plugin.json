@@ -1,0 +1,16 @@
+{
+	"id": "ai-suite",
+	"name": "AI Suite",
+	"version": "2.0.0",
+	"required": "2.36.0",
+	"php": ">=8.1.0",
+	"extensions": [
+		"openssl",
+		"curl"
+	],
+	"license": "AGPL-3.0-or-later",
+	"author": "SnappyMail",
+	"category": "Messages",
+	"description": "Unified AI Suite for SnappyMail: inline AI Email Summary, thread/batch executive summaries, streaming SSE Q&A with inline citations, AI Email Drafts & refinement with visual diffs and signature-safe smart insertion, sender insights, and GDPR/ZDR privacy controls.",
+	"settings_tab": "AI"
+}

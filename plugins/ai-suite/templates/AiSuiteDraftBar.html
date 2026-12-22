@@ -1,0 +1,122 @@
+<div class="ai-draft-dock" role="region" aria-label="AI Email Drafts" data-bind="visible: aiDraftBarOpen() && aiDraftFeatureEnabled()">
+	<div class="ai-draft-header">
+		<div class="ai-draft-title">
+			<span class="ai-summary-sparkle" aria-hidden="true">✦</span>
+			<strong data-bind="text: aiDraftLabels.title"></strong>
+			<label class="ai-draft-thread-toggle" data-bind="visible: aiDraftHasThreadContext">
+				<input type="checkbox" data-bind="checked: aiDraftIncludeThread" />
+				<span data-bind="text: aiDraftLabels.threadCtx"></span>
+			</label>
+			<button type="button" class="g-ui-link ai-draft-ctx-preview-btn"
+				data-bind="visible: aiDraftHasThreadContext() && aiDraftIncludeThread(), click: aiToggleThreadPreview, text: aiShowThreadPreview() ? 'Hide context' : 'View context'">
+			</button>
+		</div>
+		<div class="ai-draft-history-controls">
+			<button type="button" class="btn btn-mini"
+				data-bind="click: aiUndoDraftApply, enable: aiUndoStack().length > 0 && !aiDraftBusy(), text: '↶ ' + aiDraftLabels.undo"
+				title="Undo last AI edit"></button>
+			<button type="button" class="btn btn-mini"
+				data-bind="click: aiRedoDraftApply, enable: aiRedoStack().length > 0 && !aiDraftBusy(), text: '↷ ' + aiDraftLabels.redo"
+				title="Redo AI edit"></button>
+			<button type="button" class="btn btn-mini" data-bind="click: aiCloseDraftBar" title="Close AI Draft">×</button>
+		</div>
+	</div>
+
+	<!-- Thread Context Visibility Preview (Sec 1.3) -->
+	<div class="ai-draft-thread-preview" data-bind="visible: aiShowThreadPreview() && aiDraftHasThreadContext()">
+		<pre data-bind="text: aiDraftThreadContext"></pre>
+	</div>
+
+	<!-- Context-Aware Starter Chips when prompt is empty (Sec 1.2) -->
+	<div class="ai-draft-starter-chips" data-bind="visible: !aiDraftPrompt().trim() && !aiDraftPreviewText() && !aiDraftBusy()">
+		<button type="button" class="btn btn-mini" data-bind="click: () => aiRunStarter('Accept the meeting / proposal and suggest two concrete time slots.')">
+			<span data-bind="text: aiDraftLabels.chipAccept"></span>
+		</button>
+		<button type="button" class="btn btn-mini" data-bind="click: () => aiRunStarter('Politely decline while keeping the relationship warm and helpful.')">
+			<span data-bind="text: aiDraftLabels.chipDecline"></span>
+		</button>
+		<button type="button" class="btn btn-mini" data-bind="click: () => aiRunStarter('Ask clarifying questions about the timeline, deliverables, and next steps.')">
+			<span data-bind="text: aiDraftLabels.chipDetails"></span>
+		</button>
+		<button type="button" class="btn btn-mini" data-bind="click: () => aiRunStarter('Confirm receipt and send a concise, appreciative acknowledgement.')">
+			<span data-bind="text: aiDraftLabels.chipThanks"></span>
+		</button>
+	</div>
+
+	<!-- Prompt Entry Field + Bidirectional Refinement Chips (Sec 1.2) -->
+	<form class="ai-draft-prompt-form" data-bind="submit: aiGenerateDraft">
+		<input type="text" class="ai-draft-input" aria-label="AI draft instruction"
+			data-bind="textInput: aiDraftPrompt, disable: aiDraftBusy, hasFocus: aiDraftInputFocus, attr: { placeholder: aiDraftLabels.promptPlaceholder }" />
+		<button type="submit" class="btn btn-small btn-primary" data-bind="disable: aiDraftBusy() || !aiDraftPrompt().trim()">
+			<i data-bind="css: { 'icon-spinner animated': aiDraftBusy() }"></i>
+			<span data-bind="text: aiDraftBusy() ? 'Generating...' : ('✦ ' + aiDraftLabels.generate)"></span>
+		</button>
+	</form>
+
+	<div class="ai-draft-refinement-row">
+		<div class="ai-refine-pair">
+			<button type="button" class="btn btn-mini" data-bind="disable: aiDraftBusy, click: () => aiRefineDraft('polish'), text: '✦ ' + aiDraftLabels.polish"></button>
+		</div>
+		<div class="ai-refine-pair">
+			<button type="button" class="btn btn-mini" data-bind="disable: aiDraftBusy, click: () => aiRefineDraft('shorten'), text: aiDraftLabels.shorten"></button>
+			<button type="button" class="btn btn-mini" data-bind="disable: aiDraftBusy, click: () => aiRefineDraft('expand'), text: aiDraftLabels.expand"></button>
+		</div>
+		<div class="ai-refine-pair">
+			<button type="button" class="btn btn-mini" data-bind="disable: aiDraftBusy, click: () => aiRefineDraft('more_formal'), text: aiDraftLabels.formal"></button>
+			<button type="button" class="btn btn-mini" data-bind="disable: aiDraftBusy, click: () => aiRefineDraft('more_casual'), text: aiDraftLabels.casual"></button>
+		</div>
+		<div class="ai-refine-pair">
+			<button type="button" class="btn btn-mini" data-bind="disable: aiDraftBusy, click: () => aiRefineDraft('fix_grammar'), text: aiDraftLabels.grammar"></button>
+		</div>
+	</div>
+
+	<!-- Loading Skeleton + Send Lock Notice during active generation (Sec 1.3 & AC-7) -->
+	<div class="ai-draft-loading" data-bind="visible: aiDraftBusy" aria-live="polite">
+		<div class="ai-draft-lock-banner">⚠ <span data-bind="text: aiDraftLabels.sendLocked"></span></div>
+		<div class="ai-summary-skeleton">
+			<div class="ai-skel-line ai-skel-w90"></div>
+			<div class="ai-skel-line ai-skel-w75"></div>
+		</div>
+	</div>
+
+	<!-- Consent / Error Alert -->
+	<div class="ai-summary-error-box" data-bind="visible: !aiDraftBusy() && aiDraftError()">
+		<div class="ai-summary-error-msg" data-bind="text: aiDraftError"></div>
+		<div class="ai-summary-error-actions">
+			<button type="button" class="btn btn-small btn-success" data-bind="visible: aiDraftNeedsConsent, click: aiDraftAcceptConsent, text: aiDraftLabels.acceptConsent"></button>
+			<a class="btn btn-small" href="#/settings/ai" data-bind="visible: aiDraftNeedsSettings, click: aiDraftOpenSettings, text: aiDraftLabels.openSettings"></a>
+		</div>
+	</div>
+
+	<!-- Intermediate Preview Card with Diff & Re-hydration Overlays + Explicit Insert/Replace/Discard (AC-5, Sec 1.2) -->
+	<div class="ai-draft-preview-card" data-bind="visible: !aiDraftBusy() && aiDraftPreviewText()">
+		<div class="ai-draft-preview-meta">
+			<div class="ai-draft-subject-row" data-bind="visible: aiDraftSubjectSuggestion()">
+				<span class="ai-summary-pill" data-bind="text: aiDraftLabels.subjectLabel"></span>
+				<strong class="ai-draft-subj-text" data-bind="text: aiDraftSubjectSuggestion"></strong>
+				<button type="button" class="btn btn-mini" data-bind="click: aiApplySuggestedSubject, text: aiDraftLabels.applySubject"></button>
+			</div>
+			<div class="ai-draft-badges">
+				<span class="ai-summary-pill" data-bind="visible: aiDraftLanguage, text: 'lang: ' + aiDraftLanguage()"></span>
+				<span class="ai-summary-pill" data-bind="visible: aiDraftAppliedAction, text: aiDraftAppliedAction"></span>
+				<button type="button" class="btn btn-mini" data-bind="click: aiToggleDiffView, css: { 'btn-info': aiShowDiffPreview() }, text: aiDraftLabels.showDiff"></button>
+			</div>
+		</div>
+
+		<!-- Preview-only overlay rendering (visual diff <ins>/<del> or re-hydrated <mark> highlight spans stripped before composer insertion) -->
+		<div class="ai-draft-preview-content" data-bind="html: aiDraftPreviewHtml"></div>
+
+		<div class="ai-draft-sticky-actions">
+			<div class="ai-draft-primary-btns">
+				<button type="button" class="btn btn-small btn-success" data-bind="click: aiInsertDraft, text: aiDraftLabels.insert"></button>
+				<button type="button" class="btn btn-small btn-warning" data-bind="click: aiReplaceDraft, text: aiDraftLabels.replace"></button>
+				<button type="button" class="btn btn-small" data-bind="click: aiDiscardDraft, text: aiDraftLabels.discard"></button>
+			</div>
+			<div class="ai-feedback-group">
+				<button type="button" class="btn btn-mini" data-bind="click: () => aiSendDraftFeedback('up'), css: { 'btn-success': aiDraftFeedback() === 'up' }" title="Good draft">👍</button>
+				<button type="button" class="btn btn-mini" data-bind="click: () => aiSendDraftFeedback('down'), css: { 'btn-warning': aiDraftFeedback() === 'down' }" title="Needs improvement">👎</button>
+				<button type="button" class="btn btn-mini" data-bind="click: () => aiSendDraftFeedback('report'), css: { 'btn-danger': aiDraftFeedback() === 'report' }" title="Report issue">⚑</button>
+			</div>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,256 @@
+<div class="ai-settings-root">
+	<div class="form-horizontal">
+		<div class="legend">
+			<span class="i18n" data-i18n="AI_SUITE/SETTINGS_LEGEND_PROVIDER"></span>
+			&nbsp;&nbsp;
+			<i class="icon-spinner animated" data-bind="visible: loading"></i>
+		</div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_PROVIDER"></label>
+			<div class="controls">
+				<select data-bind="options: providers, optionsText: 'label', optionsValue: 'id', value: provider, enable: !busy()"></select>
+				<div class="ai-settings-hint" data-bind="text: providerZdrNote"></div>
+			</div>
+		</div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_MODEL"></label>
+			<div class="controls">
+				<input type="text" data-bind="textInput: model, enable: !busy()" placeholder="gpt-4o-mini" />
+			</div>
+		</div>
+
+		<div class="control-group" data-bind="visible: 'custom' === provider() || 'ollama' === provider()">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_CUSTOM_URL"></label>
+			<div class="controls">
+				<input type="url" data-bind="textInput: customUrl, enable: !busy(), attr: { placeholder: endpointPlaceholder }" />
+				<div class="ai-settings-hint" data-i18n="AI_SUITE/HINT_CUSTOM_URL"></div>
+			</div>
+		</div>
+
+		<div class="control-group" data-bind="visible: allowUserKeys() && 'ollama' !== provider()">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_API_KEY"></label>
+			<div class="controls">
+				<input type="password" autocomplete="new-password"
+					data-bind="textInput: apiKeyInput, enable: !busy(), attr: { placeholder: apiKeyPlaceholder }" />
+				<button type="button" class="btn btn-small"
+					data-bind="visible: hasApiKey() && 'user' === keySource(), click: clearApiKey, disable: busy"
+					data-i18n="AI_SUITE/CLEAR_KEY"></button>
+				<div class="ai-settings-hint">
+					<span class="ai-crypto-pill" data-bind="text: cryptoBadge"></span>
+					<span data-bind="visible: hasApiKey, text: savedKeyStatus"></span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Connection Testing with Visual Green/Red Indicator (AC-9) -->
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_CONNECTION_TEST"></label>
+			<div class="controls">
+				<button type="button" class="btn" data-bind="click: testConnection, disable: busy">
+					<i data-bind="css: {'icon-spinner animated': testing}"></i>
+					<span data-i18n="AI_SUITE/BUTTON_TEST_CONNECTION"></span>
+				</button>
+				<div class="ai-conn-status" data-bind="visible: testStatus() !== 'idle', css: {'ai-conn-ok': testStatus() === 'ok', 'ai-conn-fail': testStatus() === 'fail'}">
+					<span class="ai-status-dot" aria-hidden="true"></span>
+					<div>
+						<div class="ai-conn-msg" data-bind="text: testMessage"></div>
+						<div class="ai-conn-fix" data-bind="visible: testFix, text: testFix"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Feature Toggles & Per-Feature Model Assignments (Section 4) -->
+		<div class="legend" data-i18n="AI_SUITE/SETTINGS_LEGEND_FEATURES"></div>
+		<div class="control-group">
+			<div class="controls">
+				<label class="ai-check-row">
+					<input type="checkbox" data-bind="checked: summaryEnabled, enable: !busy()" />
+					<span data-i18n="AI_SUITE/LABEL_ENABLE_SUMMARY"></span>
+				</label>
+				<label class="ai-check-row">
+					<input type="checkbox" data-bind="checked: draftEnabled, enable: !busy()" />
+					<span data-i18n="AI_SUITE/LABEL_ENABLE_DRAFT"></span>
+				</label>
+				<label class="ai-check-row">
+					<input type="checkbox" data-bind="checked: qaEnabled, enable: !busy()" />
+					<span data-i18n="AI_SUITE/LABEL_ENABLE_QA"></span>
+				</label>
+			</div>
+		</div>
+
+		<div class="control-group" data-bind="visible: summaryEnabled">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_SUMMARY_MODEL"></label>
+			<div class="controls ai-feature-model-row">
+				<select class="span2" data-bind="options: overrideProviders, optionsText: 'label', optionsValue: 'id', value: summaryProvider, enable: !busy()"></select>
+				<input type="text" data-bind="textInput: summaryModel, enable: !busy()" placeholder="(Inherit default model)" />
+			</div>
+		</div>
+
+		<div class="control-group" data-bind="visible: draftEnabled">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_DRAFT_MODEL"></label>
+			<div class="controls ai-feature-model-row">
+				<select class="span2" data-bind="options: overrideProviders, optionsText: 'label', optionsValue: 'id', value: draftProvider, enable: !busy()"></select>
+				<input type="text" data-bind="textInput: draftModel, enable: !busy()" placeholder="(Inherit default model)" />
+			</div>
+		</div>
+
+		<div class="control-group" data-bind="visible: qaEnabled">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_QA_MODEL"></label>
+			<div class="controls ai-feature-model-row">
+				<select class="span2" data-bind="options: overrideProviders, optionsText: 'label', optionsValue: 'id', value: qaProvider, enable: !busy()"></select>
+				<input type="text" data-bind="textInput: qaModel, enable: !busy()" placeholder="(Inherit default model)" />
+			</div>
+		</div>
+
+		<div class="legend" data-i18n="AI_SUITE/SETTINGS_LEGEND_PRIVACY"></div>
+
+		<div class="control-group">
+			<div class="controls">
+				<div class="ai-summary-warning-item" style="margin-bottom:0.5em"
+					data-bind="visible: providerReady() && !gdprConsent()">
+					Provider is configured, but data processing consent below is not checked yet. Check it and save to enable AI Suite.
+				</div>
+				<label class="ai-check-row">
+					<input type="checkbox" data-bind="checked: gdprConsent, enable: !busy()" />
+					<span data-i18n="AI_SUITE/LABEL_GDPR_CONSENT"></span>
+				</label>
+				<div class="ai-settings-hint" data-bind="visible: gdprConsentAt() > 0, text: consentTimestampText"></div>
+
+				<label class="ai-check-row">
+					<input type="checkbox" data-bind="checked: piiScrubbing, enable: !busy()" />
+					<span data-i18n="AI_SUITE/LABEL_PII_SCRUBBING"></span>
+				</label>
+
+				<label class="ai-check-row">
+					<input type="checkbox" data-bind="checked: scrubEmails, enable: !busy() && piiScrubbing()" />
+					<span data-i18n="AI_SUITE/LABEL_SCRUB_EMAILS"></span>
+				</label>
+
+				<label class="ai-check-row">
+					<input type="checkbox" data-bind="checked: enforceZdr, enable: !busy()" />
+					<span data-i18n="AI_SUITE/LABEL_ENFORCE_ZDR"></span>
+				</label>
+			</div>
+		</div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_CACHE_TTL"></label>
+			<div class="controls">
+				<select data-bind="value: cacheTtl, enable: !busy()">
+					<option value="900">15 minutes</option>
+					<option value="3600">1 hour</option>
+					<option value="86400">24 hours</option>
+					<option value="604800">7 days</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_CONTEXT_WINDOW"></label>
+			<div class="controls">
+				<input type="number" min="2048" max="200000" step="512" class="span2"
+					data-bind="textInput: contextWindow, enable: !busy()" />
+				<span class="ai-settings-hint" data-i18n="AI_SUITE/HINT_CONTEXT_WINDOW"></span>
+			</div>
+		</div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_LANGUAGE"></label>
+			<div class="controls">
+				<select data-bind="value: summaryLanguage, enable: !busy()">
+					<option value="auto" data-i18n="AI_SUITE/LANG_AUTO"></option>
+					<option value="English">English</option>
+					<option value="Spanish">Spanish</option>
+					<option value="French">French</option>
+					<option value="German">German</option>
+					<option value="Italian">Italian</option>
+					<option value="Portuguese">Portuguese</option>
+					<option value="Japanese">Japanese</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="legend" data-i18n="AI_SUITE/SETTINGS_LEGEND_INTEGRATIONS"></div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_WEBHOOK_URL"></label>
+			<div class="controls">
+				<input type="url" data-bind="textInput: webhookUrl, enable: !busy()" placeholder="https://tasks.example.com/webhook" />
+			</div>
+		</div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_WEBHOOK_SECRET"></label>
+			<div class="controls">
+				<input type="password" autocomplete="new-password"
+					data-bind="textInput: webhookSecretInput, enable: !busy(), attr: { placeholder: hasWebhookSecret() ? '•••••••• (AES-256-GCM saved)' : '' }" />
+				<button type="button" class="btn btn-small"
+					data-bind="visible: hasWebhookSecret, click: clearWebhookSecret, disable: busy"
+					data-i18n="AI_SUITE/CLEAR_KEY"></button>
+			</div>
+		</div>
+
+		<div class="control-group">
+			<label class="control-label" data-i18n="AI_SUITE/LABEL_MONTHLY_BUDGET"></label>
+			<div class="controls">
+				<input type="number" min="0" step="1000" class="span2"
+					data-bind="textInput: monthlyTokenBudget, enable: !busy()" />
+				<span class="ai-settings-hint" data-i18n="AI_SUITE/HINT_MONTHLY_BUDGET"></span>
+			</div>
+		</div>
+
+		<div class="control-group">
+			<div class="controls">
+				<button type="button" class="btn btn-success" data-bind="click: saveSettings, disable: busy">
+					<i data-bind="css: {'icon-floppy': !saving(), 'icon-spinner animated': saving()}"></i>
+					<span data-i18n="GLOBAL/SAVE"></span>
+				</button>
+				<span class="ai-save-msg" data-bind="visible: saveMessage, text: saveMessage, css: {'ai-save-err': saveError}"></span>
+			</div>
+		</div>
+
+		<!-- Observability, Quality Feedback & Telemetry Dashboard -->
+		<div class="legend" data-i18n="AI_SUITE/SETTINGS_LEGEND_TELEMETRY"></div>
+		<div class="ai-telemetry-grid">
+			<div class="ai-tele-card">
+				<div class="ai-tele-label" data-i18n="AI_SUITE/TELE_REQUESTS"></div>
+				<div class="ai-tele-val" data-bind="text: teleRequests"></div>
+				<div class="ai-tele-sub" data-bind="text: teleFeatureMix"></div>
+			</div>
+			<div class="ai-tele-card">
+				<div class="ai-tele-label" data-i18n="AI_SUITE/TELE_LATENCY"></div>
+				<div class="ai-tele-val" data-bind="text: teleAvgLatency"></div>
+				<div class="ai-tele-sub" data-bind="text: teleLatencySub"></div>
+			</div>
+			<div class="ai-tele-card">
+				<div class="ai-tele-label" data-i18n="AI_SUITE/TELE_ERRORS"></div>
+				<div class="ai-tele-val" data-bind="text: teleErrorRate"></div>
+				<div class="ai-tele-sub" data-bind="text: teleErrorDist"></div>
+			</div>
+			<div class="ai-tele-card">
+				<div class="ai-tele-label" data-i18n="AI_SUITE/TELE_TOKENS_MONTH"></div>
+				<div class="ai-tele-val" data-bind="text: teleTokensMonth"></div>
+				<div class="ai-tele-sub" data-bind="text: teleTokensSub"></div>
+			</div>
+			<div class="ai-tele-card">
+				<div class="ai-tele-label" data-i18n="AI_SUITE/TELE_FEEDBACK"></div>
+				<div class="ai-tele-val" data-bind="text: teleFeedbackVal"></div>
+				<div class="ai-tele-sub" data-bind="text: teleFeedbackSub"></div>
+			</div>
+		</div>
+
+		<div class="control-group ai-gdpr-actions">
+			<div class="controls">
+				<button type="button" class="btn btn-small" data-bind="click: exportTelemetry, disable: busy"
+					data-i18n="AI_SUITE/BUTTON_EXPORT_DATA"></button>
+				<button type="button" class="btn btn-small" data-bind="click: () => purgeData(false), disable: busy"
+					data-i18n="AI_SUITE/BUTTON_PURGE_CACHE"></button>
+				<button type="button" class="btn btn-small btn-danger" data-bind="click: () => purgeData(true), disable: busy"
+					data-i18n="AI_SUITE/BUTTON_OPT_OUT_ERASE"></button>
+			</div>
+		</div>
+	</div>
+</div>
