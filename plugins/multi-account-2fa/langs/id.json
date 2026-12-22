@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Kode verifikasi",
+		"CODE_OF_ACCOUNT": "Kode verifikasi",
+		"REMEMBER": "Ingat di browser ini",
+		"VERIFY": "Verifikasi",
+		"CANCEL": "Batal",
+		"INVALID": "Kode salah.",
+		"LOCKED": "Terlalu banyak kode salah. Coba lagi nanti.",
+		"NOT_ENROLLED": "Masuk langsung ke %EMAIL% dan siapkan verifikasi 2 langkah terlebih dahulu.",
+		"UNAVAILABLE": "Tidak dapat memeriksa %EMAIL%. Coba lagi."
+	}
+}

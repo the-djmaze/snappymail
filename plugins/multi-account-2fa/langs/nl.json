@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Verificatiecode",
+		"CODE_OF_ACCOUNT": "Verificatiecode",
+		"REMEMBER": "Onthouden in deze browser",
+		"VERIFY": "Verifiëren",
+		"CANCEL": "Annuleren",
+		"INVALID": "Onjuiste code.",
+		"LOCKED": "Te veel onjuiste codes. Probeer het later opnieuw.",
+		"NOT_ENROLLED": "Meld u eerst rechtstreeks aan bij %EMAIL% en stel tweestapsverificatie in.",
+		"UNAVAILABLE": "%EMAIL% kon niet worden gecontroleerd. Probeer het opnieuw."
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Bestätigungscode",
+		"CODE_OF_ACCOUNT": "Bestätigungscode",
+		"REMEMBER": "In diesem Browser merken",
+		"VERIFY": "Bestätigen",
+		"CANCEL": "Abbrechen",
+		"INVALID": "Falscher Code.",
+		"LOCKED": "Zu viele falsche Codes. Versuchen Sie es später erneut.",
+		"NOT_ENROLLED": "Melden Sie sich zuerst direkt bei %EMAIL% an und richten Sie die Zwei-Faktor-Authentifizierung ein.",
+		"UNAVAILABLE": "%EMAIL% konnte nicht geprüft werden. Versuchen Sie es erneut."
+	}
+}
