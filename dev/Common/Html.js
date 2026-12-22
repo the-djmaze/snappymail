@@ -482,6 +482,12 @@ export const
 
 			let value;
 
+			// A name makes the element a named property of document (img) or
+			// window (a) and hides the application's own, like
+			// document.createElement. Prefix it, as is done for classes.
+			value = getAttribute('name');
+			value && !value.startsWith('msg-') && setAttribute('name', 'msg-' + value);
+
 //			if ('TABLE' === name || 'TD' === name || 'TH' === name) {
 			if (!oStyle.backgroundImage) {
 				if ('TD' !== name && 'TH' !== name) {
