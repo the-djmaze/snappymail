@@ -77,7 +77,7 @@
 					<a class="g-ui-link" target="_blank" rel="noopener noreferrer"
 						data-bind="attr: { href: $parent.googleCalendarUrl($data) }"
 						data-i18n="AI_SUITE/EXPORT_GCAL"></a>
-					<button type="button" class="g-ui-link" data-bind="click: $parent.exportItemWebhook"
+					<button type="button" class="g-ui-link" data-bind="visible: $parent.hasWebhook(), click: $parent.exportItemWebhook"
 						data-i18n="AI_SUITE/EXPORT_WEBHOOK"></button>
 				</div>
 			</li>

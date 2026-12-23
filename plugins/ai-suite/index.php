@@ -153,6 +153,7 @@ class AiSuitePlugin extends \RainLoop\Plugins\AbstractPlugin
 						'summary_enabled' => !empty($aView['settings']['summary_enabled']),
 						'draft_enabled' => !empty($aView['settings']['draft_enabled']),
 						'qa_enabled' => !empty($aView['settings']['qa_enabled']),
+						'has_webhook' => '' !== \trim((string) ($aView['settings']['webhook_url'] ?? '')),
 					];
 					return;
 				}

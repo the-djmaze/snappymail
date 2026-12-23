@@ -25,7 +25,8 @@
 	const featureState = {
 		summary: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'summary_enabled') !== false),
 		draft: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'draft_enabled') !== false),
-		qa: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'qa_enabled') !== false)
+		qa: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'qa_enabled') !== false),
+		hasWebhook: ko.observable(!!rl.pluginSettingsGet?.('ai-suite', 'has_webhook'))
 	};
 
 	window.addEventListener('ai-suite-settings-updated', ev => {
@@ -38,6 +39,11 @@
 		}
 		if (Object.prototype.hasOwnProperty.call(s, 'qa_enabled')) {
 			featureState.qa(!!s.qa_enabled);
+		}
+		if (Object.prototype.hasOwnProperty.call(s, 'has_webhook')) {
+			featureState.hasWebhook(!!s.has_webhook);
+		} else if (Object.prototype.hasOwnProperty.call(s, 'webhook_url')) {
+			featureState.hasWebhook('' !== String(s.webhook_url || '').trim());
 		}
 	});
 
@@ -448,6 +454,7 @@
 			this.exportNotice('Downloaded .ics calendar event.');
 		};
 		googleCalendarUrl = item => googleCalHref(item, 'Batch AI Summary');
+		hasWebhook = featureState.hasWebhook;
 		exportItemWebhook = item => {
 			this.exportNotice('Sending action item to webhook...');
 			remoteCall('AiExportWebhook', { item, meta: { subject: 'Batch AI Summary' } }, 10000)
@@ -1169,6 +1176,7 @@
 		};
 
 		view.aiHasNextcloud = koComputable(() => !!(rl.nextcloud && rl.nextcloud.selectCalendar));
+		view.aiHasWebhook = featureState.hasWebhook;
 		view.aiCategoryLabel = koComputable(() => String(view.aiSummaryData()?.category || 'other').replace(/_/g, ' '));
 		view.aiIsLowConfidence = koComputable(() => {
 			const s = view.aiSummaryData();

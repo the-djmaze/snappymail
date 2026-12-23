@@ -147,7 +147,7 @@
 								data-bind="attr: { href: $parent.aiGoogleCalendarUrl($data) }, text: $parent.aiLabels.exportGcal"></a>
 							<button type="button" class="g-ui-link" data-bind="visible: $parent.aiHasNextcloud(), click: $parent.aiExportItemNextcloud, text: $parent.aiLabels.exportNextcloud"></button>
 							<button type="button" class="g-ui-link" data-bind="click: $parent.aiCopyActionTask, text: $parent.aiLabels.copyTask"></button>
-							<button type="button" class="g-ui-link" data-bind="click: $parent.aiExportItemWebhook, text: $parent.aiLabels.exportWebhook"></button>
+							<button type="button" class="g-ui-link" data-bind="visible: $parent.aiHasWebhook(), click: $parent.aiExportItemWebhook, text: $parent.aiLabels.exportWebhook"></button>
 							<button type="button" class="g-ui-link" data-bind="click: $parent.aiReplyFromActionItem, text: $parent.aiLabels.replyWithAi"></button>
 						</div>
 					</li>
