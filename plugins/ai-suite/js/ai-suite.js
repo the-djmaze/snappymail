@@ -1326,6 +1326,7 @@
 			view.aiSummaryNeedsSettings(false);
 			view.aiSummaryNeedsConsent(false);
 			clearRetryCountdown();
+			syncSideLayoutClass();
 		};
 
 		const runSummary = (mode, forceRefresh) => {
@@ -1344,6 +1345,7 @@
 			view.aiSummaryOpen(true);
 			view.aiBodyCollapsed(false);
 			view.aiSummaryLoading(true);
+			syncSideLayoutClass();
 			view.aiSummaryError('');
 			view.aiSummaryErrorFix('');
 			view.aiSummaryNeedsRetry(false);
