@@ -1102,6 +1102,16 @@
 		view.aiSummaryOpen = ko.observable(false);
 		view.aiBodyCollapsed = ko.observable(false);
 		view.aiLayoutSide = ko.observable(false);
+
+		const syncSideLayoutClass = () => {
+			const active = Boolean(view.aiLayoutSide() && view.aiSummaryOpen());
+			const msgItem = document.getElementById('messageItem');
+			const slot = msgItem?.querySelector('.ai-summary-slot');
+			msgItem?.classList.toggle('ai-has-side-summary', active);
+			slot?.parentElement?.classList.toggle('ai-side-grid-wrap', active);
+		};
+		view.aiSummaryOpen.subscribe(() => syncSideLayoutClass());
+		view.aiLayoutSide.subscribe(() => syncSideLayoutClass());
 		view.aiSummaryLoading = ko.observable(false);
 		view.aiSummaryMode = ko.observable('single'); // 'single' | 'thread'
 		view.aiMessageCount = ko.observable(1);
@@ -1466,10 +1476,8 @@
 		};
 		view.aiSummaryCollapseToggle = () => view.aiBodyCollapsed(!view.aiBodyCollapsed());
 		view.aiToggleLayout = () => {
-			const next = !view.aiLayoutSide();
-			view.aiLayoutSide(next);
-			const msgItem = document.getElementById('messageItem');
-			msgItem?.classList.toggle('ai-has-side-summary', next);
+			view.aiLayoutSide(!view.aiLayoutSide());
+			syncSideLayoutClass();
 		};
 		view.aiToggleLowConfTip = () => view.aiLowConfOpen(!view.aiLowConfOpen());
 		view.aiTogglePiiPopover = () => view.aiPiiPopoverOpen(!view.aiPiiPopoverOpen());
@@ -1747,6 +1755,7 @@
 			view.aiQaBusy(false);
 			view.aiQaError('');
 			view.aiQaInput('');
+			syncSideLayoutClass();
 
 			if (!msg || !msg.folder || !(msg.uid > 0)) {
 				view.aiSummaryOpen(false);

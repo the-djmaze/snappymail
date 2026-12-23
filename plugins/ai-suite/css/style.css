@@ -16,31 +16,53 @@
 	line-height: 1.45;
 }
 
-/* Optional Side Panel layout for wide desktop viewports (Sec 3.4 & 9.4) */
-@media (min-width: 1120px) {
-	#messageItem.ai-has-side-summary {
+/* Optional Side Panel layout for message reading pane */
+#messageItem {
+	container-type: inline-size;
+	container-name: ai-msg-pane;
+}
+
+#messageItem.ai-has-side-summary .ai-summary-side-mode {
+	margin: 0;
+	background-color: var(--panel-bg-clr, var(--main-bg-color, #232629));
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+@container ai-msg-pane (min-width: 500px) {
+	#messageItem.ai-has-side-summary .ai-side-grid-wrap {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 360px;
-		gap: 0.85em;
+		grid-template-columns: minmax(0, 1fr) clamp(245px, 38%, 360px);
+		gap: 0.9em;
 		align-items: start;
+		padding-right: 0.65em;
 	}
-	#messageItem.ai-has-side-summary .messageItemHeader {
+	#messageItem.ai-has-side-summary .ai-side-grid-wrap > .bodySubHeader {
 		grid-column: 1 / -1;
 	}
-	#messageItem.ai-has-side-summary .ai-summary-slot {
+	#messageItem.ai-has-side-summary .ai-side-grid-wrap > .bodyText {
+		grid-column: 1;
+		grid-row: 2;
+		min-width: 0;
+		overflow-x: auto;
+	}
+	#messageItem.ai-has-side-summary .ai-side-grid-wrap > .ai-summary-slot {
 		grid-column: 2;
 		grid-row: 2;
 		position: sticky;
 		top: 0.5em;
+		min-width: 0;
+		align-self: start;
+		padding-bottom: 0.75em;
 	}
-	#messageItem.ai-has-side-summary .bodyText {
-		grid-column: 1;
-		grid-row: 2;
-	}
-	.ai-summary-side-mode {
-		margin-top: 0;
-		max-height: 78vh;
+	#messageItem.ai-has-side-summary .ai-summary-side-mode {
+		max-height: calc(100vh - 150px);
 		overflow-y: auto;
+	}
+}
+
+@container ai-msg-pane (max-width: 499.98px) {
+	#messageItem .ai-layout-toggle-btn {
+		display: none;
 	}
 }
 
