@@ -26,7 +26,7 @@ class AiSuitePlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME        = 'AI Suite',
 		AUTHOR      = 'SnappyMail',
 		URL         = 'https://snappymail.eu/',
-		VERSION     = '2.1.0',
+		VERSION     = '2.1.1',
 		RELEASE     = '2026-12-23',
 		REQUIRED    = '2.36.0',
 		CATEGORY    = 'Messages',
