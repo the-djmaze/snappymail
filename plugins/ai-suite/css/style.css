@@ -504,29 +504,69 @@
 }
 
 /* Composer AI Email Drafts Dock (Section 1 & 9.4) */
-#V-PopupsCompose .tab-content:has(.ai-draft-slot) {
+/* Fix #V-PopupsCompose height:100% overflow under <header> so bottom dock actions are never clipped */
+#V-PopupsCompose[open] {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
 }
 
-#V-PopupsCompose .tab-content:has(.ai-draft-slot) .textAreaParent {
+#V-PopupsCompose[open] > header,
+#V-PopupsCompose[open] .b-header {
+	flex: 0 0 auto;
+}
+
+#V-PopupsCompose[open] > .modal-body {
 	flex: 1 1 0%;
+	min-height: 0;
 	height: auto;
-	min-height: 120px;
+	overflow: hidden;
+}
+
+#V-PopupsCompose[open] .tabs {
+	flex: 1 1 0%;
+	min-height: 0;
+	height: auto;
+	overflow: hidden;
+	grid-template-rows: min-content minmax(0, 1fr);
+}
+
+#V-PopupsCompose[open] .tabs .tab-content:has(.ai-draft-slot) {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	height: 100%;
+	overflow: hidden;
+}
+
+#V-PopupsCompose[open] .tabs .tab-content:has(.ai-draft-slot) .textAreaParent {
+	flex: 1 1 34%;
+	height: auto;
+	min-height: 84px;
 	overflow-y: auto;
+}
+
+#V-PopupsCompose[open] .ai-draft-slot {
+	flex: 0 1 auto;
+	min-height: 0;
+	max-height: 68%;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 }
 
 .ai-draft-dock {
 	position: relative;
 	z-index: 5;
-	flex: 0 0 auto;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
 	border-top: 1px solid var(--border-color, rgba(128, 128, 128, 0.35));
 	background: var(--main-bg-color, #232629);
-	padding: 0.65em 0.85em;
+	padding: 0.55em 0.8em;
 	display: flex;
 	flex-direction: column;
-	gap: 0.45em;
+	gap: 0.4em;
 }
 
 .ai-draft-header {
@@ -619,10 +659,12 @@
 	border: 1px solid var(--border-color, rgba(128, 128, 128, 0.35));
 	border-radius: 6px;
 	background: rgba(128, 128, 128, 0.06);
-	padding: 0.6em 0.75em;
+	padding: 0.5em 0.7em;
 	display: flex;
 	flex-direction: column;
-	gap: 0.45em;
+	gap: 0.4em;
+	flex: 0 1 auto;
+	min-height: 0;
 }
 
 .ai-draft-preview-meta {
@@ -642,7 +684,9 @@
 }
 
 .ai-draft-preview-content {
-	max-height: 170px;
+	flex: 1 1 auto;
+	min-height: 48px;
+	max-height: 135px;
 	overflow-y: auto;
 	padding: 0.5em 0.65em;
 	border-radius: 4px;
@@ -683,12 +727,50 @@
 	justify-content: space-between;
 	gap: 0.5em;
 	flex-wrap: wrap;
+	flex: 0 0 auto;
+	position: sticky;
+	bottom: 0;
+	padding: 0.45em 0 0.1em;
+	border-top: 1px solid rgba(128, 128, 128, 0.25);
+	background: var(--main-bg-color, #232629);
+	z-index: 2;
 }
 
 .ai-draft-primary-btns {
 	display: flex;
-	gap: 0.4em;
+	gap: 0.45em;
 	flex-wrap: wrap;
+}
+
+.ai-draft-sticky-actions .btn {
+	min-height: 28px;
+	padding: 0.35em 0.85em;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.ai-draft-btn-insert {
+	background: #2ea043;
+	border-color: #2ea043;
+	color: #fff;
+}
+
+.ai-draft-btn-replace {
+	background: #d29922;
+	border-color: #d29922;
+	color: #1b1f23;
+}
+
+.ai-draft-btn-discard {
+	border: 1px solid var(--border-color, rgba(160, 160, 160, 0.45));
+	background: rgba(128, 128, 128, 0.14);
+	color: inherit;
+}
+
+.ai-draft-fb-btn {
+	min-height: 28px;
+	padding: 0.3em 0.6em;
+	border: 1px solid var(--border-color, rgba(160, 160, 160, 0.4));
 }
 
 @media (max-width: 768px) {

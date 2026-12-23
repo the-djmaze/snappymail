@@ -108,14 +108,14 @@
 
 		<div class="ai-draft-sticky-actions">
 			<div class="ai-draft-primary-btns">
-				<button type="button" class="btn btn-small btn-success" data-bind="click: aiInsertDraft, text: aiDraftLabels.insert"></button>
-				<button type="button" class="btn btn-small btn-warning" data-bind="click: aiReplaceDraft, text: aiDraftLabels.replace"></button>
-				<button type="button" class="btn btn-small" data-bind="click: aiDiscardDraft, text: aiDraftLabels.discard"></button>
+				<button type="button" class="btn btn-success ai-draft-btn-insert" data-bind="click: aiInsertDraft, text: aiDraftLabels.insert"></button>
+				<button type="button" class="btn btn-warning ai-draft-btn-replace" data-bind="click: aiReplaceDraft, text: aiDraftLabels.replace"></button>
+				<button type="button" class="btn ai-draft-btn-discard" data-bind="click: aiDiscardDraft, text: aiDraftLabels.discard"></button>
 			</div>
 			<div class="ai-feedback-group">
-				<button type="button" class="btn btn-mini" data-bind="click: () => aiSendDraftFeedback('up'), css: { 'btn-success': aiDraftFeedback() === 'up' }" title="Good draft">👍</button>
-				<button type="button" class="btn btn-mini" data-bind="click: () => aiSendDraftFeedback('down'), css: { 'btn-warning': aiDraftFeedback() === 'down' }" title="Needs improvement">👎</button>
-				<button type="button" class="btn btn-mini" data-bind="click: () => aiSendDraftFeedback('report'), css: { 'btn-danger': aiDraftFeedback() === 'report' }" title="Report issue">⚑</button>
+				<button type="button" class="btn btn-small ai-draft-fb-btn" data-bind="click: () => aiSendDraftFeedback('up'), css: { 'btn-success': aiDraftFeedback() === 'up' }" title="Good draft">👍</button>
+				<button type="button" class="btn btn-small ai-draft-fb-btn" data-bind="click: () => aiSendDraftFeedback('down'), css: { 'btn-warning': aiDraftFeedback() === 'down' }" title="Needs improvement">👎</button>
+				<button type="button" class="btn btn-small ai-draft-fb-btn" data-bind="click: () => aiSendDraftFeedback('report'), css: { 'btn-danger': aiDraftFeedback() === 'report' }" title="Report issue">⚑</button>
 			</div>
 		</div>
 	</div>
