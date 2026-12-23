@@ -47,11 +47,11 @@
 				data-bind="visible: !aiSummaryLoading() && aiSummaryData(), click: aiReplyWithAiSummary, attr: { title: aiLabels.replyWithAi }">
 				<span data-bind="text: aiLabels.replyWithAi"></span>
 			</button>
+			<button type="button" class="btn btn-mini"
+				data-bind="visible: !aiSummaryLoading() && (aiSummaryData() || aiSummaryError()), click: aiSummaryRegenerate, attr: { title: aiLabels.regenerate }">↻</button>
 			<button type="button" class="btn btn-mini ai-layout-toggle-btn"
 				data-bind="click: aiToggleLayout, attr: { title: 'Toggle banner / side panel layout' }, text: aiLayoutSide() ? aiLabels.layoutTop : aiLabels.layoutSide">
 			</button>
-			<button type="button" class="btn btn-mini"
-				data-bind="visible: !aiSummaryLoading() && (aiSummaryData() || aiSummaryError()), click: aiSummaryRegenerate, attr: { title: aiLabels.regenerate }">↻</button>
 			<button type="button" class="btn btn-mini" data-bind="click: aiSummaryCollapseToggle, attr: { title: 'Collapse/Expand summary' }, text: aiBodyCollapsed() ? '▾' : '▴'"></button>
 			<button type="button" class="btn btn-mini" data-bind="click: aiSummaryClose" title="Dismiss">×</button>
 		</div>
