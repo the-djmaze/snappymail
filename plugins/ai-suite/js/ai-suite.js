@@ -214,27 +214,6 @@
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	};
 
-	const buildMarkdown = (summary, subject) => {
-		const parts = [];
-		if (subject) {
-			parts.push(`# AI Summary: ${subject}`);
-		}
-		parts.push(`- **Category**: ${String(summary.category || 'other').replace(/_/g, ' ')}`);
-		if (summary.urgency) {
-			parts.push(`- **Urgency**: ${summary.urgency.level || 'low'} (${summary.urgency.score ?? 0}/100) — ${summary.urgency.reason || ''}`);
-		}
-		parts.push('', '## Key Takeaways');
-		(summary.key_takeaways || []).forEach(k => parts.push(`- ${k}`));
-		if ((summary.action_items || []).length) {
-			parts.push('', '## Action Items');
-			summary.action_items.forEach(a => {
-				const due = a.due_date ? ` (Due: ${a.due_date})` : '';
-				parts.push(`- [ ] ${a.task} — *${a.assignee || 'User'}*${due}`);
-			});
-		}
-		return parts.join('\n');
-	};
-
 	const googleCalHref = (item, subject) => {
 		const dt = formatIcsDate(item.due_date);
 		const qs = new URLSearchParams({
@@ -474,21 +453,6 @@
 			remoteCall('AiExportWebhook', { item, meta: { subject: 'Batch AI Summary' } }, 10000)
 				.then(res => this.exportNotice(res.ok ? 'Exported to task app.' : (res.error_message || 'Webhook export failed.')))
 				.catch(err => this.exportNotice(err.message || 'Webhook export failed.'));
-		};
-		exportAllIcs = () => {
-			const list = this.summary()?.action_items || [];
-			if (list.length) {
-				downloadFile('batch-action-items.ics', buildIcsContent(list, 'Batch AI Summary'), 'text/calendar;charset=utf-8');
-				this.exportNotice(`Exported ${list.length} action item(s) to .ics.`);
-			}
-		};
-		copyMarkdown = () => {
-			const s = this.summary();
-			if (s) {
-				navigator.clipboard?.writeText(buildMarkdown(s, 'Batch Executive Summary'))
-					.then(() => this.exportNotice('Copied Markdown to clipboard.'))
-					.catch(() => this.exportNotice('Clipboard access denied.'));
-			}
 		};
 	}
 
@@ -1180,8 +1144,6 @@
 			keyTakeaways: L('KEY_TAKEAWAYS', 'Key Takeaways'),
 			noTakeaways: L('NO_TAKEAWAYS', 'No key takeaways were extracted.'),
 			actionItems: L('ACTION_ITEMS', 'Action Items'),
-			exportAllIcs: L('EXPORT_ALL_ICS', 'Export All .ics'),
-			copyMarkdown: L('COPY_MARKDOWN', 'Copy Markdown'),
 			exportIcs: L('EXPORT_ICS', 'Add to Calendar'),
 			exportGcal: L('EXPORT_GCAL', 'Google Calendar'),
 			exportNextcloud: L('EXPORT_NEXTCLOUD', 'Nextcloud Calendar'),
@@ -1672,14 +1634,6 @@
 			downloadFile('action-item.ics', buildIcsContent([item], subj), 'text/calendar;charset=utf-8');
 			view.aiExportNotice('Downloaded .ics calendar event.');
 		};
-		view.aiExportAllIcs = () => {
-			const list = view.aiSummaryData()?.action_items || [];
-			const subj = view.message?.()?.subject?.() || '';
-			if (list.length) {
-				downloadFile('email-action-items.ics', buildIcsContent(list, subj), 'text/calendar;charset=utf-8');
-				view.aiExportNotice(`Exported ${list.length} action item(s) to .ics.`);
-			}
-		};
 		view.aiGoogleCalendarUrl = item => googleCalHref(item, view.message?.()?.subject?.() || '');
 		view.aiExportItemNextcloud = item => {
 			const subj = view.message?.()?.subject?.() || '';
@@ -1711,15 +1665,6 @@
 			}, 10000).then(res => {
 				view.aiExportNotice(res.ok ? 'Exported action item to task app.' : (res.error_message || 'Webhook export failed.'));
 			}).catch(err => view.aiExportNotice(err.message || 'Webhook export failed.'));
-		};
-		view.aiCopyMarkdown = () => {
-			const s = view.aiSummaryData();
-			if (!s) {
-				return;
-			}
-			navigator.clipboard?.writeText(buildMarkdown(s, view.message?.()?.subject?.() || ''))
-				.then(() => view.aiExportNotice('Copied Markdown summary to clipboard.'))
-				.catch(() => view.aiExportNotice('Clipboard access denied.'));
 		};
 
 		const handleMessageChange = msg => {

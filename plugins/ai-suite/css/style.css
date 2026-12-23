@@ -373,11 +373,6 @@
 	font-size: 0.84em;
 }
 
-.ai-summary-export-bar {
-	display: flex;
-	gap: 0.35em;
-}
-
 .ai-summary-export-status {
 	margin-top: 0.35em;
 	font-size: 0.85em;

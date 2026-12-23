@@ -125,10 +125,6 @@
 			<div class="ai-summary-section">
 				<div class="ai-summary-section-head">
 					<h4 class="ai-summary-section-title" data-bind="text: aiLabels.actionItems"></h4>
-					<div class="ai-summary-export-bar" data-bind="visible: aiActionItems().length">
-						<button type="button" class="btn btn-mini" data-bind="click: aiExportAllIcs, text: aiLabels.exportAllIcs"></button>
-						<button type="button" class="btn btn-mini" data-bind="click: aiCopyMarkdown, text: aiLabels.copyMarkdown"></button>
-					</div>
 				</div>
 				<!-- ko if: aiActionItems().length -->
 				<ul class="ai-summary-actions-list" data-bind="foreach: aiActionItems">

@@ -58,12 +58,6 @@
 	<div class="ai-summary-section">
 		<div class="ai-summary-section-head">
 			<h4 class="ai-summary-section-title" data-i18n="AI_SUITE/ACTION_ITEMS"></h4>
-			<div class="ai-summary-export-bar" data-bind="visible: summary().action_items && summary().action_items.length">
-				<button type="button" class="btn btn-mini" data-bind="click: exportAllIcs"
-					data-i18n="AI_SUITE/EXPORT_ALL_ICS"></button>
-				<button type="button" class="btn btn-mini" data-bind="click: copyMarkdown"
-					data-i18n="AI_SUITE/COPY_MARKDOWN"></button>
-			</div>
 		</div>
 		<!-- ko if: summary().action_items && summary().action_items.length -->
 		<ul class="ai-summary-actions-list" data-bind="foreach: summary().action_items">
