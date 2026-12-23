@@ -238,7 +238,7 @@ abstract class Host
 	 * host is not such a literal. A part like "08" is not parsed as
 	 * numeric by the resolver, so it is left for the hostname path below.
 	 */
-	private static function NormalizeNumericIPv4(string $host): ?string
+	public static function NormalizeNumericIPv4(string $host): ?string
 	{
 		$aParts = \explode('.', $host);
 		$iCount = \count($aParts);

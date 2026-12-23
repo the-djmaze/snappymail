@@ -302,12 +302,18 @@ class ServiceActions
 		) {
 			try {
 				$this->oActions->verifyCacheByKey($sData);
-				$sUrl = \MailSo\Base\Utils::UrlSafeBase64Decode($sData);
+				$sUrl = \trim((string) \MailSo\Base\Utils::UrlSafeBase64Decode($sData));
+				if (\str_starts_with($sUrl, '//')) {
+					$sUrl = 'https:' . $sUrl;
+				}
+				$sUrl = \str_replace(' ', '%20', $sUrl);
 				if (!empty($sUrl) && static::allowedProxyUri($sUrl)) {
 					\header('X-Content-Location: '.$sUrl);
 					$tmp = \tmpfile();
 					$HTTP = \SnappyMail\HTTP\Request::factory();
-					$HTTP->max_redirects = 2;
+					$HTTP->max_redirects = 5;
+					$HTTP->timeout = 15;
+					$HTTP->addHeader('Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8');
 					$HTTP->streamBodyTo($tmp);
 					$bDebug = $this->Config()->Get('debug', 'enable', false);
 					$oResponse = $HTTP->doRequest('GET', $sUrl);
