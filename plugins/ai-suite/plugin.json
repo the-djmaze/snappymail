@@ -1,7 +1,7 @@
 {
 	"id": "ai-suite",
 	"name": "AI Suite",
-	"version": "2.0.0",
+	"version": "2.1.0",
 	"required": "2.36.0",
 	"php": ">=8.1.0",
 	"extensions": [
