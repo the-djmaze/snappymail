@@ -1130,7 +1130,7 @@
 				const count = Math.max(2, Number(view.aiMessageCount() || 2));
 				return `${L('SCOPE_THREAD', 'Summary of thread')} (${count} messages)`;
 			}
-			return L('SCOPE_MESSAGE', 'Summary of this message');
+			return L('SCOPE_MESSAGE', 'Summary');
 		});
 
 		view.aiScopeToggleLabel = koComputable(() =>

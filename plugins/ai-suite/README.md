@@ -10,7 +10,7 @@ Unified AI Email Summary, Interactive Streaming Q&A, and AI Email Drafts plugin 
   - Thread Context toggle, Subject Line assistance (`Apply Subject`), automatic tone matching & language detection, intermediate preview with word-level visual diff highlighting before *Replace*, **Insert / Replace / Discard**, signature-safe smart insertion above `div.rl-signature`, Undo/Redo history stack, and composer Send lock during active generation.
   - Cross-feature **"Reply with AI"** buttons on summary cards and action items.
 - **AI Email Summary (Message & Thread)**:
-  - Inline collapsible top banner or responsive desktop side-panel card with explicit scope header (`Summary of this message` / `Summary of thread (N messages)`) and one-click scope switching.
+  - Inline collapsible top banner or responsive desktop side-panel card with explicit scope header (`Summary` / `Summary of thread (N messages)`) and one-click scope switching.
   - Prioritizes **Key Takeaways** (capped at 3 concise bullets with `"Show more"` expansion) and **Action Items** (checkboxes, `.ics` export, Google Calendar, Nextcloud CalDAV, signed Task Webhook, Markdown copy, Reply with AI).
   - Subtle confidence cues (hidden raw score by default; interactive `"Low confidence"` badge with tooltip, Regenerate, Summarize Full Thread, and live HTTP 429 countdown).
   - Collapsible **Sender Context Insights** and collapsible **Interactive Q&A** powered by Server-Sent Events (`PluginAiQa`) with clickable inline citations highlighting matching snippets in the message body.
