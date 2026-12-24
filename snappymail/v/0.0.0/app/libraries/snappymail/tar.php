@@ -218,14 +218,24 @@ class TAR
 		}
 	}
 
-	public function addFromString(string $name, string $contents): void
+	public function addFromString(string $name, string $contents, int $perms): void
 	{
+		if ($perms) {
+			if ($perms <= 511) {
+				// 0644 to 33188
+				$perms = \octdec('100' + base_convert($perms,10,8));
+			} else if ($perms <= 777) {
+				$perms = \octdec("100{$perms}");
+			}
+		} else {
+			$perms = $this->stream_info->getPerms();
+		}
 		$this->open();
 		$this->writeEntryHeader(
 			$name,
 			static::TYPE_FILE,
 			\strlen($contents),
-			$this->stream_info->getPerms()
+			$perms
 		);
 		$this->write($contents);
 		if ($l = \strlen($contents) % 512) {

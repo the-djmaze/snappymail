@@ -1,5 +1,6 @@
 <?php
 echo "\x1b[33;1m === Debian === \x1b[0m\n";
+umask(0);
 
 // Debian Repository
 define('DEB_SOURCE_DIR', __DIR__ . '/deb');

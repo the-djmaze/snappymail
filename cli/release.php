@@ -147,7 +147,7 @@ $zip->addFile('data/.htaccess');
 $tar->addFile('data/.htaccess');
 
 $zip->addFromString('data/VERSION', $package->version);
-$tar->addFromString('data/VERSION', $package->version);
+$tar->addFromString('data/VERSION', $package->version, 0644);
 
 $zip->addFile('data/README.md');
 $tar->addFile('data/README.md');
@@ -160,7 +160,7 @@ function __get_custom_data_full_path()
 }
 ';
 	$zip->addFromString('include.php', $data);
-	$tar->addFromString('include.php', $data);
+	$tar->addFromString('include.php', $data, 0644);
 } else {
 	$zip->addFile('_include.php');
 	$tar->addFile('_include.php');
@@ -172,7 +172,7 @@ $tar->addFile('.htaccess');
 $index = file_get_contents('index.php');
 $index = str_replace('0.0.0', $package->version, $index);
 $zip->addFromString('index.php', $index);
-$tar->addFromString('index.php', $index);
+$tar->addFromString('index.php', $index, 0644);
 
 $zip->addFile('README.md');
 $tar->addFile('README.md');
