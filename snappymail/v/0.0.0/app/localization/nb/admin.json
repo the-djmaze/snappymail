@@ -8,7 +8,7 @@
 		"USERNAME": "Brukernavn",
 		"PASSWORD": "Passord",
 		"CANCEL": "Avbryt",
-		"SEARCH": "Fant ingen kontakter",
+		"SEARCH": "Søk",
 		"YES": "Ja",
 		"NO": "Nei"
 	},
@@ -22,7 +22,7 @@
 	},
 	"SETTINGS_LABELS": {
 		"GENERAL": "Generelt",
-		"LOGIN": "Brukernavn",
+		"LOGIN": "Innlogging",
 		"BRANDING": "Utforming",
 		"CONTACTS": "Kontakter",
 		"DOMAINS": "Domener",
@@ -44,7 +44,7 @@
 		"LABEL_ATTACHMENT_SIZE_LIMIT": "Maksimal størrelse på vedlegg",
 		"LABEL_ALLOW_ADDITIONAL_ACCOUNTS": "Tillat bruk av flere kontoer",
 		"LABEL_ALLOW_IDENTITIES": "Tillat bruk av flere identiteter",
-		"ALERT_DATA_ACCESS": "SnappyMail-datamappa di er offentlig tiljgengelig. Sett opp webtjeneren slik at den ikke viser datamappa. Les mer her:",
+		"ALERT_DATA_ACCESS": "SnappyMail-datamappa di er offentlig tilgjengelig. Sett opp webtjeneren slik at den ikke viser datamappa. Les mer her:",
 		"ALERT_WARNING": "Advarsel!",
 		"HTML_ALERT_WEAK_PASSWORD": "Du bruker forvalgt admin-passord.\n<br>\nAv sikkerhetshensyn bør du\n<strong><a href=\"#\/security\">endre<\/a><\/strong>\npassordet umiddelbart."
 	},
@@ -93,7 +93,7 @@
 		"LABEL_NEW_PASSWORD": "Nytt passord",
 		"LABEL_REPEAT_PASSWORD": "Gjenta",
 		"LABEL_REQUIRE_VERIFICATION": "Krev bekreftelse av SSL-sertifikat",
-		"CRYPTO": "Crypto",
+		"CRYPTO": "Krypto",
 		"LABEL_ALLOW_SELF_SIGNED": "Tillat selvutstedt sertifikat"
 	},
 	"TAB_PACKAGES": {
@@ -127,8 +127,8 @@
 		"NAME_HELPER": "jokertegn støttes",
 		"LABEL_SERVER": "Tjener",
 		"LABEL_PORT": "Port",
-		"LABEL_SECURE": "Sikker",
-		"TIMEOUT": "Timeout",
+		"LABEL_SECURE": "Sikkerhet",
+		"TIMEOUT": "Tidsavbrudd",
 		"DISABLE_CAPABILITIES": "Deaktiver funksjoner",
 		"LIMITS": "Grenser",
 		"FOLDERS": "Mapper",
@@ -142,7 +142,7 @@
 		"LABEL_AUTH_PLAIN_LINE": "Tving innlogging med én AUTH PLAIN-kommando",
 		"LABEL_USE_PHP_MAIL": "Bruk php-funksjonen «mail()»",
 		"BUTTON_WHITE_LIST": "Hvitliste",
-		"NEW_DOMAIN_DESC": "Dette domeneoppsettet lar deg jobbe  med e-postadresser ved <strong>%NAME%<\/strong>.",
+		"NEW_DOMAIN_DESC": "Dette domeneoppsettet lar deg jobbe med e-postadresser ved <strong>%NAME%<\/strong>.",
 		"WHITE_LIST_ALERT": "Liste over domenebrukere som programmet skal ha tilgang til.\nHold verdier adskilt med mellomrom.",
 		"VALID_SPAM_HEADERS": "Gyldige spam-headere",
 		"VALID_VIRUS_HEADERS": "Gyldige virus-headere"
