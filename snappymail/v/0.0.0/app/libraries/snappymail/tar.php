@@ -221,9 +221,9 @@ class TAR
 	public function addFromString(string $name, string $contents, int $perms): void
 	{
 		if ($perms) {
+			// 0644 to 33188
 			if ($perms <= 511) {
-				// 0644 to 33188
-				$perms = \octdec('100' + base_convert($perms,10,8));
+				$perms = \octdec('100' . \base_convert($perms,10,8));
 			} else if ($perms <= 777) {
 				$perms = \octdec("100{$perms}");
 			}
