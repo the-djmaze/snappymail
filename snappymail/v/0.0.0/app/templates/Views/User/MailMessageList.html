@@ -151,7 +151,9 @@
 				<div class="messageCheckbox">
 					<div class="checkboxMessage fontastic" data-bind="text: checked() ? '☑' : '☐'"></div>
 				</div><div>
-					<div class="flagParent fontastic"></div>
+					<div class="deleteParent fontastic" data-bind="attr: {title: $root.deleteActionTitle($data)}"></div>
+					<div class="seenParent fontastic" data-bind="attr: {title: $root.seenActionTitle($data)}"></div>
+					<div class="flagParent fontastic" data-bind="attr: {title: $root.flagActionTitle($data)}"></div>
 					<div class="senderParent" data-bind="attr: {title: senderClearEmailsString}, text: senderEmailsString"></div>
 					<div class="subjectParent" data-bind="text: subject"></div>
 					<div class="threads-len" data-bind="visible: 1 < threadsLen(), text: threadsLenText(), attr: {'data-unseen': threadUnseenLen() || null}"></div>
@@ -171,7 +173,9 @@
 				<div class="messageCheckbox">
 					<div class="checkboxMessage fontastic" data-bind="text: checked() ? '☑' : '☐'"></div>
 				</div><div data-bind="attr:{style:indent()}, css:{reply:indent()}">
-					<div class="flagParent fontastic"></div>
+					<div class="deleteParent fontastic" data-bind="attr: {title: $root.deleteActionTitle($data)}"></div>
+					<div class="seenParent fontastic" data-bind="attr: {title: $root.seenActionTitle($data)}"></div>
+					<div class="flagParent fontastic" data-bind="attr: {title: $root.flagActionTitle($data)}"></div>
 					<div class="senderParent" data-bind="attr: {title: senderClearEmailsString}, text: senderEmailsString"></div>
 					<div class="subjectParent" data-bind="text: subject"></div>
 					<div class="threads-len" data-bind="visible: 1 < threadsLen(), text: threadsLenText(), attr: {'data-unseen': threadUnseenLen() || null}"></div>
