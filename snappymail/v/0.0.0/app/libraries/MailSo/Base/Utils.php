@@ -46,13 +46,22 @@ abstract class Utils
 			case 'utf-7-imap':
 				return 'utf7-imap';
 
+			// Outlook and Exchange use these names for code page 949 (Korean) and 936
+			// (Chinese), which contain all characters of EUC-KR and GB2312 and more.
+			// Browsers also use the larger sets: https://encoding.spec.whatwg.org/#names-and-labels
+			case 'euc-kr':
 			case 'ks-c-5601-1987':
 			case 'ks_c_5601-1987':
 			case 'ks_c_5601_1987':
-				return 'euc-kr';
+				return 'cp949';
 
+			case 'gb2312':
+			case 'gb_2312':
+			case 'gb_2312-80':
+			case 'csgb2312':
+			case 'gbk':
 			case 'x-gbk':
-				return 'gb2312';
+				return 'cp936';
 
 			case 'iso-8859-i':
 			case 'iso-8859-8-i':
