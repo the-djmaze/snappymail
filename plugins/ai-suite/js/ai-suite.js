@@ -1513,11 +1513,6 @@
 			openReplyWithPrompt(seed);
 		};
 
-		view.aiReplyFromActionItem = item => {
-			const task = item?.task || 'this action item';
-			openReplyWithPrompt(`Reply confirming/addressing action item: ${task}`);
-		};
-
 		// Interactive Streaming Q&A + Citation Highlighting (Sec 3.4.1)
 		const submitQaStream = async question => {
 			const msg = view.message?.();
