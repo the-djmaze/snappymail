@@ -40,6 +40,7 @@ abstract class Request
 		$stream = null,
 		$headers = array(),
 		$ca_bundle = null;
+	protected ?array $resolved_ips = null;
 
 	protected static $scheme_ports = array(
 		'http'  => 80,
@@ -109,9 +110,14 @@ abstract class Request
 			\trigger_error('URI fetching not allowed for '.$uri, E_USER_WARNING);
 			return false;
 		}
-		if ($this->block_private_ips && !\SnappyMail\Host::URIHasPublicHost($uri, $failedIP)) {
-			\trigger_error("IP {$failedIP} of {$uri} is not public", E_USER_WARNING);
-			return false;
+		if ($this->block_private_ips) {
+			$this->resolved_ips = \SnappyMail\Host::ResolvePublicIPs($uri, $failedIP);
+			if (!$this->resolved_ips) {
+				\trigger_error("IP {$failedIP} of {$uri} is not public", E_USER_WARNING);
+				return false;
+			}
+		} else {
+			$this->resolved_ips = null;
 		}
 		return true;
 	}
@@ -150,13 +156,16 @@ abstract class Request
 				throw new \RuntimeException("Fetching URL not allowed: {$url}");
 			}
 
-			$this->stream && \rewind($this->stream);
+			if ($this->stream) {
+				\rewind($this->stream);
+				\ftruncate($this->stream, 0);
+			}
 			$result = $this->__doRequest($method, $url, $body, \array_merge($this->headers, $extra_headers));
 
 			// http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3
 			// In response to a request other than GET or HEAD, the user agent MUST NOT
 			// automatically redirect the request unless it can be confirmed by the user
-			if ($redirects-- && \in_array($result->status, array(301, 302, 303, 307)) && \in_array($method, ['GET','HEAD'])) {
+			if ($redirects-- && \in_array($result->status, array(301, 302, 303, 307, 308)) && \in_array($method, ['GET','HEAD'])) {
 				$url = $result->getRedirectLocation();
 			} else {
 				$result->final_uri = $url;

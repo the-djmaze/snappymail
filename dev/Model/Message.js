@@ -605,21 +605,30 @@ export class MessageModel extends AbstractModel {
 				attr = 'data-x-src',
 				src, useProxy = !!SettingsGet('proxyExternalImages');
 			body.querySelectorAll('img[' + attr + ']').forEach(node => {
-				src = node.getAttribute(attr);
+				src = (node.getAttribute(attr) || '').trim();
 				// cid: is kept in data-x-src for Compose, it is not an external image
-				if (!src.startsWith('cid:') && isValid(src)) {
-					node.src = useProxy ? proxy(src) : src;
+				if (src && !src.startsWith('cid:') && isValid(src)) {
+					try {
+						node.src = useProxy ? proxy(src) : src;
+					} catch (e) {
+						console.error('External image error:', e);
+					}
 				}
 			});
 
 			body.querySelectorAll('[data-x-style-url]').forEach(node => {
-				JSON.parse(node.dataset.xStyleUrl).forEach(data => {
-					// cid: is an inline attachment, not an external image
-					// (check this url, not the leftover src of the img loop above, which may be undefined)
-					if (!data[1].startsWith('cid:') && isValid(data[1])) {
-						node.style[data[0]] = "url('" + (useProxy ? proxy(data[1]) : data[1]) + "')"
-					}
-				});
+				try {
+					JSON.parse(node.dataset.xStyleUrl).forEach(data => {
+						// cid: is an inline attachment, not an external image
+						// (check this url, not the leftover src of the img loop above, which may be undefined)
+						const styleSrc = String(data[1] || '').trim();
+						if (styleSrc && !styleSrc.startsWith('cid:') && isValid(styleSrc)) {
+							node.style[data[0]] = "url('" + (useProxy ? proxy(styleSrc) : styleSrc) + "')";
+						}
+					});
+				} catch (e) {
+					console.error('External style image error:', e);
+				}
 			});
 
 			this.hasImages(hasImages);

@@ -43,11 +43,12 @@ export const
 	attachmentDownload = (download) =>
 		serverRequestRaw('Download', download),
 
-	proxy = url =>
-		BASE + '?/ProxyExternal/'
+	proxy = url => {
+		const safeUrl = String(url || '').trim().replace(/^\/\//, 'https://').replace(/ /g, '%20');
+		return BASE + '?/ProxyExternal/'
 //			+ btoa(JSON.stringify([token,url]).replace(/ /g, '%20')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
-			+ btoa(url.replace(/ /g, '%20')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
-//			+ b64EncodeJSONSafe(url.replace(/ /g, '%20')),
+			+ btoa(unescape(encodeURIComponent(safeUrl))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	},
 
 	/**
 	 * @param {string} type

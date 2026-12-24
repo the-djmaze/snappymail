@@ -7,6 +7,7 @@ use SnappyMail\HTTP\Response;
 class CURL extends \SnappyMail\HTTP\Request
 {
 	private array $response_headers = array();
+	private array $incoming_headers = array();
 	private string $response_body = '';
 
 	public function supportsSSL(): bool
@@ -35,11 +36,29 @@ class CURL extends \SnappyMail\HTTP\Request
 			CURLOPT_HEADERFUNCTION => array($this, 'fetchHeader'),
 			CURLOPT_WRITEFUNCTION  => array($this, \is_resource($this->stream) ? 'streamData' : 'fetchData'),
 			CURLOPT_SSL_VERIFYPEER => ($this->verify_peer || $this->ca_bundle),
+			CURLOPT_ENCODING       => '',
 //			CURLOPT_SSL_VERIFYHOST => $this->verify_peer ? 2 : 0,
 //			CURLOPT_FOLLOWLOCATION => false,       // follow redirects
 //			CURLOPT_MAXREDIRS      => 0,           // stop after 0 redirects
 		));
 //		\curl_setopt($c, CURLOPT_ENCODING , 'gzip');
+		if (\defined('CURLOPT_PROTOCOLS')) {
+			\curl_setopt($c, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+		}
+		if (\defined('CURLOPT_REDIR_PROTOCOLS')) {
+			\curl_setopt($c, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+		}
+		if ($this->resolved_ips && \defined('CURLOPT_RESOLVE')) {
+			$parts = \parse_url($request_url);
+			$host = $parts['host'] ?? '';
+			$rawHost = (\str_starts_with($host, '[') && \str_ends_with($host, ']'))
+				? \substr($host, 1, -1)
+				: $host;
+			if ($rawHost && !\filter_var($rawHost, \FILTER_VALIDATE_IP) && !\SnappyMail\Host::NormalizeNumericIPv4($rawHost)) {
+				$port = $parts['port'] ?? ('https' === \strtolower($parts['scheme'] ?? '') ? 443 : 80);
+				\curl_setopt($c, CURLOPT_RESOLVE, array("{$host}:{$port}:" . \implode(',', $this->resolved_ips)));
+			}
+		}
 		if (\defined('CURLOPT_NOSIGNAL')) {
 			\curl_setopt($c, CURLOPT_NOSIGNAL, true);
 		}
@@ -98,18 +117,18 @@ class CURL extends \SnappyMail\HTTP\Request
 			return new Response($request_url, $code, $this->response_headers, $this->response_body);
 		} finally {
 			$this->response_headers = array();
+			$this->incoming_headers = array();
 			$this->response_body = '';
 		}
 	}
 
 	protected function fetchHeader($ch, string $header): int
 	{
-		static $headers = [];
 		if (!\strlen(\rtrim($header))) {
-			$this->response_headers = $headers;
-			$headers = [];
+			$this->response_headers = $this->incoming_headers;
+			$this->incoming_headers = [];
 		} else {
-			$headers[] = \rtrim($header);
+			$this->incoming_headers[] = \rtrim($header);
 		}
 		return \strlen($header);
 	}

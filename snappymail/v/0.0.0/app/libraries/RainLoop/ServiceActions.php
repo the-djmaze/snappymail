@@ -287,35 +287,10 @@ class ServiceActions
 	}
 
 	// https://github.com/the-djmaze/snappymail/security/advisories/GHSA-xpr6-5vj6-wq26
-	private static function allowedProxyUri($uri): bool
+	private static function allowedProxyUri(string $uri): bool
 	{
-		if (!\preg_match('#^https?://#i', $uri)) {
-			return false;
-		}
-		$host = \parse_url($uri, \PHP_URL_HOST);
-		if (!\is_string($host) || '' === $host) {
-			return null;
-		}
-		// Bracketed IPv6 literals (http://[::1]/): parse_url keeps the
-		// brackets, which filter_var rejects, so strip them first.
-		if (\str_starts_with($host, '[') && \str_ends_with($host, ']')) {
-			$host = \substr($host, 1, -1);
-		}
-		// Validate direct IP or resolve hostname
-		$ips = \filter_var($host, \FILTER_VALIDATE_IP) ? [$host] : \SnappyMail\DNS::IP($host);
-		if (!$ips || !\is_array($ips)) {
-			return false;
-		}
-		foreach ($ips as $ip) {
-			if (!\filter_var($ip, \FILTER_VALIDATE_IP, \FILTER_FLAG_NO_PRIV_RANGE | \FILTER_FLAG_NO_RES_RANGE)) {
-				return false;
-			}
-			// Explicitly reject loopback, link-local, and cloud metadata addresses
-			if (\str_starts_with($ip, '127.') || \str_starts_with($ip, '169.254.') || '::1' === $ip || '0.0.0.0' === $ip) {
-				return false;
-			}
-		}
-		return true;
+		return \SnappyMail\HTTP\Request::URIHasAllowedScheme($uri)
+			&& \SnappyMail\Host::URIHasPublicHost($uri);
 	}
 
 	public function ServiceProxyExternal(): string
@@ -327,12 +302,18 @@ class ServiceActions
 		) {
 			try {
 				$this->oActions->verifyCacheByKey($sData);
-				$sUrl = \MailSo\Base\Utils::UrlSafeBase64Decode($sData);
+				$sUrl = \trim((string) \MailSo\Base\Utils::UrlSafeBase64Decode($sData));
+				if (\str_starts_with($sUrl, '//')) {
+					$sUrl = 'https:' . $sUrl;
+				}
+				$sUrl = \str_replace(' ', '%20', $sUrl);
 				if (!empty($sUrl) && static::allowedProxyUri($sUrl)) {
 					\header('X-Content-Location: '.$sUrl);
 					$tmp = \tmpfile();
 					$HTTP = \SnappyMail\HTTP\Request::factory();
-					$HTTP->max_redirects = 2;
+					$HTTP->max_redirects = 5;
+					$HTTP->timeout = 15;
+					$HTTP->addHeader('Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8');
 					$HTTP->streamBodyTo($tmp);
 					$bDebug = $this->Config()->Get('debug', 'enable', false);
 					$oResponse = $HTTP->doRequest('GET', $sUrl);

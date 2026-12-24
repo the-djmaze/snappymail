@@ -158,30 +158,25 @@ abstract class Host
 		if (\str_starts_with($host, '[') && \str_ends_with($host, ']')) {
 			$host = \substr($host, 1, -1);
 		}
+		if ($normalized = self::NormalizeNumericIPv4($host)) {
+			return [$normalized];
+		}
 		// Validate direct IP or resolve hostname
 		return \filter_var($host, \FILTER_VALIDATE_IP) ? [$host] : \SnappyMail\DNS::IP($host);
 	}
 
 	/**
-	 * Whether the URI host resolves exclusively to public IPs.
-	 * Blocks literal private/reserved/loopback/link-local IPs (including
-	 * non-standard numeric forms like http://2130706433/, http://017700000001/,
-	 * http://0x7f000001/, http://127.1/ and bracketed IPv6 like
-	 * http://[::1]/) as well as
-	 * hostnames that resolve to one. IPv6 literals with an embedded
-	 * IPv4 address (::ffff:127.0.0.1 and friends) are unwrapped first.
-	 * Fails closed when the host cannot be resolved. Note: this is a
-	 * pre-request
-	 * check; a hostile DNS that rebinds between check and connect (TOCTOU)
-	 * is not covered.
+	 * Resolve the URI host and return all validated public IPs, or null when
+	 * the host cannot be resolved or any resolved IP is non-public.
 	 */
-	public static function URIHasPublicHost(string $uri, ?string &$failedIP = null): bool
+	public static function ResolvePublicIPs(string $uri, ?string &$failedIP = null, bool $allowLocal = false): ?array
 	{
 		$ips = static::getIPs($uri);
 		if (!$ips) {
-			return false;
+			return null;
 		}
 
+		$resolved = [];
 		// Check them all
 		foreach ($ips as $ip) {
 			// IPv6 literals with an embedded IPv4 address (::ffff:127.0.0.1,
@@ -193,21 +188,30 @@ abstract class Host
 
 			// Numeric IPv4 literals in non-standard forms (http://2130706433/,
 			// http://017700000001/, http://0x7f000001/, http://127.1/,
-			// http://1.2.3.04/): the HTTP client parses these as IPs directly
-			// (verified: curl connects to 127.0.0.1 for the hex forms with no
-			// DNS involved) while dns_get_record() below would query them as
-			// hostnames, so normalize to dotted decimal before validation.
-			$ips = self::NormalizeNumericIPv4($ip) ?: $ip;
+			// http://1.2.3.04/): normalize to dotted decimal before validation.
+			$ip = self::NormalizeNumericIPv4($ip) ?: $ip;
 
-			// Must allow net_get_interfaces addresses,
-			// else websites (shared hosting?) on this server are not accessible
-			$allowLocal = \preg_match('#://[^/]+\\.[a-z]+(:[0-9]+)?/#', $uri);
 			if (!self::IsPublicIP($ip, $allowLocal)) {
 				$failedIP = $ip;
-				return false;
+				return null;
 			}
+			$resolved[] = $ip;
 		}
-		return true;
+		return $resolved;
+	}
+
+	/**
+	 * Whether the URI host resolves exclusively to public IPs.
+	 * Blocks literal private/reserved/loopback/link-local IPs (including
+	 * non-standard numeric forms like http://2130706433/, http://017700000001/,
+	 * http://0x7f000001/, http://127.1/ and bracketed IPv6 like
+	 * http://[::1]/) as well as hostnames that resolve to one. IPv6 literals
+	 * with an embedded IPv4 address (::ffff:127.0.0.1 and friends) are
+	 * unwrapped first. Fails closed when the host cannot be resolved.
+	 */
+	public static function URIHasPublicHost(string $uri, ?string &$failedIP = null, bool $allowLocal = false): bool
+	{
+		return null !== static::ResolvePublicIPs($uri, $failedIP, $allowLocal);
 	}
 
 	private static ?array $aLocalAddresses = null;
@@ -234,7 +238,7 @@ abstract class Host
 	 * host is not such a literal. A part like "08" is not parsed as
 	 * numeric by the resolver, so it is left for the hostname path below.
 	 */
-	private static function NormalizeNumericIPv4(string $host): ?string
+	public static function NormalizeNumericIPv4(string $host): ?string
 	{
 		$aParts = \explode('.', $host);
 		$iCount = \count($aParts);
