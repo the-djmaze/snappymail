@@ -1,0 +1,108 @@
+<header>
+	<a href="#" class="close" data-bind="click: close">×</a>
+	<h3>✦ <span data-i18n="AI_SUITE/BATCH_TITLE"></span></h3>
+</header>
+<div class="modal-body ai-batch-modal" data-bind="i18nUpdate: summary">
+	<div class="ai-batch-meta" data-bind="text: subtitleText"></div>
+
+	<div class="ai-summary-skeleton" data-bind="visible: loading">
+		<div class="ai-skel-row">
+			<span class="ai-skel-pill"></span>
+			<span class="ai-skel-pill ai-skel-pill-sm"></span>
+		</div>
+		<div class="ai-skel-line ai-skel-w90"></div>
+		<div class="ai-skel-line ai-skel-w75"></div>
+		<div class="ai-skel-line ai-skel-w60"></div>
+	</div>
+
+	<div class="ai-summary-warnings" data-bind="visible: !loading() && warnings().length">
+		<!-- ko foreach: warnings -->
+		<div class="ai-summary-warning-item" data-bind="text: $data"></div>
+		<!-- /ko -->
+	</div>
+
+	<div class="ai-summary-error-box" data-bind="visible: !loading() && errorText()">
+		<div class="ai-summary-error-msg" data-bind="text: errorText"></div>
+		<div class="ai-summary-error-fix" data-bind="visible: errorFix, text: errorFix"></div>
+		<div class="ai-summary-error-actions">
+			<button type="button" class="btn btn-small btn-success" data-bind="visible: needsConsent, click: acceptConsentAndRetry">
+				<span data-i18n="AI_SUITE/ACCEPT_AND_CONTINUE"></span>
+			</button>
+			<button type="button" class="btn btn-small" data-bind="visible: needsRetry, click: retry">
+				<span data-i18n="AI_SUITE/RETRY"></span>
+			</button>
+			<a class="btn btn-small" href="#/settings/ai"
+				data-bind="visible: needsSettings, click: openSettings, css: { 'btn-success': !needsConsent() }">
+				<span data-i18n="AI_SUITE/CONFIGURE_CTA"></span>
+			</a>
+		</div>
+	</div>
+
+	<!-- ko if: !loading() && !errorText() && summary() -->
+	<div class="ai-batch-badges">
+		<span class="ai-summary-badge ai-summary-category" data-bind="text: categoryLabel"></span>
+		<!-- ko if: summary().urgency && summary().urgency.level !== 'low' -->
+		<span class="ai-summary-badge ai-summary-urgency"
+			data-bind="text: urgencyLabel, css: urgencyClass, attr: { title: summary().urgency.reason || '' }"></span>
+		<!-- /ko -->
+		<span class="ai-summary-pill" data-bind="visible: cached" data-i18n="AI_SUITE/CACHED_BADGE"></span>
+	</div>
+
+	<div class="ai-summary-section">
+		<h4 class="ai-summary-section-title" data-i18n="AI_SUITE/KEY_TAKEAWAYS"></h4>
+		<ul class="ai-summary-takeaways" data-bind="foreach: summary().key_takeaways">
+			<li data-bind="text: $data"></li>
+		</ul>
+	</div>
+
+	<div class="ai-summary-section">
+		<div class="ai-summary-section-head">
+			<h4 class="ai-summary-section-title" data-i18n="AI_SUITE/ACTION_ITEMS"></h4>
+		</div>
+		<!-- ko if: summary().action_items && summary().action_items.length -->
+		<ul class="ai-summary-actions-list" data-bind="foreach: summary().action_items">
+			<li class="ai-action-item">
+				<div class="ai-action-main">
+					<span class="ai-action-task" data-bind="text: task"></span>
+					<span class="ai-action-meta">
+						<span class="ai-action-chip" data-bind="text: assignee || 'User'"></span>
+						<!-- ko if: due_date -->
+						<span class="ai-action-chip ai-action-due" data-bind="text: '📅 ' + due_date"></span>
+						<!-- /ko -->
+					</span>
+				</div>
+				<div class="ai-action-exports">
+					<button type="button" class="g-ui-link" data-bind="click: $parent.exportItemIcs"
+						data-i18n="AI_SUITE/EXPORT_ICS"></button>
+					<a class="g-ui-link" target="_blank" rel="noopener noreferrer"
+						data-bind="attr: { href: $parent.googleCalendarUrl($data) }"
+						data-i18n="AI_SUITE/EXPORT_GCAL"></a>
+					<button type="button" class="g-ui-link" data-bind="visible: $parent.hasWebhook(), click: $parent.exportItemWebhook"
+						data-i18n="AI_SUITE/EXPORT_WEBHOOK"></button>
+				</div>
+			</li>
+		</ul>
+		<!-- /ko -->
+		<!-- ko if: !summary().action_items || !summary().action_items.length -->
+		<div class="ai-summary-muted" data-i18n="AI_SUITE/NO_ACTION_ITEMS"></div>
+		<!-- /ko -->
+		<div class="ai-summary-export-status" data-bind="visible: exportNotice, text: exportNotice"></div>
+	</div>
+
+	<details class="ai-batch-included" data-bind="visible: messages().length">
+		<summary class="ai-summary-section-title" data-bind="text: includedLabel"></summary>
+		<ul class="ai-batch-msg-list" data-bind="foreach: messages">
+			<li>
+				<strong data-bind="text: subject || '(no subject)'"></strong>
+				— <span data-bind="text: from"></span>
+				(<span data-bind="text: date"></span>)
+			</li>
+		</ul>
+	</details>
+	<!-- /ko -->
+</div>
+<footer>
+	<button type="button" class="btn" data-bind="visible: !loading() && summary(), click: refresh"
+		data-i18n="AI_SUITE/REGENERATE"></button>
+	<button type="button" class="btn buttonNo" data-bind="click: close" data-i18n="GLOBAL/CLOSE"></button>
+</footer>

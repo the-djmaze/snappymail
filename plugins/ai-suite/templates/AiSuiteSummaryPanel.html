@@ -1,0 +1,248 @@
+<section class="ai-summary-card" role="region" aria-label="AI Email Summary"
+	data-bind="visible: aiSummaryOpen, css: { 'ai-summary-side-mode': aiLayoutSide }">
+	<header class="ai-summary-header">
+		<div class="ai-summary-title-group">
+			<span class="ai-summary-sparkle" aria-hidden="true">✦</span>
+			<strong class="ai-summary-scope-title" data-bind="text: aiScopeHeader"></strong>
+
+			<!-- ko if: aiSummaryData -->
+			<span class="ai-summary-badge ai-summary-category" data-bind="text: aiCategoryLabel"></span>
+
+			<!-- Hidden numeric score by default; actionable interactive badge when low confidence (Sec 3.2) -->
+			<div class="ai-low-conf-wrap" data-bind="visible: aiIsLowConfidence">
+				<button type="button" class="ai-summary-badge ai-badge-lowconf"
+					aria-haspopup="true"
+					data-bind="click: aiToggleLowConfTip, attr: { 'aria-expanded': aiLowConfOpen() ? 'true' : 'false' }">
+					<span>⚠</span>
+					<span data-bind="text: aiLabels.lowConfidence"></span>
+				</button>
+				<div class="ai-popover-panel" data-bind="visible: aiLowConfOpen">
+					<div class="ai-popover-desc">
+						Source text may be short, ambiguous, or multi-topic. Try regenerating or expanding to the full thread for higher accuracy.
+					</div>
+					<div class="ai-popover-actions">
+						<button type="button" class="btn btn-mini" data-bind="click: aiSummaryRegenerate, text: aiLabels.regenerate"></button>
+						<button type="button" class="btn btn-mini" data-bind="visible: aiSummaryCanThread, click: aiSummarizeThread, text: aiLabels.summarizeThread"></button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Urgency pill (score kept in tooltip) -->
+			<span class="ai-summary-badge ai-summary-urgency"
+				data-bind="visible: aiSummaryUrgency().level && aiSummaryUrgency().level !== 'low', text: aiUrgencyLabel, css: aiUrgencyClass, attr: { title: aiSummaryUrgency().reason || '' }"></span>
+
+			<span class="ai-summary-pill" data-bind="visible: aiSummaryCached, text: aiLabels.cached"></span>
+			<!-- /ko -->
+
+			<!-- Live HTTP 429 countdown timer badge (Sec 3.2 & 5) -->
+			<span class="ai-summary-badge ai-badge-rate-limit" data-bind="visible: aiRetryCountdown() > 0, text: aiRetryCountdownText"></span>
+		</div>
+
+		<div class="ai-summary-header-actions">
+			<!-- Single-click scope toggle: This Message <-> Thread -->
+			<button type="button" class="btn btn-mini"
+				data-bind="visible: !aiSummaryLoading() && (aiSummaryCanThread() || aiSummaryMode() === 'thread'), click: aiToggleScope, text: aiScopeToggleLabel">
+			</button>
+			<button type="button" class="btn btn-mini"
+				data-bind="visible: !aiSummaryLoading() && aiSummaryData(), click: aiReplyWithAiSummary, attr: { title: aiLabels.replyWithAi }">
+				<span data-bind="text: aiLabels.replyWithAi"></span>
+			</button>
+			<button type="button" class="btn btn-mini"
+				data-bind="visible: !aiSummaryLoading() && (aiSummaryData() || aiSummaryError()), click: aiSummaryRegenerate, attr: { title: aiLabels.regenerate }">↻</button>
+			<button type="button" class="btn btn-mini ai-layout-toggle-btn"
+				data-bind="click: aiToggleLayout, attr: { title: 'Toggle banner / side panel layout' }, text: aiLayoutSide() ? aiLabels.layoutTop : aiLabels.layoutSide">
+			</button>
+			<button type="button" class="btn btn-mini" data-bind="click: aiSummaryCollapseToggle, attr: { title: 'Collapse/Expand summary' }, text: aiBodyCollapsed() ? '▾' : '▴'"></button>
+			<button type="button" class="btn btn-mini" data-bind="click: aiSummaryClose" title="Dismiss">×</button>
+		</div>
+	</header>
+
+	<div class="ai-summary-collapsible" data-bind="visible: !aiBodyCollapsed()">
+		<!-- Loading Skeleton (<500ms trigger feedback, AC-1) -->
+		<div class="ai-summary-skeleton" data-bind="visible: aiSummaryLoading" aria-busy="true">
+			<div class="ai-skel-row">
+				<span class="ai-skel-pill"></span>
+				<span class="ai-skel-pill ai-skel-pill-sm"></span>
+			</div>
+			<div class="ai-skel-line ai-skel-w90"></div>
+			<div class="ai-skel-line ai-skel-w75"></div>
+			<div class="ai-skel-line ai-skel-w60"></div>
+		</div>
+
+		<!-- Notices / Budget Warnings / Truncation -->
+		<div class="ai-summary-warnings" data-bind="visible: !aiSummaryLoading() && aiSummaryWarnings().length">
+			<!-- ko foreach: aiSummaryWarnings -->
+			<div class="ai-summary-warning-item" data-bind="text: $data"></div>
+			<!-- /ko -->
+		</div>
+
+		<!-- First-run Onboarding / GDPR Consent / Error Box (Sec 9.2) -->
+		<div class="ai-summary-error-box" role="alert" data-bind="visible: !aiSummaryLoading() && aiSummaryError()">
+			<div class="ai-onboarding-title" data-bind="visible: aiSummaryNeedsSettings() && !aiSummaryNeedsConsent()">
+				✦ Welcome to SnappyMail AI Suite
+			</div>
+			<div class="ai-summary-error-msg" data-bind="text: aiSummaryError"></div>
+			<div class="ai-summary-error-fix" data-bind="visible: aiSummaryErrorFix, text: aiSummaryErrorFix"></div>
+			<div class="ai-summary-error-actions">
+				<button type="button" class="btn btn-small btn-success"
+					data-bind="visible: aiSummaryNeedsConsent, click: aiAcceptConsentAndRetry, text: aiLabels.acceptConsent">
+				</button>
+				<button type="button" class="btn btn-small"
+					data-bind="visible: aiSummaryNeedsRetry, click: aiSummaryRetry, text: aiLabels.retry">
+				</button>
+				<button type="button" class="btn btn-small"
+					data-bind="visible: aiSummaryNeedsSettings, click: aiOpenSettings, css: { 'btn-success': !aiSummaryNeedsConsent() }, text: aiLabels.configureCta">
+				</button>
+			</div>
+		</div>
+
+		<!-- Summary Body -->
+		<!-- ko if: !aiSummaryLoading() && !aiSummaryError() && aiSummaryData() -->
+		<div class="ai-summary-body">
+			<!-- Time-Sensitive Callout -->
+			<div class="ai-urgency-callout"
+				data-bind="visible: aiSummaryUrgency().level === 'high' || aiSummaryUrgency().level === 'critical'">
+				<strong data-bind="text: aiLabels.timeSensitive"></strong>:
+				<span data-bind="text: aiSummaryUrgency().reason"></span>
+			</div>
+
+			<!-- Key Takeaways (Capped at 3 bullets by default with Show more toggle, Sec 3.2) -->
+			<div class="ai-summary-section">
+				<h4 class="ai-summary-section-title" data-bind="text: aiLabels.keyTakeaways"></h4>
+				<!-- ko if: aiVisibleTakeaways().length -->
+				<ul class="ai-summary-takeaways" data-bind="foreach: aiVisibleTakeaways">
+					<li data-bind="text: $data"></li>
+				</ul>
+				<button type="button" class="g-ui-link ai-show-more-btn"
+					data-bind="visible: aiHasExtraTakeaways, click: aiToggleTakeawaysExpanded, text: aiTakeawaysToggleLabel"></button>
+				<!-- /ko -->
+				<!-- ko if: !aiVisibleTakeaways().length -->
+				<div class="ai-summary-muted" data-bind="text: aiLabels.noTakeaways"></div>
+				<!-- /ko -->
+			</div>
+
+			<!-- Action Items with Interactive Checkboxes & Integrations (Sec 3.4 & 9.1) -->
+			<div class="ai-summary-section">
+				<div class="ai-summary-section-head">
+					<h4 class="ai-summary-section-title" data-bind="text: aiLabels.actionItems"></h4>
+				</div>
+				<!-- ko if: aiActionItems().length -->
+				<ul class="ai-summary-actions-list" data-bind="foreach: aiActionItems">
+					<li class="ai-action-item" data-bind="css: { 'ai-action-done': checked }">
+						<div class="ai-action-main">
+							<label class="ai-action-check-label">
+								<input type="checkbox" data-bind="checked: checked" />
+								<span class="ai-action-task" data-bind="text: task"></span>
+							</label>
+							<span class="ai-action-meta">
+								<span class="ai-action-chip" data-bind="text: assignee || 'User'"></span>
+								<!-- ko if: due_date -->
+								<span class="ai-action-chip ai-action-due" data-bind="text: '📅 ' + due_date"></span>
+								<!-- /ko -->
+							</span>
+						</div>
+						<div class="ai-action-exports">
+							<button type="button" class="g-ui-link" data-bind="click: $parent.aiExportItemIcs, text: $parent.aiLabels.exportIcs"></button>
+							<a class="g-ui-link" target="_blank" rel="noopener noreferrer"
+								data-bind="attr: { href: $parent.aiGoogleCalendarUrl($data) }, text: $parent.aiLabels.exportGcal"></a>
+							<button type="button" class="g-ui-link" data-bind="visible: $parent.aiHasNextcloud(), click: $parent.aiExportItemNextcloud, text: $parent.aiLabels.exportNextcloud"></button>
+							<button type="button" class="g-ui-link" data-bind="click: $parent.aiCopyActionTask, text: $parent.aiLabels.copyTask"></button>
+							<button type="button" class="g-ui-link" data-bind="visible: $parent.aiHasWebhook(), click: $parent.aiExportItemWebhook, text: $parent.aiLabels.exportWebhook"></button>
+						</div>
+					</li>
+				</ul>
+				<!-- /ko -->
+				<!-- ko if: !aiActionItems().length -->
+				<div class="ai-summary-muted" data-bind="text: aiLabels.noActionItems"></div>
+				<!-- /ko -->
+				<div class="ai-summary-export-status" data-bind="visible: aiExportNotice, text: aiExportNotice"></div>
+			</div>
+
+			<!-- Secondary Capability 1: Interactive Streaming Q&A (Expandable Progressive Disclosure, Sec 3.2 & 3.4.1) -->
+			<details class="ai-progressive-details ai-qa-details" data-bind="visible: aiQaFeatureEnabled, attr: { open: aiQaOpen() ? 'open' : null }">
+				<summary class="ai-summary-section-title ai-details-summary" data-bind="click: aiToggleQaPanel">
+					<span data-bind="text: aiLabels.qaTitle"></span>
+					<span class="ai-summary-pill" data-bind="visible: aiQaHistory().length, text: aiQaHistory().length"></span>
+				</summary>
+				<div class="ai-qa-body">
+					<div class="ai-qa-chips">
+						<button type="button" class="btn btn-mini" data-bind="click: () => aiAskQuick('What are the deadlines?'), disable: aiQaBusy, text: aiLabels.qaChipDeadlines"></button>
+						<button type="button" class="btn btn-mini" data-bind="click: () => aiAskQuick('Who is assigned to what?'), disable: aiQaBusy, text: aiLabels.qaChipAssigned"></button>
+						<button type="button" class="btn btn-mini" data-bind="click: () => aiAskQuick('What are the key risks or blockers here?'), disable: aiQaBusy, text: aiLabels.qaChipRisks"></button>
+					</div>
+					<div class="ai-qa-history" data-bind="visible: aiQaHistory().length, foreach: aiQaHistory" aria-live="polite">
+						<div class="ai-qa-turn">
+							<div class="ai-qa-q"><strong>Q:</strong> <span data-bind="text: question"></span></div>
+							<div class="ai-qa-a"><strong>A:</strong> <span data-bind="text: answer"></span></div>
+							<!-- ko if: citations().length -->
+							<div class="ai-qa-citations" data-bind="foreach: citations">
+								<button type="button" class="btn btn-mini ai-citation-btn"
+									data-bind="click: highlight, text: label">
+								</button>
+							</div>
+							<!-- /ko -->
+						</div>
+					</div>
+					<div class="ai-qa-error" data-bind="visible: aiQaError, text: aiQaError"></div>
+					<form class="ai-qa-form" data-bind="submit: aiSubmitQuestion">
+						<input type="text" class="ai-qa-input"
+							aria-label="Ask follow-up question"
+							data-bind="textInput: aiQaInput, disable: aiQaBusy, attr: { placeholder: aiLabels.qaPlaceholder }" />
+						<button type="submit" class="btn btn-small" data-bind="disable: aiQaBusy() || !aiQaInput().trim()">
+							<span data-bind="visible: !aiQaBusy(), text: aiLabels.qaAsk"></span>
+							<span data-bind="visible: aiQaBusy, text: aiLabels.qaStreaming"></span>
+						</button>
+					</form>
+				</div>
+			</details>
+
+			<!-- Secondary Capability 2: Sender Context Insights (Expandable Progressive Disclosure, Sec 3.2) -->
+			<!-- ko if: aiSenderContext -->
+			<details class="ai-progressive-details ai-sender-context">
+				<summary class="ai-summary-section-title ai-details-summary">
+					<span data-bind="text: aiLabels.senderContext"></span>
+					<span class="ai-summary-pill" data-bind="text: aiSenderRelationship"></span>
+				</summary>
+				<div class="ai-sender-grid">
+					<div><strong data-bind="text: aiLabels.from"></strong>: <span data-bind="text: aiSenderDisplay"></span></div>
+					<!-- ko if: aiSenderOrgRole -->
+					<div><strong data-bind="text: aiLabels.roleOrg"></strong>: <span data-bind="text: aiSenderOrgRole"></span></div>
+					<!-- /ko -->
+					<!-- ko if: aiSenderHistoryText -->
+					<div><strong data-bind="text: aiLabels.priorEmails"></strong>: <span data-bind="text: aiSenderHistoryText"></span></div>
+					<!-- /ko -->
+					<div><strong data-bind="text: aiLabels.authStatus"></strong>: <span data-bind="text: aiSenderAuth"></span></div>
+					<!-- ko if: aiSenderRecentSubjects().length -->
+					<div class="ai-sender-recent"><strong data-bind="text: aiLabels.recentTopics"></strong>: <span data-bind="text: aiSenderRecentSubjects().join(' · ')"></span></div>
+					<!-- /ko -->
+				</div>
+			</details>
+			<!-- /ko -->
+
+			<!-- Interactive PII Badge, Quality Feedback & Telemetry Footer (Sec 9.2) -->
+			<div class="ai-summary-footer-bar">
+				<div class="ai-footer-meta">
+					<div class="ai-pii-badge-wrap">
+						<button type="button" class="ai-pii-btn" data-bind="click: aiTogglePiiPopover, text: aiPiiBadgeText"></button>
+						<div class="ai-popover-panel ai-pii-popover" data-bind="visible: aiPiiPopoverOpen">
+							<div><strong data-bind="text: aiPiiPopoverTitle"></strong></div>
+							<ul class="ai-pii-list" data-bind="visible: aiMaskedEntities().length, foreach: aiMaskedEntities">
+								<li><code data-bind="text: placeholder"></code> <span data-bind="text: '(' + type + ')'"></span></li>
+							</ul>
+							<div class="ai-summary-muted" data-bind="visible: !aiMaskedEntities().length">
+								No sensitive entities detected; ZDR protection active.
+							</div>
+						</div>
+					</div>
+					<span class="ai-summary-footer-tech" data-bind="text: aiPrivacyFooterText"></span>
+				</div>
+				<div class="ai-feedback-group" role="group" aria-label="Summary quality feedback">
+					<button type="button" class="btn btn-mini" data-bind="click: () => aiSendFeedback('summary', 'up'), css: { 'btn-success': aiFeedbackSent() === 'up' }, attr: { title: 'Helpful summary' }">👍</button>
+					<button type="button" class="btn btn-mini" data-bind="click: () => aiSendFeedback('summary', 'down'), css: { 'btn-warning': aiFeedbackSent() === 'down' }, attr: { title: 'Unhelpful summary' }">👎</button>
+					<button type="button" class="btn btn-mini" data-bind="click: () => aiSendFeedback('summary', 'report'), css: { 'btn-danger': aiFeedbackSent() === 'report' }, attr: { title: 'Report hallucination or privacy issue' }">⚑</button>
+				</div>
+			</div>
+		</div>
+		<!-- /ko -->
+	</div>
+</section>
