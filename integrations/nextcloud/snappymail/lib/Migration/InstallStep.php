@@ -84,6 +84,8 @@ class InstallStep implements IRepairStep
 			$oConfig->Set('plugins', 'enabled_list', \implode(',', \array_unique($aList)));
 			$oConfig->Set('webmail', 'theme', 'NextcloudV25+');
 			$bSave = true;
+		} else {
+			$this->updateExtension($output);
 		}
 
 		$sPassword = $oConfig->Get('security', 'admin_password');
@@ -143,6 +145,35 @@ class InstallStep implements IRepairStep
 		} catch (\Throwable $e) {
 			$output->warning("custom config error: " . $e->getMessage());
 			$this->logger->error("custom config error: " . $e->getMessage());
+		}
+	}
+
+	/**
+	 * An outdated extension can fail on a newer Nextcloud, so update it before it is used.
+	 * The first call to Api::Actions() loads the enabled extensions for the whole request,
+	 * so they are switched off (in memory only) until the update is done.
+	 */
+	private function updateExtension(IOutput $output): void
+	{
+		$oConfig = \RainLoop\Api::Config();
+		$bEnabled = $oConfig->Get('plugins', 'enable', false);
+		$oConfig->Set('plugins', 'enable', false);
+		try {
+			$aPackages = \SnappyMail\Repository::getPackagesList();
+			if (!$aPackages['Real']) {
+				throw new \Exception('could not read the list of extensions');
+			}
+			foreach ($aPackages['List'] as $plugin) {
+				if ('nextcloud' == $plugin['id'] && $plugin['canBeUpdated']) {
+					$output->info("Update extension: nextcloud {$plugin['installed']} to {$plugin['version']}");
+					\SnappyMail\Repository::installPackage('plugin', 'nextcloud');
+				}
+			}
+		} catch (\Throwable $e) {
+			$output->warning('Update extension nextcloud failed: ' . $e->getMessage());
+			$this->logger->error('Update extension nextcloud failed: ' . $e->getMessage());
+		} finally {
+			$oConfig->Set('plugins', 'enable', $bEnabled);
 		}
 	}
 }
