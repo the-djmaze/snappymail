@@ -766,7 +766,7 @@
 	bottom: 0;
 	padding: 0.45em 0 0.1em;
 	border-top: 1px solid rgba(128, 128, 128, 0.25);
-	background: var(--dialog-bg-clr, var(--panel-bg-clr, #fff));
+	background: transparent;
 	z-index: 2;
 }
 
@@ -776,32 +776,35 @@
 	flex-wrap: wrap;
 }
 
-.ai-draft-sticky-actions .btn {
+#V-PopupsCompose .ai-draft-sticky-actions .btn {
 	min-height: 28px;
 	padding: 0.35em 0.85em;
 	font-weight: 600;
 	line-height: 1.2;
 }
 
-.ai-draft-btn-insert {
+#V-PopupsCompose .ai-draft-sticky-actions .btn.ai-draft-btn-insert {
 	background: #2ea043;
+	background-image: none;
 	border-color: #2ea043;
 	color: #fff;
 }
 
-.ai-draft-btn-replace {
+#V-PopupsCompose .ai-draft-sticky-actions .btn.ai-draft-btn-replace {
 	background: #d29922;
+	background-image: none;
 	border-color: #d29922;
 	color: #1b1f23;
 }
 
-.ai-draft-btn-discard {
+#V-PopupsCompose .ai-draft-sticky-actions .btn.ai-draft-btn-discard {
 	border: 1px solid var(--border-color, rgba(160, 160, 160, 0.45));
 	background: rgba(128, 128, 128, 0.14);
+	background-image: none;
 	color: inherit;
 }
 
-.ai-draft-fb-btn {
+#V-PopupsCompose .ai-draft-sticky-actions .btn.ai-draft-fb-btn {
 	min-height: 28px;
 	padding: 0.3em 0.6em;
 	border: 1px solid var(--border-color, rgba(160, 160, 160, 0.4));
@@ -819,7 +822,7 @@
 		position: sticky;
 		bottom: 0;
 		padding-top: 0.35em;
-		background: var(--dialog-bg-clr, var(--panel-bg-clr, #fff));
+		background: transparent;
 	}
 }
 
