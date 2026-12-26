@@ -87,8 +87,7 @@ class Utils
 
 	public static function GetCsrfToken(): string
 	{
-		return self::GetConnectionToken();
-//		return \sha1('Csrf'.APP_SALT.self::GetConnectionToken().'Token'.APP_SALT);
+		return \hash('sha256', 'Csrf'.APP_SALT.self::GetConnectionToken().'|'.self::GetSessionToken().'Token'.APP_SALT);
 	}
 
 	public static function UpdateConnectionToken(): void
