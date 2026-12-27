@@ -218,7 +218,7 @@ class TAR
 		}
 	}
 
-	public function addFromString(string $name, string $contents, int $perms): void
+	public function addFromString(string $name, string $contents, int $perms = 0644): void
 	{
 		if ($perms) {
 			// 0644 to 33188
