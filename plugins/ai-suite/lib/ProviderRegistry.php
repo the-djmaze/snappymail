@@ -102,6 +102,11 @@ final class ProviderRegistry
 		return \in_array($sProvider, ['openai', 'mistral', 'custom', 'ollama'], true);
 	}
 
+	private static function isReasoningOrFixedTempModel(string $sModel): bool
+	{
+		return 1 === \preg_match('/^(?:o\d|gpt-(?:[5-9]|\d{2,}))(?:$|[.\-])/i', \trim($sModel));
+	}
+
 	/**
 	 * Executes a structured prompt (Summary or Draft schema) or free-form prompt.
 	 */
@@ -344,7 +349,7 @@ final class ProviderRegistry
 			'You are a connectivity check. Reply with the single word OK.',
 			'Ping',
 			'none',
-			16
+			128
 		);
 
 		if (!empty($aResult['ok'])) {
@@ -407,15 +412,20 @@ final class ProviderRegistry
 				];
 			}
 
+			$bFixedTempModel = ('openai' === $sProvider || 'custom' === $sProvider) && self::isReasoningOrFixedTempModel($sModel);
+			$bUseMaxCompletionTokens = 'openai' === $sProvider || ('custom' === $sProvider && $bFixedTempModel);
+
 			$aBody = [
 				'model' => $sModel,
-				'temperature' => 'draft' === $sSchemaKind ? 0.35 : 0.1,
-				'max_tokens' => $iMaxOutputTokens,
 				'messages' => [
 					['role' => 'system', 'content' => $sSystemPrompt],
 					['role' => 'user', 'content' => $sUserPrompt],
 				],
 			];
+			if (!$bFixedTempModel) {
+				$aBody['temperature'] = 'draft' === $sSchemaKind ? 0.35 : 0.1;
+			}
+			$aBody[$bUseMaxCompletionTokens ? 'max_completion_tokens' : 'max_tokens'] = $iMaxOutputTokens;
 			if ($bStream) {
 				$aBody['stream'] = true;
 				if ('openai' === $sProvider) {

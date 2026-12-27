@@ -283,6 +283,20 @@ $aStoredTele = $oTeleWithStorage->getSummary('user@example.com');
 check(1 === $aStoredTele['requests_total'] && 255 === $aStoredTele['tokens']['total'] && 1234 === $aStoredTele['latency']['avg_ms'], 'Telemetry must persist via StorageProvider even when filesystem path is unwritable');
 check(true === $oTeleWithStorage->purgeAccount('user@example.com') && 0 === $oTeleWithStorage->getSummary('user@example.com')['requests_total'], 'Telemetry purgeAccount must clear StorageProvider data');
 
+// 11. OpenAI newer/reasoning models use max_completion_tokens and omit fixed temperature
+$aCapturedOpenAi = [];
+$oOpenAiMockHttp = new HttpClient(static function (string $sUrl, string $sBody) use (&$aCapturedOpenAi): array {
+	$aCapturedOpenAi[] = \json_decode($sBody, true);
+	return ['status' => 200, 'body' => '{"choices":[{"message":{"content":"OK"}}]}', 'headers' => []];
+});
+$oOpenAiProviders = new ProviderRegistry($oOpenAiMockHttp);
+$aGpt6Test = $oOpenAiProviders->testConnection(['provider' => 'openai', 'model' => 'gpt-6.1-sol', 'api_key' => 'sk-test-1234']);
+check(true === $aGpt6Test['ok'], 'OpenAI gpt-6.1-sol testConnection should succeed');
+check(isset($aCapturedOpenAi[0]['max_completion_tokens']) && !isset($aCapturedOpenAi[0]['max_tokens']), 'OpenAI must send max_completion_tokens instead of max_tokens');
+check(!isset($aCapturedOpenAi[0]['temperature']), 'OpenAI gpt-6.1-sol should omit custom temperature');
+$aGpt4oTest = $oOpenAiProviders->testConnection(['provider' => 'openai', 'model' => 'gpt-4o-mini', 'api_key' => 'sk-test-1234']);
+check(true === $aGpt4oTest['ok'] && isset($aCapturedOpenAi[1]['max_completion_tokens']) && isset($aCapturedOpenAi[1]['temperature']), 'OpenAI gpt-4o-mini should send max_completion_tokens and temperature');
+
 if (\is_dir($sTmpRoot)) {
 	$oCleanup = new \RecursiveIteratorIterator(
 		new \RecursiveDirectoryIterator($sTmpRoot, \FilesystemIterator::SKIP_DOTS),
