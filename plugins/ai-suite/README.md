@@ -16,7 +16,7 @@ Unified AI Email Summary, Interactive Streaming Q&A, and AI Email Drafts plugin 
   - Collapsible **Sender Context Insights** and collapsible **Interactive Q&A** powered by Server-Sent Events (`PluginAiQa`) with clickable inline citations highlighting matching snippets in the message body.
   - Multi-select **Batch Executive Summary** modal from the message list.
 - **Multi-Provider Support & Unified Settings (`Settings → AI`)**:
-  - Supports **OpenAI**, **Anthropic (Claude)**, **Google Gemini**, **Ollama (local/self-hosted)**, and **Custom OpenAI-compatible HTTPS** endpoints.
+  - Supports **OpenAI**, **Anthropic (Claude)**, **Google Gemini**, **Mistral AI**, **Ollama (local/self-hosted)**, and **Custom OpenAI-compatible HTTPS** endpoints.
   - Independent feature toggles and per-feature model/provider overrides for Summaries, Drafts, and Q&A.
 - **Security, Privacy & Compliance**:
   - **AES-256-GCM** JSON credential envelopes with `key_version` rotation support (`Plugins\AiSuite\Crypto`).

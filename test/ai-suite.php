@@ -202,6 +202,59 @@ $aStreamRes = $oProviders->streamChat(
 check(true === $aStreamRes['ok'] && 'Thursday morning' === $aStreamRes['text'], 'SSE streamChat failed to assemble deltas');
 check(['Thurs', 'day morning'] === $aStreamedChunks, 'SSE delta chunk callback mismatch');
 
+// 9. ProviderRegistry: Mistral AI (OpenAI-compatible endpoint, json_schema, no OpenAI-only store/stream_options)
+check('mistral' === ProviderRegistry::normalizeProvider('mistral'), 'normalizeProvider must preserve mistral');
+check('mistral-small-latest' === ProviderRegistry::defaultModel('mistral'), 'defaultModel for mistral mismatch');
+
+$aCapturedMistral = [];
+$oMistralMockHttp = new HttpClient(static function (string $sUrl, string $sBody, array $aHeaders) use (&$aCapturedMistral): array {
+	$aCapturedMistral[] = [
+		'url' => $sUrl,
+		'body' => \json_decode($sBody, true),
+		'headers' => $aHeaders,
+	];
+	$aDec = \json_decode($sBody, true);
+	if (!empty($aDec['stream'])) {
+		return [
+			'status' => 200,
+			'body' => "data: {\"choices\":[{\"delta\":{\"content\":\"Bon\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"jour\"}}]}\n\ndata: [DONE]\n\n",
+			'headers' => [],
+		];
+	}
+	return ['status' => 200, 'body' => '{"choices":[{"message":{"content":"{\"ok\":true}"}}],"usage":{"prompt_tokens":12,"completion_tokens":4}}', 'headers' => []];
+});
+$oMistralProviders = new ProviderRegistry($oMistralMockHttp);
+$aMistralMissingKey = $oMistralProviders->testConnection(['provider' => 'mistral', 'api_key' => '']);
+check(false === $aMistralMissingKey['ok'] && 'not_configured' === $aMistralMissingKey['error_code'], 'Mistral must require an API key');
+
+$aMistralSummary = $oMistralProviders->complete(
+	['provider' => 'mistral', 'api_key' => 'mistral-test-key', 'enforce_zdr' => true],
+	'system',
+	'user',
+	'summary',
+	400
+);
+check(true === $aMistralSummary['ok'] && '{"ok":true}' === $aMistralSummary['text'], 'Mistral complete() response mismatch');
+check('https://api.mistral.ai/v1/chat/completions' === ($aCapturedMistral[0]['url'] ?? ''), 'Mistral endpoint URL mismatch');
+check('mistral-small-latest' === ($aCapturedMistral[0]['body']['model'] ?? ''), 'Mistral default model mismatch');
+check(!isset($aCapturedMistral[0]['body']['store']), 'Mistral payload must not include OpenAI-only store parameter');
+check('json_schema' === ($aCapturedMistral[0]['body']['response_format']['type'] ?? ''), 'Mistral summary should request json_schema response_format');
+check(\in_array('X-No-Data-Retention: true', $aCapturedMistral[0]['headers'] ?? [], true), 'Mistral ZDR header missing');
+check(\in_array('Authorization: Bearer mistral-test-key', $aCapturedMistral[0]['headers'] ?? [], true), 'Mistral Bearer header missing');
+
+$aMistralChunks = [];
+$aMistralStream = $oMistralProviders->streamChat(
+	['provider' => 'mistral', 'api_key' => 'mistral-test-key', 'model' => 'mistral-large-latest'],
+	'system',
+	'Say hi',
+	static function (string $sDelta) use (&$aMistralChunks): void {
+		$aMistralChunks[] = $sDelta;
+	}
+);
+check(true === $aMistralStream['ok'] && 'Bonjour' === $aMistralStream['text'], 'Mistral SSE streamChat mismatch');
+check(['Bon', 'jour'] === $aMistralChunks, 'Mistral SSE delta chunks mismatch');
+check(!isset($aCapturedMistral[1]['body']['stream_options']), 'Mistral stream payload must not include OpenAI-only stream_options');
+
 if (\is_dir($sTmpRoot)) {
 	$oCleanup = new \RecursiveIteratorIterator(
 		new \RecursiveDirectoryIterator($sTmpRoot, \FilesystemIterator::SKIP_DOTS),

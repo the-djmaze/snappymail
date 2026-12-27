@@ -32,6 +32,7 @@
 		openai: 'gpt-4o-mini',
 		anthropic: 'claude-3-5-haiku-latest',
 		gemini: 'gemini-2.5-flash',
+		mistral: 'mistral-small-latest',
 		ollama: 'llama3.2',
 		custom: 'gpt-4o-mini'
 	};
@@ -46,6 +47,7 @@
 				{ id: 'openai', label: 'OpenAI', zdr_note: '' },
 				{ id: 'anthropic', label: 'Anthropic (Claude)', zdr_note: '' },
 				{ id: 'gemini', label: 'Google Gemini', zdr_note: '' },
+				{ id: 'mistral', label: 'Mistral AI', zdr_note: '' },
 				{ id: 'ollama', label: 'Ollama (Self-Hosted / Local)', zdr_note: '' },
 				{ id: 'custom', label: 'Custom (OpenAI-Compatible HTTPS)', zdr_note: '' }
 			]);

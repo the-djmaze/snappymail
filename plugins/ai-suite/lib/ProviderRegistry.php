@@ -6,7 +6,7 @@ namespace Plugins\AiSuite;
 
 /**
  * Unified AI provider adapters for OpenAI, Anthropic, Google Gemini,
- * self-hosted Ollama, and custom OpenAI-compatible HTTPS endpoints.
+ * Mistral AI, self-hosted Ollama, and custom OpenAI-compatible HTTPS endpoints.
  */
 final class ProviderRegistry
 {
@@ -40,6 +40,16 @@ final class ProviderRegistry
 			'requires_key' => true,
 			'zdr_supported' => true,
 			'zdr_note' => 'Paid/ZDR API tier does not train on prompts; enforces X-No-Data-Retention: true.',
+		],
+		'mistral' => [
+			'id' => 'mistral',
+			'label' => 'Mistral AI',
+			'default_model' => 'mistral-small-latest',
+			'default_context_window' => 16000,
+			'endpoint' => 'https://api.mistral.ai/v1/chat/completions',
+			'requires_key' => true,
+			'zdr_supported' => true,
+			'zdr_note' => 'Commercial API with La Plateforme data-retention opt-out; enforces X-No-Data-Retention: true.',
 		],
 		'ollama' => [
 			'id' => 'ollama',
@@ -85,6 +95,11 @@ final class ProviderRegistry
 	{
 		$sProvider = self::normalizeProvider($sProvider);
 		return self::PROVIDERS[$sProvider]['default_model'];
+	}
+
+	private static function isOpenAiCompat(string $sProvider): bool
+	{
+		return \in_array($sProvider, ['openai', 'mistral', 'custom', 'ollama'], true);
 	}
 
 	/**
@@ -242,7 +257,7 @@ final class ProviderRegistry
 				}
 
 				$sDelta = '';
-				if ('openai' === $sProvider || 'custom' === $sProvider || 'ollama' === $sProvider) {
+				if (self::isOpenAiCompat($sProvider)) {
 					$sDelta = (string) ($aDecoded['choices'][0]['delta']['content'] ?? ($aDecoded['choices'][0]['message']['content'] ?? ''));
 					if (isset($aDecoded['usage']['prompt_tokens'])) {
 						$iPromptTokens = (int) $aDecoded['usage']['prompt_tokens'];
@@ -372,9 +387,9 @@ final class ProviderRegistry
 	{
 		$aZdrHeaders = $bEnforceZdr ? ['X-No-Data-Retention: true'] : [];
 
-		if ('openai' === $sProvider || 'custom' === $sProvider || 'ollama' === $sProvider) {
-			if ('openai' === $sProvider) {
-				$sUrl = self::PROVIDERS['openai']['endpoint'];
+		if (self::isOpenAiCompat($sProvider)) {
+			if ('openai' === $sProvider || 'mistral' === $sProvider) {
+				$sUrl = self::PROVIDERS[$sProvider]['endpoint'];
 			} elseif ('ollama' === $sProvider) {
 				$sUrl = '' !== $sCustomUrl
 					? $this->normalizeOpenAiCompatUrl($sCustomUrl)
@@ -407,11 +422,12 @@ final class ProviderRegistry
 					$aBody['stream_options'] = ['include_usage' => true];
 				}
 			}
-			if ($bEnforceZdr && 'ollama' !== $sProvider) {
+			// Mistral rejects unknown request parameters (such as OpenAI's store flag).
+			if ($bEnforceZdr && ('openai' === $sProvider || 'custom' === $sProvider)) {
 				$aBody['store'] = false;
 			}
 			if (!$bStream && ('summary' === $sSchemaKind || 'draft' === $sSchemaKind)) {
-				if ('openai' === $sProvider) {
+				if ('openai' === $sProvider || 'mistral' === $sProvider) {
 					$aBody['response_format'] = [
 						'type' => 'json_schema',
 						'json_schema' => [
@@ -512,7 +528,7 @@ final class ProviderRegistry
 			'ok' => false,
 			'error_code' => 'unsupported_provider',
 			'error_message' => 'Unsupported AI provider: ' . $sProvider,
-			'recommended_fix' => 'Choose OpenAI, Anthropic, Google Gemini, Ollama, or Custom HTTPS in Settings → AI.',
+			'recommended_fix' => 'Choose OpenAI, Anthropic, Google Gemini, Mistral AI, Ollama, or Custom HTTPS in Settings → AI.',
 		];
 	}
 
@@ -535,7 +551,7 @@ final class ProviderRegistry
 		$iPromptTokens = 0;
 		$iCompletionTokens = 0;
 
-		if ('openai' === $sProvider || 'custom' === $sProvider || 'ollama' === $sProvider) {
+		if (self::isOpenAiCompat($sProvider)) {
 			$sText = (string) ($aDecoded['choices'][0]['message']['content'] ?? ($aDecoded['message']['content'] ?? ''));
 			$iPromptTokens = (int) ($aDecoded['usage']['prompt_tokens'] ?? 0);
 			$iCompletionTokens = (int) ($aDecoded['usage']['completion_tokens'] ?? 0);

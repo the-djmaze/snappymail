@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * Unified AI Email Summary, Interactive Streaming Q&A with inline citations,
  * AI Email Drafts & refinement with visual diffs and signature-safe insertion,
- * multi-provider routing (OpenAI, Anthropic, Gemini, Ollama, Custom HTTPS),
+ * multi-provider routing (OpenAI, Anthropic, Gemini, Mistral, Ollama, Custom HTTPS),
  * AES-256-GCM key storage, TLS 1.3 + SSRF hardening, PII scrubbing/re-hydration,
  * and GDPR/CCPA/ZDR compliance controls.
  */
@@ -99,6 +99,7 @@ class AiSuitePlugin extends \RainLoop\Plugins\AbstractPlugin
 					['id' => 'openai', 'name' => 'OpenAI'],
 					['id' => 'anthropic', 'name' => 'Anthropic (Claude)'],
 					['id' => 'gemini', 'name' => 'Google Gemini'],
+					['id' => 'mistral', 'name' => 'Mistral AI'],
 					['id' => 'ollama', 'name' => 'Ollama (Self-Hosted / Local)'],
 					['id' => 'custom', 'name' => 'Custom (OpenAI-Compatible HTTPS)'],
 				])
