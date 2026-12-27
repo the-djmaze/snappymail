@@ -691,8 +691,91 @@
 			}
 		};
 
+		let savedHtmlRange = null;
+		let savedPlainSel = null;
+		let hasUserCursor = false;
+
+		const captureEditorSelection = markUser => {
+			const htmlEd = view.oEditor;
+			const ed = htmlEd?.editor;
+			if (!ed) {
+				return;
+			}
+			if (htmlEd.isPlain()) {
+				const ta = ed.plain;
+				if (ta && 'number' === typeof ta.selectionStart) {
+					savedPlainSel = { start: ta.selectionStart, end: ta.selectionEnd ?? ta.selectionStart };
+					if (markUser) {
+						hasUserCursor = true;
+					}
+				}
+				return;
+			}
+			const squire = ed.squire;
+			const root = squire?.getRoot?.();
+			if (!squire || !root) {
+				return;
+			}
+			const sel = window.getSelection?.();
+			if (sel && sel.rangeCount > 0) {
+				const r = sel.getRangeAt(0);
+				if (root.contains(r.commonAncestorContainer)) {
+					savedHtmlRange = r.cloneRange();
+					if (markUser) {
+						hasUserCursor = true;
+					}
+				}
+			}
+		};
+
+		const bindEditorSelectionTracking = () => {
+			const htmlEd = view.oEditor;
+			if (!htmlEd || typeof htmlEd.onReady !== 'function') {
+				return;
+			}
+			htmlEd.onReady(() => {
+				const ed = htmlEd.editor;
+				if (!ed || ed._aiSelTracked) {
+					return;
+				}
+				ed._aiSelTracked = true;
+				const root = ed.squire?.getRoot?.();
+				if (root) {
+					['mouseup', 'keyup', 'input'].forEach(evt => {
+						root.addEventListener(evt, () => captureEditorSelection(true));
+					});
+					root.addEventListener('blur', () => captureEditorSelection(false));
+				}
+				ed.squire?.addEventListener?.('cursor', () => captureEditorSelection(false));
+				ed.squire?.addEventListener?.('select', () => captureEditorSelection(true));
+				if (ed.plain) {
+					['mouseup', 'keyup', 'select', 'input'].forEach(evt => {
+						ed.plain.addEventListener(evt, () => captureEditorSelection(true));
+					});
+					ed.plain.addEventListener('blur', () => captureEditorSelection(false));
+				}
+			});
+		};
+		bindEditorSelectionTracking();
+
+		const findQuoteIntroNode = quoteNode => {
+			if (!quoteNode) {
+				return null;
+			}
+			const prev = quoteNode.previousElementSibling;
+			if (!prev || ('P' !== prev.nodeName && 'DIV' !== prev.nodeName)) {
+				return null;
+			}
+			const txt = (prev.textContent || '').trim();
+			if (txt && (/(wrote|schrieb|a\s+écrit|ha\s+scritto|skrev)\s*:/i.test(txt) || /:\s*$/.test(txt))) {
+				return prev;
+			}
+			return null;
+		};
+
 		/**
 		 * Smart Insertion above signatures (Sec 1.3 & AC-6) + stripping preview overlays (Sec 1.2 & 9.2).
+		 * In Insert mode (modeReplace === false), inserts at the user's current cursor/selection when positioned.
 		 */
 		const applyCleanTextToEditor = (rawText, modeReplace) => {
 			const cleanText = String(rawText || '').replace(/\r\n/g, '\n').trim();
@@ -708,75 +791,117 @@
 
 			if (htmlEd.isPlain()) {
 				const full = ed.getPlainData() || '';
-				let tail = '';
-				let body = full;
+				if (!modeReplace) {
+					const start = Math.max(0, Math.min(full.length, savedPlainSel ? savedPlainSel.start : (ed.plain?.selectionStart ?? 0)));
+					const end = Math.max(start, Math.min(full.length, savedPlainSel ? savedPlainSel.end : (ed.plain?.selectionEnd ?? start)));
+					ed.setPlainData(full.slice(0, start) + cleanText + full.slice(end));
+					const nextPos = start + cleanText.length;
+					if (ed.plain) {
+						ed.plain.focus?.();
+						ed.plain.setSelectionRange?.(nextPos, nextPos);
+					}
+					savedPlainSel = { start: nextPos, end: nextPos };
+				} else {
+					let tail = '';
+					let body = full;
 
-				const sigStr = ed._prev_txt_sig ? String(ed._prev_txt_sig).trim() : '';
-				const sigPos = sigStr ? body.indexOf(sigStr) : -1;
-				const quoteMatch = body.match(/\n\nOn .+ wrote:\n/i);
-				const quotePos = quoteMatch ? quoteMatch.index : -1;
+					const sigStr = ed._prev_txt_sig ? String(ed._prev_txt_sig).trim() : '';
+					const sigPos = sigStr ? body.indexOf(sigStr) : -1;
+					const quoteMatch = body.match(/\n\n[^\n]*(?:wrote|schrieb|a\s+écrit|ha\s+scritto|skrev)\s*:\s*\n/i);
+					const quotePos = quoteMatch ? quoteMatch.index : -1;
 
-				let splitAt = -1;
-				if (sigPos >= 0 && quotePos >= 0) {
-					splitAt = Math.min(sigPos, quotePos);
-				} else if (sigPos >= 0) {
-					splitAt = sigPos;
-				} else if (quotePos >= 0) {
-					splitAt = quotePos;
+					let splitAt = -1;
+					if (sigPos >= 0 && quotePos >= 0) {
+						splitAt = Math.min(sigPos, quotePos);
+					} else if (sigPos >= 0) {
+						splitAt = sigPos;
+					} else if (quotePos >= 0) {
+						splitAt = quotePos;
+					}
+
+					if (splitAt >= 0) {
+						tail = body.slice(splitAt);
+						body = body.slice(0, splitAt).trimEnd();
+					}
+
+					const sep = tail ? (tail.startsWith('\n\n') ? '' : '\n\n') : '';
+					ed.setPlainData(cleanText + sep + tail);
 				}
-
-				if (splitAt >= 0) {
-					tail = body.slice(splitAt);
-					body = body.slice(0, splitAt).trimEnd();
-				}
-
-				const nextBody = modeReplace
-					? cleanText
-					: (body ? `${body}\n\n${cleanText}` : cleanText);
-
-				const sep = tail ? (tail.startsWith('\n\n') ? '' : '\n\n') : '';
-				ed.setPlainData(nextBody + sep + tail);
 			} else {
 				const squire = ed.squire;
 				const root = squire.getRoot();
 				const sigNode = root.querySelector('div.rl-signature');
 				const quoteNode = root.querySelector('blockquote');
-				const anchor = (sigNode && quoteNode)
-					? (sigNode.compareDocumentPosition(quoteNode) & Node.DOCUMENT_POSITION_FOLLOWING ? sigNode : quoteNode)
-					: (sigNode || quoteNode);
+				const quoteIntroNode = findQuoteIntroNode(quoteNode);
+				const quoteBoundary = quoteIntroNode || quoteNode;
+				const anchor = (sigNode && quoteBoundary)
+					? (sigNode.compareDocumentPosition(quoteBoundary) & Node.DOCUMENT_POSITION_FOLLOWING ? sigNode : quoteBoundary)
+					: (sigNode || quoteBoundary);
 
-				const paragraphs = cleanText.split(/\n{2,}/).filter(p => p.trim().length > 0);
-				const frag = document.createDocumentFragment();
-				paragraphs.forEach(p => {
-					const div = document.createElement('div');
-					div.innerHTML = escapeHtml(p.trim()).replace(/\n/g, '<br>');
-					frag.appendChild(div);
-				});
-				const spacer = document.createElement('div');
-				spacer.innerHTML = '<br>';
-				frag.appendChild(spacer);
-
-				if (modeReplace) {
-					const toRemove = [];
-					for (let node = root.firstChild; node && node !== anchor; node = node.nextSibling) {
-						// Preserve reply-intro <p> immediately before <blockquote> when there is no earlier signature
-						if (quoteNode && node === quoteNode.previousElementSibling && node.nodeName === 'P' && /wrote:/i.test(node.textContent || '')) {
-							break;
+				let targetRange = null;
+				if (!modeReplace) {
+					const liveSel = squire._isFocused ? window.getSelection?.() : null;
+					if (liveSel && liveSel.rangeCount > 0 && root.contains(liveSel.getRangeAt(0).commonAncestorContainer)) {
+						targetRange = liveSel.getRangeAt(0).cloneRange();
+					} else if (savedHtmlRange && document.contains(savedHtmlRange.commonAncestorContainer) && root.contains(savedHtmlRange.commonAncestorContainer)) {
+						targetRange = savedHtmlRange.cloneRange();
+					} else {
+						const sqSel = squire.getSelection?.();
+						if (sqSel && root.contains(sqSel.commonAncestorContainer)) {
+							targetRange = sqSel;
 						}
-						toRemove.push(node);
 					}
-					toRemove.forEach(n => n.remove());
+
+					// If user didn't explicitly place cursor and default selection landed inside signature/quote/reply-intro, fall back to top anchor
+					if (targetRange && !hasUserCursor) {
+						const container = targetRange.commonAncestorContainer;
+						const inProtected = (sigNode && sigNode.contains(container))
+							|| (quoteNode && quoteNode.contains(container))
+							|| (quoteIntroNode && quoteIntroNode.contains(container));
+						if (inProtected) {
+							targetRange = null;
+						}
+					}
 				}
 
-				if (anchor && anchor.parentNode === root) {
-					root.insertBefore(frag, anchor);
+				if (!modeReplace && targetRange && typeof squire.insertPlainText === 'function') {
+					squire.setSelection?.(targetRange);
+					squire.insertPlainText(cleanText, false);
+					try {
+						squire.saveUndoState?.();
+					} catch { /* ignore */ }
+					squire.focus?.();
+					captureEditorSelection(true);
 				} else {
-					root.appendChild(frag);
+					const paragraphs = cleanText.split(/\n{2,}/).filter(p => p.trim().length > 0);
+					const frag = document.createDocumentFragment();
+					paragraphs.forEach(p => {
+						const div = document.createElement('div');
+						div.innerHTML = escapeHtml(p.trim()).replace(/\n/g, '<br>');
+						frag.appendChild(div);
+					});
+					const spacer = document.createElement('div');
+					spacer.innerHTML = '<br>';
+					frag.appendChild(spacer);
+
+					if (modeReplace) {
+						const toRemove = [];
+						for (let node = root.firstChild; node && node !== anchor; node = node.nextSibling) {
+							toRemove.push(node);
+						}
+						toRemove.forEach(n => n.remove());
+					}
+
+					if (anchor && anchor.parentNode === root) {
+						root.insertBefore(frag, anchor);
+					} else {
+						root.appendChild(frag);
+					}
+					try {
+						squire.saveUndoState?.();
+					} catch { /* ignore */ }
+					squire.focus?.();
 				}
-				try {
-					squire.saveUndoState?.();
-				} catch { /* ignore */ }
-				squire.focus?.();
 			}
 
 			view.aiDraftPreviewText('');
@@ -912,6 +1037,10 @@
 				view.aiDraftAppliedAction('');
 				view.aiUndoStack([]);
 				view.aiRedoStack([]);
+				savedHtmlRange = null;
+				savedPlainSel = null;
+				hasUserCursor = false;
+				bindEditorSelectionTracking();
 				const res = origOnShow(...args);
 				setTimeout(refreshThreadContextFromDom, 40);
 				return res;
