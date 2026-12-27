@@ -23,7 +23,7 @@
 				<label data-i18n="GLOBAL/EMAIL"></label>
 				<div>
 					<div class="textEmail" data-bind="text: email, visible: !id()"></div>
-					<input name="Email" type="email" class="input-xlarge" autofocus=""
+					<input name="Email" type="text" pattern="[^\s]{1,64}@[^\s@]+\.[^\s@]+" inputmode="email" class="input-xlarge" autofocus=""
 						autocomplete="off" autocorrect="off" autocapitalize="off"
 						data-bind="visible: id, value: email, attr: {required: !!id()}">
 				</div>
@@ -169,13 +169,13 @@
 		<div class="form-horizontal tab-content" role="tabpanel" aria-hidden="false">
 			<div class="control-group">
 				<label data-i18n="GLOBAL/REPLY_TO"></label>
-				<input name="ReplyTo" type="email" class="inputReplyTo input-xlarge"
+				<input name="ReplyTo" type="text" pattern="[^\s]{1,64}@[^\s@]+\.[^\s@]+" inputmode="email" class="inputReplyTo input-xlarge"
 					autocomplete="off" autocorrect="off" autocapitalize="off"
 					data-bind="value: replyTo">
 			</div>
 			<div class="control-group">
 				<label data-i18n="GLOBAL/BCC"></label>
-				<input name="Bcc" type="email" class="inputBcc input-xlarge"
+				<input name="Bcc" type="text" pattern="[^\s]{1,64}@[^\s@]+\.[^\s@]+" inputmode="email" class="inputBcc input-xlarge"
 					autocomplete="off" autocorrect="off" autocapitalize="off"
 					data-bind="value: bcc">
 			</div>
