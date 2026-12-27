@@ -60,32 +60,13 @@ final class AiSuiteService
 		$sDefaultProvider = ProviderRegistry::normalizeProvider((string) $oPluginCfg->Get('plugin', 'default_provider', 'openai'));
 		$sProvider = ProviderRegistry::normalizeProvider((string) ($aUser['provider'] ?? $sDefaultProvider));
 
-		$sUserModel = \trim((string) ($aUser['model'] ?? ''));
-		$sAdminModel = \trim((string) $oPluginCfg->Get('plugin', 'default_model', ''));
-		$sModel = $sUserModel ?: ($sAdminModel ?: ProviderRegistry::defaultModel($sProvider));
+		$aProfiles = $this->resolveAllProviderProfiles($aUser, $oPluginCfg, $sAccountEmail, $mMaster, $sDefaultProvider, $bAllowUserKeys);
+		$aActiveProfile = $aProfiles[$sProvider];
 
-		$sCustomUrl = \trim((string) ($aUser['custom_url'] ?? $oPluginCfg->Get('plugin', 'default_custom_url', '')));
-
-		$sApiKey = '';
-		$sKeySource = 'none';
-		$sEncryptedUserKey = (string) ($aUser['api_key_enc'] ?? '');
-		if ($bAllowUserKeys && '' !== $sEncryptedUserKey) {
-			$sDecrypted = Crypto::decrypt($sEncryptedUserKey, 'user:' . \strtolower($sAccountEmail), $mMaster);
-			if (null !== $sDecrypted && '' !== \trim($sDecrypted)) {
-				$sApiKey = \trim($sDecrypted);
-				$sKeySource = 'user';
-			}
-		}
-		if ('' === $sApiKey) {
-			$sEncryptedAdminKey = (string) $oPluginCfg->Get('plugin', 'default_api_key_enc', '');
-			if ('' !== $sEncryptedAdminKey) {
-				$sDecrypted = Crypto::decrypt($sEncryptedAdminKey, 'admin:global', $mMaster);
-				if (null !== $sDecrypted && '' !== \trim($sDecrypted)) {
-					$sApiKey = \trim($sDecrypted);
-					$sKeySource = 'admin';
-				}
-			}
-		}
+		$sModel = $aActiveProfile['model'];
+		$sCustomUrl = $aActiveProfile['custom_url'];
+		$sApiKey = $aActiveProfile['api_key'];
+		$sKeySource = $aActiveProfile['key_source'];
 
 		$sWebhookSecret = '';
 		$sEncryptedWebhookSecret = (string) ($aUser['webhook_secret_enc'] ?? '');
@@ -123,6 +104,7 @@ final class AiSuiteService
 			'has_api_key' => !$bRequiresKey || '' !== $sApiKey,
 			'has_stored_key' => '' !== $sApiKey,
 			'api_key_mask' => '' !== $sApiKey ? Crypto::maskSecret($sApiKey) : '',
+			'provider_configs' => $aProfiles,
 			'allow_user_keys' => $bAllowUserKeys,
 			'summary_enabled' => (bool) ($aUser['summary_enabled'] ?? true),
 			'draft_enabled' => (bool) ($aUser['draft_enabled'] ?? true),
@@ -163,11 +145,20 @@ final class AiSuiteService
 		$sOverrideModel = \trim((string) ($aConfig[$sModKey] ?? ''));
 
 		if ('' !== $sOverrideProvider) {
-			$aEffective['provider'] = ProviderRegistry::normalizeProvider($sOverrideProvider);
+			$sTargetProvider = ProviderRegistry::normalizeProvider($sOverrideProvider);
+			$aEffective['provider'] = $sTargetProvider;
+			if (isset($aConfig['provider_configs'][$sTargetProvider])) {
+				$aProfile = $aConfig['provider_configs'][$sTargetProvider];
+				$aEffective['model'] = $aProfile['model'];
+				$aEffective['custom_url'] = $aProfile['custom_url'];
+				$aEffective['api_key'] = $aProfile['api_key'];
+				$aEffective['key_source'] = $aProfile['key_source'];
+				$aEffective['api_key_mask'] = $aProfile['api_key_mask'];
+			}
 		}
 		if ('' !== $sOverrideModel) {
 			$aEffective['model'] = $sOverrideModel;
-		} elseif ('' !== $sOverrideProvider && $aEffective['provider'] !== $aConfig['provider']) {
+		} elseif ('' !== $sOverrideProvider && !isset($aConfig['provider_configs'][$aEffective['provider']]) && $aEffective['provider'] !== $aConfig['provider']) {
 			$aEffective['model'] = ProviderRegistry::defaultModel($aEffective['provider']);
 		}
 
@@ -185,6 +176,18 @@ final class AiSuiteService
 		$aConfig = $this->loadRuntimeConfig($oPlugin, $oAccount);
 		$sEmail = $oAccount->Email();
 
+		$aPublicProfiles = [];
+		foreach (($aConfig['provider_configs'] ?? []) as $sPid => $aProfile) {
+			$aPublicProfiles[$sPid] = [
+				'model' => $aProfile['model'],
+				'custom_url' => $aProfile['custom_url'],
+				'has_api_key' => $aProfile['has_stored_key'],
+				'provider_ready' => $aProfile['has_api_key'],
+				'api_key_mask' => $aProfile['api_key_mask'],
+				'key_source' => $aProfile['key_source'],
+			];
+		}
+
 		return [
 			'settings' => [
 				'provider' => $aConfig['provider'],
@@ -194,6 +197,7 @@ final class AiSuiteService
 				'provider_ready' => $aConfig['has_api_key'],
 				'api_key_mask' => $aConfig['api_key_mask'],
 				'key_source' => $aConfig['key_source'],
+				'provider_configs' => $aPublicProfiles,
 				'allow_user_keys' => $aConfig['allow_user_keys'],
 				'summary_enabled' => $aConfig['summary_enabled'],
 				'draft_enabled' => $aConfig['draft_enabled'],
@@ -255,23 +259,103 @@ final class AiSuiteService
 		$oPluginCfg = $oPlugin->Config();
 		$bAllowUserKeys = (bool) $oPluginCfg->Get('plugin', 'allow_user_keys', true);
 
-		$sProvider = ProviderRegistry::normalizeProvider((string) ($aInput['provider'] ?? ($aExisting['provider'] ?? 'openai')));
-		$sModel = \trim((string) ($aInput['model'] ?? ($aExisting['model'] ?? '')));
-		if ('' === $sModel) {
-			$sModel = ProviderRegistry::defaultModel($sProvider);
-		}
-		$sCustomUrl = \trim((string) ($aInput['custom_url'] ?? ($aExisting['custom_url'] ?? '')));
-		if ('' !== $sCustomUrl && 'ollama' !== $sProvider && !\preg_match('#^https://#i', $sCustomUrl)) {
-			return ['ok' => false, 'error' => 'Custom endpoint URL must use https:// (TLS 1.3 enforced).'];
-		}
-		if ('' !== $sCustomUrl && 'ollama' === $sProvider && !\preg_match('#^https?://#i', $sCustomUrl)) {
-			return ['ok' => false, 'error' => 'Ollama endpoint URL must start with http:// or https://.'];
+		$aUpdated = $aExisting;
+		if (!isset($aUpdated['provider_configs']) || !\is_array($aUpdated['provider_configs'])) {
+			$aUpdated['provider_configs'] = [];
 		}
 
-		$aUpdated = $aExisting;
-		$aUpdated['provider'] = $sProvider;
-		$aUpdated['model'] = \substr($sModel, 0, 120);
-		$aUpdated['custom_url'] = \substr($sCustomUrl, 0, 500);
+		// Seed legacy top-level provider credentials into provider_configs before mutating
+		$sLegacyProvider = isset($aExisting['provider']) ? ProviderRegistry::normalizeProvider((string) $aExisting['provider']) : '';
+		if ('' !== $sLegacyProvider && !isset($aUpdated['provider_configs'][$sLegacyProvider])) {
+			$aUpdated['provider_configs'][$sLegacyProvider] = [
+				'model' => \trim((string) ($aExisting['model'] ?? '')),
+				'custom_url' => \trim((string) ($aExisting['custom_url'] ?? '')),
+				'api_key_enc' => (string) ($aExisting['api_key_enc'] ?? ''),
+			];
+		}
+
+		$sProvider = ProviderRegistry::normalizeProvider((string) ($aInput['provider'] ?? ($aExisting['provider'] ?? 'openai')));
+		$aSavedProfile = \is_array($aUpdated['provider_configs'][$sProvider] ?? null)
+			? $aUpdated['provider_configs'][$sProvider]
+			: [];
+
+		if (isset($aInput['provider_configs']) && \is_array($aInput['provider_configs'])) {
+			foreach ($aInput['provider_configs'] as $sRawPid => $aRawProf) {
+				$sPid = ProviderRegistry::normalizeProvider((string) $sRawPid);
+				if ($sPid !== \strtolower(\trim((string) $sRawPid)) || !\is_array($aRawProf)) {
+					continue;
+				}
+				$aProfEntry = \is_array($aUpdated['provider_configs'][$sPid] ?? null)
+					? $aUpdated['provider_configs'][$sPid]
+					: [];
+
+				if (\array_key_exists('model', $aRawProf)) {
+					$sPM = \trim((string) $aRawProf['model']);
+					$aProfEntry['model'] = \substr('' !== $sPM ? $sPM : ProviderRegistry::defaultModel($sPid), 0, 120);
+				}
+				if (\array_key_exists('custom_url', $aRawProf)) {
+					$sPUrl = \trim((string) $aRawProf['custom_url']);
+					if ($sErr = $this->validateProviderEndpointUrl($sPid, $sPUrl)) {
+						return ['ok' => false, 'error' => $sErr];
+					}
+					$aProfEntry['custom_url'] = \substr($sPUrl, 0, 500);
+				}
+				if ($bAllowUserKeys) {
+					if (!empty($aRawProf['clear_api_key'])) {
+						$aProfEntry['api_key_enc'] = '';
+					} elseif (isset($aRawProf['api_key']) && '' !== \trim((string) $aRawProf['api_key'])) {
+						$aProfEntry['api_key_enc'] = Crypto::encrypt(\trim((string) $aRawProf['api_key']), 'user:' . \strtolower($sEmail), $sActiveSecret);
+					}
+				}
+				$aUpdated['provider_configs'][$sPid] = $aProfEntry;
+			}
+			$aSavedProfile = \is_array($aUpdated['provider_configs'][$sProvider] ?? null)
+				? $aUpdated['provider_configs'][$sProvider]
+				: [];
+		}
+
+		// Clear only the requested provider's key without changing the active default provider if clear_provider is used
+		$sClearTarget = !empty($aInput['clear_api_key'])
+			? ProviderRegistry::normalizeProvider((string) ($aInput['clear_provider'] ?? $sProvider))
+			: '';
+
+		$bFullSave = \array_key_exists('provider', $aInput) || \array_key_exists('model', $aInput) || \array_key_exists('custom_url', $aInput) || \array_key_exists('api_key', $aInput);
+
+		if ($bFullSave) {
+			$sFallbackModel = (string) ($aSavedProfile['model'] ?? ($sProvider === $sLegacyProvider ? ($aExisting['model'] ?? '') : ''));
+			$sModel = \trim((string) ($aInput['model'] ?? $sFallbackModel));
+			if ('' === $sModel) {
+				$sModel = ProviderRegistry::defaultModel($sProvider);
+			}
+			$sFallbackUrl = (string) ($aSavedProfile['custom_url'] ?? ($sProvider === $sLegacyProvider ? ($aExisting['custom_url'] ?? '') : ''));
+			$sCustomUrl = \trim((string) ($aInput['custom_url'] ?? $sFallbackUrl));
+			if ($sErr = $this->validateProviderEndpointUrl($sProvider, $sCustomUrl)) {
+				return ['ok' => false, 'error' => $sErr];
+			}
+
+			$aSavedProfile['model'] = \substr($sModel, 0, 120);
+			$aSavedProfile['custom_url'] = \substr($sCustomUrl, 0, 500);
+			if ($bAllowUserKeys && isset($aInput['api_key']) && '' !== \trim((string) $aInput['api_key'])) {
+				$aSavedProfile['api_key_enc'] = Crypto::encrypt(\trim((string) $aInput['api_key']), 'user:' . \strtolower($sEmail), $sActiveSecret);
+			}
+			$aUpdated['provider_configs'][$sProvider] = $aSavedProfile;
+
+			$aUpdated['provider'] = $sProvider;
+			$aUpdated['model'] = $aSavedProfile['model'];
+			$aUpdated['custom_url'] = $aSavedProfile['custom_url'];
+			$aUpdated['api_key_enc'] = (string) ($aSavedProfile['api_key_enc'] ?? '');
+		}
+
+		if ($bAllowUserKeys && '' !== $sClearTarget) {
+			$aClearProfile = \is_array($aUpdated['provider_configs'][$sClearTarget] ?? null)
+				? $aUpdated['provider_configs'][$sClearTarget]
+				: ['model' => ProviderRegistry::defaultModel($sClearTarget), 'custom_url' => ''];
+			$aClearProfile['api_key_enc'] = '';
+			$aUpdated['provider_configs'][$sClearTarget] = $aClearProfile;
+			if ($sClearTarget === ProviderRegistry::normalizeProvider((string) ($aUpdated['provider'] ?? 'openai'))) {
+				$aUpdated['api_key_enc'] = '';
+			}
+		}
 
 		$aUpdated['summary_enabled'] = (bool) ($aInput['summary_enabled'] ?? ($aExisting['summary_enabled'] ?? true));
 		$aUpdated['draft_enabled'] = (bool) ($aInput['draft_enabled'] ?? ($aExisting['draft_enabled'] ?? true));
@@ -308,14 +392,6 @@ final class AiSuiteService
 		}
 		$aUpdated['webhook_url'] = \substr($sWebhookUrl, 0, 500);
 
-		if ($bAllowUserKeys) {
-			if (!empty($aInput['clear_api_key'])) {
-				$aUpdated['api_key_enc'] = '';
-			} elseif (isset($aInput['api_key']) && '' !== \trim((string) $aInput['api_key'])) {
-				$aUpdated['api_key_enc'] = Crypto::encrypt(\trim((string) $aInput['api_key']), 'user:' . \strtolower($sEmail), $sActiveSecret);
-			}
-		}
-
 		if (!empty($aInput['clear_webhook_secret'])) {
 			$aUpdated['webhook_secret_enc'] = '';
 		} elseif (isset($aInput['webhook_secret']) && '' !== \trim((string) $aInput['webhook_secret'])) {
@@ -337,11 +413,19 @@ final class AiSuiteService
 	): array
 	{
 		$aConfig = $this->loadRuntimeConfig($oPlugin, $oAccount);
-		foreach (['provider', 'model', 'custom_url'] as $sKey) {
+		if (isset($aOverrides['provider']) && '' !== \trim((string) $aOverrides['provider'])) {
+			$sTargetProvider = ProviderRegistry::normalizeProvider((string) $aOverrides['provider']);
+			$aConfig['provider'] = $sTargetProvider;
+			if (isset($aConfig['provider_configs'][$sTargetProvider])) {
+				$aProfile = $aConfig['provider_configs'][$sTargetProvider];
+				$aConfig['model'] = $aProfile['model'];
+				$aConfig['custom_url'] = $aProfile['custom_url'];
+				$aConfig['api_key'] = $aProfile['api_key'];
+			}
+		}
+		foreach (['model', 'custom_url'] as $sKey) {
 			if (isset($aOverrides[$sKey]) && '' !== \trim((string) $aOverrides[$sKey])) {
-				$aConfig[$sKey] = 'provider' === $sKey
-					? ProviderRegistry::normalizeProvider((string) $aOverrides[$sKey])
-					: \trim((string) $aOverrides[$sKey]);
+				$aConfig[$sKey] = \trim((string) $aOverrides[$sKey]);
 			}
 		}
 		if (isset($aOverrides['api_key']) && '' !== \trim((string) $aOverrides['api_key']) && $aConfig['allow_user_keys']) {
@@ -1215,6 +1299,13 @@ final class AiSuiteService
 			$aSettings['gdpr_consent_at'] = 0;
 			$aSettings['api_key_enc'] = '';
 			$aSettings['webhook_secret_enc'] = '';
+			if (isset($aSettings['provider_configs']) && \is_array($aSettings['provider_configs'])) {
+				foreach ($aSettings['provider_configs'] as $sPid => $aProf) {
+					if (\is_array($aProf)) {
+						$aSettings['provider_configs'][$sPid]['api_key_enc'] = '';
+					}
+				}
+			}
 			$oPlugin->saveUserSettings($aSettings);
 		}
 
@@ -1549,6 +1640,92 @@ final class AiSuiteService
 			// Ignore migration read errors
 		}
 		return [];
+	}
+
+	/**
+	 * Resolves runtime settings (model, custom_url, decrypted API key) per supported provider.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function resolveAllProviderProfiles(
+		array $aUser,
+		\RainLoop\Config\Plugin $oPluginCfg,
+		string $sAccountEmail,
+		array|string $mMaster,
+		string $sAdminDefaultProvider,
+		bool $bAllowUserKeys
+	): array
+	{
+		$aStoredProfiles = \is_array($aUser['provider_configs'] ?? null) ? $aUser['provider_configs'] : [];
+		$sLegacyProvider = isset($aUser['provider'])
+			? ProviderRegistry::normalizeProvider((string) $aUser['provider'])
+			: '';
+		$sAdminModel = \trim((string) $oPluginCfg->Get('plugin', 'default_model', ''));
+		$sAdminUrl = \trim((string) $oPluginCfg->Get('plugin', 'default_custom_url', ''));
+		$sAdminEncKey = (string) $oPluginCfg->Get('plugin', 'default_api_key_enc', '');
+
+		$aResult = [];
+		foreach (ProviderRegistry::PROVIDERS as $sPid => $aMeta) {
+			$aEntry = \is_array($aStoredProfiles[$sPid] ?? null) ? $aStoredProfiles[$sPid] : [];
+			$bUseLegacy = empty($aEntry) && $sPid === $sLegacyProvider;
+
+			$sRawModel = \trim((string) ($aEntry['model'] ?? ($bUseLegacy ? ($aUser['model'] ?? '') : '')));
+			if ('' === $sRawModel) {
+				$sRawModel = ($sPid === $sAdminDefaultProvider && '' !== $sAdminModel)
+					? $sAdminModel
+					: ProviderRegistry::defaultModel($sPid);
+			}
+
+			$sRawUrl = \trim((string) ($aEntry['custom_url'] ?? ($bUseLegacy ? ($aUser['custom_url'] ?? '') : '')));
+			if ('' === $sRawUrl && $sPid === $sAdminDefaultProvider) {
+				$sRawUrl = $sAdminUrl;
+			}
+
+			$sApiKey = '';
+			$sKeySource = 'none';
+			$sEncUserKey = (string) ($aEntry['api_key_enc'] ?? ($bUseLegacy ? ($aUser['api_key_enc'] ?? '') : ''));
+			if ($bAllowUserKeys && '' !== $sEncUserKey) {
+				$sDecrypted = Crypto::decrypt($sEncUserKey, 'user:' . \strtolower($sAccountEmail), $mMaster);
+				if (null !== $sDecrypted && '' !== \trim($sDecrypted)) {
+					$sApiKey = \trim($sDecrypted);
+					$sKeySource = 'user';
+				}
+			}
+			if ('' === $sApiKey && '' !== $sAdminEncKey && $sPid === $sAdminDefaultProvider) {
+				$sDecrypted = Crypto::decrypt($sAdminEncKey, 'admin:global', $mMaster);
+				if (null !== $sDecrypted && '' !== \trim($sDecrypted)) {
+					$sApiKey = \trim($sDecrypted);
+					$sKeySource = 'admin';
+				}
+			}
+
+			$bRequiresKey = (bool) ($aMeta['requires_key'] ?? true);
+			$aResult[$sPid] = [
+				'model' => $sRawModel,
+				'custom_url' => $sRawUrl,
+				'api_key' => $sApiKey,
+				'key_source' => $sKeySource,
+				'has_api_key' => !$bRequiresKey || '' !== $sApiKey,
+				'has_stored_key' => '' !== $sApiKey,
+				'api_key_mask' => '' !== $sApiKey ? Crypto::maskSecret($sApiKey) : '',
+			];
+		}
+
+		return $aResult;
+	}
+
+	private function validateProviderEndpointUrl(string $sProvider, string $sCustomUrl): ?string
+	{
+		if ('' === $sCustomUrl) {
+			return null;
+		}
+		if ('ollama' !== $sProvider && !\preg_match('#^https://#i', $sCustomUrl)) {
+			return 'Custom endpoint URL must use https:// (TLS 1.3 enforced).';
+		}
+		if ('ollama' === $sProvider && !\preg_match('#^https?://#i', $sCustomUrl)) {
+			return 'Ollama endpoint URL must start with http:// or https://.';
+		}
+		return null;
 	}
 
 	private function masterKeyRing(\RainLoop\Plugins\AbstractPlugin $oPlugin): array|string

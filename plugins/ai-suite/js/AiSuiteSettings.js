@@ -66,6 +66,9 @@
 			this.apiKeyMask = ko.observable('');
 			this.keySource = ko.observable('none');
 			this.allowUserKeys = ko.observable(true);
+			this.providerProfiles = {};
+			this._lastProvider = 'openai';
+			this._applyingPayload = false;
 
 			// Independent Feature Toggles & Per-Feature Model Selection
 			this.summaryEnabled = ko.observable(true);
@@ -109,6 +112,10 @@
 				const found = (this.providers() || []).find(p => p.id === this.provider());
 				return found?.zdr_note || '';
 			});
+
+			this.modelPlaceholder = ko.computed(() =>
+				DEFAULT_MODELS[this.provider()] || 'gpt-4o-mini'
+			);
 
 			this.endpointPlaceholder = ko.computed(() =>
 				'ollama' === this.provider()
@@ -174,11 +181,48 @@
 			});
 
 			this.provider.subscribe(nextProvider => {
-				const current = String(this.model() || '').trim();
-				if (!current || Object.values(DEFAULT_MODELS).includes(current)) {
-					this.model(DEFAULT_MODELS[nextProvider] || 'gpt-4o-mini');
+				if (this._applyingPayload) {
+					this._lastProvider = nextProvider;
+					return;
 				}
+				if (this._lastProvider && this._lastProvider !== nextProvider) {
+					this.snapshotProviderProfile(this._lastProvider);
+				}
+				this._lastProvider = nextProvider;
+				this.restoreProviderProfile(nextProvider);
+				this.testStatus('idle');
+				this.testMessage('');
+				this.testFix('');
 			});
+		}
+
+		snapshotProviderProfile(providerId) {
+			if (!providerId) {
+				return;
+			}
+			const prev = this.providerProfiles[providerId] || {};
+			const typedKey = String(this.apiKeyInput() || '').trim();
+			this.providerProfiles[providerId] = {
+				model: String(this.model() || '').trim(),
+				custom_url: String(this.customUrl() || '').trim(),
+				api_key_input: typedKey,
+				clear_api_key: !!prev.clear_api_key && !typedKey,
+				has_api_key: !!this.hasApiKey(),
+				provider_ready: !!this.providerReady(),
+				api_key_mask: this.apiKeyMask() || '',
+				key_source: this.keySource() || 'none'
+			};
+		}
+
+		restoreProviderProfile(providerId) {
+			const prof = this.providerProfiles[providerId] || {};
+			this.model(prof.model || DEFAULT_MODELS[providerId] || 'gpt-4o-mini');
+			this.customUrl(prof.custom_url || '');
+			this.apiKeyInput(prof.api_key_input || '');
+			this.hasApiKey(!!prof.has_api_key);
+			this.providerReady(!!prof.provider_ready);
+			this.apiKeyMask(prof.api_key_mask || '');
+			this.keySource(prof.key_source || 'none');
 		}
 
 		onBuild() {
@@ -202,18 +246,46 @@
 		}
 
 		applyPayload(res) {
-			if (Array.isArray(res.providers)) {
-				this.providers(res.providers);
-			}
-			const s = res.settings || {};
-			this.provider(s.provider || 'openai');
-			this.model(s.model || DEFAULT_MODELS[s.provider || 'openai'] || 'gpt-4o-mini');
-			this.customUrl(s.custom_url || '');
-			this.hasApiKey(!!s.has_api_key);
-			this.providerReady(!!s.provider_ready);
-			this.apiKeyMask(s.api_key_mask || '');
-			this.keySource(s.key_source || 'none');
-			this.allowUserKeys(s.allow_user_keys !== false);
+			this._applyingPayload = true;
+			try {
+				if (Array.isArray(res.providers)) {
+					this.providers(res.providers);
+				}
+				const s = res.settings || {};
+				const activeProvider = s.provider || 'openai';
+				const nextProfiles = {};
+				const serverProfiles = s.provider_configs || {};
+
+				Object.keys(DEFAULT_MODELS).forEach(pid => {
+					const srv = serverProfiles[pid] || {};
+					nextProfiles[pid] = {
+						model: srv.model || DEFAULT_MODELS[pid] || 'gpt-4o-mini',
+						custom_url: srv.custom_url || '',
+						api_key_input: '',
+						clear_api_key: false,
+						has_api_key: !!srv.has_api_key,
+						provider_ready: !!srv.provider_ready,
+						api_key_mask: srv.api_key_mask || '',
+						key_source: srv.key_source || 'none'
+					};
+				});
+
+				nextProfiles[activeProvider] = {
+					model: s.model || nextProfiles[activeProvider]?.model || DEFAULT_MODELS[activeProvider] || 'gpt-4o-mini',
+					custom_url: s.custom_url ?? nextProfiles[activeProvider]?.custom_url ?? '',
+					api_key_input: '',
+					clear_api_key: false,
+					has_api_key: !!s.has_api_key,
+					provider_ready: !!s.provider_ready,
+					api_key_mask: s.api_key_mask || '',
+					key_source: s.key_source || 'none'
+				};
+
+				this.providerProfiles = nextProfiles;
+				this.provider(activeProvider);
+				this._lastProvider = activeProvider;
+				this.restoreProviderProfile(activeProvider);
+				this.allowUserKeys(s.allow_user_keys !== false);
 
 			this.summaryEnabled(s.summary_enabled !== false);
 			this.draftEnabled(s.draft_enabled !== false);
@@ -246,6 +318,9 @@
 				this.telemetry(res.telemetry);
 			}
 			window.dispatchEvent(new CustomEvent('ai-suite-settings-updated', { detail: s }));
+			} finally {
+				this._applyingPayload = false;
+			}
 		}
 
 		saveSettings() {
@@ -256,11 +331,32 @@
 			this.saveMessage('');
 			this.saveError(false);
 
+			const activeProvider = this.provider();
+			this.snapshotProviderProfile(activeProvider);
+
+			const providerConfigs = {};
+			Object.entries(this.providerProfiles).forEach(([pid, prof]) => {
+				if (!prof) {
+					return;
+				}
+				const entry = {
+					model: prof.model || DEFAULT_MODELS[pid] || 'gpt-4o-mini',
+					custom_url: prof.custom_url || ''
+				};
+				if (prof.api_key_input) {
+					entry.api_key = prof.api_key_input;
+				} else if (prof.clear_api_key) {
+					entry.clear_api_key = 1;
+				}
+				providerConfigs[pid] = entry;
+			});
+
 			const params = {
 				mode: 'save',
-				provider: this.provider(),
+				provider: activeProvider,
 				model: String(this.model() || '').trim(),
 				custom_url: String(this.customUrl() || '').trim(),
+				provider_configs: providerConfigs,
 				summary_enabled: this.summaryEnabled() ? 1 : 0,
 				draft_enabled: this.draftEnabled() ? 1 : 0,
 				qa_enabled: this.qaEnabled() ? 1 : 0,
@@ -310,16 +406,32 @@
 			if (this.busy()) {
 				return;
 			}
+			const targetProvider = this.provider();
 			this.saving(true);
 			rl.pluginRemoteRequest((iError, oData) => {
 				this.saving(false);
 				if (!iError && oData?.Result?.ok) {
 					this.apiKeyInput('');
-					this.applyPayload(oData.Result);
+					const srvProf = oData.Result.settings?.provider_configs?.[targetProvider] || {};
+					this.providerProfiles[targetProvider] = {
+						...(this.providerProfiles[targetProvider] || {}),
+						api_key_input: '',
+						clear_api_key: false,
+						has_api_key: !!srvProf.has_api_key,
+						provider_ready: !!srvProf.provider_ready,
+						api_key_mask: srvProf.api_key_mask || '',
+						key_source: srvProf.key_source || 'none'
+					};
+					if (this.provider() === targetProvider) {
+						this.hasApiKey(!!srvProf.has_api_key);
+						this.providerReady(!!srvProf.provider_ready);
+						this.apiKeyMask(srvProf.api_key_mask || '');
+						this.keySource(srvProf.key_source || 'none');
+					}
 					this.saveError(false);
 					this.saveMessage('Stored API key removed.');
 				}
-			}, 'AiSettings', { mode: 'save', clear_api_key: 1 });
+			}, 'AiSettings', { mode: 'save', clear_api_key: 1, clear_provider: targetProvider });
 		}
 
 		clearWebhookSecret() {

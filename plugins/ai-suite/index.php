@@ -192,7 +192,7 @@ class AiSuitePlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 
 		$aFields = [
-			'provider', 'model', 'custom_url', 'api_key', 'clear_api_key',
+			'provider', 'model', 'custom_url', 'api_key', 'clear_api_key', 'clear_provider', 'provider_configs',
 			'summary_enabled', 'draft_enabled', 'qa_enabled',
 			'summary_provider', 'summary_model', 'draft_provider', 'draft_model', 'qa_provider', 'qa_model',
 			'context_window', 'cache_ttl', 'pii_scrubbing', 'scrub_emails', 'enforce_zdr',
