@@ -255,6 +255,34 @@ check(true === $aMistralStream['ok'] && 'Bonjour' === $aMistralStream['text'], '
 check(['Bon', 'jour'] === $aMistralChunks, 'Mistral SSE delta chunks mismatch');
 check(!isset($aCapturedMistral[1]['body']['stream_options']), 'Mistral stream payload must not include OpenAI-only stream_options');
 
+// 10. Telemetry with StorageProvider backend when plugin filesystem dir is not writable
+$oMockStorage = new class {
+	public array $store = [];
+	public function Put($mAccount, $eType, string $sKey, string $sVal): bool {
+		$this->store[(string) $mAccount . ':' . $sKey] = $sVal;
+		return true;
+	}
+	public function Get($mAccount, $eType, string $sKey, mixed $mDefault = false): mixed {
+		return $this->store[(string) $mAccount . ':' . $sKey] ?? $mDefault;
+	}
+	public function Clear($mAccount, $eType, string $sKey): bool {
+		unset($this->store[(string) $mAccount . ':' . $sKey]);
+		return true;
+	}
+};
+$oTeleWithStorage = new Telemetry('/dev/null/unwritable-telemetry-dir', $oMockStorage);
+$oTeleWithStorage->recordEvent('User@Example.com', [
+	'feature' => 'summary',
+	'success' => true,
+	'cache_hit' => false,
+	'latency_ms' => 1234,
+	'prompt_tokens' => 210,
+	'completion_tokens' => 45,
+]);
+$aStoredTele = $oTeleWithStorage->getSummary('user@example.com');
+check(1 === $aStoredTele['requests_total'] && 255 === $aStoredTele['tokens']['total'] && 1234 === $aStoredTele['latency']['avg_ms'], 'Telemetry must persist via StorageProvider even when filesystem path is unwritable');
+check(true === $oTeleWithStorage->purgeAccount('user@example.com') && 0 === $oTeleWithStorage->getSummary('user@example.com')['requests_total'], 'Telemetry purgeAccount must clear StorageProvider data');
+
 if (\is_dir($sTmpRoot)) {
 	$oCleanup = new \RecursiveIteratorIterator(
 		new \RecursiveDirectoryIterator($sTmpRoot, \FilesystemIterator::SKIP_DOTS),

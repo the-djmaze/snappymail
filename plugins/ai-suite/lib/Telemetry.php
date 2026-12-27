@@ -11,21 +11,15 @@ namespace Plugins\AiSuite;
 final class Telemetry
 {
 	private const MAX_LATENCY_SAMPLES = 50;
+	private const STORAGE_KEY = 'ai_suite_telemetry';
 
 	private string $sBaseDir;
+	private mixed $oStorage;
 
-	public function __construct(?string $sBaseDir = null)
+	public function __construct(?string $sBaseDir = null, mixed $oStorage = null)
 	{
-		if (null !== $sBaseDir && '' !== $sBaseDir) {
-			$this->sBaseDir = \rtrim($sBaseDir, '\\/');
-		} elseif (\defined('APP_PRIVATE_DATA')) {
-			$this->sBaseDir = \rtrim((string) \APP_PRIVATE_DATA, '\\/') . '/plugins/ai-suite/telemetry';
-		} else {
-			$this->sBaseDir = \rtrim(\sys_get_temp_dir(), '\\/') . '/snappymail-ai-suite-telemetry';
-		}
-		if (!\is_dir($this->sBaseDir)) {
-			@\mkdir($this->sBaseDir, 0700, true);
-		}
+		$this->sBaseDir = Cache::resolveWritableDir('telemetry', $sBaseDir);
+		$this->oStorage = $oStorage;
 	}
 
 	/**
@@ -178,13 +172,27 @@ final class Telemetry
 
 	public function purgeAccount(string $sAccountEmail): bool
 	{
-		$sPath = $this->filePath($sAccountEmail);
-		return \is_file($sPath) ? @\unlink($sPath) : true;
+		$bOk = true;
+		if (null !== $this->oStorage && \method_exists($this->oStorage, 'Clear')) {
+			try {
+				$eType = $this->storageType();
+				if (null !== $eType) {
+					$bOk = (bool) $this->oStorage->Clear($this->normEmail($sAccountEmail), $eType, self::STORAGE_KEY);
+				}
+			} catch (\Throwable $e) {
+				$bOk = false;
+			}
+		}
+		foreach ([$this->filePath($sAccountEmail), $this->legacyFilePath($sAccountEmail)] as $sPath) {
+			if ('' !== $sPath && \is_file($sPath)) {
+				$bOk = @\unlink($sPath) && $bOk;
+			}
+		}
+		return $bOk;
 	}
 
 	private function load(string $sAccountEmail): array
 	{
-		$sPath = $this->filePath($sAccountEmail);
 		$aDefault = [
 			'requests_total' => 0,
 			'by_feature' => [
@@ -225,32 +233,89 @@ final class Telemetry
 			'updated_at' => 0,
 		];
 
-		if (!\is_file($sPath)) {
-			return $aDefault;
+		if (null !== $this->oStorage && \method_exists($this->oStorage, 'Get')) {
+			try {
+				$eType = $this->storageType();
+				if (null !== $eType) {
+					$mRaw = $this->oStorage->Get($this->normEmail($sAccountEmail), $eType, self::STORAGE_KEY, null);
+					if (\is_string($mRaw) && '' !== $mRaw) {
+						$aDecoded = \json_decode($mRaw, true);
+						if (\is_array($aDecoded)) {
+							return \array_replace_recursive($aDefault, $aDecoded);
+						}
+					}
+				}
+			} catch (\Throwable $e) {
+				// Fall through to local file telemetry store
+			}
 		}
-		$sRaw = @\file_get_contents($sPath);
-		$aDecoded = \is_string($sRaw) ? \json_decode($sRaw, true) : null;
-		if (!\is_array($aDecoded)) {
-			return $aDefault;
+
+		foreach ([$this->filePath($sAccountEmail), $this->legacyFilePath($sAccountEmail)] as $sPath) {
+			if ('' === $sPath || !\is_file($sPath)) {
+				continue;
+			}
+			$sRaw = @\file_get_contents($sPath);
+			$aDecoded = \is_string($sRaw) ? \json_decode($sRaw, true) : null;
+			if (\is_array($aDecoded)) {
+				return \array_replace_recursive($aDefault, $aDecoded);
+			}
 		}
-		return \array_replace_recursive($aDefault, $aDecoded);
+
+		return $aDefault;
 	}
 
 	private function save(string $sAccountEmail, array $aData): void
 	{
-		$sPath = $this->filePath($sAccountEmail);
 		$sJson = \json_encode($aData, \JSON_UNESCAPED_SLASHES);
-		if (false !== $sJson) {
+		if (false === $sJson) {
+			return;
+		}
+		if (null !== $this->oStorage && \method_exists($this->oStorage, 'Put')) {
+			try {
+				$eType = $this->storageType();
+				if (null !== $eType) {
+					$this->oStorage->Put($this->normEmail($sAccountEmail), $eType, self::STORAGE_KEY, $sJson);
+				}
+			} catch (\Throwable $e) {
+				// Fall back to filesystem below
+			}
+		}
+		$sPath = $this->filePath($sAccountEmail);
+		if (\is_dir($this->sBaseDir) && \is_writable($this->sBaseDir)) {
 			@\file_put_contents($sPath, $sJson, \LOCK_EX);
 			@\chmod($sPath, 0600);
 		}
 	}
 
+	private function normEmail(string $sAccountEmail): string
+	{
+		return \strtolower(\trim($sAccountEmail));
+	}
+
+	private function storageType(): mixed
+	{
+		if (\class_exists('\\RainLoop\\Providers\\Storage\\Enumerations\\StorageType')) {
+			return \RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG;
+		}
+		return \is_object($this->oStorage) && \method_exists($this->oStorage, 'Put') ? 'config' : null;
+	}
+
 	private function filePath(string $sAccountEmail): string
 	{
 		$sSalt = \defined('APP_SALT') ? (string) \APP_SALT : 'snappymail-ai-suite';
-		$sHash = \hash_hmac('sha256', \strtolower(\trim($sAccountEmail)), $sSalt);
+		$sHash = \hash_hmac('sha256', $this->normEmail($sAccountEmail), $sSalt);
 		return $this->sBaseDir . '/' . $sHash . '.json';
+	}
+
+	private function legacyFilePath(string $sAccountEmail): string
+	{
+		if (!\defined('APP_PRIVATE_DATA')) {
+			return '';
+		}
+		$sSalt = \defined('APP_SALT') ? (string) \APP_SALT : 'snappymail-ai-suite';
+		$sHash = \hash_hmac('sha256', $this->normEmail($sAccountEmail), $sSalt);
+		$sLegacy = \rtrim((string) \APP_PRIVATE_DATA, '\\/') . '/plugins/ai-suite/telemetry/' . $sHash . '.json';
+		return $sLegacy !== $this->filePath($sAccountEmail) ? $sLegacy : '';
 	}
 
 	private function normalizeErrorBucket(string $sErrorType): string

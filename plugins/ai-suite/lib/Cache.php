@@ -20,15 +20,45 @@ final class Cache
 
 	public function __construct(?string $sBaseDir = null, mixed $oExternalCacher = null)
 	{
-		if (null !== $sBaseDir && '' !== $sBaseDir) {
-			$this->sBaseDir = \rtrim($sBaseDir, '\\/');
-		} elseif (\defined('APP_PRIVATE_DATA')) {
-			$this->sBaseDir = \rtrim((string) \APP_PRIVATE_DATA, '\\/') . '/plugins/ai-suite/cache';
-		} else {
-			$this->sBaseDir = \rtrim(\sys_get_temp_dir(), '\\/') . '/snappymail-ai-suite-cache';
-		}
+		$this->sBaseDir = self::resolveWritableDir('cache', $sBaseDir);
 		$this->oExternalCacher = $oExternalCacher;
 		$this->ensureBaseDir();
+	}
+
+	/**
+	 * Resolves a guaranteed-writable runtime directory, falling back outside
+	 * plugins/ai-suite when the plugin directory is read-only or a PHAR bundle.
+	 */
+	public static function resolveWritableDir(string $sSubDir, ?string $sExplicitDir = null): string
+	{
+		$sSubDir = \trim($sSubDir, '\\/');
+		if (null !== $sExplicitDir && '' !== $sExplicitDir) {
+			$sDir = \rtrim($sExplicitDir, '\\/');
+			if (!\is_dir($sDir)) {
+				@\mkdir($sDir, 0700, true);
+			}
+			return $sDir;
+		}
+
+		$aCandidates = [];
+		if (\defined('APP_PRIVATE_DATA')) {
+			$sPrivate = \rtrim((string) \APP_PRIVATE_DATA, '\\/');
+			$aCandidates[] = $sPrivate . '/plugins/ai-suite/' . $sSubDir;
+			$aCandidates[] = $sPrivate . '/ai-suite/' . $sSubDir;
+			$aCandidates[] = $sPrivate . '/cache/ai-suite-' . $sSubDir;
+		}
+		$aCandidates[] = \rtrim(\sys_get_temp_dir(), '\\/') . '/snappymail-ai-suite-' . $sSubDir;
+
+		foreach ($aCandidates as $sDir) {
+			if (!\is_dir($sDir)) {
+				@\mkdir($sDir, 0700, true);
+			}
+			if (\is_dir($sDir) && \is_writable($sDir)) {
+				return $sDir;
+			}
+		}
+
+		return \end($aCandidates);
 	}
 
 	public static function clampTtl(int $iTtl): int

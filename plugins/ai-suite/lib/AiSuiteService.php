@@ -1473,13 +1473,7 @@ final class AiSuiteService
 	{
 		$sSalt = \defined('APP_SALT') ? (string) \APP_SALT : 'snappymail-ai-suite';
 		$sKey = \hash_hmac('sha256', \strtolower($sAccountEmail), $sSalt);
-		$sDir = \defined('APP_PRIVATE_DATA')
-			? \rtrim((string) \APP_PRIVATE_DATA, '\\/') . '/plugins/ai-suite/ratelimit'
-			: \rtrim(\sys_get_temp_dir(), '\\/') . '/snappymail-ai-suite-rl';
-
-		if (!\is_dir($sDir)) {
-			@\mkdir($sDir, 0700, true);
-		}
+		$sDir = Cache::resolveWritableDir('ratelimit');
 		$sPath = $sDir . '/' . $sKey . '.json';
 		$iNow = \time();
 		$iCutoff = $iNow - 60;

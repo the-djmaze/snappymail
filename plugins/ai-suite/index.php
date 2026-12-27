@@ -479,14 +479,21 @@ class AiSuitePlugin extends \RainLoop\Plugins\AbstractPlugin
 		if (null === $this->oService) {
 			$this->loadLibrary();
 			$oCacher = null;
+			$oStorage = null;
 			try {
 				if ($this->Manager()) {
-					$oCacher = $this->Manager()->Actions()->Cacher();
+					$oActions = $this->Manager()->Actions();
+					$oCacher = $oActions->Cacher();
+					$oStorage = $oActions->StorageProvider();
 				}
 			} catch (\Throwable $e) {
 				$oCacher = null;
+				$oStorage = null;
 			}
-			$this->oService = new AiSuiteService(new Cache(null, $oCacher));
+			$this->oService = new AiSuiteService(
+				new Cache(null, $oCacher),
+				new Telemetry(null, $oStorage)
+			);
 		}
 		return $this->oService;
 	}
