@@ -55,40 +55,6 @@
 		</ul>
 	</div>
 
-	<div class="ai-summary-section">
-		<div class="ai-summary-section-head">
-			<h4 class="ai-summary-section-title" data-i18n="AI_SUITE/ACTION_ITEMS"></h4>
-		</div>
-		<!-- ko if: summary().action_items && summary().action_items.length -->
-		<ul class="ai-summary-actions-list" data-bind="foreach: summary().action_items">
-			<li class="ai-action-item">
-				<div class="ai-action-main">
-					<span class="ai-action-task" data-bind="text: task"></span>
-					<span class="ai-action-meta">
-						<span class="ai-action-chip" data-bind="text: assignee || 'User'"></span>
-						<!-- ko if: due_date -->
-						<span class="ai-action-chip ai-action-due" data-bind="text: '📅 ' + due_date"></span>
-						<!-- /ko -->
-					</span>
-				</div>
-				<div class="ai-action-exports">
-					<button type="button" class="g-ui-link" data-bind="click: $parent.exportItemIcs"
-						data-i18n="AI_SUITE/EXPORT_ICS"></button>
-					<a class="g-ui-link" target="_blank" rel="noopener noreferrer"
-						data-bind="attr: { href: $parent.googleCalendarUrl($data) }"
-						data-i18n="AI_SUITE/EXPORT_GCAL"></a>
-					<button type="button" class="g-ui-link" data-bind="visible: $parent.hasWebhook(), click: $parent.exportItemWebhook"
-						data-i18n="AI_SUITE/EXPORT_WEBHOOK"></button>
-				</div>
-			</li>
-		</ul>
-		<!-- /ko -->
-		<!-- ko if: !summary().action_items || !summary().action_items.length -->
-		<div class="ai-summary-muted" data-i18n="AI_SUITE/NO_ACTION_ITEMS"></div>
-		<!-- /ko -->
-		<div class="ai-summary-export-status" data-bind="visible: exportNotice, text: exportNotice"></div>
-	</div>
-
 	<details class="ai-batch-included" data-bind="visible: messages().length">
 		<summary class="ai-summary-section-title" data-bind="text: includedLabel"></summary>
 		<ul class="ai-batch-msg-list" data-bind="foreach: messages">

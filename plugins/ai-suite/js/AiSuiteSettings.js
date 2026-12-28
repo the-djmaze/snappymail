@@ -90,9 +90,6 @@
 			this.contextWindow = ko.observable(16000);
 			this.summaryLanguage = ko.observable('auto');
 
-			this.webhookUrl = ko.observable('');
-			this.webhookSecretInput = ko.observable('');
-			this.hasWebhookSecret = ko.observable(false);
 			this.monthlyTokenBudget = ko.observable(0);
 
 			this.cryptoCipher = ko.observable('aes-256-gcm');
@@ -306,8 +303,6 @@
 			this.contextWindow(Number(s.context_window || 16000));
 			this.summaryLanguage(s.summary_language || 'auto');
 
-			this.webhookUrl(s.webhook_url || '');
-			this.hasWebhookSecret(!!s.has_webhook_secret);
 			this.monthlyTokenBudget(Number(s.monthly_token_budget || 0));
 
 			if (res.crypto) {
@@ -373,17 +368,12 @@
 				cache_ttl: Number(this.cacheTtl() || 86400),
 				context_window: Number(this.contextWindow() || 16000),
 				summary_language: this.summaryLanguage(),
-				webhook_url: String(this.webhookUrl() || '').trim(),
 				monthly_token_budget: Number(this.monthlyTokenBudget() || 0)
 			};
 
 			const newKey = String(this.apiKeyInput() || '').trim();
 			if (newKey) {
 				params.api_key = newKey;
-			}
-			const newSecret = String(this.webhookSecretInput() || '').trim();
-			if (newSecret) {
-				params.webhook_secret = newSecret;
 			}
 
 			rl.pluginRemoteRequest((iError, oData) => {
@@ -395,7 +385,6 @@
 					return;
 				}
 				this.apiKeyInput('');
-				this.webhookSecretInput('');
 				this.applyPayload(res);
 				this.saveError(false);
 				this.saveMessage('Settings encrypted and saved.');
@@ -432,22 +421,6 @@
 					this.saveMessage('Stored API key removed.');
 				}
 			}, 'AiSettings', { mode: 'save', clear_api_key: 1, clear_provider: targetProvider });
-		}
-
-		clearWebhookSecret() {
-			if (this.busy()) {
-				return;
-			}
-			this.saving(true);
-			rl.pluginRemoteRequest((iError, oData) => {
-				this.saving(false);
-				if (!iError && oData?.Result?.ok) {
-					this.webhookSecretInput('');
-					this.applyPayload(oData.Result);
-					this.saveError(false);
-					this.saveMessage('Webhook secret removed.');
-				}
-			}, 'AiSettings', { mode: 'save', clear_webhook_secret: 1 });
 		}
 
 		testConnection() {

@@ -121,43 +121,6 @@
 				<!-- /ko -->
 			</div>
 
-			<!-- Action Items with Interactive Checkboxes & Integrations (Sec 3.4 & 9.1) -->
-			<div class="ai-summary-section">
-				<div class="ai-summary-section-head">
-					<h4 class="ai-summary-section-title" data-bind="text: aiLabels.actionItems"></h4>
-				</div>
-				<!-- ko if: aiActionItems().length -->
-				<ul class="ai-summary-actions-list" data-bind="foreach: aiActionItems">
-					<li class="ai-action-item" data-bind="css: { 'ai-action-done': checked }">
-						<div class="ai-action-main">
-							<label class="ai-action-check-label">
-								<input type="checkbox" data-bind="checked: checked" />
-								<span class="ai-action-task" data-bind="text: task"></span>
-							</label>
-							<span class="ai-action-meta">
-								<span class="ai-action-chip" data-bind="text: assignee || 'User'"></span>
-								<!-- ko if: due_date -->
-								<span class="ai-action-chip ai-action-due" data-bind="text: '📅 ' + due_date"></span>
-								<!-- /ko -->
-							</span>
-						</div>
-						<div class="ai-action-exports">
-							<button type="button" class="g-ui-link" data-bind="click: $parent.aiExportItemIcs, text: $parent.aiLabels.exportIcs"></button>
-							<a class="g-ui-link" target="_blank" rel="noopener noreferrer"
-								data-bind="attr: { href: $parent.aiGoogleCalendarUrl($data) }, text: $parent.aiLabels.exportGcal"></a>
-							<button type="button" class="g-ui-link" data-bind="visible: $parent.aiHasNextcloud(), click: $parent.aiExportItemNextcloud, text: $parent.aiLabels.exportNextcloud"></button>
-							<button type="button" class="g-ui-link" data-bind="click: $parent.aiCopyActionTask, text: $parent.aiLabels.copyTask"></button>
-							<button type="button" class="g-ui-link" data-bind="visible: $parent.aiHasWebhook(), click: $parent.aiExportItemWebhook, text: $parent.aiLabels.exportWebhook"></button>
-						</div>
-					</li>
-				</ul>
-				<!-- /ko -->
-				<!-- ko if: !aiActionItems().length -->
-				<div class="ai-summary-muted" data-bind="text: aiLabels.noActionItems"></div>
-				<!-- /ko -->
-				<div class="ai-summary-export-status" data-bind="visible: aiExportNotice, text: aiExportNotice"></div>
-			</div>
-
 			<!-- Secondary Capability 1: Interactive Streaming Q&A (Expandable Progressive Disclosure, Sec 3.2 & 3.4.1) -->
 			<details class="ai-progressive-details ai-qa-details" data-bind="visible: aiQaFeatureEnabled, attr: { open: aiQaOpen() ? 'open' : null }">
 				<summary class="ai-summary-section-title ai-details-summary" data-bind="click: aiToggleQaPanel">

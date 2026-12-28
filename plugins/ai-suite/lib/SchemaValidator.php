@@ -227,9 +227,6 @@ final class SchemaValidator
 		if (!isset($mData['key_takeaways']) || !\is_array($mData['key_takeaways'])) {
 			$aErrors[] = 'Missing or invalid key_takeaways array';
 		}
-		if (!isset($mData['action_items']) || !\is_array($mData['action_items'])) {
-			$aErrors[] = 'Missing or invalid action_items array';
-		}
 
 		if (!empty($aErrors)) {
 			return ['valid' => false, 'errors' => $aErrors, 'data' => []];
@@ -251,7 +248,7 @@ final class SchemaValidator
 		}
 
 		$aActionItems = [];
-		foreach ($mData['action_items'] as $mItem) {
+		foreach ((\is_array($mData['action_items'] ?? null) ? $mData['action_items'] : []) as $mItem) {
 			if (!\is_array($mItem) || !isset($mItem['task']) || !\is_string($mItem['task'])) {
 				$aErrors[] = 'action_items entry missing task string';
 				continue;

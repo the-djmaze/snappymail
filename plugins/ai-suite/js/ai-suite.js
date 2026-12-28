@@ -25,8 +25,7 @@
 	const featureState = {
 		summary: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'summary_enabled') !== false),
 		draft: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'draft_enabled') !== false),
-		qa: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'qa_enabled') !== false),
-		hasWebhook: ko.observable(!!rl.pluginSettingsGet?.('ai-suite', 'has_webhook'))
+		qa: ko.observable(rl.pluginSettingsGet?.('ai-suite', 'qa_enabled') !== false)
 	};
 
 	window.addEventListener('ai-suite-settings-updated', ev => {
@@ -40,11 +39,6 @@
 		}
 		if (Object.prototype.hasOwnProperty.call(s, 'qa_enabled')) {
 			featureState.qa(!!s.qa_enabled);
-		}
-		if (Object.prototype.hasOwnProperty.call(s, 'has_webhook')) {
-			featureState.hasWebhook(!!s.has_webhook);
-		} else if (Object.prototype.hasOwnProperty.call(s, 'webhook_url')) {
-			featureState.hasWebhook('' !== String(s.webhook_url || '').trim());
 		}
 	});
 
@@ -171,67 +165,6 @@
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;');
 
-	const formatIcsDate = dateStr => {
-		const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
-		if (m) {
-			return `${m[1]}${m[2]}${m[3]}`;
-		}
-		const d = new Date(Date.now() + 86400000);
-		return d.toISOString().slice(0, 10).replace(/-/g, '');
-	};
-
-	const buildIcsContent = (items, emailSubject) => {
-		const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-		const lines = [
-			'BEGIN:VCALENDAR',
-			'VERSION:2.0',
-			'PRODID:-//SnappyMail//AI Suite//EN',
-			'CALSCALE:GREGORIAN'
-		];
-
-		items.forEach((item, idx) => {
-			const dt = formatIcsDate(item.due_date);
-			const summary = String(item.task || 'Email Action Item').replace(/[\r\n]+/g, ' ');
-			const desc = `Assignee: ${item.assignee || 'User'}\\nSource Email: ${String(emailSubject || '').replace(/[\r\n]+/g, ' ')}`;
-			lines.push(
-				'BEGIN:VEVENT',
-				`UID:snappymail-aisuite-${Date.now()}-${idx}@snappymail.local`,
-				`DTSTAMP:${stamp}`,
-				`DTSTART;VALUE=DATE:${dt}`,
-				`DTEND;VALUE=DATE:${dt}`,
-				`SUMMARY:${summary}`,
-				`DESCRIPTION:${desc}`,
-				'END:VEVENT'
-			);
-		});
-
-		lines.push('END:VCALENDAR', '');
-		return lines.join('\r\n');
-	};
-
-	const downloadFile = (filename, content, mimeType) => {
-		const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = filename;
-		document.body.appendChild(a);
-		a.click();
-		a.remove();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
-	};
-
-	const googleCalHref = (item, subject) => {
-		const dt = formatIcsDate(item.due_date);
-		const qs = new URLSearchParams({
-			action: 'TEMPLATE',
-			text: item.task || 'Email Action Item',
-			dates: `${dt}/${dt}`,
-			details: `From email: ${subject || ''}\nAssignee: ${item.assignee || 'User'}`
-		});
-		return 'https://calendar.google.com/calendar/render?' + qs.toString();
-	};
-
 	/**
 	 * Lightweight word-level visual diff between current text and proposed draft (Sec 1.2).
 	 * Output is preview-only overlay HTML stripped prior to composer insertion.
@@ -352,7 +285,6 @@
 			this.needsRetry = ko.observable(false);
 			this.needsSettings = ko.observable(false);
 			this.needsConsent = ko.observable(false);
-			this.exportNotice = ko.observable('');
 			this.items = ko.observableArray([]);
 
 			this.subtitleText = koComputable(() => {
@@ -380,7 +312,6 @@
 			this.errorText('');
 			this.errorFix('');
 			this.warnings([]);
-			this.exportNotice('');
 
 			remoteCall('AiBatch', {
 				messages: this.items(),
@@ -449,19 +380,6 @@
 			this.close();
 			rl.route?.set?.('settings/ai') || (location.hash = '#/settings/ai');
 		}
-
-		exportItemIcs = item => {
-			downloadFile('action-item.ics', buildIcsContent([item], 'Batch AI Summary'), 'text/calendar;charset=utf-8');
-			this.exportNotice('Downloaded .ics calendar event.');
-		};
-		googleCalendarUrl = item => googleCalHref(item, 'Batch AI Summary');
-		hasWebhook = featureState.hasWebhook;
-		exportItemWebhook = item => {
-			this.exportNotice('Sending action item to webhook...');
-			remoteCall('AiExportWebhook', { item, meta: { subject: 'Batch AI Summary' } }, 10000)
-				.then(res => this.exportNotice(res.ok ? 'Exported to task app.' : (res.error_message || 'Webhook export failed.')))
-				.catch(err => this.exportNotice(err.message || 'Webhook export failed.'));
-		};
 	}
 
 	/* ---------------------------------------------------------------------- */
@@ -1217,7 +1135,6 @@
 		view.aiSummaryMode = ko.observable('single'); // 'single' | 'thread'
 		view.aiMessageCount = ko.observable(1);
 		view.aiSummaryData = ko.observable(null);
-		view.aiActionItems = ko.observableArray([]);
 		view.aiTakeawaysExpanded = ko.observable(false);
 		view.aiSummaryCached = ko.observable(false);
 		view.aiSummaryWarnings = ko.observableArray([]);
@@ -1234,7 +1151,6 @@
 		view.aiSenderContext = ko.observable(null);
 		view.aiPrivacyMeta = ko.observable(null);
 		view.aiTelemetryMeta = ko.observable(null);
-		view.aiExportNotice = ko.observable('');
 
 		view.aiQaOpen = ko.observable(false);
 		view.aiQaInput = ko.observable('');
@@ -1280,13 +1196,6 @@
 			timeSensitive: L('TIME_SENSITIVE', 'Time-sensitive'),
 			keyTakeaways: L('KEY_TAKEAWAYS', 'Key Takeaways'),
 			noTakeaways: L('NO_TAKEAWAYS', 'No key takeaways were extracted.'),
-			actionItems: L('ACTION_ITEMS', 'Action Items'),
-			exportIcs: L('EXPORT_ICS', 'Add to Calendar'),
-			exportGcal: L('EXPORT_GCAL', 'Google Calendar'),
-			exportNextcloud: L('EXPORT_NEXTCLOUD', 'Nextcloud Calendar'),
-			copyTask: L('COPY_TASK', 'Copy Task'),
-			exportWebhook: L('EXPORT_WEBHOOK', 'Send to Task App'),
-			noActionItems: L('NO_ACTION_ITEMS', 'No explicit action items detected.'),
 			replyWithAi: L('REPLY_WITH_AI', 'Reply with AI'),
 			layoutSide: L('LAYOUT_SIDE', 'Side Panel'),
 			layoutTop: L('LAYOUT_TOP', 'Banner'),
@@ -1305,8 +1214,6 @@
 			recentTopics: L('RECENT_TOPICS', 'Recent subjects')
 		};
 
-		view.aiHasNextcloud = koComputable(() => !!(rl.nextcloud && rl.nextcloud.selectCalendar));
-		view.aiHasWebhook = featureState.hasWebhook;
 		view.aiCategoryLabel = koComputable(() => String(view.aiSummaryData()?.category || 'other').replace(/_/g, ' '));
 		view.aiIsLowConfidence = koComputable(() => {
 			const s = view.aiSummaryData();
@@ -1418,13 +1325,6 @@
 			view.aiSummaryMode(res.scope || mode);
 			view.aiMessageCount(Number(res.message_count || 1));
 			view.aiSummaryData(res.summary || null);
-			const items = (res.summary?.action_items || []).map(item => ({
-				task: item.task || '',
-				assignee: item.assignee || 'User',
-				due_date: item.due_date || null,
-				checked: ko.observable(false)
-			}));
-			view.aiActionItems(items);
 			view.aiTakeawaysExpanded(false);
 			view.aiSummaryCached(!!res.cached);
 			view.aiSenderContext(res.sender_context || null);
@@ -1481,7 +1381,6 @@
 			view.aiSummaryNeedsRetry(false);
 			view.aiSummaryNeedsSettings(false);
 			view.aiSummaryNeedsConsent(false);
-			view.aiExportNotice('');
 			clearRetryCountdown();
 
 			remoteCall('AiSummary', {
@@ -1635,11 +1534,7 @@
 		};
 
 		view.aiReplyWithAiSummary = () => {
-			const s = view.aiSummaryData();
-			const firstTask = s?.action_items?.[0]?.task;
-			const seed = firstTask
-				? `Reply addressing this key point and action item: ${firstTask}`
-				: `Draft a helpful reply addressing the key points in "${view.message?.()?.subject?.() || 'this email'}"`;
+			const seed = `Draft a helpful reply addressing the key points in "${view.message?.()?.subject?.() || 'this email'}"`;
 			openReplyWithPrompt(seed);
 		};
 
@@ -1764,44 +1659,6 @@
 			remoteCall('AiFeedback', { feature: feature || 'summary', rating }, 8000).catch(() => {});
 		};
 
-		view.aiExportItemIcs = item => {
-			const subj = view.message?.()?.subject?.() || '';
-			downloadFile('action-item.ics', buildIcsContent([item], subj), 'text/calendar;charset=utf-8');
-			view.aiExportNotice('Downloaded .ics calendar event.');
-		};
-		view.aiGoogleCalendarUrl = item => googleCalHref(item, view.message?.()?.subject?.() || '');
-		view.aiExportItemNextcloud = item => {
-			const subj = view.message?.()?.subject?.() || '';
-			const rawText = buildIcsContent([item], subj);
-			rl.nextcloud.selectCalendar()
-				.then(href => href && rl.nextcloud.calendarPut(href, { rawText }))
-				.then(ok => ok && view.aiExportNotice('Added action item to Nextcloud Calendar.'))
-				.catch(() => view.aiExportNotice('Could not add to Nextcloud Calendar.'));
-		};
-		view.aiCopyActionTask = item => {
-			const txt = item?.task ? `${item.task}${item.due_date ? ` (Due: ${item.due_date})` : ''}` : '';
-			if (txt) {
-				navigator.clipboard?.writeText(txt)
-					.then(() => view.aiExportNotice('Copied task to clipboard.'))
-					.catch(() => view.aiExportNotice('Clipboard access denied.'));
-			}
-		};
-		view.aiExportItemWebhook = item => {
-			const msg = view.message?.();
-			view.aiExportNotice('Sending to task webhook...');
-			remoteCall('AiExportWebhook', {
-				item,
-				meta: {
-					subject: msg?.subject?.() || '',
-					from: msg?.senderEmailsString || '',
-					folder: msg?.folder || '',
-					uid: msg?.uid || 0
-				}
-			}, 10000).then(res => {
-				view.aiExportNotice(res.ok ? 'Exported action item to task app.' : (res.error_message || 'Webhook export failed.'));
-			}).catch(err => view.aiExportNotice(err.message || 'Webhook export failed.'));
-		};
-
 		const handleMessageChange = msg => {
 			if (autoRunTimer) {
 				clearTimeout(autoRunTimer);
@@ -1828,7 +1685,6 @@
 			view.aiSenderContext(null);
 			view.aiPrivacyMeta(null);
 			view.aiTelemetryMeta(null);
-			view.aiExportNotice('');
 			view.aiLowConfOpen(false);
 			view.aiPiiPopoverOpen(false);
 			view.aiFeedbackSent('');
@@ -1840,7 +1696,6 @@
 			if (!msg || !msg.folder || !(msg.uid > 0)) {
 				view.aiSummaryOpen(false);
 				view.aiSummaryData(null);
-				view.aiActionItems([]);
 				view.aiQaHistory([]);
 				return;
 			}
@@ -1852,7 +1707,6 @@
 			if (!featureState.summary() || !loggedIn()) {
 				view.aiSummaryOpen(false);
 				view.aiSummaryData(null);
-				view.aiActionItems([]);
 				return;
 			}
 
@@ -1866,7 +1720,6 @@
 
 			view.aiSummaryMode('single');
 			view.aiSummaryData(null);
-			view.aiActionItems([]);
 			view.aiSummaryOpen(true);
 			view.aiSummaryLoading(true);
 			const expectedKey = key;

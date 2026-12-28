@@ -129,7 +129,7 @@ class AiSuitePlugin extends \RainLoop\Plugins\AbstractPlugin
 				->SetLabel('Allow Private Network Endpoints')
 				->SetType(PluginPropertyType::BOOL)
 				->SetDefaultValue(false)
-				->SetDescription('Enable only for internal/private custom gateways or task webhooks.'),
+				->SetDescription('Enable only for internal/private custom AI gateways.'),
 		];
 	}
 

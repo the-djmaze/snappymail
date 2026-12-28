@@ -176,24 +176,6 @@
 		<div class="legend" data-i18n="AI_SUITE/SETTINGS_LEGEND_INTEGRATIONS"></div>
 
 		<div class="control-group">
-			<label class="control-label" data-i18n="AI_SUITE/LABEL_WEBHOOK_URL"></label>
-			<div class="controls">
-				<input type="url" data-bind="textInput: webhookUrl, enable: !busy()" placeholder="https://tasks.example.com/webhook" />
-			</div>
-		</div>
-
-		<div class="control-group">
-			<label class="control-label" data-i18n="AI_SUITE/LABEL_WEBHOOK_SECRET"></label>
-			<div class="controls">
-				<input type="password" autocomplete="new-password"
-					data-bind="textInput: webhookSecretInput, enable: !busy(), attr: { placeholder: hasWebhookSecret() ? '•••••••• (AES-256-GCM saved)' : '' }" />
-				<button type="button" class="btn btn-small"
-					data-bind="visible: hasWebhookSecret, click: clearWebhookSecret, disable: busy"
-					data-i18n="AI_SUITE/CLEAR_KEY"></button>
-			</div>
-		</div>
-
-		<div class="control-group">
 			<label class="control-label" data-i18n="AI_SUITE/LABEL_MONTHLY_BUDGET"></label>
 			<div class="controls">
 				<input type="number" min="0" step="1000" class="span2"
