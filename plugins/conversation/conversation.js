@@ -256,6 +256,17 @@ const
 		remove();
 		const messages = r && Array.isArray(r.messages) ? r.messages : [];
 		const i = messages.findIndex(m => m && m.current);
+		if (r && 'no-header-search' === r.reason) {
+			const text = document.querySelector('.messageItem .bodyText') || document.querySelector('.bodyText');
+			if (text && text.parentNode) {
+				const note = element('section', 'conversation');
+				note.id = ID_BEFORE;
+				note.append(element('div', 'conversation-note', L('NO_HEADER_SEARCH',
+					'This mail server cannot search by message headers, so the conversation cannot be shown.')));
+				text.parentNode.insertBefore(note, text);
+			}
+			return;
+		}
 		if (messages.length < 2 || i < 0) {
 			return;
 		}

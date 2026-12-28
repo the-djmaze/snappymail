@@ -23,7 +23,7 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME        = 'Conversation',
 		AUTHOR      = 'Convergent Cloud Computing',
 		URL         = 'https://www.convergent.tn',
-		VERSION     = '0.2.1',
+		VERSION     = '0.2.2',
 		RELEASE     = '2026-12-03',
 		REQUIRED    = '2.36.0',
 		CATEGORY    = 'Messages',
@@ -311,6 +311,13 @@ class ConversationPlugin extends \RainLoop\Plugins\AbstractPlugin
 					$aRow['current'] = ($sOne === $sFolder && $aRow['uid'] === $iUid);
 					$aRows[] = $aRow;
 				}
+			}
+			// The open message matches its own identifier, so finding nothing at
+			// all means the server cannot search these headers (for example a full
+			// text index that excludes them, with `fts_enforced`).
+			if (!$aRows && !$bPartial) {
+				self::log('the IMAP server does not find a message by its own headers');
+				return $this->nothing('no-header-search');
 			}
 			if ('' === $aSettings['sent']) {
 				$bPartial = true;
