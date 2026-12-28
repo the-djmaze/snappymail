@@ -442,19 +442,6 @@
 		}
 		const content = tpl.content;
 
-		if (!content.querySelector('.aiBatchSummaryBtn')) {
-			const toolbar = content.querySelector('.btn-toolbar');
-			const onCheckedGroup = toolbar?.querySelector('.btn-group.onCheckedShow');
-			if (onCheckedGroup) {
-				onCheckedGroup.after(Element.fromHTML(
-					'<a href="#" tabindex="-1" class="btn onCheckedShow aiBatchSummaryBtn" '
-					+ 'data-bind="click: aiBatchSummarize, visible: aiSummaryFeatureEnabled" data-i18n="[title]AI_SUITE/BATCH_SUMMARIZE">'
-					+ '<span data-i18n="AI_SUITE/BUTTON_SUMMARIZE_SHORT"></span>'
-					+ '</a>'
-				));
-			}
-		}
-
 		const menu = content.querySelector('#more-list-dropdown-id + menu');
 		if (menu && !menu.querySelector('.ai-batch-menu-item')) {
 			menu.append(Element.fromHTML(
