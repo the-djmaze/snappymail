@@ -104,7 +104,7 @@ final class ProviderRegistry
 
 	private static function isReasoningOrFixedTempModel(string $sModel): bool
 	{
-		return 1 === \preg_match('/^(?:o\d|gpt-(?:[5-9]|\d{2,}))(?:$|[.\-])/i', \trim($sModel));
+		return 1 === \preg_match('/^(?:o\d|gpt-(?:[5-9]|\d{2,})|mistral-(?:[5-9]|\d{2,})|magistral)(?:$|[.\-])/i', \trim($sModel));
 	}
 
 	/**
@@ -158,18 +158,17 @@ final class ProviderRegistry
 			$bAllowLocal
 		);
 
-		// Fallback from strict json_schema to json_object if a provider rejects schema keywords (HTTP 400/422)
-		if (
-			empty($aHttpResult['ok'])
-			&& \in_array((int) ($aHttpResult['status'] ?? 0), [400, 422], true)
-			&& isset($aRequest['payload']['response_format']['type'])
-			&& 'json_schema' === $aRequest['payload']['response_format']['type']
-		) {
-			$aFallbackPayload = $aRequest['payload'];
-			$aFallbackPayload['response_format'] = ['type' => 'json_object'];
+		// Adapt payload on HTTP 400/422 for model-specific parameter differences (up to 2 quick adjustments)
+		$aPayload = $aRequest['payload'];
+		for ($iAdapt = 0; $iAdapt < 2 && empty($aHttpResult['ok']); $iAdapt++) {
+			$aAdapted = self::adaptPayloadForHttp400Or422($aPayload, $aHttpResult);
+			if (null === $aAdapted) {
+				break;
+			}
+			$aPayload = $aAdapted;
 			$aHttpResult = $this->oHttp->postJson(
 				$aRequest['url'],
-				$aFallbackPayload,
+				$aPayload,
 				$aRequest['headers'],
 				HttpClient::DEFAULT_TIMEOUT_SEC,
 				$bAllowLocal
@@ -345,6 +344,22 @@ final class ProviderRegistry
 			}
 		}
 
+		if (empty($aStreamRes['ok']) && !$bGotDelta) {
+			$aAdaptedStream = self::adaptPayloadForHttp400Or422($aRequest['payload'], $aStreamRes);
+			if (null !== $aAdaptedStream) {
+				$sBuffer = '';
+				$sFullText = '';
+				$aStreamRes = $this->oHttp->postStream(
+					$aRequest['url'],
+					$aAdaptedStream,
+					$aRequest['headers'],
+					$fnParseChunk,
+					25,
+					$bAllowLocal
+				);
+			}
+		}
+
 		if (empty($aStreamRes['ok'])) {
 			return $this->mapHttpFailure($sProvider, $sModel, $aStreamRes);
 		}
@@ -431,8 +446,8 @@ final class ProviderRegistry
 				];
 			}
 
-			$bFixedTempModel = ('openai' === $sProvider || 'custom' === $sProvider) && self::isReasoningOrFixedTempModel($sModel);
-			$bUseMaxCompletionTokens = 'openai' === $sProvider || ('custom' === $sProvider && $bFixedTempModel);
+			$bFixedTempModel = ('openai' === $sProvider || 'mistral' === $sProvider || 'custom' === $sProvider) && self::isReasoningOrFixedTempModel($sModel);
+			$bUseMaxCompletionTokens = 'openai' === $sProvider || ('custom' === $sProvider && 1 === \preg_match('/^(?:o\d|gpt-(?:[5-9]|\d{2,}))(?:$|[.\-])/i', \trim($sModel)));
 
 			$aBody = [
 				'model' => $sModel,
@@ -648,6 +663,40 @@ final class ProviderRegistry
 			'rate_limited_retried' => (bool) ($aHttpResult['rate_limited_retried'] ?? false),
 			'provider' => $sProvider,
 		];
+	}
+
+	/**
+	 * Adapts an OpenAI-compatible payload after an HTTP 400/422 rejection caused by
+	 * model-specific parameter restrictions (fixed temperature, max_completion_tokens, json_schema).
+	 */
+	private static function adaptPayloadForHttp400Or422(array $aPayload, array $aHttpResult): ?array
+	{
+		if (!\in_array((int) ($aHttpResult['status'] ?? 0), [400, 422], true)) {
+			return null;
+		}
+		$sBody = \strtolower((string) ($aHttpResult['body'] ?? ''));
+		$aNext = $aPayload;
+		$bChanged = false;
+
+		if (isset($aNext['temperature']) && (\str_contains($sBody, 'temperature') || \str_contains($sBody, 'reasoning_effort'))) {
+			unset($aNext['temperature']);
+			$bChanged = true;
+		}
+		if (isset($aNext['max_tokens']) && \str_contains($sBody, 'max_completion_tokens')) {
+			$aNext['max_completion_tokens'] = $aNext['max_tokens'];
+			unset($aNext['max_tokens']);
+			$bChanged = true;
+		}
+		if (
+			isset($aNext['response_format']['type'])
+			&& 'json_schema' === $aNext['response_format']['type']
+			&& ('' === $sBody || \str_contains($sBody, 'response_format') || \str_contains($sBody, 'json_schema') || \str_contains($sBody, 'schema') || !$bChanged)
+		) {
+			$aNext['response_format'] = ['type' => 'json_object'];
+			$bChanged = true;
+		}
+
+		return $bChanged ? $aNext : null;
 	}
 
 	private static function extractOpenAiContentText(mixed $mContent): string

@@ -315,6 +315,22 @@ $oSchemaFallbackProviders = new ProviderRegistry($oSchemaFallbackHttp);
 $aFallbackRes = $oSchemaFallbackProviders->complete(['provider' => 'openai', 'api_key' => 'sk-test-1234'], 'sys', 'usr', 'summary', 400);
 check(true === $aFallbackRes['ok'] && 2 === $iFallbackCalls && '{"category":"other"}' === $aFallbackRes['text'], 'HTTP 422 on json_schema should fall back to json_object');
 
+// 13. Mistral reasoning/5+ model omits temperature upfront and runtime 400 temperature rejection adapts cleanly
+$aMistral5Bodies = [];
+$oMistral5Http = new HttpClient(static function (string $sUrl, string $sBody) use (&$aMistral5Bodies): array {
+	$aDec = \json_decode($sBody, true);
+	$aMistral5Bodies[] = $aDec;
+	if (isset($aDec['temperature'])) {
+		return ['status' => 400, 'body' => '{"message":"temperature is controlled by reasoning_effort for this model; omit it or use 1.0."}', 'headers' => []];
+	}
+	return ['status' => 200, 'body' => '{"choices":[{"message":{"content":"OK"}}]}', 'headers' => []];
+});
+$oMistral5Providers = new ProviderRegistry($oMistral5Http);
+$aM5Test = $oMistral5Providers->testConnection(['provider' => 'mistral', 'model' => 'mistral-5-flash', 'api_key' => 'mstr-test']);
+check(true === $aM5Test['ok'] && 1 === \count($aMistral5Bodies) && !isset($aMistral5Bodies[0]['temperature']), 'mistral-5-flash should omit temperature upfront');
+$aUnknownTempTest = $oMistral5Providers->testConnection(['provider' => 'mistral', 'model' => 'mistral-future-reasoning', 'api_key' => 'mstr-test']);
+check(true === $aUnknownTempTest['ok'] && 3 === \count($aMistral5Bodies) && !isset($aMistral5Bodies[2]['temperature']), 'Unknown reasoning model rejecting temperature should retry without temperature');
+
 if (\is_dir($sTmpRoot)) {
 	$oCleanup = new \RecursiveIteratorIterator(
 		new \RecursiveDirectoryIterator($sTmpRoot, \FilesystemIterator::SKIP_DOTS),
