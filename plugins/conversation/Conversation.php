@@ -74,7 +74,7 @@ class ConversationThread
 	/**
 	 * The `<…>` identifiers of a header value, in order, without duplicates,
 	 * through an allow-list: no white space, no angle bracket, no double quote,
-	 * no backslash, one `@`, at most `MAX_ID` characters. Anything else is
+	 * no backslash, at most `MAX_ID` characters. Anything else is
 	 * ignored — an incomplete thread is better than a dubious command.
 	 */
 	public static function identifiers($mValue, int $iMax = self::MAX_REFERENCES): array
@@ -89,9 +89,6 @@ class ConversationThread
 		\preg_match_all('/<([^<>\s"\\\\]{1,' . self::MAX_ID . '})>/u', $sValue, $aM);
 		$aIds = array();
 		foreach ($aM[1] as $sBody) {
-			if (false === \strpos($sBody, '@')) {
-				continue;
-			}
 			$sId = '<' . $sBody . '>';
 			if (!\in_array($sId, $aIds, true)) {
 				$aIds[] = $sId;
