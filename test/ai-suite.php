@@ -221,7 +221,11 @@ $oMistralMockHttp = new HttpClient(static function (string $sUrl, string $sBody,
 			'headers' => [],
 		];
 	}
-	return ['status' => 200, 'body' => '{"choices":[{"message":{"content":"{\"ok\":true}"}}],"usage":{"prompt_tokens":12,"completion_tokens":4}}', 'headers' => []];
+	return [
+		'status' => 200,
+		'body' => '{"choices":[{"message":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"reasoning"}]},{"type":"text","text":"{\"ok\":true}"}]}}],"usage":{"prompt_tokens":12,"completion_tokens":4}}',
+		'headers' => [],
+	];
 });
 $oMistralProviders = new ProviderRegistry($oMistralMockHttp);
 $aMistralMissingKey = $oMistralProviders->testConnection(['provider' => 'mistral', 'api_key' => '']);
@@ -238,7 +242,7 @@ check(true === $aMistralSummary['ok'] && '{"ok":true}' === $aMistralSummary['tex
 check('https://api.mistral.ai/v1/chat/completions' === ($aCapturedMistral[0]['url'] ?? ''), 'Mistral endpoint URL mismatch');
 check('mistral-small-latest' === ($aCapturedMistral[0]['body']['model'] ?? ''), 'Mistral default model mismatch');
 check(!isset($aCapturedMistral[0]['body']['store']), 'Mistral payload must not include OpenAI-only store parameter');
-check('json_schema' === ($aCapturedMistral[0]['body']['response_format']['type'] ?? ''), 'Mistral summary should request json_schema response_format');
+check('json_object' === ($aCapturedMistral[0]['body']['response_format']['type'] ?? ''), 'Mistral summary should use json_object response_format');
 check(\in_array('X-No-Data-Retention: true', $aCapturedMistral[0]['headers'] ?? [], true), 'Mistral ZDR header missing');
 check(\in_array('Authorization: Bearer mistral-test-key', $aCapturedMistral[0]['headers'] ?? [], true), 'Mistral Bearer header missing');
 
@@ -296,6 +300,20 @@ check(isset($aCapturedOpenAi[0]['max_completion_tokens']) && !isset($aCapturedOp
 check(!isset($aCapturedOpenAi[0]['temperature']), 'OpenAI gpt-6.1-sol should omit custom temperature');
 $aGpt4oTest = $oOpenAiProviders->testConnection(['provider' => 'openai', 'model' => 'gpt-4o-mini', 'api_key' => 'sk-test-1234']);
 check(true === $aGpt4oTest['ok'] && isset($aCapturedOpenAi[1]['max_completion_tokens']) && isset($aCapturedOpenAi[1]['temperature']), 'OpenAI gpt-4o-mini should send max_completion_tokens and temperature');
+
+// 12. Strict json_schema 422 automatically falls back to json_object
+$iFallbackCalls = 0;
+$oSchemaFallbackHttp = new HttpClient(static function (string $sUrl, string $sBody) use (&$iFallbackCalls): array {
+	$iFallbackCalls++;
+	$aDec = \json_decode($sBody, true);
+	if ('json_schema' === ($aDec['response_format']['type'] ?? '')) {
+		return ['status' => 422, 'body' => '{"message":{"detail":[{"msg":"Unsupported json_schema"}]}}', 'headers' => []];
+	}
+	return ['status' => 200, 'body' => '{"choices":[{"message":{"content":"{\"category\":\"other\"}"}}]}', 'headers' => []];
+});
+$oSchemaFallbackProviders = new ProviderRegistry($oSchemaFallbackHttp);
+$aFallbackRes = $oSchemaFallbackProviders->complete(['provider' => 'openai', 'api_key' => 'sk-test-1234'], 'sys', 'usr', 'summary', 400);
+check(true === $aFallbackRes['ok'] && 2 === $iFallbackCalls && '{"category":"other"}' === $aFallbackRes['text'], 'HTTP 422 on json_schema should fall back to json_object');
 
 if (\is_dir($sTmpRoot)) {
 	$oCleanup = new \RecursiveIteratorIterator(

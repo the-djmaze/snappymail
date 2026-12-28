@@ -4,8 +4,8 @@
 	}
 
 	const ko = window.ko;
-	const CLIENT_TIMEOUT_MS = 15000;
-	const STREAM_TIMEOUT_MS = 30000;
+	const CLIENT_TIMEOUT_MS = 25000;
+	const STREAM_TIMEOUT_MS = 35000;
 
 	const L = (key, fallback) => {
 		const full = 'AI_SUITE/' + key;
@@ -30,6 +30,7 @@
 	};
 
 	window.addEventListener('ai-suite-settings-updated', ev => {
+		sessionCache.clear();
 		const s = ev?.detail || {};
 		if (Object.prototype.hasOwnProperty.call(s, 'summary_enabled')) {
 			featureState.summary(!!s.summary_enabled);

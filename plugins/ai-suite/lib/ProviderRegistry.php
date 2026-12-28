@@ -158,6 +158,24 @@ final class ProviderRegistry
 			$bAllowLocal
 		);
 
+		// Fallback from strict json_schema to json_object if a provider rejects schema keywords (HTTP 400/422)
+		if (
+			empty($aHttpResult['ok'])
+			&& \in_array((int) ($aHttpResult['status'] ?? 0), [400, 422], true)
+			&& isset($aRequest['payload']['response_format']['type'])
+			&& 'json_schema' === $aRequest['payload']['response_format']['type']
+		) {
+			$aFallbackPayload = $aRequest['payload'];
+			$aFallbackPayload['response_format'] = ['type' => 'json_object'];
+			$aHttpResult = $this->oHttp->postJson(
+				$aRequest['url'],
+				$aFallbackPayload,
+				$aRequest['headers'],
+				HttpClient::DEFAULT_TIMEOUT_SEC,
+				$bAllowLocal
+			);
+		}
+
 		if (!$aHttpResult['ok']) {
 			return $this->mapHttpFailure($sProvider, $sModel, $aHttpResult);
 		}
@@ -263,7 +281,8 @@ final class ProviderRegistry
 
 				$sDelta = '';
 				if (self::isOpenAiCompat($sProvider)) {
-					$sDelta = (string) ($aDecoded['choices'][0]['delta']['content'] ?? ($aDecoded['choices'][0]['message']['content'] ?? ''));
+					$mRawDelta = $aDecoded['choices'][0]['delta']['content'] ?? ($aDecoded['choices'][0]['message']['content'] ?? '');
+					$sDelta = self::extractOpenAiContentText($mRawDelta);
 					if (isset($aDecoded['usage']['prompt_tokens'])) {
 						$iPromptTokens = (int) $aDecoded['usage']['prompt_tokens'];
 					}
@@ -437,7 +456,7 @@ final class ProviderRegistry
 				$aBody['store'] = false;
 			}
 			if (!$bStream && ('summary' === $sSchemaKind || 'draft' === $sSchemaKind)) {
-				if ('openai' === $sProvider || 'mistral' === $sProvider) {
+				if ('openai' === $sProvider) {
 					$aBody['response_format'] = [
 						'type' => 'json_schema',
 						'json_schema' => [
@@ -562,7 +581,8 @@ final class ProviderRegistry
 		$iCompletionTokens = 0;
 
 		if (self::isOpenAiCompat($sProvider)) {
-			$sText = (string) ($aDecoded['choices'][0]['message']['content'] ?? ($aDecoded['message']['content'] ?? ''));
+			$mRawContent = $aDecoded['choices'][0]['message']['content'] ?? ($aDecoded['message']['content'] ?? '');
+			$sText = self::extractOpenAiContentText($mRawContent);
 			$iPromptTokens = (int) ($aDecoded['usage']['prompt_tokens'] ?? 0);
 			$iCompletionTokens = (int) ($aDecoded['usage']['completion_tokens'] ?? 0);
 		} elseif ('anthropic' === $sProvider) {
@@ -630,6 +650,30 @@ final class ProviderRegistry
 		];
 	}
 
+	private static function extractOpenAiContentText(mixed $mContent): string
+	{
+		if (\is_string($mContent)) {
+			return $mContent;
+		}
+		if (!\is_array($mContent)) {
+			return '';
+		}
+		$sOut = '';
+		foreach ($mContent as $mPart) {
+			if (\is_string($mPart)) {
+				$sOut .= $mPart;
+			} elseif (\is_array($mPart)) {
+				$sType = (string) ($mPart['type'] ?? 'text');
+				if ('thinking' !== $sType && isset($mPart['text']) && \is_string($mPart['text'])) {
+					$sOut .= $mPart['text'];
+				} elseif (isset($mPart['content']) && \is_string($mPart['content']) && 'thinking' !== $sType) {
+					$sOut .= $mPart['content'];
+				}
+			}
+		}
+		return $sOut;
+	}
+
 	private function extractProviderErrorMessage(string $sBody): string
 	{
 		if ('' === \trim($sBody)) {
@@ -640,8 +684,19 @@ final class ProviderRegistry
 			if (isset($aDecoded['error']['message']) && \is_string($aDecoded['error']['message'])) {
 				return \substr($aDecoded['error']['message'], 0, 260);
 			}
-			if (isset($aDecoded['message']) && \is_string($aDecoded['message'])) {
-				return \substr($aDecoded['message'], 0, 260);
+			if (isset($aDecoded['message'])) {
+				if (\is_string($aDecoded['message'])) {
+					return \substr($aDecoded['message'], 0, 260);
+				}
+				if (\is_array($aDecoded['message']) && isset($aDecoded['message']['detail'][0]['msg']) && \is_string($aDecoded['message']['detail'][0]['msg'])) {
+					return \substr($aDecoded['message']['detail'][0]['msg'], 0, 260);
+				}
+				if (\is_array($aDecoded['message'])) {
+					return \substr((string) \json_encode($aDecoded['message'], \JSON_UNESCAPED_SLASHES), 0, 260);
+				}
+			}
+			if (isset($aDecoded['detail'][0]['msg']) && \is_string($aDecoded['detail'][0]['msg'])) {
+				return \substr($aDecoded['detail'][0]['msg'], 0, 260);
 			}
 		}
 		return \substr(\preg_replace('/\s+/', ' ', \strip_tags($sBody)) ?? '', 0, 200);
