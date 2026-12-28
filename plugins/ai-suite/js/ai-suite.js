@@ -1230,9 +1230,9 @@
 
 		view.aiVisibleTakeaways = koComputable(() => {
 			const all = view.aiSummaryData()?.key_takeaways || [];
-			return view.aiTakeawaysExpanded() || all.length <= 3 ? all : all.slice(0, 3);
+			return view.aiTakeawaysExpanded() || all.length <= 4 ? all : all.slice(0, 3);
 		});
-		view.aiHasExtraTakeaways = koComputable(() => (view.aiSummaryData()?.key_takeaways || []).length > 3);
+		view.aiHasExtraTakeaways = koComputable(() => (view.aiSummaryData()?.key_takeaways || []).length > 4);
 		view.aiTakeawaysToggleLabel = koComputable(() => {
 			const total = (view.aiSummaryData()?.key_takeaways || []).length;
 			return view.aiTakeawaysExpanded() ? L('SHOW_LESS', 'Show less') : `${L('SHOW_MORE', 'Show more')} (+${total - 3})`;
