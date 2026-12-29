@@ -54,7 +54,18 @@ class Application extends \RainLoop\Config\AbstractConfig
 		if (!$sCipher || !\SnappyMail\Crypt::cipherSupported($sCipher)) {
 			$sCipher && \SnappyMail\Log::warning('Crypt', "OpenSSL no support for cipher '{$sCipher}'");
 			$aCiphers = \SnappyMail\Crypt::listCiphers();
-			$sCipher2 = $aCiphers ? $aCiphers[\array_rand($aCiphers)] : '';
+			$sCipher2 = '';
+			if ($aCiphers) {
+				foreach (['aes-256-cbc', 'aes-192-cbc', 'aes-128-cbc'] as $sPreferred) {
+					if (\in_array($sPreferred, $aCiphers, true)) {
+						$sCipher2 = $sPreferred;
+						break;
+					}
+				}
+				if (!$sCipher2) {
+					$sCipher2 = $aCiphers[0];
+				}
+			}
 			if ($sCipher !== $sCipher2) {
 				$this->Set('security', 'encrypt_cipher', $sCipher2);
 				$this->Save();
