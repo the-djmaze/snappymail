@@ -179,7 +179,32 @@ final class ProviderRegistry
 			return $this->mapHttpFailure($sProvider, $sModel, $aHttpResult);
 		}
 
-		return $this->parseProviderSuccess($sProvider, $aHttpResult);
+		$aParsed = $this->parseProviderSuccess($sProvider, $aHttpResult);
+		// Retry once with higher output budget if a reasoning model spent all tokens on thinking blocks
+		if (!empty($aParsed['ok']) && '' === \trim((string) ($aParsed['text'] ?? '')) && self::isOpenAiCompat($sProvider)) {
+			$sLimitKey = isset($aPayload['max_completion_tokens']) ? 'max_completion_tokens' : (isset($aPayload['max_tokens']) ? 'max_tokens' : '');
+			if ('' !== $sLimitKey && (int) $aPayload[$sLimitKey] < 8192) {
+				$aRetryPayload = $aPayload;
+				$aRetryPayload[$sLimitKey] = \max(8192, (int) $aPayload[$sLimitKey] * 2);
+				$aRetryHttp = $this->oHttp->postJson(
+					$aRequest['url'],
+					$aRetryPayload,
+					$aRequest['headers'],
+					HttpClient::DEFAULT_TIMEOUT_SEC,
+					$bAllowLocal
+				);
+				if (!empty($aRetryHttp['ok'])) {
+					$aRetryParsed = $this->parseProviderSuccess($sProvider, $aRetryHttp);
+					$aRetryParsed['latency_ms'] = (int) ($aParsed['latency_ms'] ?? 0) + (int) ($aRetryParsed['latency_ms'] ?? 0);
+					$aRetryParsed['prompt_tokens'] = (int) ($aParsed['prompt_tokens'] ?? 0) + (int) ($aRetryParsed['prompt_tokens'] ?? 0);
+					$aRetryParsed['completion_tokens'] = (int) ($aParsed['completion_tokens'] ?? 0) + (int) ($aRetryParsed['completion_tokens'] ?? 0);
+					$aRetryParsed['attempts'] = (int) ($aParsed['attempts'] ?? 1) + (int) ($aRetryParsed['attempts'] ?? 1);
+					return $aRetryParsed;
+				}
+			}
+		}
+
+		return $aParsed;
 	}
 
 	/**
@@ -459,7 +484,10 @@ final class ProviderRegistry
 			if (!$bFixedTempModel) {
 				$aBody['temperature'] = 'draft' === $sSchemaKind ? 0.35 : 0.1;
 			}
-			$aBody[$bUseMaxCompletionTokens ? 'max_completion_tokens' : 'max_tokens'] = $iMaxOutputTokens;
+			$iEffectiveMaxTokens = ($bFixedTempModel && 'none' !== $sSchemaKind)
+				? \max($iMaxOutputTokens, 4096)
+				: $iMaxOutputTokens;
+			$aBody[$bUseMaxCompletionTokens ? 'max_completion_tokens' : 'max_tokens'] = $iEffectiveMaxTokens;
 			if ($bStream) {
 				$aBody['stream'] = true;
 				if ('openai' === $sProvider) {

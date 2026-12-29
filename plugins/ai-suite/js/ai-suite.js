@@ -4,8 +4,8 @@
 	}
 
 	const ko = window.ko;
-	const CLIENT_TIMEOUT_MS = 25000;
-	const STREAM_TIMEOUT_MS = 35000;
+	const CLIENT_TIMEOUT_MS = 35000;
+	const STREAM_TIMEOUT_MS = 40000;
 
 	const L = (key, fallback) => {
 		const full = 'AI_SUITE/' + key;

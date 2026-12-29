@@ -331,6 +331,25 @@ check(true === $aM5Test['ok'] && 1 === \count($aMistral5Bodies) && !isset($aMist
 $aUnknownTempTest = $oMistral5Providers->testConnection(['provider' => 'mistral', 'model' => 'mistral-future-reasoning', 'api_key' => 'mstr-test']);
 check(true === $aUnknownTempTest['ok'] && 3 === \count($aMistral5Bodies) && !isset($aMistral5Bodies[2]['temperature']), 'Unknown reasoning model rejecting temperature should retry without temperature');
 
+// 14. Reasoning model summary budget (>=4096), empty thinking retry, and SchemaValidator resilience
+$aM5SummaryCalls = [];
+$oM5SummaryHttp = new HttpClient(static function (string $sUrl, string $sBody) use (&$aM5SummaryCalls): array {
+	$aDec = \json_decode($sBody, true);
+	$aM5SummaryCalls[] = $aDec;
+	if (1 === \count($aM5SummaryCalls)) {
+		return ['status' => 200, 'body' => '{"choices":[{"finish_reason":"length","message":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"long trace"}]}]}}]}', 'headers' => []];
+	}
+	return ['status' => 200, 'body' => '{"choices":[{"message":{"content":"<think>{ignored braces}</think>\n{\"key_takeaways\":[\"16/20 BGP sessions active.\",\"PackageKit timeouts logged.\"],\"confidence_score\":\"0.88\"}"}}]}', 'headers' => []];
+});
+$oM5SumProviders = new ProviderRegistry($oM5SummaryHttp);
+$aM5SumRes = $oM5SumProviders->complete(['provider' => 'mistral', 'model' => 'mistral-5-flash', 'api_key' => 'mstr-test'], 'sys', 'usr', 'summary', 900);
+check(true === $aM5SumRes['ok'] && 2 === \count($aM5SummaryCalls), 'Reasoning model returning empty text should retry with expanded budget');
+check(($aM5SummaryCalls[0]['max_tokens'] ?? 0) >= 4096 && ($aM5SummaryCalls[1]['max_tokens'] ?? 0) >= 8192, 'Reasoning summary should reserve >=4096 tokens and retry >=8192');
+$aParsedThink = SchemaValidator::parseProviderResponse($aM5SumRes['text']);
+check(false === $aParsedThink['schema_fallback'] && 2 === \count($aParsedThink['summary']['key_takeaways']) && 0.88 === $aParsedThink['summary']['confidence_score'], 'SchemaValidator must strip <think> and accept normalized JSON');
+$aFallbackEmpty = SchemaValidator::parseProviderResponse('', ['subject' => 'Serverbericht 24h', 'body' => "1. Kurzfazit\nAUFMERKSAMKEIT - 16/20 BGP-Sitzungen Established.\nHoch: Paketverwaltungsfehler nach Neustart pruefen."]);
+check(true === $aFallbackEmpty['schema_fallback'] && !empty($aFallbackEmpty['summary']['key_takeaways']), 'Empty provider text fallback must extract takeaways from email body');
+
 if (\is_dir($sTmpRoot)) {
 	$oCleanup = new \RecursiveIteratorIterator(
 		new \RecursiveDirectoryIterator($sTmpRoot, \FilesystemIterator::SKIP_DOTS),

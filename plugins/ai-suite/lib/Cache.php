@@ -13,7 +13,7 @@ final class Cache
 	public const DEFAULT_TTL = 86400; // 24 hours
 	public const MIN_TTL = 300;       // 5 minutes
 	public const MAX_TTL = 604800;    // 7 days
-	public const PROMPT_VERSION = 'suite-v2';
+	public const PROMPT_VERSION = 'suite-v3';
 
 	private string $sBaseDir;
 	private mixed $oExternalCacher;

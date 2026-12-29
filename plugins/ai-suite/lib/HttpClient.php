@@ -12,7 +12,7 @@ namespace Plugins\AiSuite;
 final class HttpClient
 {
 	public const MAX_ATTEMPTS = 3;
-	public const DEFAULT_TIMEOUT_SEC = 20;
+	public const DEFAULT_TIMEOUT_SEC = 30;
 
 	/** @var callable|null */
 	private $fnTransport;

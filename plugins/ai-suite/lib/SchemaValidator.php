@@ -216,14 +216,6 @@ final class SchemaValidator
 			return ['valid' => false, 'errors' => ['Root payload must be an object'], 'data' => []];
 		}
 
-		if (!isset($mData['category']) || !\is_string($mData['category']) || '' === \trim($mData['category'])) {
-			$aErrors[] = 'Missing or invalid category';
-		}
-		if (!isset($mData['confidence_score']) || (!\is_int($mData['confidence_score']) && !\is_float($mData['confidence_score']))) {
-			$aErrors[] = 'Missing or non-numeric confidence_score';
-		} elseif ($mData['confidence_score'] < 0 || $mData['confidence_score'] > 1) {
-			$aErrors[] = 'confidence_score out of [0,1] bounds';
-		}
 		if (!isset($mData['key_takeaways']) || !\is_array($mData['key_takeaways'])) {
 			$aErrors[] = 'Missing or invalid key_takeaways array';
 		}
@@ -232,19 +224,35 @@ final class SchemaValidator
 			return ['valid' => false, 'errors' => $aErrors, 'data' => []];
 		}
 
-		$sCategory = self::normalizeCategory((string) $mData['category']);
-		$fConfidence = \round(\max(0.0, \min(1.0, (float) $mData['confidence_score'])), 2);
+		$sCategory = (isset($mData['category']) && \is_string($mData['category']) && '' !== \trim($mData['category']))
+			? self::normalizeCategory((string) $mData['category'])
+			: 'other';
+
+		$fRawConfidence = 0.75;
+		if (isset($mData['confidence_score']) && \is_numeric($mData['confidence_score'])) {
+			$fRawConfidence = (float) $mData['confidence_score'];
+			if ($fRawConfidence > 1.0 && $fRawConfidence <= 100.0) {
+				$fRawConfidence /= 100.0;
+			}
+		}
+		$fConfidence = \round(\max(0.0, \min(1.0, $fRawConfidence)), 2);
 
 		$aTakeaways = [];
 		foreach ($mData['key_takeaways'] as $mItem) {
+			if (\is_array($mItem)) {
+				$mItem = $mItem['text'] ?? ($mItem['point'] ?? ($mItem['summary'] ?? ''));
+			}
 			if (!\is_string($mItem)) {
-				$aErrors[] = 'key_takeaways items must be strings';
 				continue;
 			}
 			$sClean = \trim($mItem);
 			if ('' !== $sClean) {
 				$aTakeaways[] = $sClean;
 			}
+		}
+
+		if (empty($aTakeaways)) {
+			return ['valid' => false, 'errors' => ['key_takeaways array is empty'], 'data' => []];
 		}
 
 		$aActionItems = [];
@@ -344,7 +352,8 @@ final class SchemaValidator
 
 	public static function fallbackFromText(string $sRawText, array $aEmailMeta = []): array
 	{
-		$sClean = \trim(\preg_replace('/^```(?:json)?\s*|\s*```$/m', '', $sRawText) ?? $sRawText);
+		$sNoThink = self::stripThinkTags($sRawText);
+		$sClean = \trim(\preg_replace('/^```(?:json)?\s*|\s*```$/m', '', $sNoThink) ?? $sNoThink);
 		$aLines = \preg_split('/\r?\n/', $sClean) ?: [];
 
 		$aTakeaways = [];
@@ -384,17 +393,49 @@ final class SchemaValidator
 				continue;
 			}
 
-			if (\count($aTakeaways) < 6 && !\preg_match('/^[\{\}\[\]"]+$/', $sBullet)) {
+			if (\count($aTakeaways) < 6 && !\preg_match('/^[\{\}\[\]"]+$/', $sBullet) && !\str_starts_with($sBullet, '{"')) {
 				$aTakeaways[] = $sBullet;
 			}
 		}
 
-		if (empty($aTakeaways) && '' !== $sClean) {
+		if (empty($aTakeaways) && '' !== $sClean && !\str_starts_with($sClean, '{')) {
 			$aSentences = \preg_split('/(?<=[.!?])\s+/', \preg_replace('/\s+/', ' ', $sClean) ?? $sClean) ?: [];
 			foreach (\array_slice($aSentences, 0, 3) as $sSentence) {
 				$sSentence = \trim($sSentence);
-				if ('' !== $sSentence) {
+				if ('' !== $sSentence && \mb_strlen($sSentence, 'UTF-8') >= 12) {
 					$aTakeaways[] = $sSentence;
+				}
+			}
+		}
+
+		// When provider returned empty/unusable output, extract concise fallback sentences from the email body
+		if (empty($aTakeaways) && '' !== \trim((string) ($aEmailMeta['body'] ?? ''))) {
+			$aBodyLines = \preg_split('/\r?\n/', (string) $aEmailMeta['body']) ?: [];
+			$aProseLines = [];
+			foreach ($aBodyLines as $sBLine) {
+				$sBLine = \trim($sBLine);
+				if ('' === $sBLine || \mb_strlen($sBLine, 'UTF-8') < 25 || \str_contains($sBLine, ' | ')) {
+					continue;
+				}
+				if (\preg_match('/^\d+\.\s+[^\.\!\?]{3,60}$/', $sBLine)) {
+					continue;
+				}
+				$aProseLines[] = $sBLine;
+				if (\count($aProseLines) >= 12) {
+					break;
+				}
+			}
+			$sProse = \preg_replace('/\s+/', ' ', \implode(' ', $aProseLines)) ?? '';
+			$aBodySentences = \preg_split('/(?<=[.!?])\s+/u', \trim($sProse)) ?: [];
+			foreach ($aBodySentences as $sSentence) {
+				$sSentence = \trim($sSentence);
+				if (\mb_strlen($sSentence, 'UTF-8') >= 20) {
+					$aTakeaways[] = \mb_strlen($sSentence, 'UTF-8') > 220
+						? \mb_substr($sSentence, 0, 217, 'UTF-8') . '...'
+						: $sSentence;
+				}
+				if (\count($aTakeaways) >= 3) {
+					break;
 				}
 			}
 		}
@@ -430,9 +471,16 @@ final class SchemaValidator
 		];
 	}
 
+	private static function stripThinkTags(string $sText): string
+	{
+		$sStripped = \preg_replace('/<think>[\s\S]*?<\/think>/i', '', $sText) ?? $sText;
+		$sStripped = \preg_replace('/<think>[\s\S]*$/i', '', $sStripped) ?? $sStripped;
+		return \trim($sStripped);
+	}
+
 	private static function decodeJsonBlock(string $sRawText): mixed
 	{
-		$sTrimmed = \trim($sRawText);
+		$sTrimmed = self::stripThinkTags($sRawText);
 		if ('' === $sTrimmed) {
 			return null;
 		}
