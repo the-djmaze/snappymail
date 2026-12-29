@@ -20,7 +20,7 @@
 		"MORE": "المزيد",
 		"MOVE_TO": "..انقل الى",
 		"COPY_TO": "نسخ الى",
-		"NAME": "البريد الوارد",
+		"NAME": "الاسم",
 		"NONE": "None",
 		"TO_SPAM": "Move message(s) to Spam",
 		"NOT_SPAM": "ليست رسائل غير مرغوب فيها",
@@ -33,7 +33,7 @@
 		"REPLY_TO": "الرد-الى",
 		"SAVE": "حفظ",
 		"SAVE_CHANGES": "Save changes?",
-		"SEARCH": "لم يتم ايجاد جهة الإتصال",
+		"SEARCH": "بحث",
 		"SPAM": "رسائل إلكترونية مزعجة",
 		"SUBJECT": "الموضوع",
 		"TEST": "تجريب",
@@ -302,14 +302,14 @@
 		"TITLE_CREATING_PROCESS": "يتم إنشاء المجلد"
 	},
 	"POPUPS_CLEAR_FOLDER": {
-		"TITLE_CLEAR_FOLDER": "دمج جميع الرسائل من المجلد؟",
+		"TITLE_CLEAR_FOLDER": "حذف جميع الرسائل من المجلد؟",
 		"DANGER_DESC_WARNING": "تحذير!",
 		"DANGER_DESC_HTML_1": "هذا الإجراء سينجم عنه إزالة جميع محتويات المجلد <strong>%FOLDER%<\/strong> بشكل كامل",
 		"DANGER_DESC_HTML_2": "في حال بدء العملية , فلا يمكن ايقافها او الغائها",
-		"TITLE_CLEARING_PROCESS": "...يتم دمج المجلد"
+		"TITLE_CLEARING_PROCESS": "...يتم إفراغ المجلد"
 	},
 	"CRYPTO": {
-		"SIGN": "تسجيل",
+		"SIGN": "توقيع",
 		"ENCRYPT": "تشفير",
 		"DECRYPT": "فك تشفير",
 		"VERIFY": "Verify",
@@ -360,7 +360,7 @@
 		"TITLE_EDIT_FILTER": "تحديث عامل التصفية",
 		"LEGEND_CONDITIONS": "الشروط",
 		"LEGEND_ACTIONS": "التطبيقات",
-		"BUTTON_ADD_CONDITION": "إضافة تطبيق",
+		"BUTTON_ADD_CONDITION": "إضافة شرط",
 		"SELECT_ACTION_MOVE_TO": "إنقل الى",
 		"SELECT_ACTION_FORWARD_TO": "أعد التوجيه الى",
 		"SELECT_ACTION_REJECT": "الرفض",
@@ -385,7 +385,7 @@
 		"SELECT_MATCH_ANY": "مطابق لإحدى الشروط",
 		"SELECT_MATCH_ALL": "مطابق لجميع الشروط",
 		"MARK_AS_READ_LABEL": "تعليمها بـ مقروءة",
-		"REPLY_INTERVAL_LABEL": "فترة الرد (بلأيام)",
+		"REPLY_INTERVAL_LABEL": "فترة الرد (بالأيام)",
 		"KEEP_LABEL": "الإحتفاظ بها",
 		"STOP_LABEL": "Stop further processing of rules",
 		"VACATION_SUBJECT_LABEL": "الموضوع (خياري)",
