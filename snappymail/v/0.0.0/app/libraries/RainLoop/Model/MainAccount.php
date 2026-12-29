@@ -47,17 +47,23 @@ class MainAccount extends Account
 				: $this->ImapPass();
 			if (!$sKey) {
 				$sKey = \SnappyMail\Crypt::EncryptToJSON(
-					\sha1($this->ImapPass() . APP_SALT),
+					\bin2hex(\random_bytes(32)),
 					$sPass
 				);
 				$oStorage->Put($this, StorageType::ROOT, '.cryptkey', $sKey);
 			}
-			$sKeyDecrypted = \SnappyMail\Crypt::DecryptFromJSON($sKey, $sPass);
+			$usedLegacy = false;
+			$sKeyDecrypted = \SnappyMail\Crypt::DecryptFromJSON($sKey, $sPass, true, $usedLegacy);
 			if (!$sKeyDecrypted) {
-				$sKeyDecrypted = \SnappyMail\Crypt::DecryptFromJSON($sKey, $sPass, false);
+				$sKeyDecrypted = \SnappyMail\Crypt::DecryptFromJSON($sKey, $sPass, false, $usedLegacy);
 				if (!$sKeyDecrypted) {
 					throw new ClientException(Notifications::CryptKeyError);
 				}
+				$usedLegacy = true;
+			}
+			if ($usedLegacy) {
+				// Hitlessly re-seal existing .cryptkey with current 256-bit Crypt KDF
+				// while preserving the unwrapped key bytes so stored secrets still decrypt.
 				$sResealedKey = \SnappyMail\Crypt::EncryptToJSON($sKeyDecrypted, $sPass);
 				if (!$sResealedKey) {
 					throw new ClientException(Notifications::CryptKeyError);

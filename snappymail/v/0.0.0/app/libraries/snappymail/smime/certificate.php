@@ -8,7 +8,7 @@ class Certificate
 		$x509 = null,
 		$pkey = null,
 
-		$digest = 'sha256',
+		$digest = 'sha384',
 		$cipher = \OPENSSL_CIPHER_AES_256_CBC,
 		$keyBits = 4096,
 		$keyType = \OPENSSL_KEYTYPE_RSA,
@@ -96,7 +96,7 @@ class Certificate
 	/**
 	 * Returns the fingerprint or digest of the certificate
 	 */
-	public function fingerprint(string $hash_algorithm = 'sha1', bool $raw_output = false): string|bool
+	public function fingerprint(string $hash_algorithm = 'sha256', bool $raw_output = false): string|bool
 	{
 		return $this->x509 ? \openssl_x509_fingerprint($this->x509, $hash_algorithm, $raw_output) : false;
 	}

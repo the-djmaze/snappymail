@@ -377,7 +377,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 			if (!\strlen($sData)) {
 				return '';
 			}
-			$sKey = \md5(APP_SALT);
+			$sKey = \defined('APP_SALT_LEGACY') ? \APP_SALT_LEGACY : \md5(APP_SALT);
 			$sData = \is_callable('xxtea_decrypt')
 				? \xxtea_decrypt($sData, $sKey)
 				: \MailSo\Base\Xxtea::decrypt($sData, $sKey);

@@ -48,6 +48,17 @@ Passphrases.hasInLocalStorage = (key) => {
 	return keyId && localStorage.getItem(keyId) !== null;
 };
 
+const PBKDF2_ITERATIONS = 600000;
+const LEGACY_PBKDF2_ITERATIONS = 512;
+
+const toBase64 = (bytes) => {
+	let bin = '';
+	for (let i = 0; i < bytes.length; i += 0x8000) {
+		bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+	}
+	return btoa(bin);
+};
+
 const saveToLocalStorage = async (key, pass) => {
 	const keyId = getKeyId(key);
 	if (!keyId) {
@@ -61,7 +72,7 @@ const saveToLocalStorage = async (key, pass) => {
 
 	try {
 		const salt = window.crypto.getRandomValues(new Uint8Array(16));
-		const derivedKey = await deriveKeyFromHash(SettingsGet('accountHash'), salt);
+		const derivedKey = await deriveKeyFromHash(SettingsGet('accountHash'), salt, PBKDF2_ITERATIONS);
 
 		const iv = window.crypto.getRandomValues(new Uint8Array(12));
 		const encrypted = await window.crypto.subtle.encrypt(
@@ -70,9 +81,10 @@ const saveToLocalStorage = async (key, pass) => {
 			new TextEncoder().encode(pass)
 		);
 		localStorage.setItem(keyId, JSON.stringify([
-			btoa(String.fromCharCode.apply(null, salt)),
-			btoa(String.fromCharCode.apply(null, iv)),
-			btoa(String.fromCharCode.apply(null, new Uint8Array(encrypted)))
+			toBase64(salt),
+			toBase64(iv),
+			toBase64(new Uint8Array(encrypted)),
+			PBKDF2_ITERATIONS
 		]));
 	} catch (e) {
 		console.error('Passphrases.saveToLocalStorage failed', e);
@@ -93,22 +105,51 @@ const getFromLocalStorage = async (key) => {
 
 	try {
 		const saltIvData = JSON.parse(jsonData);
-		if (!saltIvData || !isArray(saltIvData) || saltIvData.length !== 3) {
+		const isV2 = isArray(saltIvData) && saltIvData.length === 4 && typeof saltIvData[3] === 'number';
+		const isLegacy = isArray(saltIvData) && saltIvData.length === 3;
+		if (!isV2 && !isLegacy) {
 			// noinspection ExceptionCaughtLocallyJS
 			throw new Error('invalid passphrase data');
 		}
 		const toUint8 = (str) => new Uint8Array(atob(str).split('').map(c => c.charCodeAt(0)));
+		const salt = toUint8(saltIvData[0]);
+		const iv = toUint8(saltIvData[1]);
+		const ciphertext = toUint8(saltIvData[2]);
+		const iterations = isV2 ? saltIvData[3] : LEGACY_PBKDF2_ITERATIONS;
 
-		const derivedKey = await deriveKeyFromHash(SettingsGet('accountHash'), toUint8(saltIvData[0]));
-		const decrypted = await window.crypto.subtle.decrypt(
-			{
-				name: 'AES-GCM',
-				iv: toUint8(saltIvData[1])
-			},
-			derivedKey,
-			toUint8(saltIvData[2])
-		);
-		return String.fromCharCode.apply(null, new Uint8Array(decrypted));
+		const hashes = [SettingsGet('accountHash')];
+		if (isLegacy) {
+			const legacyHash = SettingsGet('legacyAccountHash');
+			if (legacyHash && legacyHash !== hashes[0]) {
+				hashes.push(legacyHash);
+			}
+		}
+
+		let decrypted;
+		for (const hash of hashes) {
+			if (!hash) {
+				continue;
+			}
+			try {
+				const derivedKey = await deriveKeyFromHash(hash, salt, iterations);
+				decrypted = await window.crypto.subtle.decrypt(
+					{ name: 'AES-GCM', iv: iv },
+					derivedKey,
+					ciphertext
+				);
+				break;
+			} catch {
+				// try next candidate hash
+			}
+		}
+		if (!decrypted) {
+			throw new Error('passphrase decryption failed');
+		}
+		const plaintext = new TextDecoder().decode(decrypted);
+		if (isLegacy || iterations < PBKDF2_ITERATIONS) {
+			await saveToLocalStorage(key, plaintext);
+		}
+		return plaintext;
 	} catch (e) {
 		localStorage.removeItem(keyId);
 		console.error('Passphrases.getFromLocalStorage failed', e);
@@ -128,7 +169,7 @@ const getKeyId = (key) => {
 	}
 };
 
-const deriveKeyFromHash = async (hash, salt) => {
+const deriveKeyFromHash = async (hash, salt, iterations = PBKDF2_ITERATIONS) => {
 	if (!hash) {
 		throw new Error('empty accountHash');
 	}
@@ -143,7 +184,7 @@ const deriveKeyFromHash = async (hash, salt) => {
 			{
 				'name': 'PBKDF2',
 				'salt': salt,
-				'iterations': 512,
+				'iterations': iterations,
 				'hash': 'SHA-256'
 			},
 			keyMaterial,

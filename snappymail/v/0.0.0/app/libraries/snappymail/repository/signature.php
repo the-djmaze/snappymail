@@ -8,14 +8,14 @@ use SnappyMail\PGP\Keyservers;
 abstract class Signature
 {
 	const KEY_URL = 'https://snappymail.eu/repository/releases.asc';
-	const KEY_SUM = 'bfa5df5ab2e782940f6b2eede9e62b5b7a44415b';
+	const KEY_SUM = 'cd3f7cb808b95916ca470a3ffb6a98d6f1d7b69c5350869ac131941e78f441de';
 	// Long Key ID is the last 16 bytes of the fingerprint
 	const KEY_FINGERPRINT = '1016E47079145542F8BA133548208BA13290F3EB';
 	// Key is base64_encode(substr(base64_decode(`gpg --export-ssh-key 48208BA13290F3EB!`), -32))
 	const KEY_ED25519 = '2S2tvGavChACjtBastsKRThD3rsBW1LUZLmNZbs4uaE=';
 
 	const SSL_URL = 'https://snappymail.eu/repository/releases.pub';
-	const SSL_SUM = 'e5ecc30b52fa64012b15f7cec3c04f7bd083193e';
+	const SSL_SUM = 'd4723cb2b7e283edd6cdd06ec7ba9f479f311d104fbdbed2bf36d252d58a0fca';
 
 	public static function verifyPGP(string $data, string $signature): void
 	{
@@ -68,7 +68,7 @@ abstract class Signature
 			// Try local key
 			$file = __DIR__ . '/releases.asc';
 			if (\is_readable($file)) {
-				if (static::KEY_SUM !== \sha1_file($file)) {
+				if (!\hash_equals(static::KEY_SUM, \hash_file('sha256', $file))) {
 					throw new \Exception('Repository invalid PGP public key');
 				}
 				$gnupg->importFile($file);
@@ -107,7 +107,7 @@ abstract class Signature
 		}
 
 		$pkey = __DIR__ . '/releases.pub';
-		if (!\is_readable($pkey) || static::SSL_SUM !== \sha1_file($pkey)) {
+		if (!\is_readable($pkey) || !\hash_equals(static::SSL_SUM, \hash_file('sha256', $pkey))) {
 			throw new \Exception('Repository invalid SSL public key');
 		}
 

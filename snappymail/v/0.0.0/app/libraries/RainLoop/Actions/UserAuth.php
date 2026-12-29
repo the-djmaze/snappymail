@@ -232,8 +232,9 @@ trait UserAuth
 
 		if (false === $this->oAdditionalAuthAccount && isset($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY])) {
 			$reset = !empty($_COOKIE['smctoken']);
+			$usedLegacy = false;
 			try {
-				$aData = Cookies::getSecure(self::AUTH_ADDITIONAL_TOKEN_KEY);
+				$aData = Cookies::getSecure(self::AUTH_ADDITIONAL_TOKEN_KEY, $usedLegacy);
 			} catch (\Throwable $e) {
 				if ($reset) {
 					\SnappyMail\Cookies::clear(self::AUTH_ADDITIONAL_TOKEN_KEY);
@@ -246,6 +247,9 @@ trait UserAuth
 					$aData,
 					$bThrowExceptionOnFalse
 				);
+				if ($this->oAdditionalAuthAccount && $usedLegacy) {
+					$this->SetAdditionalAuthToken($this->oAdditionalAuthAccount);
+				}
 			}
 			if (!$this->oAdditionalAuthAccount) {
 				$this->oAdditionalAuthAccount = null;
@@ -265,8 +269,9 @@ trait UserAuth
 			$this->oMainAuthAccount = null;
 
 			$reset = !empty($_COOKIE['smctoken']);
+			$usedLegacy = false;
 			try {
-				$aData = Cookies::getSecure(self::AUTH_SPEC_TOKEN_KEY);
+				$aData = Cookies::getSecure(self::AUTH_SPEC_TOKEN_KEY, $usedLegacy);
 			} catch (\Throwable $e) {
 				if ($reset) {
 					\SnappyMail\Cookies::clear(self::AUTH_SPEC_TOKEN_KEY);
@@ -294,8 +299,24 @@ trait UserAuth
 					);
 					if ($oMainAuthAccount) {
 						$sTokenValue = $this->StorageProvider()->Get($oMainAuthAccount, StorageType::SESSION, $sToken);
+						$bMigratedSession = false;
+						if (!$sTokenValue) {
+							foreach (Utils::GetLegacySessionTokenCandidates() as $sLegacyToken) {
+								$sLegacyValue = $this->StorageProvider()->Get($oMainAuthAccount, StorageType::SESSION, $sLegacyToken);
+								if ($sLegacyValue) {
+									$this->StorageProvider()->Put($oMainAuthAccount, StorageType::SESSION, $sToken, $sLegacyValue);
+									$this->StorageProvider()->Clear($oMainAuthAccount, StorageType::SESSION, $sLegacyToken);
+									$sTokenValue = $sLegacyValue;
+									$bMigratedSession = true;
+									break;
+								}
+							}
+						}
 						if ($sTokenValue) {
 							$this->oMainAuthAccount = $oMainAuthAccount;
+							if ($usedLegacy || $bMigratedSession) {
+								$this->SetAuthToken($oMainAuthAccount);
+							}
 						} else {
 							$this->StorageProvider()->Clear($oMainAuthAccount, StorageType::SESSION, $sToken);
 							\SnappyMail\Log::notice('TOKENS', 'SESSION_TOKEN value invalid: ' . \get_debug_type($sTokenValue));

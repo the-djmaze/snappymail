@@ -41,10 +41,11 @@ class Cookies
 		return null;
 	}
 
-	public static function getSecure(string $sName)
+	public static function getSecure(string $sName, ?bool &$usedLegacy = null)
 	{
+		$usedLegacy = false;
 		return isset($_COOKIE[$sName])
-			? Crypt::DecryptFromJSON(\MailSo\Base\Utils::UrlSafeBase64Decode(static::get($sName)))
+			? Crypt::DecryptFromJSON(\MailSo\Base\Utils::UrlSafeBase64Decode(static::get($sName)), null, true, $usedLegacy)
 			: null;
 	}
 

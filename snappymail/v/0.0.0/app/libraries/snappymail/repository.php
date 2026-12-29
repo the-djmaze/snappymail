@@ -146,11 +146,11 @@ abstract class Repository
 			\SnappyMail\Log::error('UPDATER', $e->getMessage());
 			// GitHub failed, try main website
 			$sRep = static::httpGet(static::BASE_URL . 'core.json');
-			$sRep = $sRep ? \json_decode($sRep, false, 3, JSON_THROW_ON_ERROR) : null;
-			if ($sRep) {
+			$info = $sRep ? \json_decode($sRep, false, 3, JSON_THROW_ON_ERROR) : null;
+			if ($info && !empty($info->file)) {
 				$info->url = static::BASE_URL . $info->file;
 			}
-			return $sRep ? \json_decode($sRep, false, 3, JSON_THROW_ON_ERROR) : null;
+			return $info;
 		}
 		if (!$sBody) {
 			return null;
@@ -167,11 +167,14 @@ abstract class Repository
 		// taking the first match downloaded a cPanel bundle that unpacks under
 		// /usr/local/cpanel and has no snappymail/ entry to extract at all.
 		$sWanted = "snappymail-{$sVersion}.tar.gz";
+		$sWantedSig = "{$sWanted}.asc";
 		$downloadUrl = null;
+		$sigUrl = null;
 		foreach ($data->assets ?? [] as $asset) {
 			if ($sWanted === ($asset->name ?? '')) {
 				$downloadUrl = $asset->browser_download_url;
-				break;
+			} else if ($sWantedSig === ($asset->name ?? '')) {
+				$sigUrl = $asset->browser_download_url;
 			}
 		}
 		if (!$downloadUrl) {
@@ -183,15 +186,44 @@ abstract class Repository
 		$info->version = $sVersion;
 		$info->file = $sWanted;
 		$info->url = $downloadUrl;
+		if ($sigUrl) {
+			$info->sigUrl = $sigUrl;
+		}
 		return $info;
 	}
 
 	public static function downloadCore(): ?string
 	{
 		$info = static::getLatestCoreInfo();
-		return ($info && \version_compare(APP_VERSION, $info->version, '<'))
-			? static::download($info->url)
-			: null;
+		if (!$info || !\version_compare(APP_VERSION, $info->version, '<')) {
+			return null;
+		}
+		$sTmp = static::download($info->url);
+		$sSigUrl = $info->sigUrl ?? ($info->url . '.asc');
+		try {
+			$sTmpSig = static::download($sSigUrl);
+			$signature = $sTmpSig ? \file_get_contents($sTmpSig) : '';
+			$sTmpSig && \unlink($sTmpSig);
+		} catch (\Throwable $e) {
+			if (!empty($info->sigUrl)) {
+				\unlink($sTmp);
+				throw new \RuntimeException('Core package PGP signature download failed: ' . $e->getMessage(), 0, $e);
+			}
+			$signature = '';
+		}
+		if ($signature) {
+			try {
+				try {
+					\SnappyMail\Repository\Signature::verifySodium($sTmp, $signature);
+				} catch (\Throwable $e) {
+					\SnappyMail\Repository\Signature::verifyPGP($sTmp, $signature);
+				}
+			} catch (\Throwable $e) {
+				\unlink($sTmp);
+				throw $e;
+			}
+		}
+		return $sTmp;
 	}
 
 	public static function canUpdateCore(): bool

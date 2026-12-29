@@ -66,11 +66,20 @@ abstract class Account implements \JsonSerializable
 
 	public function Hash(): string
 	{
-		return \sha1(\implode(APP_SALT, [
+		return \hash('sha256', \implode(APP_SALT, [
 			$this->sEmail,
 			$this->sImapUser,
 //			\json_encode($this->Domain()),
 //			$this->oImapPass
+		]));
+	}
+
+	public function LegacyHash(): string
+	{
+		$sSalt = \defined('APP_SALT_LEGACY') ? \APP_SALT_LEGACY : \APP_SALT;
+		return \sha1(\implode($sSalt, [
+			$this->sEmail,
+			$this->sImapUser,
 		]));
 	}
 

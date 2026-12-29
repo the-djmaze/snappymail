@@ -20,7 +20,7 @@
             "allow_self_signed": false,
             "SNI_enabled": true,
             "disable_compression": true,
-            "security_level": 1
+            "security_level": 2
         },
         "authserv_ids": [],
         "disabled_capabilities": [
@@ -57,7 +57,7 @@
             "allow_self_signed": false,
             "SNI_enabled": true,
             "disable_compression": true,
-            "security_level": 1
+            "security_level": 2
         },
         "useAuth": false,
         "setSender": false,
@@ -84,7 +84,7 @@
             "allow_self_signed": false,
             "SNI_enabled": true,
             "disable_compression": true,
-            "security_level": 1
+            "security_level": 2
         },
         "enabled": false
     },

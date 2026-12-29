@@ -13,7 +13,7 @@ class OpenSSL
 	private string $homedir;
 	private array $headers = [];
 	private int $flags = 0;
-	private int $cipher_algo = \OPENSSL_CIPHER_AES_128_CBC; // \OPENSSL_CIPHER_AES_256_CBC
+	private int $cipher_algo = \OPENSSL_CIPHER_AES_256_CBC;
 
 	// Used for sign and decrypt
 	private $certificate; // OpenSSLCertificate|array|string

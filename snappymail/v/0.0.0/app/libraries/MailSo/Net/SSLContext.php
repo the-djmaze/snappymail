@@ -29,7 +29,7 @@ class SSLContext implements \JsonSerializable
 //	public string $ciphers = 'HIGH:!SSLv2:!SSLv3';
 	public bool $SNI_enabled = true;
 	public bool $disable_compression = true;
-	public int $security_level = 1;
+	public int $security_level = 2;
 	public string $local_cert = '';
 //	public string $local_pk = '';
 //	public string $passphrase = '';
@@ -46,7 +46,7 @@ class SSLContext implements \JsonSerializable
 		$this->cafile = \trim($oConfig->Get('ssl', 'cafile', ''));
 		$this->capath = \trim($oConfig->Get('ssl', 'capath', ''));
 		$this->disable_compression = !!$oConfig->Get('ssl', 'disable_compression', true);
-		$this->security_level = (int) $oConfig->Get('ssl', 'security_level', 1);
+		$this->security_level = (int) $oConfig->Get('ssl', 'security_level', 2);
 		$this->local_cert = \trim($oConfig->Get('ssl', 'local_cert', ''));
 	}
 
