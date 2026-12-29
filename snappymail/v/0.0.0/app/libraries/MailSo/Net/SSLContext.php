@@ -31,6 +31,7 @@ class SSLContext implements \JsonSerializable
 	public bool $disable_compression = true;
 	public int $security_level = 2;
 	public string $local_cert = '';
+	public bool $tls13_only = false;
 //	public string $local_pk = '';
 //	public string $passphrase = '';
 //	public int $verify_depth = 0;
@@ -48,6 +49,7 @@ class SSLContext implements \JsonSerializable
 		$this->disable_compression = !!$oConfig->Get('ssl', 'disable_compression', true);
 		$this->security_level = (int) $oConfig->Get('ssl', 'security_level', 2);
 		$this->local_cert = \trim($oConfig->Get('ssl', 'local_cert', ''));
+		$this->tls13_only = !!$oConfig->Get('ssl', 'tls13_only', false);
 	}
 
 	public static function fromArray(array $settings): self
@@ -63,6 +65,7 @@ class SSLContext implements \JsonSerializable
 	public function jsonSerialize(): mixed
 	{
 		$aResult = \get_object_vars($this);
+		unset($aResult['tls13_only']);
 //		$aResult['@Object'] = 'Object/SSLContext';
 		return \array_filter(
 			$aResult,

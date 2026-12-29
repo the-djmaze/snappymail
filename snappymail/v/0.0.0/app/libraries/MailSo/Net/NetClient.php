@@ -106,8 +106,13 @@ abstract class NetClient
 		$this->ssl = \MailSo\Net\Enumerations\ConnectionSecurityType::UseSSL($this->Settings->port, $this->Settings->type);
 
 		if (!\preg_match('/^[a-z0-9._]{2,8}:\/\//i', $this->sConnectedHost)) {
-			$this->sConnectedHost = ($this->ssl ? 'ssl://' : 'tcp://') . $this->sConnectedHost;
-//			$this->sConnectedHost = ($this->ssl ? 'ssl://' : '') . $this->sConnectedHost;
+			$scheme = 'tcp://';
+			if ($this->ssl) {
+				$scheme = (!empty($oSettings->ssl->tls13_only) && \defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT') && OPENSSL_VERSION_NUMBER >= 0x10101000)
+					? 'tlsv1.3://'
+					: 'ssl://';
+			}
+			$this->sConnectedHost = $scheme . $this->sConnectedHost;
 		}
 
 		if (!$this->ssl && \MailSo\Net\Enumerations\ConnectionSecurityType::SSL === $this->Settings->type) {
@@ -165,9 +170,16 @@ abstract class NetClient
 	{
 		$bSuccess = false;
 		if ($this->rConnect && \function_exists('stream_socket_enable_crypto')) {
-			$crypto_method = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
-			if (\defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT') && OPENSSL_VERSION_NUMBER >= 0x10101000) {
-				$crypto_method |= STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
+			$bTls13Only = !empty($this->Settings->ssl->tls13_only)
+				&& \defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT')
+				&& OPENSSL_VERSION_NUMBER >= 0x10101000;
+			if ($bTls13Only) {
+				$crypto_method = STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
+			} else {
+				$crypto_method = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
+				if (\defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT') && OPENSSL_VERSION_NUMBER >= 0x10101000) {
+					$crypto_method |= STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
+				}
 			}
 //			if ($this->Settings->tls_weak) {
 //				$crypto_method |= STREAM_CRYPTO_METHOD_TLSv1_0_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_1_CLIENT;

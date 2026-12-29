@@ -12,23 +12,35 @@ abstract class GnuPG
 {
 	public static function isSupported(): bool
 	{
-		return GPG::isSupported() || PECL::isSupported()/* || Sequoia::isSupported()*/;
+		return GPG::isSupported() || PECL::isSupported() || Sequoia::isSupported();
 	}
 
 	private static $instances = [];
 	public static function getInstance(string $homedir): ?PGPInterface
 	{
-		if (!\array_key_exists($homedir, static::$instances)) {
-			if (GPG::isSupported()) {
-				static::$instances[$homedir] = new GPG($homedir);
+		$engine = \strtolower((string) \RainLoop\Api::Config()->Get('security', 'pgp_engine', 'auto'));
+		$cacheKey = "{$engine}:{$homedir}";
+		if (!\array_key_exists($cacheKey, static::$instances)) {
+			if ('sequoia' === $engine && Sequoia::isSupported()) {
+				$sqHome = \str_replace('.gnupg', '.sequoia', $homedir);
+				if ($sqHome && !\is_dir($sqHome)) {
+					\RainLoop\Utils::mkdir($sqHome, false);
+				}
+				static::$instances[$cacheKey] = new Sequoia($sqHome);
+			} else if (GPG::isSupported()) {
+				static::$instances[$cacheKey] = new GPG($homedir);
 			} else if (PECL::isSupported()) {
-				static::$instances[$homedir] = new PECL($homedir);
-//			} else if (Sequoia::isSupported()) {
-//				static::$instances[$homedir] = new Sequoia(\str_replace('.gnupg', '.sequoia', $homedir));
+				static::$instances[$cacheKey] = new PECL($homedir);
+			} else if (Sequoia::isSupported()) {
+				$sqHome = \str_replace('.gnupg', '.sequoia', $homedir);
+				if ($sqHome && !\is_dir($sqHome)) {
+					\RainLoop\Utils::mkdir($sqHome, false);
+				}
+				static::$instances[$cacheKey] = new Sequoia($sqHome);
 			} else {
-				static::$instances[$homedir] = null;
+				static::$instances[$cacheKey] = null;
 			}
 		}
-		return static::$instances[$homedir];
+		return static::$instances[$cacheKey];
 	}
 }

@@ -40,6 +40,23 @@ class CURL extends \SnappyMail\HTTP\Request
 //			CURLOPT_MAXREDIRS      => 0,           // stop after 0 redirects
 		));
 //		\curl_setopt($c, CURLOPT_ENCODING , 'gzip');
+		$oConfig = \class_exists('\\RainLoop\\Api', false) ? \RainLoop\Api::Config() : null;
+		$bTls13Only = $oConfig ? !!$oConfig->Get('ssl', 'tls13_only', false) : false;
+		if ($bTls13Only && \defined('CURL_SSLVERSION_TLSv1_3')) {
+			\curl_setopt($c, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_3);
+		} else if (\defined('CURL_SSLVERSION_TLSv1_2')) {
+			\curl_setopt($c, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+		}
+		if (\defined('CURLOPT_SSL_EC_CURVES')
+		 && \preg_match('/OpenSSL\/(?:3\.(?:[5-9]|\d{2,})|[4-9]\.)/', (string) ($cv['ssl_version'] ?? ''))
+		) {
+			$sCurves = $oConfig
+				? \trim((string) $oConfig->Get('ssl', 'ec_curves', 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1'))
+				: 'X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1';
+			if ('' !== $sCurves) {
+				\curl_setopt($c, CURLOPT_SSL_EC_CURVES, $sCurves);
+			}
+		}
 		if (\defined('CURLOPT_NOSIGNAL')) {
 			\curl_setopt($c, CURLOPT_NOSIGNAL, true);
 		}

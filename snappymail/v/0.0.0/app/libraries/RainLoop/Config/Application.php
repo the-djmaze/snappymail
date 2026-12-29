@@ -242,6 +242,7 @@ Warning: only enable when server does not do this, else double compression error
 				'content_security_policy' => array('', 'For example to allow all images use "img-src https:". More info at https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#directives'),
 				'csp_report'              => array(false, 'Report CSP errors to PHP and/or SnappyMail Log'),
 				'encrypt_cipher'          => array('aes-256-cbc', 'A valid cipher method from https://php.net/openssl_get_cipher_methods'),
+				'pgp_engine'              => array('auto', 'PGP backend engine: auto, gpg, or sequoia'),
 				'cookie_samesite'         => array('Strict', 'Strict, Lax or None'),
 				'secfetch_allow'          => array('', 'Additional allowed Sec-Fetch combinations separated by ";".
 For example:
@@ -273,7 +274,9 @@ Default is "site=same-origin;site=none"')
 				'cafile'              => array('', 'Location of Certificate Authority file on local filesystem (/etc/ssl/certs/ca-certificates.crt)'),
 				'capath'              => array('', 'capath must be a correctly hashed certificate directory. (/etc/ssl/certs/)'),
 				'local_cert'          => array('', 'Location of client certificate file (pem format with private key) on local filesystem'),
-				'disable_compression' => array(true, 'This can help mitigate the CRIME attack vector.')
+				'disable_compression' => array(true, 'This can help mitigate the CRIME attack vector.'),
+				'tls13_only'          => array(false, 'Require TLS 1.3 (enables post-quantum hybrid key exchange where supported by OpenSSL 3.5+)'),
+				'ec_curves'           => array('X25519MLKEM768:SecP256r1MLKEM768:X25519:prime256v1:secp384r1', 'Preferred TLS key exchange groups/curves for OpenSSL 3.5+ / cURL')
 			),
 
 			'capa' => array(
