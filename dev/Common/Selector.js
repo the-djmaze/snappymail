@@ -117,6 +117,12 @@ export class Selector {
 		koList.subscribe(aItems => {
 			selectedItemUseCallback = false;
 
+			// The list notifies with a delay, so an item of the new list can already be selected
+			const selected = koSelectedItem();
+			if (selected && isArray(aItems) && aItems.includes(selected)) {
+				mSelected = this.getItemUid(selected);
+			}
+
 			this.unselect();
 
 			if (isArray(aItems)) {
