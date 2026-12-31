@@ -98,6 +98,17 @@ class EmailCollection extends \MailSo\Base\Collection
 		$this->appendParsed(\substr($sRawEmails, $iStart));
 	}
 
+	private function appendParsed(string $sEmail) : void
+	{
+		if (\strlen(\trim($sEmail))) {
+			try {
+				$this->append(Email::Parse($sEmail));
+			} catch (\Throwable $oException) {
+			}
+			catch (\Throwable $oException) {}
+		}
+	}
+
 //	public function jsonSerialize(): array
 	public function jsonSerialize(): mixed
 	{
