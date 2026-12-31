@@ -64,96 +64,38 @@ class EmailCollection extends \MailSo\Base\Collection
 
 	private function parseEmailAddresses(string $sRawEmails): void
 	{
-//		$sRawEmails = \MailSo\Base\Utils::Trim($sRawEmails);
-		$sRawEmails = \trim($sRawEmails);
-
-		$sWorkingRecipientsLen = \strlen($sRawEmails);
-		if (!$sWorkingRecipientsLen) {
-			return;
-		}
-
-		$iEmailStartPos = 0;
-		$iEmailEndPos = 0;
-
-		$bIsInQuotes = false;
-		$sChQuote = '"';
-		$bIsInAngleBrackets = false;
-		$bIsInBrackets = false;
-
-		$iCurrentPos = 0;
-
-		while ($iCurrentPos < $sWorkingRecipientsLen) {
-			switch ($sRawEmails[$iCurrentPos])
-			{
-				case '\'':
-				case '"':
-					if (!$bIsInQuotes) {
-						$sChQuote = $sRawEmails[$iCurrentPos];
-						$bIsInQuotes = true;
-					} else if ($sChQuote == $sRawEmails[$iCurrentPos]) {
-						$bIsInQuotes = false;
-					}
-					break;
-
-				case '<':
-					if (!$bIsInAngleBrackets) {
-						$bIsInAngleBrackets = true;
-						if ($bIsInQuotes) {
-							$bIsInQuotes = false;
-						}
-					}
-					break;
-
-				case '>':
-					if ($bIsInAngleBrackets) {
-						$bIsInAngleBrackets = false;
-					}
-					break;
-
-				case '(':
-					if (!$bIsInBrackets) {
-						$bIsInBrackets = true;
-					}
-					break;
-
-				case ')':
-					if ($bIsInBrackets) {
-						$bIsInBrackets = false;
-					}
-					break;
-
-				case ',':
-				case ';':
-					if (!$bIsInAngleBrackets && !$bIsInBrackets && !$bIsInQuotes) {
-						$iEmailEndPos = $iCurrentPos;
-
-						try
-						{
-							$this->append(
-								Email::Parse(\substr($sRawEmails, $iEmailStartPos, $iEmailEndPos - $iEmailStartPos))
-							);
-
-							$iEmailStartPos = $iCurrentPos + 1;
-						}
-						catch (\Throwable $oException)
-						{
-						}
-					}
-					break;
+		$iLen = \strlen($sRawEmails);
+		$iStart = 0;
+		$bInQuotes = false;
+		$bInAngle = false;
+		$iCommentDepth = 0;
+		for ($i = 0; $i < $iLen; ++$i) {
+			$sChar = $sRawEmails[$i];
+			if ('\\' === $sChar && ($bInQuotes || $iCommentDepth)) {
+				++$i;
+			} else if ($bInQuotes) {
+				$bInQuotes = '"' !== $sChar;
+			} else if ('"' === $sChar) {
+				$bInQuotes = true;
+			} else if ($iCommentDepth) {
+				if ('(' === $sChar) {
+					++$iCommentDepth;
+				} else if (')' === $sChar) {
+					--$iCommentDepth;
+				}
+			} else if ($bInAngle) {
+				$bInAngle = '>' !== $sChar;
+			} else if ('(' === $sChar) {
+				$iCommentDepth = 1;
+			} else if ('<' === $sChar) {
+				$bInAngle = true;
+			} else if (',' === $sChar || ';' === $sChar) {
+				$this->appendParsed(\substr($sRawEmails, $iStart, $i - $iStart));
+				$iStart = $i + 1;
 			}
-
-			++$iCurrentPos;
 		}
-
-		if ($iEmailStartPos < $iCurrentPos) {
-			try
-			{
-				$this->append(
-					Email::Parse(\substr($sRawEmails, $iEmailStartPos, $iCurrentPos - $iEmailStartPos))
-				);
-			}
-			catch (\Throwable $oException) {}
-		}
+		// An unclosed quote, comment or angle-addr runs to the end.
+		$this->appendParsed(\substr($sRawEmails, $iStart));
 	}
 
 //	public function jsonSerialize(): array
