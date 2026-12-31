@@ -7,7 +7,11 @@ const
 
 	adminPath = () => rl.adminArea() && !SettingsAdmin('host'),
 
-	prefix = () => BASE + '?' + (adminPath() ? SettingsAdmin('path') : '');
+	// The admin panel's key, from the address it was opened with: the server no
+	// longer hands it to whoever asks
+	adminKey = () => doc.location.search.slice(1).split(/[/&]/)[0],
+
+	prefix = () => BASE + '?' + (adminPath() ? adminKey() : '');
 
 export const
 	SUB_QUERY_PREFIX = '&q[]=',

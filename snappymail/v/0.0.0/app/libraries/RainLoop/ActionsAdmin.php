@@ -433,7 +433,6 @@ class ActionsAdmin extends Actions
 		$oConfig = $oActions->Config();
 		$aResult['Admin'] = [
 			'host' => '' !== $oConfig->Get('admin_panel', 'host', ''),
-			'path' => $oConfig->Get('admin_panel', 'key', '') ?: 'admin',
 			'allowed' => (bool)$oConfig->Get('security', 'allow_admin_panel', true)
 		];
 
