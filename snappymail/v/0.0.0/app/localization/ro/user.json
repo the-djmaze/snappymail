@@ -69,7 +69,7 @@
 		"BEFORE_3_MONTHS": "Older then 3 months",
 		"BEFORE_6_MONTHS": "Older then 6 months",
 		"BEFORE_YEAR": "Older then 1 year",
-		"SINCE_3_DAYS": "З zile",
+		"SINCE_3_DAYS": "3 zile",
 		"SINCE_7_DAYS": "7 zile",
 		"SINCE_MONTH": "în această lună",
 		"SINCE_3_MONTHS": "3 luni",
@@ -198,7 +198,7 @@
 	},
 	"READ_RECEIPT": {
 		"SUBJECT": "Mesajul dumneavoastră a fost citit - %SUBJECT%",
-		"BODY": "Aceasta este o confirmare de citire pentru mesajul trimis la adresa %READ-RECEIPT%.\n\nПримечание: Această notificare de citire însemnă că mesajul ajuns la destinatar. Această funție nu garanteză că destinatarul a citit conținutul mesajului\n"
+		"BODY": "Aceasta este o confirmare de citire pentru mesajul trimis la adresa %READ-RECEIPT%.\n\nNotă: Această notificare de citire însemnă că mesajul ajuns la destinatar. Această funție nu garanteză că destinatarul a citit conținutul mesajului\n"
 	},
 	"SUGGESTIONS": {
 		"SEARCHING_DESC": "Căutare..."
@@ -298,7 +298,7 @@
 	"POPUPS_CREATE_FOLDER": {
 		"TITLE_CREATE_FOLDER": "Creați un dosar",
 		"LABEL_PARENT": "Dosar părinte",
-		"BUTTON_CREATE": "Сrează",
+		"BUTTON_CREATE": "Creează",
 		"TITLE_CREATING_PROCESS": "Creez dosarul"
 	},
 	"POPUPS_CLEAR_FOLDER": {
@@ -405,11 +405,11 @@
 	"POPUPS_SYSTEM_FOLDERS": {
 		"TITLE_SYSTEM_FOLDERS": "Selectați dosarul de sistem",
 		"SELECT_CHOOSE_ONE": "Nu a fost încă selectat",
-		"SELECT_UNUSE_NAME": "Nu uitilizați",
-		"NOTIFICATION_SENT": "Вы еще не выбрали системную папку \"Отправленные\", в которую складываются все сообщения после отправки.\nЕсли вы не хотите сохранять отправленные письма, пожалуйста, выберите пункт \"Не использовать\".\n",
-		"NOTIFICATION_DRAFTS": "Вы еще не выбрали системную папку \"Черновики\", в которую складываются все сохраненые сообщения.",
-		"NOTIFICATION_SPAM": "Вы еще не выбрали системную папку \"Спам\", в которую складываются все спамовые сообщения.\nЕсли же вы хотите удалять письма сразу, пожалуйста, выберите пункт \"Не использовать\".\n",
-		"NOTIFICATION_TRASH": "Вы еще не выбрали системную папку \"Удаленные\", в которую складываются все сообщения после удаления.\nЕсли же вы хотите удалять письма сразу, пожалуйста, выберите пункт \"Не использовать\".\n",
+		"SELECT_UNUSE_NAME": "Nu utilizați",
+		"NOTIFICATION_SENT": "Nu ați selectat dosarul de sistem \"Trimise\", în care sunt puse mesajele după trimitere.\nDacă nu doriți să salvați mesajele trimise, selectați opțiunea \"Nu utilizați\".\n",
+		"NOTIFICATION_DRAFTS": "Nu ați selectat dosarul de sistem \"Salvate\", în care sunt salvate mesajele în timpul scrierii.",
+		"NOTIFICATION_SPAM": "Nu ați selectat dosarul de sistem \"SPAM\", în care sunt puse mesajele spam.\nDacă doriți să ștergeți mesajele definitiv, selectați opțiunea \"Nu utilizați\".\n",
+		"NOTIFICATION_TRASH": "Nu ați selectat dosarul de sistem \"Șterse\", în care sunt puse mesajele șterse.\nDacă doriți să ștergeți mesajele definitiv, selectați opțiunea \"Nu utilizați\".\n",
 		"NOTIFICATION_ARCHIVE": "You haven't selected \"Archive\" system folder achived messages are placed to.\n"
 	},
 	"TITLES": {
