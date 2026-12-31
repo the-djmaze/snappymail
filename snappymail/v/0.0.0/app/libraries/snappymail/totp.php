@@ -10,7 +10,7 @@ abstract class TOTP
 		$algo = 'SHA1'; // Google Authenticator doesn't support SHA256
 		$digits = 6; // Google Authenticator doesn't support 8
 		$modulo = \pow(10, $digits);
-		$timeSlice = \floor(\time() / 30);
+		$timeSlice = \intdiv(\time(), 30);
 		$discrepancy = 1;
 		for ($i = -$discrepancy; $i <= $discrepancy; ++$i) {
 			// Pack time into binary string
@@ -27,6 +27,44 @@ abstract class TOTP
 			}
 		}
 		return false;
+	}
+
+	public static function verifyLimited(string $sWho, string $sSecret, string $sCode): bool
+	{
+		$verified = static::Verify($sSecret, $sCode);
+		try {
+			$sFile = \APP_PRIVATE_DATA . "totp/{$sWho}.json";
+			\RainLoop\Utils::mkdir(\dirname($sFile), false);
+			$rFile = \fopen($sFile, 'c+');
+			if ($rFile && !\flock($rFile, \LOCK_EX)) {
+				Log::warning('TOTP', 'locking attempts file failed');
+			}
+			$def = [
+				'lockedUntil' => 0,
+				'attempts' => 0
+			];
+			$aState = $rFile ? (\json_decode((string) \stream_get_contents($rFile), true) ?: $def) : $def;
+			$iTime = \time();
+			if ($aState['lockedUntil'] > $iNow) {
+				return false;
+			}
+			if ($verified) {
+				$aState['attempts'] = 0;
+			} else if (3 <= ++$aState['attempts']) {
+				$aState['lockedUntil'] = $iNow + 900;
+			}
+			if ($rFile) {
+				\ftruncate($rFile, 0);
+				\rewind($rFile);
+				\fwrite($rFile, \json_encode($aState));
+			}
+			return $verified;
+		} finally {
+			if ($rFile) {
+				\flock($rFile, \LOCK_UN);
+				\fclose($rFile);
+			}
+		}
 	}
 
 	public static function CreateSecret(): string

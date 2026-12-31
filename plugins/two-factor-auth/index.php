@@ -9,8 +9,8 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME     = 'Two Factor Authentication',
-		VERSION  = '2.20.0',
-		RELEASE  = '2024-03-29',
+		VERSION  = '2.21.0',
+		RELEASE  = '2026-12-29',
 		REQUIRED = '2.36.0',
 		CATEGORY = 'Login',
 		DESCRIPTION = 'Provides support for TOTP 2FA';
@@ -79,7 +79,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 					}
 				}
 
-				if (!$bUseBackupCode && !$this->TwoFactorAuthProvider($oAccount)->VerifyCode($aData['Secret'], $sCode)) {
+				if (!$bUseBackupCode && !$this->TwoFactorAuthProvider($oAccount)->VerifyCode($oAccount, $aData['Secret'], $sCode)) {
 					$this->Manager()->Actions()->LoggerAuthHelper($oAccount);
 					$this->Logger()->Write("TFA: Code failed for {$oAccount->Email()}");
 					throw new ClientException(\RainLoop\Notifications::AuthError);
@@ -104,7 +104,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		}
 		$sCode = \trim($this->jsonParam('Code', ''));
 		if (\strlen($sCode)) {
-			if ($this->TwoFactorAuthProvider($oAccount)->VerifyCode($aData['Secret'], $sCode)) {
+			if ($this->TwoFactorAuthProvider($oAccount)->VerifyCode($oAccount, $aData['Secret'], $sCode)) {
 				return;
 			}
 			$aBackupCodes = \explode(' ', \trim(\preg_replace('/[^\d]+/', ' ', $aData['BackupCodes'] ?? '')));
@@ -243,7 +243,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$sSecret = !empty($aData['Secret']) ? $aData['Secret'] : '';
 
 		return $this->jsonResponse(__FUNCTION__,
-			$this->TwoFactorAuthProvider($oAccount)->VerifyCode($sSecret, $sCode));
+			$this->TwoFactorAuthProvider($oAccount)->VerifyCode($oAccount, $sSecret, $sCode));
 	}
 
 	public function DoClearTwoFactorInfo(): array
