@@ -19,10 +19,21 @@ class ActionsAdmin extends Actions
 		return $this->TrueResponse();
 	}
 
+	/**
+	 * The admin credentials, changed only through AdminPasswordUpdate, which
+	 * asks for the current password and proves a new TOTP secret. The raw
+	 * config writer took them as any other key, so a stolen admin session could
+	 * set its own password and keep the panel for good.
+	 */
+	private const ADMIN_CREDENTIALS = ['admin_login', 'admin_password', 'admin_totp'];
+
 	public function getAdminSettings(): array
 	{
 		$aConfig = $this->Config()->jsonSerialize();
 		unset($aConfig['version']);
+		foreach (self::ADMIN_CREDENTIALS as $sKey) {
+			unset($aConfig['security'][$sKey]);
+		}
 		$aConfig['logs']['time_zone'][1] = '';
 		$aConfig['logs']['time_zone'][2] = \DateTimeZone::listIdentifiers();
 		$aConfig['login']['sign_me_auto'][2] = ['DefaultOff','DefaultOn','Unused'];
@@ -35,7 +46,9 @@ class ActionsAdmin extends Actions
 		$oConfig = $this->Config();
 		foreach ($this->GetActionParam('config', []) as $sSection => $aItems) {
 			foreach ($aItems as $sKey => $mValue) {
-				$oConfig->Set($sSection, $sKey, $mValue);
+				if ('security' !== $sSection || !\in_array($sKey, self::ADMIN_CREDENTIALS, true)) {
+					$oConfig->Set($sSection, $sKey, $mValue);
+				}
 			}
 		}
 		return $this->DefaultResponse($oConfig->Save());
