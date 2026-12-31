@@ -7,6 +7,9 @@ declare(strict_types=1);
 if (!\defined('APP_SALT')) {
 	\define('APP_SALT', 'test-ai-suite-salt-0123456789abcdef');
 }
+if (!\defined('APP_SALT_LEGACY')) {
+	\define('APP_SALT_LEGACY', 'legacy-md5-salt-0123456789abcdef');
+}
 
 require_once \dirname(__DIR__) . '/plugins/ai-suite/lib/Crypto.php';
 require_once \dirname(__DIR__) . '/plugins/ai-suite/lib/Sanitizer.php';
@@ -349,6 +352,40 @@ $aParsedThink = SchemaValidator::parseProviderResponse($aM5SumRes['text']);
 check(false === $aParsedThink['schema_fallback'] && 2 === \count($aParsedThink['summary']['key_takeaways']) && 0.88 === $aParsedThink['summary']['confidence_score'], 'SchemaValidator must strip <think> and accept normalized JSON');
 $aFallbackEmpty = SchemaValidator::parseProviderResponse('', ['subject' => 'Serverbericht 24h', 'body' => "1. Kurzfazit\nAUFMERKSAMKEIT - 16/20 BGP-Sitzungen Established.\nHoch: Paketverwaltungsfehler nach Neustart pruefen."]);
 check(true === $aFallbackEmpty['schema_fallback'] && !empty($aFallbackEmpty['summary']['key_takeaways']), 'Empty provider text fallback must extract takeaways from email body');
+
+// 15. Hitless APP_SALT_LEGACY fallback when APP_SALT upgrades from MD5 to SHA-256
+$aDefaultRing = Crypto::resolveMasterKeyRing(null, null);
+check(
+	(\APP_SALT . '|') === ($aDefaultRing['v1'] ?? '') && (\APP_SALT_LEGACY . '|') === ($aDefaultRing['v0_legacy_salt'] ?? ''),
+	'resolveMasterKeyRing must expose v0_legacy_salt alongside upgraded v1 key'
+);
+
+$sLegacyCtx = 'user:legacy@example.com';
+$sLegacyStored = 'stored-instance-secret';
+$sLegacyMasterStr = \APP_SALT_LEGACY . '|' . $sLegacyStored;
+$sUpgradedMasterStr = \APP_SALT . '|' . $sLegacyStored;
+$aUpgradedRing = ['v1' => $sUpgradedMasterStr, 'v0_legacy_salt' => $sLegacyMasterStr];
+
+$sLegacyIv = \random_bytes(12);
+$sLegacyTag = '';
+$sLegacyJsonKey = \hash_hkdf('sha256', $sLegacyMasterStr, 32, 'snappymail-ai-suite:aes-256-gcm:v1:' . $sLegacyCtx, \APP_SALT_LEGACY);
+$sLegacyJsonCt = \openssl_encrypt('sk-legacy-json-secret', 'aes-256-gcm', $sLegacyJsonKey, \OPENSSL_RAW_DATA, $sLegacyIv, $sLegacyTag, 'ai-suite:v1:' . $sLegacyCtx);
+$sLegacyJsonEnv = (string) \json_encode([
+	'key_version' => 'v1',
+	'iv' => \bin2hex($sLegacyIv),
+	'ciphertext' => \base64_encode((string) $sLegacyJsonCt),
+	'tag' => \bin2hex($sLegacyTag),
+]);
+check('sk-legacy-json-secret' === Crypto::decrypt($sLegacyJsonEnv, $sLegacyCtx, $aUpgradedRing), 'JSON envelope encrypted with APP_SALT_LEGACY must decrypt via keyring fallback');
+check('sk-legacy-json-secret' === Crypto::decrypt($sLegacyJsonEnv, $sLegacyCtx, $sUpgradedMasterStr), 'JSON envelope encrypted with APP_SALT_LEGACY must decrypt via string master fallback');
+
+$sLegacyColonIv = \random_bytes(12);
+$sLegacyColonTag = '';
+$sLegacyColonKey = \hash_hkdf('sha256', $sLegacyMasterStr, 32, 'snappymail-ai-summary:aes-256-gcm:' . $sLegacyCtx, \APP_SALT_LEGACY);
+$sLegacyColonCt = \openssl_encrypt('sk-legacy-colon-secret', 'aes-256-gcm', $sLegacyColonKey, \OPENSSL_RAW_DATA, $sLegacyColonIv, $sLegacyColonTag, 'ai-summary:v1:' . $sLegacyCtx);
+$sLegacyColonEnv = 'aes-256-gcm:v1:' . \base64_encode($sLegacyColonIv) . ':' . \base64_encode($sLegacyColonTag) . ':' . \base64_encode((string) $sLegacyColonCt);
+check('sk-legacy-colon-secret' === Crypto::decrypt($sLegacyColonEnv, $sLegacyCtx, $aUpgradedRing), 'Legacy colon envelope encrypted with APP_SALT_LEGACY must decrypt via keyring fallback');
+check('sk-legacy-colon-secret' === Crypto::decrypt($sLegacyColonEnv, $sLegacyCtx, $sUpgradedMasterStr), 'Legacy colon envelope encrypted with APP_SALT_LEGACY must decrypt via string master fallback');
 
 if (\is_dir($sTmpRoot)) {
 	$oCleanup = new \RecursiveIteratorIterator(

@@ -135,6 +135,20 @@ final class Crypto
 				$sAad
 			);
 
+			if (false === $sPlaintext && \defined('APP_SALT_LEGACY') && \APP_SALT_LEGACY !== \APP_SALT) {
+				$sLegacyMaster = self::selectLegacySaltMaster($mMasterKey, $sMaster);
+				$sLegacyKey = self::deriveKey($sContext, $sLegacyMaster, $sKeyVersion, 'ai-suite', (string) \APP_SALT_LEGACY);
+				$sPlaintext = \openssl_decrypt(
+					$sCiphertext,
+					self::CIPHER,
+					$sLegacyKey,
+					\OPENSSL_RAW_DATA,
+					$sIv,
+					$sTag,
+					$sAad
+				);
+			}
+
 			return false === $sPlaintext ? null : $sPlaintext;
 		}
 
@@ -156,20 +170,29 @@ final class Crypto
 			}
 
 			$sMaster = \is_array($mMasterKey) ? (string) ($mMasterKey['v1'] ?? \reset($mMasterKey) ?: '') : $mMasterKey;
-			foreach (['ai-summary', 'ai-suite'] as $sDomain) {
-				$sKey = self::deriveKey($sContext, $sMaster, 'v1', $sDomain);
-				$sAad = $sDomain . ':v1:' . $sContext;
-				$sPlaintext = \openssl_decrypt(
-					$sCiphertext,
-					self::CIPHER,
-					$sKey,
-					\OPENSSL_RAW_DATA,
-					$sIv,
-					$sTag,
-					$sAad
-				);
-				if (false !== $sPlaintext) {
-					return $sPlaintext;
+			$aSaltCandidates = [\defined('APP_SALT') ? (string) \APP_SALT : 'snappymail-ai-suite'];
+			if (\defined('APP_SALT_LEGACY') && \APP_SALT_LEGACY !== $aSaltCandidates[0]) {
+				$aSaltCandidates[] = (string) \APP_SALT_LEGACY;
+			}
+			foreach ($aSaltCandidates as $iIdx => $sSaltCandidate) {
+				$sCandidateMaster = 0 < $iIdx
+					? self::selectLegacySaltMaster($mMasterKey, $sMaster)
+					: $sMaster;
+				foreach (['ai-summary', 'ai-suite'] as $sDomain) {
+					$sKey = self::deriveKey($sContext, $sCandidateMaster, 'v1', $sDomain, $sSaltCandidate);
+					$sAad = $sDomain . ':v1:' . $sContext;
+					$sPlaintext = \openssl_decrypt(
+						$sCiphertext,
+						self::CIPHER,
+						$sKey,
+						\OPENSSL_RAW_DATA,
+						$sIv,
+						$sTag,
+						$sAad
+					);
+					if (false !== $sPlaintext) {
+						return $sPlaintext;
+					}
 				}
 			}
 		}
@@ -293,6 +316,9 @@ final class Crypto
 		if (('' !== $sSalt || '' !== $sStored) && $aRing[self::CURRENT_KEY_VERSION] !== ($sSalt . '|' . $sStored)) {
 			$aRing['v0_legacy'] = $sSalt . '|' . $sStored;
 		}
+		if (\defined('APP_SALT_LEGACY') && \APP_SALT_LEGACY !== $sSalt) {
+			$aRing['v0_legacy_salt'] = (string) \APP_SALT_LEGACY . '|' . $sStored;
+		}
 
 		return $aRing;
 	}
@@ -307,6 +333,18 @@ final class Crypto
 	{
 		$aRing = self::resolveMasterKeyRing($oStorage, $oAppConfig);
 		return (string) ($aRing[self::CURRENT_KEY_VERSION] ?? \end($aRing) ?: '');
+	}
+
+	private static function selectLegacySaltMaster(string|array $mMasterKey, string $sFallbackMaster): string
+	{
+		if (\is_array($mMasterKey) && isset($mMasterKey['v0_legacy_salt']) && \is_string($mMasterKey['v0_legacy_salt'])) {
+			return $mMasterKey['v0_legacy_salt'];
+		}
+		if (\is_string($mMasterKey) && '' !== $mMasterKey && \defined('APP_SALT') && \defined('APP_SALT_LEGACY')
+			&& \str_starts_with($mMasterKey, (string) \APP_SALT . '|')) {
+			return (string) \APP_SALT_LEGACY . \substr($mMasterKey, \strlen((string) \APP_SALT));
+		}
+		return $sFallbackMaster;
 	}
 
 	private static function selectMasterForVersion(string|array $mMasterKey, string $sVersion): ?string
@@ -343,10 +381,11 @@ final class Crypto
 		#[\SensitiveParameter]
 		string $sMasterKey = '',
 		string $sKeyVersion = self::CURRENT_KEY_VERSION,
-		string $sDomain = 'ai-suite'
+		string $sDomain = 'ai-suite',
+		?string $sSaltOverride = null
 	): string
 	{
-		$sSalt = \defined('APP_SALT') ? (string) \APP_SALT : 'snappymail-' . $sDomain;
+		$sSalt = $sSaltOverride ?? (\defined('APP_SALT') ? (string) \APP_SALT : 'snappymail-' . $sDomain);
 		$sInput = '' !== $sMasterKey ? $sMasterKey : $sSalt;
 		if ('' === $sInput) {
 			throw new \RuntimeException('Cannot derive AES-256-GCM key without master secret');
