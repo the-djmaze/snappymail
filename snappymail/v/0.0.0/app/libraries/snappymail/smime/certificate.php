@@ -8,10 +8,11 @@ class Certificate
 		$x509 = null,
 		$pkey = null,
 
-		$digest = 'sha256',
+		$digest = 'sha384',
 		$cipher = \OPENSSL_CIPHER_AES_256_CBC,
 		$keyBits = 4096,
 		$keyType = \OPENSSL_KEYTYPE_RSA,
+		$keyAlgorithm = '', // e.g. 'ML-DSA-65', 'ML-DSA-87', 'SLH-DSA-SHA2-128s' for OpenSSL 3.5+
 		$days    = 1185, // EV = 1185, DV/OV = 825
 		$distinguishedName = array(
 			'commonName'   => '', // max 64 bytes
@@ -96,7 +97,7 @@ class Certificate
 	/**
 	 * Returns the fingerprint or digest of the certificate
 	 */
-	public function fingerprint(string $hash_algorithm = 'sha1', bool $raw_output = false): string|bool
+	public function fingerprint(string $hash_algorithm = 'sha256', bool $raw_output = false): string|bool
 	{
 		return $this->x509 ? \openssl_x509_fingerprint($this->x509, $hash_algorithm, $raw_output) : false;
 	}
@@ -116,6 +117,9 @@ class Certificate
 
 	public function createSelfSigned(\SnappyMail\SensitiveString $passphrase, ?string $privateKey = null): array
 	{
+		if ($this->keyAlgorithm) {
+			return $this->createSelfSignedWithAlgorithm($passphrase, $privateKey);
+		}
 		$options = array(
 			'config'             => __DIR__ . '/openssl.cnf',
 			'digest_alg'         => $this->digest,
@@ -170,6 +174,102 @@ class Certificate
 			throw new \RuntimeException('OpenSSL csr: ' . \openssl_error_string());
 		}
 		return [];
+	}
+
+	private function createSelfSignedWithAlgorithm(\SnappyMail\SensitiveString $passphrase, ?string $privateKey = null): array
+	{
+		$bin = null;
+		foreach (['/usr/bin/openssl', '/usr/local/bin/openssl', '/opt/homebrew/bin/openssl', '/bin/openssl'] as $candidate) {
+			if (\is_executable($candidate)) {
+				$bin = $candidate;
+				break;
+			}
+		}
+		if (!$bin && \is_callable('shell_exec')) {
+			$found = \trim((string) \shell_exec('which openssl'));
+			if ($found && \is_executable($found)) {
+				$bin = $found;
+			}
+		}
+		if (!$bin) {
+			throw new \RuntimeException('OpenSSL CLI binary not found for algorithm ' . $this->keyAlgorithm);
+		}
+
+		$keyTmp = new \SnappyMail\File\Temporary('smimekey-');
+		@\chmod($keyTmp->filename(), 0600);
+		$certTmp = new \SnappyMail\File\Temporary('smimecert-');
+
+		$env = $_ENV;
+		$env['LC_ALL'] = 'C';
+		$hasPass = $passphrase->length() > 0;
+		if ($hasPass) {
+			$env['SNAPPYMAIL_OPENSSL_PASS'] = $passphrase->getValue();
+		}
+		$env = \array_filter($env, fn($v) => \is_scalar($v));
+
+		$run = static function (array $args) use ($bin, $env): void {
+			$cmd = \escapeshellarg($bin) . ' ' . \implode(' ', \array_map(
+				fn($a) => \str_starts_with($a, '-') ? $a : \escapeshellarg($a),
+				$args
+			));
+			$pipes = [];
+			$proc = \proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
+			if (!\is_resource($proc)) {
+				throw new \RuntimeException('Unable to execute OpenSSL CLI');
+			}
+			\fclose($pipes[0]);
+			\stream_get_contents($pipes[1]);
+			$err = (string) \stream_get_contents($pipes[2]);
+			\fclose($pipes[1]);
+			\fclose($pipes[2]);
+			if (0 !== \proc_close($proc)) {
+				throw new \RuntimeException('OpenSSL CLI failed: ' . $err);
+			}
+		};
+
+		if ($privateKey) {
+			$keyTmp->putContents($privateKey);
+		} else {
+			$genArgs = ['genpkey', '-algorithm', $this->keyAlgorithm, '-out', $keyTmp->filename()];
+			if ($hasPass) {
+				$genArgs[] = '-aes256';
+				$genArgs[] = '-pass';
+				$genArgs[] = 'env:SNAPPYMAIL_OPENSSL_PASS';
+			}
+			$run($genArgs);
+		}
+
+		$dnParts = [];
+		foreach ($this->distinguishedName as $k => $v) {
+			if ('' !== (string) $v) {
+				$dnParts[] = $k . '=' . \str_replace(['/', ','], ['\/', '\,'], (string) $v);
+			}
+		}
+		$subj = '/' . \implode('/', $dnParts);
+
+		$reqArgs = [
+			'req', '-x509', '-new',
+			'-key', $keyTmp->filename(),
+			'-subj', $subj,
+			'-days', (string) $this->days,
+			'-addext', 'keyUsage=nonRepudiation,digitalSignature',
+			'-addext', 'extendedKeyUsage=clientAuth,emailProtection',
+			'-out', $certTmp->filename(),
+		];
+		if ($hasPass) {
+			$reqArgs[] = '-passin';
+			$reqArgs[] = 'env:SNAPPYMAIL_OPENSSL_PASS';
+		}
+		$run($reqArgs);
+
+		$certPem = (string) $certTmp->getContents();
+		$keyPem = (string) $keyTmp->getContents();
+		$this->x509 = \openssl_x509_read($certPem) ?: null;
+		$this->pkey = \openssl_pkey_get_private($keyPem, $hasPass ? $passphrase->getValue() : '') ?: null;
+		return [
+			'pkey' => $keyPem,
+			'x509' => $certPem,
+		];
 	}
 
 	// returns binary data

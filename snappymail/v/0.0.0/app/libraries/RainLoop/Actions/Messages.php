@@ -1380,7 +1380,7 @@ trait Messages
 				if ($detached) {
 					$oPart->Headers->AddByName(
 						MimeEnumHeader::CONTENT_TYPE,
-						'multipart/signed; micalg="sha-256"; protocol="application/pkcs7-signature"'
+						'multipart/signed; micalg="' . $SMIME->getMicAlg() . '"; protocol="application/pkcs7-signature"'
 					);
 
 					$fp = $tmp->fopen();

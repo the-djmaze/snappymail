@@ -87,7 +87,7 @@ abstract class Api
 		array $aAdditionalOptions = array(), bool $bUseTimeout = true
 	) : ?string
 	{
-		$sSsoHash = \MailSo\Base\Utils::Sha1Rand(\sha1($sPassword.$sEmail));
+		$sSsoHash = \bin2hex(\random_bytes(32));
 
 		return static::Actions()->Cacher()->Set(
 			KeyPathHelper::SsoCacherKey($sSsoHash),

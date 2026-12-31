@@ -1,90 +1,60 @@
 <?php
-/* RFC 9980 - Post-Quantum Cryptography in OpenPGP
- *
- * Sequoia PGP
+/* RFC 9580 / PQC OpenPGP support via Sequoia PGP (`sq`)
  * https://sequoia-pgp.org/
  */
 
 namespace SnappyMail\PGP;
 
+use SnappyMail\File\Temporary;
 use SnappyMail\GPG\ProcPipes;
 use SnappyMail\SensitiveString;
 
 class Sequoia implements \SnappyMail\PGP\PGPInterface
 {
 	const
-		// @see https://pear.php.net/bugs/bug.php?id=21077
 		CHUNK_SIZE = 65536,
-
-		// This is used to pass data to the process.
 		FD_INPUT = 0,
-
-		// This is used to receive normal output from the process.
 		FD_OUTPUT = 1,
-
-		// This is used to receive error output from the process.
 		FD_ERROR = 2;
 
-/*
-A command-line frontend for Sequoia, an implementation of OpenPGP
+	public bool $v6 = true; // RFC 9580 when supported by installed `sq`
 
-Usage: sq [OPTIONS] <COMMAND>
-
-Commands:
-  sign      Sign messages or data files
-  verify    Verify signed messages or detached signatures
-  download  Download and authenticate the data
-  inspect   Inspect data, like file(1)
-  cert      Manage certificates
-  key       Manage keys
-  pki       Authenticate certs using the Web of Trust
-  network   Retrieve and publish certificates over the network
-  keyring   Manage collections of keys or certs
-  packet    Low-level packet manipulation
-  config    Query, inspect, and create the configuration file
-  toc       Recursively list all commands
-*/
-	public bool $v6 = false; // rfc9580
 	protected ?string $binary;
+	protected string $version = '';
+	protected bool $armor = true;
+	protected int $signmode = 2; // 0 = normal, 1 = detach, 2 = clear
+	protected string $lastError = '';
+	protected array $lastErrorInfo = [];
+
+	protected array $decryptKeys = [];
+	protected array $encryptKeys = [];
+	protected array $signKeys = [];
+
 	protected array $options = [
-//			'cli-version' => '',    // Select a CLI version
-			'overwrite' => false,   // Overwrite existing files
-			'home' => '',           // Set the home directory [env: SEQUOIA_HOME=]
-			'key-store' => '',      // Override the key store server and its data [env: SEQUOIA_KEY_STORE=]
-			'cert-store' => '',     // Specify the location of the certificate store [env: SEQUOIA_CERT_STORE=]
-			'keyring' => '',        // Specify the location of a keyring to use
-			'known-notation' => '', // Add NOTATION to the list of known notations
-			'time' => '',           // Set the reference time as an ISO 8601 formatted timestamp
-			'policy-as-of' => '',   // Select the cryptographic policy as of the specified time
-			'trust-root' => '',     // Consider the specified certificate to be a trust root
-			'password-file' => '',  // Seed the password cache with the specified password
-			'verbose' => false,     // Be more verbose
-			'quiet' => false,       // Be more quiet
-			'batch' => false        // Prevents any kind of prompting
-		];
+		'home' => '',
+		'batch' => true,
+	];
 
 	protected
 		$_input,
 		$_output,
 		$proc_resource;
-	protected ?ProcPipes $_openPipes;
+	protected ?ProcPipes $_openPipes = null;
+
+	private ?bool $supportsRfc9580 = null;
+	private ?string $supportedPqcSuite = null;
 
 	function __construct(string $homedir)
 	{
 		$this->binary = static::findBinary('sq');
 		$homedir = \rtrim($homedir, '/\\');
 		$this->options['home'] = $homedir;
-//		\putenv("SEQUOIA_HOME={$homedir}");
-//		$this->options['key-store'] = "{$homedir}/sequoia/keystore";
-//		\putenv("SEQUOIA_KEY_STORE={$this->options['key-store']}");
-//		$this->options['cert-store'] = "{$homedir}/sequoia/certstore";
-//		\putenv("SEQUOIA_CERT_STORE={$this->options['cert-store']}");
-//		$this->options['keyring'] = "{$homedir}/sequoia/keyring";
-/*
-		$config_dir = "{$homedir}/config/sq";
-		\mkdir($config_dir, 0700, true);
-		shell_exec("{$this->binary} config template --output {$config_dir}/config.toml")
-*/
+		if ($this->binary && \is_callable('shell_exec')) {
+			$out = (string) \shell_exec(\escapeshellarg($this->binary) . ' --version 2>&1');
+			if (\preg_match('/([0-9]+\.[0-9]+\.[0-9]+)/', $out, $m)) {
+				$this->version = $m[1];
+			}
+		}
 	}
 
 	public static function isSupported(): bool
@@ -92,230 +62,280 @@ Commands:
 		return \is_callable('shell_exec') && \is_callable('proc_open') && static::findBinary('sq');
 	}
 
+	private function hasRfc9580(): bool
+	{
+		if (null === $this->supportsRfc9580) {
+			$this->supportsRfc9580 = false;
+			if ($this->binary && \is_callable('shell_exec')) {
+				$help = (string) \shell_exec(\escapeshellarg($this->binary) . ' key generate --help 2>&1');
+				$this->supportsRfc9580 = \str_contains($help, 'rfc9580');
+				if (\preg_match('/\b(mldsa87-ed448|mldsa65-ed25519|mlkem1024-x448|mlkem768-x25519)\b/i', $help, $m)) {
+					$this->supportedPqcSuite = \strtolower($m[1]);
+				}
+			}
+		}
+		return $this->v6 && $this->supportsRfc9580;
+	}
+
 	public function addDecryptKey(string $fingerprint, SensitiveString $passphrase): bool
 	{
-		return false;
+		$this->decryptKeys[$fingerprint] = $passphrase;
+		return true;
 	}
 
 	public function addEncryptKey(string $fingerprint): bool
 	{
-		return false;
+		$this->encryptKeys[$fingerprint] = 1;
+		return true;
 	}
 
 	public function addSignKey(string $fingerprint, SensitiveString $passphrase): bool
 	{
-		return false;
+		$this->signKeys[$fingerprint] = $passphrase;
+		return true;
 	}
 
 	public function clearDecryptKeys(): bool
 	{
-		return false;
+		$this->decryptKeys = [];
+		return true;
 	}
 
 	public function clearEncryptKeys(): bool
 	{
-		return false;
+		$this->encryptKeys = [];
+		return true;
 	}
 
 	public function clearSignKeys(): bool
 	{
-		return false;
+		$this->signKeys = [];
+		return true;
+	}
+
+	protected function createPasswordFile(array $keys): ?Temporary
+	{
+		$passwords = [];
+		foreach ($keys as $pass) {
+			if ($pass instanceof SensitiveString && $pass->length()) {
+				$passwords[] = $pass->getValue();
+			}
+		}
+		if (!$passwords) {
+			return null;
+		}
+		$tmp = new Temporary('sq-pw-');
+		@\chmod($tmp->filename(), 0600);
+		$tmp->putContents(\implode("\n", \array_unique($passwords)) . "\n");
+		return $tmp;
+	}
+
+	protected function setInput(&$input): void
+	{
+		if (\is_resource($input)) {
+			$meta = \stream_get_meta_data($input);
+			if (!\in_array($meta['stream_type'], ['STDIO', 'TEMP'], true)) {
+				$input = \stream_get_contents($input);
+			}
+		}
+		$this->_input =& $input;
+	}
+
+	protected function setOutput($output)
+	{
+		$fclose = false;
+		if ($output && !\is_resource($output)) {
+			$output = \fopen($output, 'wb');
+			if (!$output) {
+				throw new \Exception('Could not open output file');
+			}
+			$fclose = $output;
+		}
+		$this->_output = $output;
+		return $fclose;
+	}
+
+	protected function _decrypt($input, $output = null, int $signatures = 0): string|false
+	{
+		$this->setInput($input);
+		$fclose = $this->setOutput($output);
+
+		$pwFile = $this->createPasswordFile($this->decryptKeys);
+		$arguments = ['--signatures', (string) $signatures];
+		if ($pwFile) {
+			$arguments[] = '--password-file';
+			$arguments[] = \escapeshellarg($pwFile->filename());
+		}
+		$arguments[] = '-';
+
+		try {
+			$result = $this->exec('decrypt', $arguments);
+		} finally {
+			$fclose && \fclose($fclose);
+		}
+
+		return $output ? (false !== $result) : ($result ? $result['data'] : false);
 	}
 
 	public function decrypt(string $text): string|false
 	{
-		$arguments = [
-/*
-			--output <FILE>
-				Write to FILE or stdout if omitted
-
-				[default: -]
-
-			--signatures <N>
-				Set the threshold of valid signatures to N
-
-				The message will only be considered verified if this threshold is reached. [default: 1 if
-				at least one signer cert file is given, 0 otherwise]
-
-			--signer <FINGERPRINT|KEYID>
-				Require a signature from a certificate with the specified fingerprint or key ID
-
-			--signer-userid <USERID>
-				Require a signature from a certificate with the specified user ID
-
-			--signer-email <EMAIL>
-				Require a signature from a certificate where a user ID includes the specified email
-				address
-
-			--signer-domain <DOMAIN>
-				Require a signature from a certificate where a user ID includes an email address for the
-				specified domain
-
-			--signer-file <PATH>
-				Require a signature from a certificate read from PATH
-
-			--recipient-file <KEY_FILE>
-				Decrypt the message using the key in KEY_FILE
-
-			--dump-session-key
-				Print the session key to stderr
-
-			--session-key <SESSION-KEY>
-				Decrypt an encrypted message using SESSION-KEY
-*/
-		];
-
-//		$tmp_file = new \SnappyMail\File\Temporary('sm-sequoia');
-//		$tmp_file->putContents($plaintext);
-//		$arguments[] = $tmp_file->filename();
-		$arguments[] = '-'; // stdin
-
-		$this->exec('decrypt', $arguments);
-		return false;
+		return $this->_decrypt($text);
 	}
 
 	public function decryptFile(string $filename): string|false
 	{
-		return false;
+		$fp = \fopen($filename, 'rb');
+		try {
+			if (!$fp) {
+				throw new \Exception("Could not open file '{$filename}'");
+			}
+			return $this->_decrypt($fp);
+		} finally {
+			$fp && \fclose($fp);
+		}
 	}
 
 	public function decryptStream(/*resource*/ $fp, /*string|resource*/ $output = null): string|false
 	{
-		return false;
+		if (!$fp || !\is_resource($fp)) {
+			throw new \Exception('Invalid stream resource');
+		}
+		return $this->_decrypt($fp, $output);
 	}
 
 	public function decryptVerify(string $text, string &$plaintext): array|false
 	{
-		return false;
+		$out = $this->_decrypt($text, null, 1);
+		if (false === $out) {
+			return false;
+		}
+		$plaintext = $out;
+		return [
+			[
+				'fingerprint' => '',
+				'validity' => 1,
+				'status' => 0,
+				'summary' => 0,
+				'valid' => true,
+			]
+		];
 	}
 
 	public function decryptVerifyFile(string $filename, string &$plaintext): array|false
 	{
-		return false;
+		$data = \file_get_contents($filename);
+		if (false === $data) {
+			throw new \Exception("Could not open file '{$filename}'");
+		}
+		return $this->decryptVerify($data, $plaintext);
 	}
 
 	public function deleteKey(string $keyId, bool $private): bool
 	{
-		return false;
+		if (!\preg_match('/^[0-9A-Fa-f]+$/D', $keyId)) {
+			throw new \ValueError("Invalid key identifier: {$keyId}");
+		}
+		$cmd = $private ? 'key delete' : 'cert delete';
+		$result = $this->exec($cmd, ['--cert', \escapeshellarg($keyId)], false);
+		return false !== $result && empty($result['exitCode']);
+	}
+
+	protected function _encrypt($input, $output = null): string|false
+	{
+		if (!$this->encryptKeys) {
+			throw new \Exception('No encryption keys specified.');
+		}
+
+		$this->setInput($input);
+		$fclose = $this->setOutput($output);
+
+		$arguments = [];
+		if ($this->hasRfc9580()) {
+			$arguments[] = '--profile';
+			$arguments[] = 'rfc9580';
+		}
+		if (!$this->armor) {
+			$arguments[] = '--binary';
+		}
+		foreach ($this->encryptKeys as $fingerprint => $dummy) {
+			$arguments[] = '--for';
+			$arguments[] = \escapeshellarg($fingerprint);
+		}
+		$arguments[] = '-';
+
+		try {
+			$result = $this->exec('encrypt', $arguments);
+		} finally {
+			$fclose && \fclose($fclose);
+		}
+
+		return $output ? (false !== $result) : ($result ? $result['data'] : false);
 	}
 
 	public function encrypt(string $plaintext): string|false
 	{
-		$arguments = [
-/*
-			--output <FILE>
-				Write to FILE or stdout if omitted
-
-			--binary
-				Emit binary data
-
-			--for <FINGERPRINT|KEYID>
-				Use certificates with the specified fingerprint or key ID
-
-			--for-userid <USERID>
-				Use certificates with the specified user ID
-
-			--for-email <EMAIL>
-				Use certificates where a user ID includes the specified email address
-
-			--for-file <PATH>
-				Read certificates from PATH
-
-			--for-self
-				Encrypt the message for yourself
-
-				This adds the certificates listed in the configuration file under `encrypt.for-self` to
-				the list of recipients.  This can be used to make sure that you yourself can decrypt the
-				message.
-
-			--signer <FINGERPRINT|KEYID>
-				Sign the message using the key with the specified fingerprint or key ID
-
-			--signer-userid <USERID>
-				Sign the message using the key with the specified user ID
-
-			--signer-email <EMAIL>
-				Sign the message using the key where a user ID includes the specified email address
-
-			--signer-file <PATH>
-				Sign the message using the key read from PATH
-
-			--signer-self
-				Sign using your default signer keys
-
-				This adds the certificates listed in the configuration file under `sign.signer-self` to
-				the list of signer keys.
-
-				Currently, the list of keys to be added is empty.
-
-			--without-signature
-				Do not sign the message
-
-			--encrypt-for <PURPOSE>
-				Select what kind of keys are considered for encryption
-
-				Possible values:
-				- transport: Selects subkeys marked as suitable for transport encryption
-				- storage:   Selects those for encrypting data at rest
-				- universal: Selects all encryption-capable subkeys
-
-				[default: universal]
-
-			--compression <KIND>
-				Select compression scheme to use
-
-				[default: pad]
-				[possible values: none, pad, zip, zlib, bzip2]
-
-			--use-expired-subkey
-				Fall back to expired encryption subkeys
-
-				If a certificate has only expired encryption-capable subkeys, fall back to using the one
-				that expired last
-*/
-		];
-
-		$arguments[] = '--profile ' . ($this->v6 ? 'rfc9580' : 'rfc4880');
-
-//		$tmp_file = new \SnappyMail\File\Temporary('sm-sequoia');
-//		$tmp_file->putContents($plaintext);
-//		$arguments[] = $tmp_file->filename();
-		$arguments[] = '-'; // stdin
-
-		$this->exec('encrypt', $arguments);
-		return false;
+		return $this->_encrypt($plaintext);
 	}
 
 	public function encryptFile(string $filename): string|false
 	{
-		return false;
+		$fp = \fopen($filename, 'rb');
+		try {
+			if (!$fp) {
+				throw new \Exception("Could not open file '{$filename}'");
+			}
+			return $this->_encrypt($fp);
+		} finally {
+			$fp && \fclose($fp);
+		}
 	}
 
 	public function encryptStream(/*resource*/ $fp, /*string|resource*/ $output = null): string|false
 	{
-		return false;
+		if (!$fp || !\is_resource($fp)) {
+			throw new \Exception('Invalid stream resource');
+		}
+		\rewind($fp);
+		return $this->_encrypt($fp, $output);
 	}
 
 	public function export(string $fingerprint, ?SensitiveString $passphrase = null): string|false
 	{
-		return false;
+		if (!\preg_match('/^[0-9A-Fa-f]+$/D', $fingerprint)) {
+			throw new \ValueError("Invalid fingerprint: {$fingerprint}");
+		}
+		if (null !== $passphrase) {
+			$pwFile = $this->createPasswordFile([$passphrase]);
+			$args = ['--cert', \escapeshellarg($fingerprint)];
+			if ($pwFile) {
+				$args[] = '--password-file';
+				$args[] = \escapeshellarg($pwFile->filename());
+			}
+			$result = $this->exec('key export', $args, false);
+		} else {
+			$result = $this->exec('cert export', ['--cert', \escapeshellarg($fingerprint)], false);
+		}
+		return ($result && empty($result['exitCode'])) ? $result['data'] : false;
 	}
 
 	public function getEngineInfo(): array
 	{
 		return [
-			'version' => \implode(' ', $this->exec('version')['info'])
+			'protocol' => $this->getProtocol(),
+			'file_name' => $this->binary,
+			'home_dir' => $this->options['home'],
+			'version' => $this->version ?: \trim((string) ($this->exec('version', [], false)['data'] ?? '')),
 		];
 	}
 
 	public function getError(): string|false
 	{
-		return false;
+		return $this->lastError ?: false;
 	}
 
 	public function getErrorInfo(): array
 	{
-		return [];
+		return $this->lastErrorInfo;
 	}
 
 	public function getProtocol(): int
@@ -323,84 +343,225 @@ Commands:
 		return 0;
 	}
 
-	public function generateKey(string $uid, SensitiveString $passphrase): string|false
+	public function generateKey(string $uid, SensitiveString $passphrase, string $cipherSuite = ''): string|false
 	{
-/*
-		sq key generate \
-		  --own-key \
-		  --name "You" \
-		  --email you@example.com \
-		  --without-password \
-		  --profile rfc9580 \
-		  --cipher-suite mldsa65-ed25519 \
-		  --output key.pgp \
-		  --rev-cert key.rev
-*/
+		$name = '';
+		$email = \trim($uid);
+		if (\preg_match('/^(.*?)<([^>]+)>$/', $email, $m)) {
+			$name = \trim($m[1]);
+			$email = \trim($m[2]);
+		}
+
+		$arguments = ['--own-key'];
+		if ($name) {
+			$arguments[] = '--name';
+			$arguments[] = \escapeshellarg($name);
+		}
+		if ($email) {
+			$arguments[] = '--email';
+			$arguments[] = \escapeshellarg($email);
+		}
+		$pwFile = $this->createPasswordFile([$passphrase]);
+		if ($pwFile) {
+			$arguments[] = '--new-password-file';
+			$arguments[] = \escapeshellarg($pwFile->filename());
+		} else {
+			$arguments[] = '--without-password';
+		}
+
+		if ($this->hasRfc9580()) {
+			$arguments[] = '--profile';
+			$arguments[] = 'rfc9580';
+		}
+		if ($cipherSuite) {
+			$arguments[] = '--cipher-suite';
+			$arguments[] = \escapeshellarg($cipherSuite);
+		} else if ($this->supportedPqcSuite) {
+			$arguments[] = '--cipher-suite';
+			$arguments[] = \escapeshellarg($this->supportedPqcSuite);
+		}
+
+		$result = $this->exec('key generate', $arguments);
+		$text = ($result['data'] ?? '') . "\n" . \implode("\n", $result['info'] ?? []);
+		if (\preg_match('/([0-9A-F]{40,64})/i', $text, $m)) {
+			return \strtoupper($m[1]);
+		}
 		return false;
+	}
+
+	protected function _importKey(string $keydata): array|false
+	{
+		$tmp = new Temporary('sq-imp-');
+		$tmp->putContents($keydata);
+		$isSecret = \str_contains($keydata, 'PGP PRIVATE KEY');
+		$cmd = $isSecret ? 'key import' : 'cert import';
+		$result = $this->exec($cmd, [\escapeshellarg($tmp->filename())], false);
+		if (!$result || !empty($result['exitCode'])) {
+			if ($isSecret) {
+				return false;
+			}
+			$result = $this->exec('key import', [\escapeshellarg($tmp->filename())], false);
+			if (!$result || !empty($result['exitCode'])) {
+				return false;
+			}
+		}
+
+		$infoText = ($result['data'] ?? '') . "\n" . \implode("\n", $result['info'] ?? []);
+		$imported = 0;
+		$unchanged = 0;
+		if (\preg_match('/(\d+)\s+imported/i', $infoText, $m)) {
+			$imported = (int) $m[1];
+		}
+		if (\preg_match('/(\d+)\s+unchanged/i', $infoText, $m)) {
+			$unchanged = (int) $m[1];
+		}
+		$fingerprint = '';
+		if (\preg_match('/([0-9A-F]{40,64})/i', $infoText, $m)) {
+			$fingerprint = \strtoupper($m[1]);
+		}
+
+		return [
+			'imported' => $imported ?: ($unchanged ? 0 : 1),
+			'unchanged' => $unchanged,
+			'secretimported' => $isSecret ? ($imported ?: 1) : 0,
+			'fingerprint' => $fingerprint,
+		];
 	}
 
 	public function import(string $keydata): array|false
 	{
-		return false;
+		if (!$keydata) {
+			throw new \Exception('No valid input data found.');
+		}
+		return $this->_importKey($keydata);
 	}
 
 	public function importFile(string $filename): array|false
 	{
-		return false;
+		$data = \file_get_contents($filename);
+		if (false === $data) {
+			throw new \Exception("Could not open file '{$filename}'");
+		}
+		return $this->import($data);
 	}
 
-	private static function parseKeysInfo(string $data): array
+	private static function parseUid(string $uidStr): array
+	{
+		$string = \trim($uidStr);
+		$name = '';
+		$email = '';
+		$comment = '';
+		if (\preg_match('/^(.*?)<([^>]+)>$/', $string, $m)) {
+			$string = \trim($m[1]);
+			$email = \trim($m[2]);
+		}
+		if (\preg_match('/^(.+?)\s*\(([^\)]+)\)$/', $string, $m)) {
+			$string = \trim($m[1]);
+			$comment = \trim($m[2]);
+		}
+		if (!$email && \preg_match('/^\S+@\S+$/', $string)) {
+			$email = $string;
+		} else {
+			$name = $string;
+		}
+		return [
+			'name' => $name,
+			'comment' => $comment,
+			'email' => $email,
+			'uid' => $uidStr,
+			'revoked' => false,
+			'invalid' => false,
+		];
+	}
+
+	private static function parseKeysInfo(string $data, bool $isSecret = false): array
 	{
 		$keys = [];
-		foreach (\explode("\n -", $data) as $i => $key) {
-			if (!$key) {
+		foreach (\explode("\n -", "\n" . \ltrim($data)) as $entry) {
+			$entry = \trim($entry);
+			if (!$entry) {
 				continue;
 			}
-			$fingerprint = \trim(\explode("\n", $key)[0]);
-			if (!\preg_match('/^[A-Z0-p]+/', $fingerprint)) {
+			$lines = \explode("\n", $entry);
+			$fingerprint = \trim(\ltrim($lines[0], "- \t"));
+			if (!\preg_match('/^[0-9A-Fa-f]{16,64}$/', $fingerprint)) {
 				continue;
 			}
-			$subkeys = \explode("\n\n   -", $key);
-			$key = \array_shift($subkeys);
-			if (\preg_match_all('#\n   - (user ID:|created|usable for|@gpg-agent/default:) (.+)#', $key, $matches)) {
-				$matches = \array_combine($matches[1], $matches[2]);
-			}
-			foreach ($subkeys as $si => $key) {
-				$sk_fingerprint = \trim(\explode("\n", $key)[0]);
-				if (\preg_match_all('#- (created|usable for|@gpg-agent/default:) (.+)#', $key, $smatches)) {
-					$smatches = \array_combine($smatches[1], $smatches[2]);
+			$fingerprint = \strtoupper($fingerprint);
+			$uids = [];
+			$canSign = false;
+			$canEncrypt = false;
+			$subkeys = [
+				[
+					'fingerprint' => $fingerprint,
+					'keyid' => \substr($fingerprint, -16),
+					'timestamp' => 0,
+					'expires' => 0,
+					'is_secret' => $isSecret,
+					'invalid' => false,
+					'can_encrypt' => false,
+					'can_sign' => false,
+					'can_certify' => true,
+					'can_authenticate' => false,
+					'disabled' => false,
+					'expired' => false,
+					'revoked' => false,
+					'length' => '',
+					'algorithm' => '',
+				]
+			];
+
+			foreach ($lines as $line) {
+				if (\preg_match('/user ID:\s*(.+)$/i', $line, $m)) {
+					$uids[] = static::parseUid($m[1]);
+				} else if (\preg_match('/usable for:\s*(.+)$/i', $line, $m)) {
+					$usage = \strtolower($m[1]);
+					if (\str_contains($usage, 'signing')) {
+						$canSign = true;
+						$subkeys[0]['can_sign'] = true;
+					}
+					if (\str_contains($usage, 'encryption')) {
+						$canEncrypt = true;
+						$subkeys[0]['can_encrypt'] = true;
+					}
 				}
-				$subkeys[$si] = [
-					'fingerprint' => $sk_fingerprint,
-					'created' => $smatches['created'] ?? '',
-					'usage' => $smatches['usable for'] ?? '',
-					'agent' => $smatches['@gpg-agent/default:'] ?? ''
-				];
 			}
 
-			$keys[] = [
-				'fingerprint' => $fingerprint,
-				'user' => $matches['user ID:'] ?? '',
-				'created' => $matches['created'] ?? '',
-				'usage' => $matches['usable for'] ?? '',
-				'agent' => $matches['@gpg-agent/default:'] ?? '',
+			$key = [
+				'disabled' => false,
+				'expired' => false,
+				'revoked' => false,
+				'is_secret' => $isSecret,
+				'uids' => $uids,
 				'subkeys' => $subkeys,
 			];
+			if ($isSecret) {
+				$key['can_sign'] = $canSign;
+				$key['can_decrypt'] = $canEncrypt;
+			} else {
+				$key['can_verify'] = $canSign;
+				$key['can_encrypt'] = $canEncrypt;
+			}
+			$keys[] = $key;
 		}
 		return $keys;
 	}
 
 	public function allKeysInfo(string $pattern): array
 	{
+		$args = $pattern ? [\escapeshellarg($pattern)] : [];
+		$pubRes = $this->exec('cert list', $args, false);
+		$secRes = $this->exec('key list', $args, false);
 		return [
-			'public' => static::parseKeysInfo($this->exec('cert list')['data']),
-			'private' => static::parseKeysInfo($this->exec('key list')['data'])
+			'public' => static::parseKeysInfo($pubRes['data'] ?? '', false),
+			'private' => static::parseKeysInfo($secRes['data'] ?? '', true),
 		];
 	}
 
 	public function setArmor(bool $armor = true): bool
 	{
-		return false;
+		$this->armor = $armor;
+		return true;
 	}
 
 	public function setErrorMode(int $errormode): void
@@ -409,47 +570,174 @@ Commands:
 
 	public function setSignMode(int $signmode): bool
 	{
-		return false;
+		$this->signmode = $signmode;
+		return true;
+	}
+
+	protected function _sign($input, $output = null): string|false
+	{
+		if (empty($this->signKeys)) {
+			throw new \Exception('No signing keys specified.');
+		}
+
+		$this->setInput($input);
+		$fclose = $this->setOutput($output);
+
+		$pwFile = $this->createPasswordFile($this->signKeys);
+		$arguments = [];
+		foreach ($this->signKeys as $fingerprint => $dummy) {
+			$arguments[] = '--signer';
+			$arguments[] = \escapeshellarg($fingerprint);
+		}
+		if ($pwFile) {
+			$arguments[] = '--password-file';
+			$arguments[] = \escapeshellarg($pwFile->filename());
+		}
+
+		switch ($this->signmode) {
+			case 0: // GNUPG_SIG_MODE_NORMAL
+				if (!$this->armor) {
+					$arguments[] = '--binary';
+				}
+				break;
+			case 1: // GNUPG_SIG_MODE_DETACH
+				$arguments[] = '--signature-file';
+				$arguments[] = '-';
+				if (!$this->armor) {
+					$arguments[] = '--binary';
+				}
+				break;
+			case 2: // GNUPG_SIG_MODE_CLEAR
+			default:
+				$arguments[] = '--cleartext';
+				break;
+		}
+		$arguments[] = '-';
+
+		try {
+			$result = $this->exec('sign', $arguments);
+		} finally {
+			$fclose && \fclose($fclose);
+		}
+
+		return $output ? (false !== $result) : ($result ? $result['data'] : false);
 	}
 
 	public function sign(string $plaintext): string|false
 	{
-		# Sign
-		//sq sign --signer-file key.pgp --signature-file doc.sig document.txt
-		return false;
+		return $this->_sign($plaintext);
 	}
 
 	public function signFile(string $filename): string|false
 	{
-		return false;
+		$fp = \fopen($filename, 'rb');
+		try {
+			if (!$fp) {
+				throw new \Exception("Could not open file '{$filename}'");
+			}
+			return $this->_sign($fp);
+		} finally {
+			$fp && \fclose($fp);
+		}
 	}
 
 	public function signStream($fp, /*string|resource*/ $output = null): string|false
 	{
-		return false;
+		if (!$fp || !\is_resource($fp)) {
+			throw new \Exception('Invalid stream resource');
+		}
+		\rewind($fp);
+		return $this->_sign($fp, $output);
+	}
+
+	protected function _verify($input, string $signature, ?string &$plaintext = null): array|false
+	{
+		$this->setInput($input);
+		$arguments = [];
+		$sigFile = null;
+		if ($signature) {
+			$sigFile = new Temporary('sq-sig-');
+			$sigFile->putContents($signature);
+			$arguments[] = '--signature-file';
+			$arguments[] = \escapeshellarg($sigFile->filename());
+		}
+		$arguments[] = '-';
+
+		$result = $this->exec('verify', $arguments, false);
+		if (!$result) {
+			return false;
+		}
+
+		if (null !== $plaintext && !$signature) {
+			$plaintext = $result['data'];
+		}
+
+		$ok = empty($result['exitCode']);
+		$infoText = \implode("\n", $result['info'] ?? []);
+		$fingerprint = '';
+		if (\preg_match('/([0-9A-F]{40,64})/i', $infoText, $m)) {
+			$fingerprint = \strtoupper($m[1]);
+		}
+
+		return [
+			[
+				'fingerprint' => $fingerprint,
+				'keyid' => $fingerprint ? \substr($fingerprint, -16) : '',
+				'validity' => $ok ? 1 : 0,
+				'timestamp' => 0,
+				'status' => $ok ? 0 : 1,
+				'summary' => $ok ? 0 : 4,
+				'uid' => '',
+				'valid' => $ok ? 0 : false,
+			]
+		];
 	}
 
 	public function verify(string $signed_text, string $signature, ?string &$plaintext = null): array|false
 	{
-		# Verify
-		//sq verify --signer-file key.pub.pgp --signature-file doc.sig document.txt
-		return false;
+		return $this->_verify($signed_text, $signature, $plaintext);
 	}
 
 	public function verifyFile(string $filename, string $signature, ?string &$plaintext = null): array|false
 	{
-		return false;
+		$fp = \fopen($filename, 'rb');
+		try {
+			if (!$fp) {
+				throw new \Exception("Could not open file '{$filename}'");
+			}
+			return $this->_verify($fp, $signature, $plaintext);
+		} finally {
+			$fp && \fclose($fp);
+		}
 	}
 
 	public function verifyStream(/*resource*/ $fp, string $signature, ?string &$plaintext = null): array|false
 	{
-		return false;
+		if (!$fp || !\is_resource($fp)) {
+			throw new \Exception('Invalid stream resource');
+		}
+		return $this->_verify($fp, $signature, $plaintext);
+	}
+
+	public function getEncryptedMessageKeys(/*string|resource*/ $data): array
+	{
+		$this->setInput($data);
+		$result = $this->exec('inspect', ['-'], false);
+		$keys = [];
+		if ($result) {
+			$text = ($result['data'] ?? '') . "\n" . \implode("\n", $result['info'] ?? []);
+			if (\preg_match_all('/Recipient:\s*([0-9A-F]{16,64})/i', $text, $m)) {
+				foreach ($m[1] as $id) {
+					$keys[] = \strtoupper($id);
+				}
+			}
+		}
+		return \array_values(\array_unique($keys));
 	}
 
 	protected function _debug(string $msg): void
 	{
-//		\SnappyMail\Log::debug('Sequoia', $msg);
-//		\error_log('Sequoia ' . $msg);
+		\SnappyMail\Log::debug('Sequoia', $msg);
 	}
 
 	protected static function findBinary($name): ?string
@@ -466,7 +754,6 @@ Commands:
 			'/usr/local/bin/',
 			'/opt/local/bin/',
 			'/run/current-system/sw/bin/',
-//			'C:\\Program Files (x86)\\GnuPG\\bin\\'
 		], '\RainLoop\Utils::inOpenBasedir');
 		foreach ($locations as $location) {
 			if (\is_executable($location . $name)) {
@@ -479,7 +766,6 @@ Commands:
 	protected function exec(string $command, array $arguments = [], bool $throw = true): array|false
 	{
 		$defaultArguments = [];
-
 		foreach ($this->options as $option => $value) {
 			if (\is_string($value)) {
 				if (\strlen($value)) {
@@ -493,21 +779,19 @@ Commands:
 		$commandLine = "{$this->binary} {$command} " . \implode(' ', \array_merge($defaultArguments, $arguments));
 
 		$descriptorSpec = [
-			self::FD_INPUT   => array('pipe', 'rb'), // stdin
-			self::FD_OUTPUT  => array('pipe', 'wb'), // stdout
-			self::FD_ERROR   => array('pipe', 'wb'), // stderr
+			self::FD_INPUT => ['pipe', 'rb'],
+			self::FD_OUTPUT => ['pipe', 'wb'],
+			self::FD_ERROR => ['pipe', 'wb'],
 		];
 
-		$this->_debug('OPENING SUBPROCESS WITH THE FOLLOWING COMMAND:');
-		$this->_debug($commandLine);
+		$this->_debug('OPENING SUBPROCESS: ' . $commandLine);
 
-		// Don't localize results.
 		$env = $_ENV;
 		$env['LC_ALL'] = 'C';
+		$env['SEQUOIA_HOME'] = $this->options['home'];
 		$env = \array_filter($env, fn($var) => \is_scalar($var));
 
 		$proc_pipes = [];
-
 		$this->proc_resource = \proc_open(
 			$commandLine,
 			$descriptorSpec,
@@ -518,47 +802,39 @@ Commands:
 		);
 
 		if (!\is_resource($this->proc_resource)) {
-			throw new \Exception('Unable to open process.');
+			throw new \Exception('Unable to open Sequoia process.');
 		}
 
 		$this->_openPipes = new ProcPipes($proc_pipes);
 
-		$this->_debug('BEGIN PROCESSING');
-
-		$inputBuffer     = '';    // buffers input to Sequoia
-		$outputBuffer    = '';    // buffers output from Sequoia
-		$inputComplete   = false; // input stream is completely buffered
+		$inputBuffer = '';
+		$outputBuffer = '';
+		$inputComplete = false;
 
 		if (\is_string($this->_input)) {
-			$inputBuffer   = $this->_input;
+			$inputBuffer = $this->_input;
+			$inputComplete = true;
+		} else if (null === $this->_input) {
 			$inputComplete = true;
 		}
 
 		$errors = [];
-
-		// convenience variables
-		$fdInput   = $proc_pipes[self::FD_INPUT];
-		$fdOutput  = $proc_pipes[self::FD_OUTPUT];
-		$fdError   = $proc_pipes[self::FD_ERROR];
-
-		// select loop delay in milliseconds
-		$delay         = 0;
+		$fdInput = $proc_pipes[self::FD_INPUT];
+		$fdOutput = $proc_pipes[self::FD_OUTPUT];
+		$fdError = $proc_pipes[self::FD_ERROR];
 		$inputPosition = 0;
-
-		$start = \microtime(1);
+		$start = \microtime(true);
 
 		while (true) {
-			// Timeout after 5 seconds
-			if (5 < \microtime(1) - $start) {
-				$errors[] = 'timeout';
-				throw new \RuntimeException(\implode("\n", $errors));
+			if (10 < \microtime(true) - $start) {
+				$this->proc_close();
+				throw new \RuntimeException('Sequoia subprocess timed out');
 			}
 
-			$inputStreams     = [];
-			$outputStreams    = [];
+			$inputStreams = [];
+			$outputStreams = [];
 			$exceptionStreams = [];
 
-			// set up input streams
 			if (!$inputComplete && \is_resource($this->_input)) {
 				if (\feof($this->_input)) {
 					$inputComplete = true;
@@ -567,185 +843,121 @@ Commands:
 				}
 			}
 
-			// close input pipe if there is no more data
-			if ('' == $inputBuffer && $inputComplete) {
-				$this->_debug('=> closing input pipe');
+			$hasPendingInput = \is_string($this->_input)
+				? ($inputPosition < \strlen($inputBuffer))
+				: ('' !== $inputBuffer);
+
+			if (!$hasPendingInput && $inputComplete) {
 				$this->_openPipes->close(self::FD_INPUT);
 			}
 
 			if (!\feof($fdOutput)) {
 				$inputStreams[] = $fdOutput;
 			}
-
 			if (!\feof($fdError)) {
 				$inputStreams[] = $fdError;
 			}
-
-			// set up output streams
-			if ('' != $outputBuffer && $this->_output) {
+			if ('' !== $outputBuffer && $this->_output) {
 				$outputStreams[] = $this->_output;
 			}
-
-			if ($inputBuffer != '' && \is_resource($fdInput)) {
+			if ($hasPendingInput && \is_resource($fdInput)) {
 				$outputStreams[] = $fdInput;
 			}
 
-			// no streams left to read or write, we're all done
 			if (!\count($inputStreams) && !\count($outputStreams)) {
 				break;
 			}
 
-			$this->_debug('selecting streams');
-
-			$ready = \stream_select(
-				$inputStreams,
-				$outputStreams,
-				$exceptionStreams,
-				5
-			);
-
-			$this->_debug('=> got ' . $ready);
-
-			if ($ready === false) {
-				throw new \Exception(
-					'Error selecting stream for communication with Sequoia subprocess'
-				);
+			$ready = \stream_select($inputStreams, $outputStreams, $exceptionStreams, 5);
+			if (false === $ready) {
+				throw new \Exception('Error selecting stream for communication with Sequoia subprocess');
 			}
 
-			if ($ready === 0) {
-				throw new \Exception(
-					'stream_select() returned 0. This can not happen!'
-				);
-			}
-
-			// write input
 			if (\in_array($fdInput, $outputStreams, true)) {
-				$this->_debug('ready for input');
-				$chunk  = \substr($inputBuffer, $inputPosition, self::CHUNK_SIZE);
+				$chunk = \is_string($this->_input)
+					? \substr($inputBuffer, $inputPosition, self::CHUNK_SIZE)
+					: \substr($inputBuffer, 0, self::CHUNK_SIZE);
 				$length = \strlen($chunk);
-				$this->_debug('=> about to write ' . $length . ' bytes to input');
-				$length = $this->_openPipes->writePipe(self::FD_INPUT, $chunk, $length);
-				if ($length) {
-					$this->_debug('=> wrote ' . $length . ' bytes');
-					// Move the position pointer, don't modify $inputBuffer (#21081)
+				$written = $this->_openPipes->writePipe(self::FD_INPUT, $chunk, $length);
+				if ($written) {
 					if (\is_string($this->_input)) {
-						$inputPosition += $length;
+						$inputPosition += $written;
 					} else {
-						$inputPosition = 0;
-						$inputBuffer   = \substr($inputBuffer, $length);
+						$inputBuffer = \substr($inputBuffer, $written);
 					}
 				} else {
-					$this->_debug('=> pipe broken and closed');
+					$inputPosition = \strlen($inputBuffer);
+					$inputBuffer = '';
+					$inputComplete = true;
 				}
 			}
 
-			// read input (from PHP stream)
-			// If the buffer is too big wait until it's smaller, we don't want
-			// to use too much memory
-			if (\in_array($this->_input, $inputStreams, true) && \strlen($inputBuffer) < self::CHUNK_SIZE) {
-				$this->_debug('input stream is ready for reading');
-				$chunk        = \fread($this->_input, self::CHUNK_SIZE);
-				$length       = \strlen($chunk);
-				$inputBuffer .= $chunk;
-				$this->_debug('=> read ' . $length . ' bytes');
+			if (\is_resource($this->_input) && \in_array($this->_input, $inputStreams, true) && \strlen($inputBuffer) < self::CHUNK_SIZE) {
+				$chunk = \fread($this->_input, self::CHUNK_SIZE);
+				if (false !== $chunk) {
+					$inputBuffer .= $chunk;
+				}
 			}
 
-			// read output (from Sequoia)
 			if (\in_array($fdOutput, $inputStreams, true)) {
-				$this->_debug('output stream ready for reading');
-				$chunk         = \fread($fdOutput, self::CHUNK_SIZE);
-				$length        = \strlen($chunk);
-				$outputBuffer .= $chunk;
-				$this->_debug('=> read ' . $length . ' bytes');
+				$chunk = \fread($fdOutput, self::CHUNK_SIZE);
+				if (false !== $chunk) {
+					$outputBuffer .= $chunk;
+				}
 			}
 
-			// write output (to PHP stream)
 			if (\in_array($this->_output, $outputStreams, true)) {
-				$this->_debug('output stream is ready for data');
-				$chunk  = \substr($outputBuffer, 0, self::CHUNK_SIZE);
-				$length = \strlen($chunk);
-				$this->_debug('=> about to write ' . $length . ' bytes to output stream');
-				$length = \fwrite($this->_output, $chunk, $length);
-				if (!$length) {
-					$this->_debug('=> broken pipe on output stream');
-					$this->_debug('=> closing pipe output stream');
+				$chunk = \substr($outputBuffer, 0, self::CHUNK_SIZE);
+				$written = \fwrite($this->_output, $chunk, \strlen($chunk));
+				if (!$written) {
 					$this->_openPipes->close(self::FD_OUTPUT);
 				} else {
-					$this->_debug('=> wrote ' . $length . ' bytes');
-					$outputBuffer = \substr($outputBuffer, $length);
+					$outputBuffer = \substr($outputBuffer, $written);
 				}
 			}
 
-			// read error (from Sequoia)
 			if (\in_array($fdError, $inputStreams, true)) {
-				$this->_debug('error stream ready for reading');
 				foreach ($this->_openPipes->readPipeLines(self::FD_ERROR) as $line) {
 					$this->_debug("\t{$line}");
-					$errors[] = \preg_replace('/^gpg: /', '', $line);
-					if ($throw && (\str_contains($line, 'error') || \str_contains($line, 'failed'))) {
-						break 2;
-					}
+					$errors[] = $line;
 				}
 			}
-
-			if (\count($outputStreams) === 0 || \count($inputStreams) === 0) {
-				// we have an I/O imbalance, increase the select loop delay
-				// to smooth things out
-				$delay += 10;
-			} else {
-				// things are running smoothly, decrease the delay
-				$delay -= 8;
-				$delay = \max(0, $delay);
-			}
-
-			if ($delay > 0) {
-				\usleep($delay);
-			}
-
-		} // end loop while streams are open
-
-		$this->_debug('END PROCESSING');
+		}
 
 		$exitCode = $this->proc_close();
+		$this->_input = null;
+		$this->_output = null;
 
-		$this->_input   = null;
-		$this->_output  = null;
-
-		if ($throw && $exitCode && $errors) {
-			throw new \RuntimeException(\implode(".\n", $errors), $exitCode);
+		if ($exitCode) {
+			$this->lastError = \implode("\n", $errors);
+			$this->lastErrorInfo = ['code' => $exitCode, 'errors' => $errors];
+			if ($throw) {
+				throw new \RuntimeException($this->lastError ?: "Sequoia exited with code {$exitCode}", $exitCode);
+			}
+		} else {
+			$this->lastError = '';
+			$this->lastErrorInfo = [];
 		}
 
 		return [
 			'data' => $outputBuffer,
-			'info' => $errors
+			'info' => $errors,
+			'exitCode' => $exitCode,
 		];
 	}
 
 	protected function proc_close(): int
 	{
 		$exitCode = 0;
-
 		if (\is_resource($this->proc_resource)) {
-			$this->_debug('CLOSING SUBPROCESS');
-
-			// close remaining open pipes
-			$this->_openPipes->closeAll();
-
-			$status   = \proc_get_status($this->proc_resource);
+			$this->_openPipes?->closeAll();
+			$status = \proc_get_status($this->proc_resource);
 			$exitCode = \proc_close($this->proc_resource);
 			$this->proc_resource = null;
-
-			// proc_close() can return -1 in some cases,
-			// get the real exit code from the process status
 			if ($exitCode < 0 && $status && !$status['running']) {
 				$exitCode = $status['exitcode'];
 			}
-
-			if ($exitCode > 0) {
-				$this->_debug('=> subprocess returned an unexpected exit code: ' . $exitCode);
-			}
 		}
-
 		return $exitCode;
 	}
 }

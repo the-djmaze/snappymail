@@ -40,16 +40,38 @@ class Utils
 	{
 		return \SnappyMail\Crypt::EncryptUrlSafe(
 			$aValues,
-			\sha1(APP_SALT.$sCustomKey.'Q'.static::GetSessionToken())
+			\hash('sha256', APP_SALT.$sCustomKey.'Q'.static::GetSessionToken())
 		);
 	}
 
 	public static function DecodeKeyValuesQ(string $sEncodedValues, string $sCustomKey = ''): array
 	{
-		return \SnappyMail\Crypt::DecryptUrlSafe(
+		$sSession = static::GetSessionToken(false);
+		$aResult = \SnappyMail\Crypt::DecryptUrlSafe(
 			$sEncodedValues,
-			\sha1(APP_SALT.$sCustomKey.'Q'.static::GetSessionToken(false))
-		) ?: array();
+			\hash('sha256', APP_SALT.$sCustomKey.'Q'.$sSession)
+		);
+		if (\is_array($aResult)) {
+			return $aResult;
+		}
+		// Hitless fallback for tokens issued prior to SHA-256 / APP_SALT upgrade
+		$aLegacyKeys = [];
+		if ($sSession) {
+			$aLegacyKeys[] = \sha1(APP_SALT.$sCustomKey.'Q'.$sSession);
+		}
+		foreach (static::GetLegacySessionTokenCandidates() as $sLegacySession) {
+			$aLegacyKeys[] = \sha1(APP_SALT.$sCustomKey.'Q'.$sLegacySession);
+			if (\defined('APP_SALT_LEGACY') && \APP_SALT_LEGACY !== \APP_SALT) {
+				$aLegacyKeys[] = \sha1(\APP_SALT_LEGACY.$sCustomKey.'Q'.$sLegacySession);
+			}
+		}
+		foreach (\array_unique($aLegacyKeys) as $sLegacyKey) {
+			$aResult = \SnappyMail\Crypt::DecryptUrlSafe($sEncodedValues, $sLegacyKey);
+			if (\is_array($aResult)) {
+				return $aResult;
+			}
+		}
+		return array();
 	}
 
 	public static function GetSessionToken(bool $generate = true): ?string
@@ -60,10 +82,28 @@ class Utils
 				return null;
 			}
 			\SnappyMail\Log::debug('TOKENS', 'New SESSION_TOKEN');
-			$sToken = \MailSo\Base\Utils::Sha1Rand(APP_SALT);
+			$sToken = \bin2hex(\random_bytes(32));
 			\SnappyMail\Cookies::set(self::SESSION_TOKEN, $sToken);
 		}
-		return \sha1('Session'.APP_SALT.$sToken.'Token'.APP_SALT);
+		return \hash('sha256', 'Session'.APP_SALT.$sToken.'Token'.APP_SALT);
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public static function GetLegacySessionTokenCandidates(): array
+	{
+		$sToken = \SnappyMail\Cookies::get(self::SESSION_TOKEN);
+		if (!$sToken) {
+			return [];
+		}
+		$aCandidates = [
+			\sha1('Session'.APP_SALT.$sToken.'Token'.APP_SALT),
+		];
+		if (\defined('APP_SALT_LEGACY') && \APP_SALT_LEGACY !== \APP_SALT) {
+			$aCandidates[] = \sha1('Session'.\APP_SALT_LEGACY.$sToken.'Token'.\APP_SALT_LEGACY);
+		}
+		return \array_values(\array_unique($aCandidates));
 	}
 
 	public static function GetConnectionToken(): string
@@ -73,16 +113,16 @@ class Utils
 //		$oAccount = $oActions->getMainAccountFromToken(false);
 		if ($oAccount) {
 			if ($oAccount instanceof \RainLoop\Model\AdditionalAccount) {
-				return '2-' . \sha1(APP_SALT.$oAccount->Hash());
+				return '2-' . \hash('sha256', APP_SALT.$oAccount->Hash());
 			}
-			return '1-' . \sha1(APP_SALT.$oAccount->Hash());
+			return '1-' . \hash('sha256', APP_SALT.$oAccount->Hash());
 		}
 		$sToken = \SnappyMail\Cookies::get(self::CONNECTION_TOKEN);
 		if (!$sToken) {
-			$sToken = \MailSo\Base\Utils::Sha1Rand(APP_SALT);
+			$sToken = \bin2hex(\random_bytes(32));
 			\SnappyMail\Cookies::set(self::CONNECTION_TOKEN, $sToken, \time() + 3600 * 24 * 30);
 		}
-		return '0-' . \sha1('Connection'.APP_SALT.$sToken.'Token'.APP_SALT);
+		return '0-' . \hash('sha256', 'Connection'.APP_SALT.$sToken.'Token'.APP_SALT);
 	}
 
 	public static function GetCsrfToken(): string

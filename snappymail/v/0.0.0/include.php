@@ -145,7 +145,10 @@ if (!$sSalt) {
 	$sSalt = '<'.'?php //'.bin2hex(random_bytes(48));
 	file_put_contents(APP_DATA_FOLDER_PATH.'SALT.php', $sSalt);
 }
-define('APP_SALT', md5($sSalt.APP_PRIVATE_DATA_NAME.$sSalt));
+// Preserve the pre-upgrade 128-bit salt so existing encrypted blobs and
+// sessions migrate hitlessly while new operations use a full 256-bit salt.
+define('APP_SALT_LEGACY', md5($sSalt.APP_PRIVATE_DATA_NAME.$sSalt));
+define('APP_SALT', hash('sha256', $sSalt.APP_PRIVATE_DATA_NAME.$sSalt));
 
 unset($sSalt, $sData);
 

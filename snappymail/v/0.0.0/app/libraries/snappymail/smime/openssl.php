@@ -13,11 +13,16 @@ class OpenSSL
 	private string $homedir;
 	private array $headers = [];
 	private int $flags = 0;
-	private int $cipher_algo = \OPENSSL_CIPHER_AES_128_CBC; // \OPENSSL_CIPHER_AES_256_CBC
+	private int $cipher_algo = \OPENSSL_CIPHER_AES_256_CBC;
+	private string $micalg = 'sha-256';
+	public bool $useCMS = false;
 
 	// Used for sign and decrypt
 	private $certificate; // OpenSSLCertificate|array|string
 	private $privateKey; // OpenSSLAsymmetricKey|OpenSSLCertificate|array|string
+	private ?string $certificatePem = null;
+	private ?string $privateKeyPem = null;
+	private ?\SnappyMail\SensitiveString $privateKeyPassphrase = null;
 	private ?string $certificateChain = null;
 
 	function __construct(string $homedir)
@@ -120,12 +125,112 @@ class OpenSSL
 		return \defined('PKCS7_DETACHED');
 	}
 
-	public function setCertificate(OpenSSLCertificate|string $certificate): void
+	public static function supportsCMS(): bool
+	{
+		return \is_callable('proc_open') && null !== static::findOpenSSLBinary();
+	}
+
+	public function getMicAlg(): string
+	{
+		return $this->micalg;
+	}
+
+	protected static function findOpenSSLBinary(): ?string
+	{
+		static $binary = false;
+		if (false !== $binary) {
+			return $binary ?: null;
+		}
+		$found = '';
+		if (\is_callable('shell_exec')) {
+			$which = (\strtoupper(\substr(\PHP_OS, 0, 3)) === 'WIN') ? 'where.exe ' : 'which ';
+			$found = \trim((string) \shell_exec($which . 'openssl'));
+		}
+		if (!$found || !\is_executable($found)) {
+			foreach (['/usr/bin/openssl', '/usr/local/bin/openssl', '/opt/homebrew/bin/openssl', '/bin/openssl'] as $candidate) {
+				if (\is_executable($candidate)) {
+					$found = $candidate;
+					break;
+				}
+			}
+		}
+		$binary = ($found && \is_executable($found)) ? $found : '';
+		return $binary ?: null;
+	}
+
+	protected static function isPqcCertOrKey($resource, ?string $pem = null): bool
+	{
+		if ($pem && \preg_match('/ML-DSA|SLH-DSA|ML-KEM|MLDSA|SLHDSA|MLKEM/i', $pem)) {
+			return true;
+		}
+		if ($resource instanceof \OpenSSLCertificate) {
+			$parsed = \openssl_x509_parse($resource);
+			$sigAlg = (string) ($parsed['signatureTypeSN'] ?? $parsed['signatureTypeLN'] ?? '');
+			if ($sigAlg && \preg_match('/ML-DSA|SLH-DSA|ML-KEM|MLDSA|SLHDSA|MLKEM/i', $sigAlg)) {
+				return true;
+			}
+			$pub = \openssl_pkey_get_public($resource);
+			if ($pub) {
+				$details = \openssl_pkey_get_details($pub);
+				if (!$details || -1 === ($details['type'] ?? -1)) {
+					return true;
+				}
+			}
+		} else if ($resource instanceof \OpenSSLAsymmetricKey) {
+			$details = \openssl_pkey_get_details($resource);
+			if (!$details || -1 === ($details['type'] ?? -1)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	protected static function runOpenSSL(array $args, ?\SnappyMail\SensitiveString $passphrase = null): array
+	{
+		$bin = static::findOpenSSLBinary();
+		if (!$bin) {
+			throw new \RuntimeException('OpenSSL CLI binary not found');
+		}
+		$cmd = \escapeshellarg($bin) . ' ' . \implode(' ', \array_map(
+			fn($a) => \str_starts_with($a, '-') ? $a : \escapeshellarg($a),
+			$args
+		));
+		$env = $_ENV;
+		$env['LC_ALL'] = 'C';
+		if ($passphrase && $passphrase->length()) {
+			$env['SNAPPYMAIL_OPENSSL_PASS'] = $passphrase->getValue();
+		}
+		$env = \array_filter($env, fn($v) => \is_scalar($v));
+		$pipes = [];
+		$proc = \proc_open(
+			$cmd,
+			[0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+			$pipes,
+			null,
+			$env
+		);
+		if (!\is_resource($proc)) {
+			throw new \RuntimeException('Unable to start OpenSSL CLI process');
+		}
+		\fclose($pipes[0]);
+		$stdout = \stream_get_contents($pipes[1]);
+		$stderr = \stream_get_contents($pipes[2]);
+		\fclose($pipes[1]);
+		\fclose($pipes[2]);
+		$exitCode = \proc_close($proc);
+		return ['exitCode' => $exitCode, 'stdout' => (string) $stdout, 'stderr' => (string) $stderr];
+	}
+
+	public function setCertificate(\OpenSSLCertificate|string $certificate): void
 	{
 		$this->certificate = \openssl_x509_read($certificate);
 		if (!$this->certificate) {
 			throw new \RuntimeException('OpenSSL x509: ' . \openssl_error_string());
 		}
+		$exported = '';
+		$this->certificatePem = \is_string($certificate)
+			? $certificate
+			: (\openssl_x509_export($this->certificate, $exported) ? $exported : null);
 		if ($this->privateKey && !\openssl_x509_check_private_key($this->certificate, $this->privateKey)) {
 			throw new \RuntimeException('OpenSSL x509: ' . \openssl_error_string());
 		}
@@ -136,14 +241,19 @@ class OpenSSL
 		$this->certificateChain = $certificateChain ?: null;
 	}
 
-	public function setPrivateKey(OpenSSLAsymmetricKey|string $privateKey,
+	public function setPrivateKey(\OpenSSLAsymmetricKey|string $privateKey,
 		?\SnappyMail\SensitiveString $passphrase = null
 	): void
 	{
-		$this->privateKey = \openssl_pkey_get_private($privateKey, $passphrase->getValue());
+		$this->privateKeyPassphrase = $passphrase;
+		$this->privateKey = \openssl_pkey_get_private($privateKey, $passphrase ? $passphrase->getValue() : '');
 		if (!$this->privateKey) {
 			throw new \RuntimeException('OpenSSL setPrivateKey: ' . \openssl_error_string());
 		}
+		$exported = '';
+		$this->privateKeyPem = \is_string($privateKey)
+			? $privateKey
+			: (\openssl_pkey_export($this->privateKey, $exported, $passphrase ? $passphrase->getValue() : null) ? $exported : null);
 		if ($this->certificate && !\openssl_x509_check_private_key($this->certificate, $this->privateKey)) {
 			throw new \RuntimeException('OpenSSL setPrivateKey: ' . \openssl_error_string());
 		}
@@ -188,13 +298,31 @@ class OpenSSL
 			$input = $tmp;
 		}
 		$output = new Temporary('smimeout-');
-		if (!\openssl_pkcs7_decrypt(
+		if (!@\openssl_pkcs7_decrypt(
 			$input->filename(),
 			$output->filename(),
 			$this->certificate,
 			$this->privateKey
 		)) {
-			throw new \RuntimeException('OpenSSL decrypt: ' . \openssl_error_string());
+			$pkcs7Err = \openssl_error_string();
+			if (static::supportsCMS() && $this->certificatePem && $this->privateKeyPem) {
+				$certTmp = new Temporary('cmscert-');
+				$certTmp->putContents($this->certificatePem);
+				$keyTmp = new Temporary('cmskey-');
+				@\chmod($keyTmp->filename(), 0600);
+				$keyTmp->putContents($this->privateKeyPem);
+				$args = ['cms', '-decrypt', '-in', $input->filename(), '-recip', $certTmp->filename(), '-inkey', $keyTmp->filename(), '-out', $output->filename()];
+				if ($this->privateKeyPassphrase && $this->privateKeyPassphrase->length()) {
+					$args[] = '-passin';
+					$args[] = 'env:SNAPPYMAIL_OPENSSL_PASS';
+				}
+				$res = static::runOpenSSL($args, $this->privateKeyPassphrase);
+				if (0 === $res['exitCode']) {
+					return $output->getContents();
+				}
+				throw new \RuntimeException('OpenSSL CMS decrypt: ' . ($res['stderr'] ?: $pkcs7Err));
+			}
+			throw new \RuntimeException('OpenSSL decrypt: ' . $pkcs7Err);
 		}
 		return $output->getContents();
 	}
@@ -209,16 +337,51 @@ class OpenSSL
 			$input = $tmp;
 		}
 		$output = new Temporary('smimeout-');
+		$hasPqc = false;
+		foreach ($certificates as $cert) {
+			if (static::isPqcCertOrKey($cert instanceof \OpenSSLCertificate ? $cert : \openssl_x509_read($cert), \is_string($cert) ? $cert : null)) {
+				$hasPqc = true;
+				break;
+			}
+		}
+
 		$flags = \defined('PKCS7_NOOLDMIMETYPE') ? \PKCS7_NOOLDMIMETYPE : 0;
-		if (!\openssl_pkcs7_encrypt(
+		$usedPkcs7 = !$this->useCMS && !$hasPqc && @\openssl_pkcs7_encrypt(
 			$input->filename(),
 			$output->filename(),
 			$certificates,
 			$this->headers,
 			$flags,
 			$this->cipher_algo
-		)) {
-			throw new \RuntimeException('OpenSSL encrypt: ' . \openssl_error_string());
+		);
+
+		if (!$usedPkcs7) {
+			$pkcs7Err = \openssl_error_string();
+			if (static::supportsCMS()) {
+				$cipherFlag = (\OPENSSL_CIPHER_AES_256_CBC === $this->cipher_algo && !$this->useCMS)
+					? '-aes256'
+					: '-aes-256-gcm';
+				$certFiles = [];
+				$args = ['cms', '-encrypt', $cipherFlag, '-in', $input->filename(), '-out', $output->filename()];
+				foreach ($certificates as $cert) {
+					$pem = '';
+					if ($cert instanceof \OpenSSLCertificate) {
+						\openssl_x509_export($cert, $pem);
+					} else {
+						$pem = (string) $cert;
+					}
+					$tmpCert = new Temporary('cmsrecip-');
+					$tmpCert->putContents($pem);
+					$certFiles[] = $tmpCert;
+					$args[] = $tmpCert->filename();
+				}
+				$res = static::runOpenSSL($args);
+				if (0 !== $res['exitCode']) {
+					throw new \RuntimeException('OpenSSL CMS encrypt: ' . ($res['stderr'] ?: $pkcs7Err));
+				}
+			} else {
+				throw new \RuntimeException('OpenSSL encrypt: ' . $pkcs7Err);
+			}
 		}
 
 		return static::fetchBody($output->fopen());
@@ -242,32 +405,64 @@ class OpenSSL
 			$certificateChain = $tmp;
 		}
 		$output = new Temporary('smimeout-');
-		if (!\openssl_pkcs7_sign(
+		$isPqc = static::isPqcCertOrKey($this->certificate, $this->certificatePem)
+			|| static::isPqcCertOrKey($this->privateKey, $this->privateKeyPem);
+
+		$this->micalg = 'sha-256';
+		$usedPkcs7 = !$this->useCMS && !$isPqc && @\openssl_pkcs7_sign(
 			$input->filename(),
 			$output->filename(),
 			$this->certificate,
 			$this->privateKey,
 			$this->headers,
 			$detached ? \PKCS7_DETACHED | \PKCS7_BINARY : 0, // | PKCS7_NOCERTS | PKCS7_NOATTR
-			$certificateChain
-		)) {
-			throw new \RuntimeException('OpenSSL sign: ' . \openssl_error_string());
+			$certificateChain ? $certificateChain->filename() : null
+		);
+
+		if (!$usedPkcs7) {
+			$pkcs7Err = \openssl_error_string();
+			if (static::supportsCMS() && $this->certificatePem && $this->privateKeyPem) {
+				$certTmp = new Temporary('cmscert-');
+				$certTmp->putContents($this->certificatePem);
+				$keyTmp = new Temporary('cmskey-');
+				@\chmod($keyTmp->filename(), 0600);
+				$keyTmp->putContents($this->privateKeyPem);
+				$md = $isPqc ? 'sha512' : 'sha256';
+				$this->micalg = $isPqc ? 'sha-512' : 'sha-256';
+				$args = ['cms', '-sign', '-md', $md, '-in', $input->filename(), '-signer', $certTmp->filename(), '-inkey', $keyTmp->filename(), '-out', $output->filename()];
+				if ($detached) {
+					$args[] = '-binary';
+				} else {
+					$args[] = '-nodetach';
+				}
+				if ($certificateChain) {
+					$args[] = '-certfile';
+					$args[] = $certificateChain->filename();
+				}
+				if ($this->privateKeyPassphrase && $this->privateKeyPassphrase->length()) {
+					$args[] = '-passin';
+					$args[] = 'env:SNAPPYMAIL_OPENSSL_PASS';
+				}
+				$res = static::runOpenSSL($args, $this->privateKeyPassphrase);
+				if (0 !== $res['exitCode']) {
+					throw new \RuntimeException('OpenSSL CMS sign: ' . ($res['stderr'] ?: $pkcs7Err));
+				}
+			} else {
+				throw new \RuntimeException('OpenSSL sign: ' . $pkcs7Err);
+			}
 		}
 
 		$fp = $output->fopen();
-		$micalg = '';
 		while (!\feof($fp)) {
 			$line = \fgets($fp);
-/*
-			if (!$micalg && \str_contains($line, 'Content-Type: multipart/signed')) {
-				\preg_match('/micalg="([^"+])"/', $line, $match);
-				$micalg = $match[1];
+			if (false === $line) {
+				break;
 			}
-*/
-			if (($detached && \str_contains($line, 'Content-Type: application/x-pkcs7-signature'))
-			 || (!$detached && \str_contains($line, 'Content-Type: application/x-pkcs7-mime'))
-			) {
-				return static::fetchBody($fp);
+			if (\preg_match('/^Content-Type:\s*application\/(?:x-)?pkcs7-(signature|mime)/i', $line, $m)) {
+				$kind = \strtolower($m[1]);
+				if (($detached && 'signature' === $kind) || (!$detached && 'mime' === $kind)) {
+					return static::fetchBody($fp);
+				}
 			}
 		}
 
@@ -295,19 +490,25 @@ class OpenSSL
 			}
 			$certificateChain = $tmp;
 		}
+		$chainPath = $certificateChain ? $certificateChain->filename() : null;
 		// First pass extracts the content and nothing else: PKCS7_NOSIGS skips the
 		// signature check, so a message with a broken signature can still be read.
 		$output = $opaque ? new Temporary('smimeout-') : null;
-		if (true !== \openssl_pkcs7_verify(
+		$pass1 = @\openssl_pkcs7_verify(
 			$input->filename(),
 			\PKCS7_NOVERIFY | \PKCS7_NOCHAIN | \PKCS7_NOSIGS,
 			$signers_certificates_filename ?: null,
-			$ca_info = [],
-			$certificateChain,
+			[],
+			$chainPath,
 			$output ? $output->filename() : null,
-			$output_filename = null
-		)) {
-			throw new \RuntimeException('OpenSSL verify: ' . \openssl_error_string());
+			null
+		);
+		if (true !== $pass1) {
+			$pkcs7Err = \openssl_error_string();
+			if (static::supportsCMS()) {
+				return $this->verifyCMS($input, $signers_certificates_filename, $chainPath, $opaque, $output);
+			}
+			throw new \RuntimeException('OpenSSL verify: ' . $pkcs7Err);
 		}
 		// Second pass is the verdict. It used to be the first pass returning true,
 		// which with PKCS7_NOSIGS it does for any well-formed message, so altered
@@ -316,16 +517,56 @@ class OpenSSL
 		// stays: the signer's chain is not checked against any CA, so 'success'
 		// means the content is what the certificate holder signed, not that the
 		// certificate itself is trusted.
-		$verified = \openssl_pkcs7_verify(
+		$verified = @\openssl_pkcs7_verify(
 			$input->filename(),
 			\PKCS7_NOVERIFY,
 			null,
 			[],
-			$certificateChain
+			$chainPath
 		);
+		if (true !== $verified && static::supportsCMS()) {
+			return $this->verifyCMS($input, $signers_certificates_filename, $chainPath, $opaque, $output);
+		}
 		return [
 			'body' => $output ? $output->getContents() : null,
 			'success' => true === $verified
+		];
+	}
+
+	private function verifyCMS(
+		Temporary $input,
+		?string $signers_certificates_filename,
+		?string $chainPath,
+		bool $opaque,
+		?Temporary $output
+	): array
+	{
+		if ($opaque && $output) {
+			$extractArgs = ['cms', '-verify', '-in', $input->filename(), '-noverify', '-nosigs', '-out', $output->filename()];
+			if ($chainPath) {
+				$extractArgs[] = '-certfile';
+				$extractArgs[] = $chainPath;
+			}
+			if ($signers_certificates_filename) {
+				$extractArgs[] = '-signer';
+				$extractArgs[] = $signers_certificates_filename;
+			}
+			$extractRes = static::runOpenSSL($extractArgs);
+			if (0 !== $extractRes['exitCode']) {
+				throw new \RuntimeException('OpenSSL CMS verify: ' . $extractRes['stderr']);
+			}
+		}
+
+		$verifyOut = new Temporary('cmsver-');
+		$verifyArgs = ['cms', '-verify', '-in', $input->filename(), '-noverify', '-out', $verifyOut->filename()];
+		if ($chainPath) {
+			$verifyArgs[] = '-certfile';
+			$verifyArgs[] = $chainPath;
+		}
+		$verifyRes = static::runOpenSSL($verifyArgs);
+		return [
+			'body' => $output ? $output->getContents() : null,
+			'success' => 0 === $verifyRes['exitCode']
 		];
 	}
 

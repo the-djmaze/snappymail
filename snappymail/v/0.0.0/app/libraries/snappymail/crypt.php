@@ -82,27 +82,43 @@ abstract class Crypt
 	/**
 	 * When $key is empty, it will use the smctoken.
 	 */
-	private static function Passphrase(
+	private static function rawKey(
 		#[\SensitiveParameter]
 		?string $key
 	): string
 	{
 		if (!$key) {
 			if (empty($_COOKIE['smctoken'])) {
-				\SnappyMail\Cookies::set('smctoken', \base64_encode(\random_bytes(16)), 0, false);
+				\SnappyMail\Cookies::set('smctoken', \base64_encode(\random_bytes(32)), 0, false);
 //				throw new \RuntimeException('Missing smctoken');
 			}
 			$key = $_COOKIE['smctoken'] . APP_VERSION;
 		}
-		return \sha1($key . APP_SALT, true);
+		return $key;
+	}
+
+	private static function Passphrase(
+		#[\SensitiveParameter]
+		?string $key,
+		string $salt = APP_SALT,
+		bool $legacyKdf = false
+	): string
+	{
+		$key = static::rawKey($key);
+		if ($legacyKdf) {
+			return \sha1($key . $salt, true);
+		}
+		return \hash_hkdf('sha256', $key, 32, 'snappymail-crypt', $salt);
 	}
 
 	public static function Decrypt(array $data,
 		#[\SensitiveParameter]
 		?string $key = null,
-		bool $refuseXXTEA = true
+		bool $refuseXXTEA = true,
+		?bool &$usedLegacy = null
 	): mixed
 	{
+		$usedLegacy = false;
 		if (3 === \count($data) && isset($data[0], $data[1], $data[2]) && \strlen($data[0])) {
 			// The algorithm name comes from the token, so it must not be able to
 			// pick a weaker one than Encrypt() would have used. Xxtea is only
@@ -117,14 +133,33 @@ abstract class Crypt
 			) {
 				Log::warning('Crypt', 'xxtea token refused, a stronger algorithm is available');
 			} else if (\in_array($algo, ['sodium', 'openssl', 'xxtea'], true) && \method_exists(__CLASS__, $fn)) {
-				try {
-					$result = static::{$fn}($data[2], $data[1], $key);
-					if (\is_string($result)) {
-						return static::jsonDecode($result);
+				// Try current 256-bit HKDF + APP_SALT first; fall back hitlessly to
+				// pre-upgrade SHA-1 Passphrase and/or APP_SALT_LEGACY for stored blobs.
+				$attempts = [
+					[$key, APP_SALT, false],
+					[$key, APP_SALT, true],
+				];
+				if (\defined('APP_SALT_LEGACY') && APP_SALT_LEGACY !== APP_SALT) {
+					$legacyKey = (APP_SALT === $key) ? APP_SALT_LEGACY : $key;
+					$attempts[] = [$legacyKey, APP_SALT_LEGACY, true];
+				}
+				$lastError = null;
+				foreach ($attempts as [$attemptKey, $attemptSalt, $legacyKdf]) {
+					try {
+						$result = static::{$fn}($data[2], $data[1], $attemptKey, $attemptSalt, $legacyKdf);
+						if (\is_string($result)) {
+							$decoded = static::jsonDecode($result);
+							$usedLegacy = $legacyKdf || ($attemptSalt !== APP_SALT);
+							return $decoded;
+						}
+					} catch (\Throwable $e) {
+						$lastError = $e;
 					}
-					throw new \RuntimeException('invalid $data or $key');
-				} catch (\Throwable $e) {
-					Log::error('Crypt', "{$fn}(): {$e->getMessage()}\n{$e->getTraceAsString()}");
+				}
+				if ($lastError) {
+					Log::error('Crypt', "{$fn}(): {$lastError->getMessage()}\n{$lastError->getTraceAsString()}");
+				} else {
+					Log::error('Crypt', "{$fn}(): invalid \$data or \$key");
 				}
 			} else {
 				Log::warning('Crypt', "{$fn} does not exists");
@@ -138,7 +173,8 @@ abstract class Crypt
 	public static function DecryptFromJSON(string $data,
 		#[\SensitiveParameter]
 		?string $key = null,
-		bool $refuseXXTEA = true
+		bool $refuseXXTEA = true,
+		?bool &$usedLegacy = null
 	): mixed
 	{
 		$data = static::jsonDecode($data);
@@ -146,12 +182,14 @@ abstract class Crypt
 			Log::notice('Crypt', 'DecryptFromJSON() invalid $data');
 			return null;
 		}
-		return static::Decrypt(\array_map('base64_decode', $data), $key);
+		return static::Decrypt(\array_map('base64_decode', $data), $key, $refuseXXTEA, $usedLegacy);
 	}
 
 	public static function DecryptUrlSafe(string $data,
 		#[\SensitiveParameter]
-		?string $key = null
+		?string $key = null,
+		bool $refuseXXTEA = true,
+		?bool &$usedLegacy = null
 	): mixed
 	{
 		$data = \explode('.', $data);
@@ -159,7 +197,7 @@ abstract class Crypt
 			Log::notice('Crypt', 'DecryptUrlSafe() invalid $data');
 			return null;
 		}
-		return static::Decrypt(\array_map('MailSo\\Base\\Utils::UrlSafeBase64Decode', $data), $key);
+		return static::Decrypt(\array_map('MailSo\\Base\\Utils::UrlSafeBase64Decode', $data), $key, $refuseXXTEA, $usedLegacy);
 	}
 
 	public static function Encrypt(
@@ -222,17 +260,23 @@ abstract class Crypt
 
 	public static function SodiumDecrypt(string $data, string $nonce,
 		#[\SensitiveParameter]
-		?string $key = null
+		?string $key = null,
+		string $salt = APP_SALT,
+		bool $legacyKdf = false
 	): string|false
 	{
 		if (!\is_callable('sodium_crypto_aead_xchacha20poly1305_ietf_decrypt')) {
 			throw new \Exception('sodium_crypto_aead_xchacha20poly1305_ietf_decrypt not callable');
 		}
+		$pass = static::Passphrase($key, $salt, $legacyKdf);
+		if ($legacyKdf) {
+			$pass = \str_pad('', \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, $pass);
+		}
 		return \sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(
 			$data,
-			APP_SALT,
+			$salt,
 			$nonce,
-			\str_pad('', \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, static::Passphrase($key))
+			$pass
 		);
 	}
 
@@ -251,7 +295,7 @@ abstract class Crypt
 			$data,
 			APP_SALT,
 			$nonce,
-			\str_pad('', \SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, static::Passphrase($key))
+			static::Passphrase($key)
 		);
 		if (!$result) {
 			throw new \RuntimeException('Sodium encryption failed');
@@ -261,7 +305,9 @@ abstract class Crypt
 
 	public static function OpenSSLDecrypt(string $data, string $iv,
 		#[\SensitiveParameter]
-		?string $key = null
+		?string $key = null,
+		string $salt = APP_SALT,
+		bool $legacyKdf = false
 	): string|false
 	{
 		if (!$data || !$iv) {
@@ -277,7 +323,7 @@ abstract class Crypt
 		return \openssl_decrypt(
 			$data,
 			static::$cipher,
-			static::Passphrase($key),
+			static::Passphrase($key, $salt, $legacyKdf),
 			OPENSSL_RAW_DATA,
 			$iv
 		);
@@ -324,21 +370,25 @@ abstract class Crypt
 	 */
 	private static function XxteaKey(string $salt,
 		#[\SensitiveParameter]
-		?string $key
+		?string $key,
+		string $appSalt = APP_SALT,
+		bool $legacyKdf = false
 	): string
 	{
-		return \substr(\hash('sha256', $salt . static::Passphrase($key), true), 0, 16);
+		return \substr(\hash('sha256', $salt . static::Passphrase($key, $appSalt, $legacyKdf), true), 0, 16);
 	}
 
 	public static function XxteaDecrypt(string $data, string $salt,
 		#[\SensitiveParameter]
-		?string $key = null
+		?string $key = null,
+		string $appSalt = APP_SALT,
+		bool $legacyKdf = false
 	): mixed
 	{
 		if (!$data || !$salt) {
 			throw new \ValueError('$data or $salt is empty string');
 		}
-		$key = static::XxteaKey($salt, $key);
+		$key = static::XxteaKey($salt, $key, $appSalt, $legacyKdf);
 		return \is_callable('xxtea_decrypt')
 			? \xxtea_decrypt($data, $key)
 			: \MailSo\Base\Xxtea::decrypt($data, $key);
@@ -372,4 +422,4 @@ abstract class Crypt
 
 }
 
-\SnappyMail\Crypt::setCipher(\RainLoop\Api::Config()->Get('security', 'encrypt_cipher', 'aes-256-cbc-hmac-sha1'));
+\SnappyMail\Crypt::setCipher(\RainLoop\Api::Config()->Get('security', 'encrypt_cipher', 'aes-256-cbc'));
