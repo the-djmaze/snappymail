@@ -177,7 +177,7 @@ const
 					+ '}\n'
 			,
 			''
-		);
+		).replace(/<\//g, '<\\/');
 		/**
 		 * Given css array, parses it and then for every selector,
 		 * prepends namespace to prevent css collision issues
