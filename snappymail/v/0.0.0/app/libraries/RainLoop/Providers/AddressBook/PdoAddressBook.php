@@ -626,6 +626,11 @@ class PdoAddressBook
 
 	public function GetContactByEmail(string $sEmail): ?Contact
 	{
+		$sEmail = \trim($sEmail);
+		if (1 > $this->iUserID || !\strlen($sEmail)) {
+			return null;
+		}
+
 		$sLowerSearch = $this->specialConvertSearchValueLower($sEmail);
 
 		$sSql = 'SELECT

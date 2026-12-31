@@ -51,105 +51,75 @@ class Email implements \JsonSerializable
 	 */
 	public static function Parse(string $sEmailAddress): self
 	{
-		$sEmailAddress = Utils::Trim(Utils::DecodeHeaderValue($sEmailAddress));
-		if (!\strlen(\trim($sEmailAddress))) {
-			throw new \ValueError;
-		}
-
-		$sName = '';
-		$sEmail = '';
-		$sComment = '';
-
-		$bInName = false;
-		$bInAddress = false;
-		$bInComment = false;
-
-		$iStartIndex = 0;
-		$iCurrentIndex = 0;
-
-		while ($iCurrentIndex < \strlen($sEmailAddress)) {
-			switch ($sEmailAddress[$iCurrentIndex])
-			{
-//				case '\'':
-				case '"':
-//					$sQuoteChar = $sEmailAddress[$iCurrentIndex];
-					if (!$bInName && !$bInAddress && !$bInComment) {
-						$bInName = true;
-						$iStartIndex = $iCurrentIndex;
-					} else if (!$bInAddress && !$bInComment) {
-						$sName = \substr($sEmailAddress, $iStartIndex + 1, $iCurrentIndex - $iStartIndex - 1);
-						$sEmailAddress = \substr_replace($sEmailAddress, '', $iStartIndex, $iCurrentIndex - $iStartIndex + 1);
-						$iCurrentIndex = 0;
-						$iStartIndex = 0;
-						$bInName = false;
+		$sPhrase = '';
+		// the phrase without quoted-strings, to look for a bare address in
+		$sBare = '';
+		$aAddresses = [];
+		$iLen = \strlen($sEmailAddress);
+		for ($i = 0; $i < $iLen; ++$i) {
+			$sChar = $sEmailAddress[$i];
+			if ('"' === $sChar) {
+				// quoted-string: name text, never an address
+				for (++$i; $i < $iLen && '"' !== $sEmailAddress[$i]; ++$i) {
+					if ('\\' === $sEmailAddress[$i]) {
+						++$i;
 					}
-					break;
-				case '<':
-					if (!$bInName && !$bInAddress && !$bInComment) {
-						if ($iCurrentIndex > 0 && !\strlen($sName)) {
-							$sName = \substr($sEmailAddress, 0, $iCurrentIndex);
-						}
-
-						$bInAddress = true;
-						$iStartIndex = $iCurrentIndex;
+					$sPhrase .= $sEmailAddress[$i] ?? '';
+				}
+				$sBare .= ' ';
+			} else if ('(' === $sChar) {
+				// comment, dropped
+				for ($iDepth = 1, ++$i; $i < $iLen && $iDepth; ++$i) {
+					$sChar = $sEmailAddress[$i];
+					if ('\\' === $sChar) {
+						++$i;
+					} else if ('(' === $sChar) {
+						++$iDepth;
+					} else if (')' === $sChar) {
+						--$iDepth;
 					}
-					break;
-				case '>':
-					if ($bInAddress) {
-						$sEmail = \substr($sEmailAddress, $iStartIndex + 1, $iCurrentIndex - $iStartIndex - 1);
-						$sEmailAddress = \substr_replace($sEmailAddress, '', $iStartIndex, $iCurrentIndex - $iStartIndex + 1);
-						$iCurrentIndex = 0;
-						$iStartIndex = 0;
-						$bInAddress = false;
-					}
-					break;
-				case '(':
-					if (!$bInName && !$bInAddress && !$bInComment) {
-						$bInComment = true;
-						$iStartIndex = $iCurrentIndex;
-					}
-					break;
-				case ')':
-					if ($bInComment) {
-						$sComment = \substr($sEmailAddress, $iStartIndex + 1, $iCurrentIndex - $iStartIndex - 1);
-						$sEmailAddress = \substr_replace($sEmailAddress, '', $iStartIndex, $iCurrentIndex - $iStartIndex + 1);
-						$iCurrentIndex = 0;
-						$iStartIndex = 0;
-						$bInComment = false;
-					}
-					break;
-				case '\\':
-					++$iCurrentIndex;
-					break;
-			}
-
-			++$iCurrentIndex;
-		}
-
-		if (!\strlen($sEmail)) {
-			$aRegs = array('');
-			if (\preg_match('/[^@\s]+@\S+/i', $sEmailAddress, $aRegs) && isset($aRegs[0])) {
-				$sEmail = $aRegs[0];
+				}
+				--$i;
+				$sPhrase .= ' ';
+				$sBare .= ' ';
+			} else if ('<' === $sChar) {
+				$iEnd = \strpos($sEmailAddress, '>', $i);
+				$iEnd = false === $iEnd ? $iLen : $iEnd;
+				$aAddresses[] = \substr($sEmailAddress, $i + 1, $iEnd - $i - 1);
+				$i = $iEnd;
+				$sPhrase .= ' ';
+				$sBare .= ' ';
 			} else {
-				$sName = $sEmailAddress;
+				if ('\\' === $sChar) {
+					$sChar = $sEmailAddress[++$i] ?? '';
+				}
+				$sPhrase .= $sChar;
+				$sBare .= $sChar;
 			}
 		}
 
-		if (\strlen($sEmail) && !\strlen($sName) && !\strlen($sComment)) {
-			$sName = \str_replace($sEmail, '', $sEmailAddress);
+		$sEmail = '';
+		if (1 === \count($aAddresses)) {
+			$sEmail = $aAddresses[0];
+		} else if (!$aAddresses) {
+			// No angle-addr: the first word outside quotes that looks like an
+			// address, as in "john@example.com" or a sloppy "John john@example.com"
+			foreach (\preg_split('/\s+/', $sBare, -1, \PREG_SPLIT_NO_EMPTY) as $sWord) {
+				$sWord = \ltrim($sWord, '@');
+				$iAt = \strpos($sWord, '@');
+				if ($iAt && $iAt < \strlen($sWord) - 1) {
+					$sEmail = $sWord;
+					$iPos = \strpos($sPhrase, $sWord);
+					$sPhrase = \substr_replace($sPhrase, '', $iPos, \strlen($sWord));
+					break;
+				}
+			}
 		}
 
-		$sEmail = \trim(\trim($sEmail), '<>');
-		$sEmail = \rtrim(\trim($sEmail), '.');
-		$sEmail = \trim($sEmail);
-
-		$sName = \trim(\trim($sName), '"');
-		$sName = \trim($sName, '\'');
-		$sComment = \trim(\trim($sComment), '()');
-
-		// Remove backslash
-		$sName = \preg_replace('/\\\\(.)/s', '$1', $sName);
-		$sComment = \preg_replace('/\\\\(.)/s', '$1', $sComment);
+		$sEmail = \rtrim(\trim(\trim($sEmail), '<>'), '.');
+		$sName = \trim(\preg_replace('/\s+/', ' ', $sPhrase));
+		$sName = \trim(Utils::DecodeHeaderValue($sName));
+		$sName = \trim($sName, '"\'');
 
 		return new self($sEmail, $sName);
 	}
@@ -217,7 +187,8 @@ class Email implements \JsonSerializable
 		return array(
 			'@Object' => 'Object/Email',
 			'name' => Utils::Utf8Clear($this->sDisplayName),
-			'email' => Utils::Utf8Clear($this->GetEmailUtf8()),
+			'email' => Utils::Utf8Clear(\SnappyMail\IDN::emailToDisplay($this->sEmail)),
+//			'email_utf8' => Utils::Utf8Clear($this->GetEmailUtf8()),
 			'dkimStatus' => $this->eDkimStatus->value
 		);
 	}

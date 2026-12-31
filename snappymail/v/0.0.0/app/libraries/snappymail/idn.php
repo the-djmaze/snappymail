@@ -40,6 +40,34 @@ abstract class IDN
 		return static::emailAddress($address, false);
 	}
 
+	/**
+	 * Like emailToUtf8(), for showing an address: the domain stays punycode
+	 * unless each of its labels passes ICU's spoof checks, so a mixed-script
+	 * lookalike such as 'xn--pypal-4ve.com' is not shown as 'pаypal.com'
+	 * (Cyrillic а).
+	 */
+	public static function emailToDisplay(string $address) : string
+	{
+		$utf8 = static::emailToUtf8($address);
+		if ($utf8 === $address) {
+			return $address;
+		}
+		if (!\class_exists('Spoofchecker')) {
+			return $address;
+		}
+		$checker = new \Spoofchecker();
+		if (\defined('Spoofchecker::HIGHLY_RESTRICTIVE')) {
+			$checker->setRestrictionLevel(\Spoofchecker::HIGHLY_RESTRICTIVE);
+		}
+		$domain = \substr($utf8, \strrpos($utf8, '@') + 1);
+		foreach (\explode('.', $domain) as $label) {
+			if ($checker->isSuspicious($label)) {
+				return $address;
+			}
+		}
+		return $utf8;
+	}
+
 	private static function domain(string $domain, bool $toAscii): string
 	{
 //		if ($toAscii && \preg_match('/[^\x20-\x7E]/', $domain)) {

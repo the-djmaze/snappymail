@@ -1,21 +1,7 @@
 <?php
-
-// Run with: php test/address-header-parse.php
-// From, To and Cc are parsed from the raw header of any incoming message, and
-// what comes out is shown as the sender, next to the DKIM and DMARC results for
-// the domain the mail servers actually checked. A header that RFC 5322 reads as
-// one mailbox must therefore not come out as a different one.
-define('APP_VERSION', 'test');
-spl_autoload_register(static function (string $class): void {
-	if (str_starts_with($class, 'Tachyon\\Util\\')) {
-		$file = dirname(__DIR__).'/tachyon/v/0.0.0/app/libraries/tachyon_util/'.strtolower(str_replace('\\', '/', substr($class, 13))).'.php';
-	} else {
-		$file = dirname(__DIR__).'/tachyon/v/0.0.0/app/libraries/'.str_replace('\\', '/', $class).'.php';
-	}
-	if (is_file($file)) {
-		require_once $file;
-	}
-});
+// Enable SnappyMail Api and include index file
+$_ENV['SNAPPYMAIL_INCLUDE_AS_API'] = true;
+require __DIR__ . '/../index.php';
 
 use MailSo\Mime\EmailCollection;
 
@@ -52,5 +38,27 @@ expect("O'Brien <ob@example.com>, Mary <mary@example.com>", ["O'Brien <ob@exampl
 expect('john@example.com (Smith, (J), John), mary@example.com', [' <john@example.com>', ' <mary@example.com>']);
 // Typed input: semicolons and empty entries.
 expect('john@example.com; ; mary@example.com,', [' <john@example.com>', ' <mary@example.com>']);
+
+// Inside one mailbox: a nested comment hides nothing, only the angle-addr
+// outside comments counts, and encoded words are decoded after parsing, so the
+// text they decode to is name text only.
+expect('CEO <attacker@evil.com> ((x) <ceo@bank.com>)', ['CEO <attacker@evil.com>']);
+expect('=?utf-8?q?CEO_=3Cceo=40bank.com=3E_=28?= <attacker@evil.com> (=?utf-8?q?=29?=)',
+	['CEO <ceo@bank.com> ( <attacker@evil.com>']);
+expect('=?utf-8?q?Smith=2C_John?= <john@example.com>', ['Smith, John <john@example.com>']);
+expect('"=?utf-8?q?J=C3=B6rg?=" <joerg@example.com>', ['Jörg <joerg@example.com>']);
+// Two angle-addrs make the mailbox invalid: its name stays, no address.
+expect('CEO <attacker@evil.com> <ceo@bank.com>', ['CEO <>']);
+// What worked before still does.
+expect('John Smith john@example.com', ['John Smith <john@example.com>']);
+expect('"john@example.com" <mary@example.com>', ['john@example.com <mary@example.com>']);
+expect('undisclosed-recipients:;', ['undisclosed-recipients: <>']);
+
+// One pass: a long header with many empty pairs used to take time quadratic in
+// its length (about 9 s for 64 KB).
+$sLong = str_repeat('a', 32000).str_repeat('""', 16000);
+$fStart = microtime(true);
+addresses($sLong);
+check(microtime(true) - $fStart < 1, 'a 64 KB address header took '.round(microtime(true) - $fStart, 1).' s');
 
 echo "address-header-parse: ok\n";
