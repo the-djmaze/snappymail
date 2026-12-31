@@ -34,6 +34,12 @@ export class OpenPgpGeneratePopupView extends AbstractViewPopup {
 			saveGnuPGPrivate: false
 		});
 
+		this.keyTypes = [
+			{ id: 'ECC', name: 'ECC (Curve25519)' },
+			{ id: 'PQC', name: 'PQC (ML-KEM-768 + ML-DSA-65)' },
+			{ id: 'RSA', name: 'RSA' }
+		];
+
 		this.canGnuPG = SettingsCapa('GnuPG');
 
 		this.email.subscribe(() => this.emailError(false));
@@ -51,6 +57,9 @@ export class OpenPgpGeneratePopupView extends AbstractViewPopup {
 				passphrase: this.password().trim()
 //				format: 'armored' // output key format, defaults to 'armored' (other options: 'binary' or 'object')
 			}
+		if ('pqc' === type) {
+			cfg.config = { v6Keys: true };
+		}
 /*
 		if ('ecc' === type) {
 			cfg.curve = 'curve25519';

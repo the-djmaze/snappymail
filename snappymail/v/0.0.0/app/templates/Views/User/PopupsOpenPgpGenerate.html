@@ -29,7 +29,7 @@
 	</div>
 	<div class="control-group">
 		<label data-i18n="OPENPGP/LABEL_KEY_TYPE"></label>
-		<select data-bind="value: keyType, options: ['ECC', 'RSA']"></select>
+		<select data-bind="value: keyType, options: keyTypes, optionsValue: 'id', optionsText: 'name'"></select>
 	</div>
 	<div class="control-group">
 		<div data-bind="component: {
