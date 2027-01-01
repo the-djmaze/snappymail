@@ -536,6 +536,65 @@ class MailClient
 		return $aResult;
 	}
 
+	/**
+	 * Narrow threaded search results to the messages that actually match.
+	 *
+	 * The representative of a collapsed thread must be a matching message,
+	 * otherwise the list can show the subject of a later reply that is not in
+	 * the search result. The thread UID list attached to that representative
+	 * must likewise contain only matching UIDs, because the GUI uses it for
+	 * the thread count and for whole-thread delete/move actions.
+	 *
+	 * @return array{0: array, 1: array} representative UIDs in $aUids order,
+	 *         and the matching thread maps
+	 */
+	private static function SearchThreadUids(array $aUids, array $aAllThreads, array $aSearchedUids): array
+	{
+		$aSearched = [];
+		foreach ($aSearchedUids as $iUid) {
+			$aSearched[(string) $iUid] = true;
+		}
+
+		$aMatchingThreads = [];
+		$aRepresentatives = [];
+		$aCovered = [];
+		foreach ($aAllThreads as $aMap) {
+			$aMatching = [];
+			foreach ($aMap as $iUid) {
+				$aCovered[(string) $iUid] = true;
+				if (isset($aSearched[(string) $iUid])) {
+					$aMatching[] = $iUid;
+				}
+			}
+			if ($aMatching) {
+				$aMatchingThreads[] = $aMatching;
+				// Consistent with ThreadsOldUids(): without thread sorting,
+				// the highest UID is treated as the most recent message.
+				$aRepresentatives[(string) \max($aMatching)] = true;
+			}
+		}
+
+		// A searched message that is not present in any thread map is still a
+		// search result in its own right.
+		foreach ($aSearchedUids as $iUid) {
+			if (!isset($aCovered[(string) $iUid])) {
+				$aMatchingThreads[] = [$iUid];
+				$aRepresentatives[(string) $iUid] = true;
+			}
+		}
+
+		// Filter the original, fully sorted UID list so a representative keeps
+		// the position of the matching message it represents.
+		$aResult = [];
+		foreach ($aUids as $iUid) {
+			if (isset($aRepresentatives[(string) $iUid])) {
+				$aResult[] = $iUid;
+			}
+		}
+
+		return [$aResult, $aMatchingThreads];
+	}
+
 	// All threads UID's except the most recent UID of each thread
 	protected function ThreadsOldUids(array $aAllThreads, MessageCollection $oMessageCollection, ?\MailSo\Cache\CacheClient $oCacher, bool $bBackground = false): array
 	{
@@ -824,6 +883,7 @@ class MailClient
 		$aAllThreads = [];
 		$aUnseenUIDs = [];
 		$aUids = null;
+		$aAllUids = null;
 
 		$message_list_limit = $this->oImapClient->Settings->message_list_limit;
 		if ($oParams->bUseThreads || 100 > $message_list_limit || $message_list_limit > $oInfo->MESSAGES) {
@@ -899,6 +959,9 @@ class MailClient
 					// This only speeds up the search when not cached
 //					$oParams->oSequenceSet = new SequenceSet($aUids);
 				} else {
+					// Keep the full sorted list: a threaded search may need a
+					// representative other than the most recent thread message.
+					$aAllUids = $aUids;
 					// Remove all threaded UID's except the most recent of each thread
 					$aUids = \array_diff($aUids, $this->ThreadsOldUids($aAllThreads, $oMessageCollection, $oParams->oCacher));
 					// Get all unseen
@@ -910,15 +973,8 @@ class MailClient
 				$oParams->bUseSort = false;
 				$aSearchedUids = $this->GetUids($oParams, $oInfo);
 				if ($oParams->bUseThreads && !$oParams->iThreadUid) {
-					$matchingThreadUids = [];
-					foreach ($aAllThreads as $aMap) {
-						if (\array_intersect($aSearchedUids, $aMap)) {
-							$matchingThreadUids = \array_merge($matchingThreadUids, $aMap);
-						}
-					}
-					$aUids = \array_filter($aUids, function($iUid) use ($aSearchedUids, $matchingThreadUids) {
-						return \in_array($iUid, $aSearchedUids) || \in_array($iUid, $matchingThreadUids);
-					});
+					[$aUids, $aAllThreads] = self::SearchThreadUids($aAllUids ?? $aUids, $aAllThreads, $aSearchedUids);
+					$oMessageCollection->totalThreads = \count($aAllThreads);
 				} else {
 					$aUids = \array_filter($aUids, function($iUid) use ($aSearchedUids) {
 						return \in_array($iUid, $aSearchedUids);
