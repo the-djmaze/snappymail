@@ -56,7 +56,10 @@ class ProxyMappingPlugin extends \RainLoop\Plugins\AbstractPlugin
 					['id' => 'HTTP_CLIENT_IP',
 					 'name' => '$_SERVER[HTTP_CLIENT_IP]' . (isset($_SERVER['HTTP_CLIENT_IP'])?' (detected)':'')],
 					['id' => 'HTTP_X_FORWARDED_FOR',
-					 'name' => '$_SERVER[HTTP_X_FORWARDED_FOR]' . (isset($_SERVER['HTTP_X_FORWARDED_FOR'])?' (detected)':'')]
+					 'name' => '$_SERVER[HTTP_X_FORWARDED_FOR]' . (isset($_SERVER['HTTP_X_FORWARDED_FOR'])?' (detected)':'')],
+					// Docker Nginx
+					['id' => 'HTTP_X_REAL_IP',
+					 'name' => '$_SERVER[HTTP_X_REAL_IP]' . (isset($_SERVER['HTTP_X_REAL_IP'])?' (detected)':'')]
 				])
 				->SetDefaultValue('')
 				->SetDescription("Set \$_SERVER[REMOTE_ADDR], only when the selected option is found and matches"),
