@@ -55,6 +55,7 @@
 }
 
 /* https://caniuse.com/?search=light-dark */
+@supports (color: light-dark(#fff, #000)) {
 :root {
 	color-scheme: light dark;
 
@@ -145,6 +146,7 @@
 	--thm-dark-btn-box-shadow-outset-clr-active: rgba(255,255,255,.25);
 	--thm-btn-box-shadow-inset-clr-active: light-dark(var(--thm-light-btn-box-shadow-inset-clr-active), var(--thm-dark-btn-box-shadow-inset-clr-active));
 	--thm-btn-box-shadow-outset-clr-active: light-dark(var(--thm-light-btn-box-shadow-outset-clr-active), var(--thm-dark-btn-box-shadow-outset-clr-active));
+}
 }
 
 #rl-app[data-color-scheme="light"] {

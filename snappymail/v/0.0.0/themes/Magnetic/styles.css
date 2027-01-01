@@ -68,6 +68,7 @@
 	--input-border-clr: #aaa;
 }
 
+@supports (color: light-dark(#fff, #000)) {
 :root {
 	color-scheme: light dark;
 
@@ -135,6 +136,7 @@
 	--input-clr: light-dark(#555,  #fff);
 	--input-bg-clr: light-dark(#fff,  #000);
 	--input-border-clr: light-dark(#ccc,  #aaa);
+}
 }
 
 #rl-app[data-color-scheme="light"] {

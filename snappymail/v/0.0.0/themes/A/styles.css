@@ -52,6 +52,7 @@
 }
 
 /* https://caniuse.com/?search=light-dark */
+@supports (color: light-dark(#fff, #000)) {
 :root {
 	color-scheme: light dark;
 
@@ -111,6 +112,7 @@
 	/* TABS */
 	--tab-active-bg-clr: light-dark(#fff, linear-gradient(#555 0%, #000 100%));
 	--tab-hover-border-clr: light-dark(#eee, #111);
+}
 }
 
 #rl-app[data-color-scheme="light"] {

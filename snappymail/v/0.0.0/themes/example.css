@@ -129,6 +129,7 @@
 	--smMainShadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
+@supports (color: light-dark(#fff, #000)) {
 :root {
 	color-scheme: light dark;
 
@@ -229,6 +230,7 @@
 	--tab-hover-border-clr: light-dark(#eee, #111);
 
 	--smMainShadow: light-dark(0 2px 8px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(255, 255, 255, 0.2));
+}
 }
 
 @media (prefers-color-scheme: dark) {

@@ -20,22 +20,22 @@
 	unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 :root {
-	color-scheme: light dark;
+	color-scheme: light;
 
 	/* the palette */
-	--fm-bg: light-dark(#f7f8fa, #111317);
-	--fm-surface: light-dark(#ffffff, #1a1d23);
-	--fm-surface-2: light-dark(#f1f3f6, #23272f);
-	--fm-ink: light-dark(#111827, #e8eaed);
-	--fm-ink-2: light-dark(#374151, #c9cdd3);
-	--fm-muted: light-dark(#6b7280, #9aa0a9);
-	--fm-line: light-dark(#e5e7eb, #2c313a);
-	--fm-line-strong: light-dark(#d1d5db, #3a404b);
-	--fm-primary: light-dark(#1e3a5f, #8fb3d9);
-	--fm-primary-ink: light-dark(#ffffff, #0f1a26);
-	--fm-primary-soft: light-dark(#e8eef5, #1f2c3b);
-	--fm-danger: light-dark(#c2410c, #f08a5d);
-	--fm-danger-soft: light-dark(#fdf0ea, #3a241b);
+	--fm-bg: #f7f8fa;
+	--fm-surface: #ffffff;
+	--fm-surface-2: #f1f3f6;
+	--fm-ink: #111827;
+	--fm-ink-2: #374151;
+	--fm-muted: #6b7280;
+	--fm-line: #e5e7eb;
+	--fm-line-strong: #d1d5db;
+	--fm-primary: #1e3a5f;
+	--fm-primary-ink: #ffffff;
+	--fm-primary-soft: #e8eef5;
+	--fm-danger: #c2410c;
+	--fm-danger-soft: #fdf0ea;
 
 	--font: 'Inter', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	/* the font of the whole app (upstream sets it per system in @Boot.css) */
@@ -133,6 +133,25 @@
 	/* TABS */
 	--tab-active-bg-clr: var(--fm-surface);
 	--tab-hover-border-clr: var(--fm-line);
+}
+@supports (color: light-dark(#fff, #000)) {
+:root {
+	color-scheme: light dark;
+
+	--fm-bg: light-dark(#f7f8fa, #111317);
+	--fm-surface: light-dark(#ffffff, #1a1d23);
+	--fm-surface-2: light-dark(#f1f3f6, #23272f);
+	--fm-ink: light-dark(#111827, #e8eaed);
+	--fm-ink-2: light-dark(#374151, #c9cdd3);
+	--fm-muted: light-dark(#6b7280, #9aa0a9);
+	--fm-line: light-dark(#e5e7eb, #2c313a);
+	--fm-line-strong: light-dark(#d1d5db, #3a404b);
+	--fm-primary: light-dark(#1e3a5f, #8fb3d9);
+	--fm-primary-ink: light-dark(#ffffff, #0f1a26);
+	--fm-primary-soft: light-dark(#e8eef5, #1f2c3b);
+	--fm-danger: light-dark(#c2410c, #f08a5d);
+	--fm-danger-soft: light-dark(#fdf0ea, #3a241b);
+}
 }
 #rl-app[data-color-scheme="light"] { color-scheme: light; }
 #rl-app[data-color-scheme="dark"] { color-scheme: dark; }
