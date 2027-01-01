@@ -280,7 +280,7 @@ MessagelistUserStore.reload = (bDropPagePosition = false, bDropCurrentFolderCach
 							/** Add Thunderbird labels */
 							let i = 6;
 							while (--i) {
-								flags.includes('$label'+i) || flags.push('$label'+i);
+								flags.some(flag => flag.toLowerCase() === '$label'+i) || flags.push('$label'+i);
 							}
 							/** TODO: add others by default? */
 						}
