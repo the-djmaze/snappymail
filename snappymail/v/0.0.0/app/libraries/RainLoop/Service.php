@@ -215,12 +215,20 @@ abstract class Service
 			if ($sResult) {
 				$sResult .= '<!--cached-->';
 			} else {
-				$aSri = $sAppCssMin ? \SnappyMail\Integrity::loadSriHashes() : [];
+				$aSri = ($sAppCssMin || $sAppJsMin) ? \SnappyMail\Integrity::loadSriHashes() : [];
 				$sCssFile = ($bAdmin ? 'admin' : 'app').$sAppCssMin.'.css';
+				$sJsSub = $sAppJsMin ? 'min/' : '';
+				$sLibsJsFile = 'libs'.$sAppJsMin.'.js';
+				$sAppJsFile = ($bAdmin ? 'admin' : 'app').$sAppJsMin.'.js';
+				$sPreloadTags = '<link rel="preload" as="script" href="'.Utils::WebStaticPath('js/'.$sJsSub.$sLibsJsFile).'"'
+					.($sAppJsMin && !empty($aSri[$sLibsJsFile]) ? ' integrity="'.$aSri[$sLibsJsFile].'"' : '').'>'
+					.'<link rel="preload" as="script" href="'.Utils::WebStaticPath('js/'.$sJsSub.$sAppJsFile).'"'
+					.($sAppJsMin && !empty($aSri[$sAppJsFile]) ? ' integrity="'.$aSri[$sAppJsFile].'"' : '').'>';
 				$aTemplateParameters['{{BaseAppBootCss}}'] = \file_get_contents(APP_VERSION_ROOT_PATH.'static/css/boot'.$sAppCssMin.'.css');
 				$aTemplateParameters['{{BaseAppBootScript}}'] = \file_get_contents(APP_VERSION_ROOT_PATH.'static/js'.($sAppJsMin ? '/min' : '').'/boot'.$sAppJsMin.'.js');
 				$aTemplateParameters['{{BaseAppMainCssLink}}'] = Utils::WebStaticPath('css/'.$sCssFile);
 				$aTemplateParameters['{{BaseAppMainCssSri}}'] = empty($aSri[$sCssFile]) ? '' : ' integrity="'.$aSri[$sCssFile].'"';
+				$aTemplateParameters['{{BaseAppPreloadTags}}'] = $sPreloadTags;
 				$aTemplateParameters['{{BaseAppThemeCss}}'] = \preg_replace('/\\s*([:;{},]+)\\s*/s', '$1', $oActions->compileCss($sThemeName, $bAdmin));
 				$aTemplateParameters['{{BaseLanguage}}'] = $oActions->compileLanguage($sLanguage, $bAdmin);
 				$aTemplateParameters['{{BaseTemplates}}'] = Utils::ClearHtmlOutput($oServiceActions->compileTemplates($bAdmin));
