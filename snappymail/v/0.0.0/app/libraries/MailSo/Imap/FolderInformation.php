@@ -43,8 +43,7 @@ class FolderInformation implements \JsonSerializable
 	public function IsFlagSupported(string $sFlag): bool
 	{
 		return \in_array('\\*', $this->PermanentFlags)
-			|| \in_array($sFlag, $this->PermanentFlags);
-//			|| \array_any($this->PermanentFlags, fn(string $value) => \mb_strtolower($value) === \mb_strtolower($sFlag));
+			|| \in_array(\mb_strtolower($sFlag), $this->PermanentFlags);
 //			|| \in_array($sFlag, $this->Flags);
 	}
 

@@ -52,14 +52,17 @@ class Flag extends Atom
 	{
 		// New Thunderbird encoding
 		if (\preg_match('/=[0-9a-f][0-9a-f]=[0-9a-f][0-9a-f]/', $value)) {
-			return \preg_replace_callback(
+			$value = \preg_replace_callback(
 				'/=([0-9a-f][0-9a-f])/',
 				fn($m) => \hex2bin($m[1]),
 				$value
 			);
+		} else {
+			// Just try UTF-7
+			$value = \MailSo\Base\Utils::Utf7ModifiedToUtf8($value);
 		}
-		// Just try UTF-7
-		return \MailSo\Base\Utils::Utf7ModifiedToUtf8($value);
+		// IMAP is case-insensitive
+		return \mb_strtolower($value);
 	}
 
 	public static function fromUTF8(string $value): self
