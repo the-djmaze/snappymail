@@ -70,6 +70,8 @@ trait Messages
 			$oParams->bHideDeleted = !empty($oSettingsLocal->GetConf('HideDeleted', 1));
 		}
 
+		$oParams->bForcePreview = !empty($this->Config()->Get('imap', 'message_list_force_preview', false));
+
 //		$oParams->bUseSort = $this->ImapClient()->hasCapability('SORT');
 		$oParams->bUseSort = true;
 
