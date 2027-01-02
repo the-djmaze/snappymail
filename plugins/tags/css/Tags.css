@@ -1,0 +1,99 @@
+/* Tags: pastel colours, the same everywhere (folder list, rows, the email, settings).
+   --tag: the dot; --tag-soft / --tag-ink: a label's background and text */
+.tag-c-red    { --tag: light-dark(#f28b82, #e8817a); --tag-soft: light-dark(#fde4e2, #42292a); --tag-ink: light-dark(#9b2c2c, #f8c4bf); }
+.tag-c-orange { --tag: light-dark(#f6ae6b, #eca463); --tag-soft: light-dark(#fdebdc, #42321f); --tag-ink: light-dark(#934511, #f7cfa8); }
+.tag-c-yellow { --tag: light-dark(#f2cd4b, #e3c14a); --tag-soft: light-dark(#fcf3cf, #3d3720); --tag-ink: light-dark(#755a00, #f1e0a0); }
+.tag-c-green  { --tag: light-dark(#7cc595, #74b98c); --tag-soft: light-dark(#dff2e6, #233a2b); --tag-ink: light-dark(#1e6a39, #b8e3c6); }
+.tag-c-teal   { --tag: light-dark(#6fcfc4, #67c0b6); --tag-soft: light-dark(#d9f2ef, #1f3a37); --tag-ink: light-dark(#13655c, #ade4dd); }
+.tag-c-blue   { --tag: light-dark(#8ab4f8, #82a9e8); --tag-soft: light-dark(#e1ebfc, #243248); --tag-ink: light-dark(#1d4e8f, #c0d5f8); }
+.tag-c-purple { --tag: light-dark(#bba1f2, #ae96e2); --tag-soft: light-dark(#ece5fc, #322a47); --tag-ink: light-dark(#59389a, #d6c8f8); }
+.tag-c-pink   { --tag: light-dark(#f19bc5, #e291b8); --tag-soft: light-dark(#fce4f0, #432a37); --tag-ink: light-dark(#8e2a5c, #f6c5dd); }
+.tag-c-gray   { --tag: light-dark(#b4bbc6, #8d95a2); --tag-soft: light-dark(#eef0f3, #2c3038); --tag-ink: light-dark(#4a5160, #cfd4dc); }
+
+.tag-pill { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.75; white-space: nowrap;
+	background: var(--tag-soft); color: var(--tag-ink); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tag); flex-shrink: 0; }
+
+/* icons (masks, so they take the text's colour) */
+.tags-icon { display: inline-block; width: 16px; height: 16px; flex-shrink: 0; background-color: currentColor;
+	-webkit-mask: var(--tags-i) center / contain no-repeat; mask: var(--tags-i) center / contain no-repeat; }
+.tags-icon-tag { --tags-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.5' fill='black'/%3E%3C/svg%3E"); }
+.tags-icon-check { --tags-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+
+/* the folder list (:where keeps these weak, for themes to restyle) */
+:where(.b-folders) .b-tags-title { padding: 10px 10px 2px; font-size: 11px; text-transform: uppercase; opacity: .7; }
+.b-folders .b-tags-list { list-style: none; margin: 0; padding: 0; }
+.b-folders .b-tags-list li > a { display: flex; align-items: center; gap: 10px; padding: 4px 10px; line-height: 1.6; color: var(--folders-color, #333); font-style: normal; opacity: 1; text-decoration: none; cursor: pointer; }
+.b-folders .b-tags-list li > a:hover { background-color: var(--folders-hover-bg-color, #333); color: var(--folders-hover-color, #eee); }
+.b-folders .b-tags-list li > a.selected { background-color: var(--folders-selected-bg-color, #333); color: var(--folders-selected-color, #eee); }
+
+/* a row */
+.messageListItem .tagsParent { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.messageListItem .tagsParent[hidden] { display: none; }
+
+/* an open email: this row in place of the core's; the menu is SnappyMail's dropdown */
+#V-MailMessageView .messageTags { display: none !important; }
+.tags-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.tags-row-pills { display: contents; }
+.tags-row-button { display: inline-flex !important; align-items: center; gap: 4px; }
+.tags-row-button .tags-icon { width: 14px; height: 14px; }
+.tags-menu { min-width: 240px; }
+.tags-menu .tags-menu-search { padding: 0 8px 4px; }
+.tags-menu .tags-menu-search input { display: block; width: 100%; box-sizing: border-box; margin: 0; }
+.tags-menu li > a { display: flex !important; align-items: center; gap: 10px; }
+.tags-menu .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tags-menu .name.on { font-weight: bold; }
+.tags-menu .tags-icon-check { width: 14px; height: 14px; }
+/* a keyword on emails but not in the list */
+.tags-menu li.other .name { opacity: .7; }
+.tags-menu li.other .dot { background: transparent; border: 1.5px dashed var(--tag); box-sizing: border-box; }
+.tags-menu li:not(.other) + li.other { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border-color, #e5e5e5); }
+
+/* Settings → Tags: layout only; the table, switches and buttons are SnappyMail's.
+   Compact whatever the theme's padding (#rl-app: above a theme's :is(#V-SettingsPane) rules).
+   No " :is(" or " :not(": SnappyMail's CSS minifier drops the space before a colon */
+.tags-settings .tags-intro { max-width: 680px; opacity: .8; }
+#rl-app .tags-settings .tags-table { width: 100%; max-width: none; }
+#rl-app .tags-settings .tags-table td, #rl-app .tags-settings .tags-table th { padding: 4px 6px !important; vertical-align: middle; }
+#rl-app .tags-settings .tags-table td:first-child, #rl-app .tags-settings .tags-table th:first-child { padding-left: 10px !important; }
+#rl-app .tags-settings .tags-table td:last-child, #rl-app .tags-settings .tags-table th:last-child { padding-right: 10px !important; }
+.tags-table th:nth-child(4), .tags-table th:nth-child(5) { text-align: center; white-space: nowrap; }
+.tags-cell-up, .tags-cell-color, .tags-cell-remove, .tags-cell-switch { width: 1px; white-space: nowrap; }
+.tags-cell-switch { text-align: center; }
+.tags-cell-switch .e-checkbox { display: inline-flex !important; width: auto !important; margin: 0; }
+/* the name, and beside it the keyword on the emails (it cannot change: the emails keep it) */
+.tags-cell-name { display: flex; align-items: center; gap: 12px; }
+.tags-table .tags-name { flex: 1 1 0; min-width: 0; width: 0; box-sizing: border-box; margin: 0; }
+.tags-key { width: 90px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; opacity: .55;
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the colour: a dot that opens SnappyMail's dropdown */
+.tags-settings .tags-color { display: inline-flex !important; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0 !important; opacity: 1; }
+.tags-settings .tags-color .dot { width: 14px; height: 14px; }
+.tags-color-item { display: flex !important; align-items: center; gap: 10px; }
+.tags-color-item > span:nth-child(2) { flex: 1; }
+/* the switches' own names: only on a phone, where the column titles go */
+.tags-table .tags-switch-label { display: none; }
+/* a phone: each tag on two lines, the name (and the bin) above, the keyword and the two switches below */
+@media (max-width: 600px) {
+	.tags-table thead { display: none; }
+	#rl-app .tags-settings .tags-table tr { display: grid; grid-template-columns: auto auto 1fr 1fr auto; align-items: center; column-gap: 6px; padding: 6px 4px; }
+	#rl-app .tags-settings .tags-table td { display: block; width: auto; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; }
+	#rl-app .tags-settings .tags-table tr + tr { border-top: 1px solid var(--border-color, #ddd); }
+	#rl-app .tags-settings .tags-table td.tags-cell-name { display: flex; }
+	.tags-cell-up { grid-area: 1 / 1; }
+	.tags-cell-color { grid-area: 1 / 2; }
+	.tags-cell-name { grid-area: 1 / 3 / 2 / 5; }
+	.tags-cell-remove { grid-area: 1 / 5; }
+	#rl-app .tags-settings .tags-table td.tags-cell-up, #rl-app .tags-settings .tags-table td.tags-cell-remove { width: 18px; text-align: center; }
+	.tags-cell-switch { grid-row: 2; text-align: left; margin-top: 4px; }
+	.tags-cell-switch:nth-child(4) { grid-column: 3; }
+	.tags-cell-switch:nth-child(5) { grid-column: 4; }
+	.tags-table .tags-switch-label { display: inline; margin-left: 6px; font-size: 12px; white-space: nowrap; }
+	.tags-key { width: 70px; }
+}
+.tags-add { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.tags-add input { flex: 1 1 140px; min-width: 0; margin: 0; }
+.tags-add .tags-add-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.tags-found { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.tags-found .btn { margin: 0; }
+.tags-save { min-height: 1.4em; margin-top: 10px; opacity: .8; }
