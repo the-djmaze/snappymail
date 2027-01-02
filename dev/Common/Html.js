@@ -155,6 +155,8 @@ const
 			.replace(/;\s*-[^;]+/g, '')
 			.replace(/^\s*-[^;]+(;|$)/g, '')
 			.replace(/white-space[^;]+/g, '')
+			// Neutralize url()/image-set()/expression() inside <style> blocks
+			.replace(/\b(?:url|image-set|expression)\s*\((?:"[^"]*"|'[^']*'|[^()])*\)/gi, 'none')
 			// Drop Microsoft Office style properties
 //			.replace(/mso-[^:;]+:[^;]+/gi, '')
 	,
@@ -254,7 +256,7 @@ export const
 	 * @param {string} text
 	 * @returns {string}
 	 */
-	cleanHtml = (html, oAttachments, msgId) => {
+	cleanHtml = (html, oAttachments, msgId, returnFragment = false) => {
 		let aColor;
 		const
 			debug = false, // Config()->Get('debug', 'enable', false);
@@ -526,7 +528,7 @@ export const
 						setAttribute('data-x-href-tracking', value);
 					}
 					setAttribute('target', '_blank');
-//					setAttribute('rel', 'external nofollow noopener noreferrer');
+					setAttribute('rel', 'external nofollow noopener noreferrer');
 				}
 				setAttribute('tabindex', '-1');
 				aColor && !oElement.style.color && (oElement.style.color = aColor);
@@ -616,7 +618,8 @@ export const
 			}
 
 			if (hasAttribute('background')) {
-				oStyle.backgroundImage = 'url("' + delAttribute('background') + '")';
+				const bg = delAttribute('background').replace(/["\\\r\n]/g, '').trim();
+				!skipStyle && bg && (oStyle.backgroundImage = 'url("' + bg + '")');
 			}
 
 			if (hasAttribute('bgcolor')) {
@@ -714,8 +717,13 @@ export const
 
 		isMsg && blockquoteSwitcher();
 
-//		return tmpl.content.firstChild;
-		result.html = tmpl.innerHTML.trim();
+		if (returnFragment) {
+			const frag = tmpl.ownerDocument.createDocumentFragment();
+			frag.append(...tmpl.content.childNodes);
+			result.fragment = frag;
+		} else {
+			result.html = tmpl.innerHTML.trim();
+		}
 		return result;
 	},
 
@@ -752,16 +760,11 @@ export const
 			.replace(/\r?\n/g, '')
 			.replace(/\s+/gm, ' ');
 
-		while (/<(div|tr)[\s>]/i.test(html)) {
-			html = html.replace(/\n*<(div|tr)(\s[\s\S]*?)?>\n*/gi, '\n');
-		}
-		while (/<\/(div|tr)[\s>]/i.test(html)) {
-			html = html.replace(/\n*<\/(div|tr)(\s[\s\S]*?)?>\n*/gi, '\n');
-		}
+		html = html
+			.replace(/\n*<\/?(?:div|tr)(?:\s[^>]*)?>\n*/gi, '\n')
+			.replace(/<t[dh](?:\s[^>]*)?>/gi, '\t');
 
-		tmpl.innerHTML = html
-			.replace(/<t[dh](\s[\s\S]*?)?>/gi, '\t')
-			.replace(/<\/tr(\s[\s\S]*?)?>/gi, '\n');
+		tmpl.innerHTML = html;
 
 		forEach('style', node => node.remove());
 
@@ -894,7 +897,7 @@ export const
 					}
 				}
 				url = encodeHtml(stripTracking(url));
-				return `<a href="${url}" target="_blank">${url}</a>`;
+				return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
 			})
 			.replace(email, '$1<a href="mailto:$2">$2</a>')
 			.replace(tel, '<a href="$1">$1</a>')
