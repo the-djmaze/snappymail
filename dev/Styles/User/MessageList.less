@@ -325,6 +325,32 @@
 		margin: 0 10px 0 5px;
 		min-width: 1em;
 	}
+	.deleteParent,
+	.seenParent,
+	.flagParent {
+		border-radius: 3px;
+		padding: 0 3px;
+		text-align: center;
+	}
+	.flagParent {
+		margin: 0 7px 0 2px;
+	}
+	.deleteParent,
+	.seenParent {
+		display: none;
+		margin: 0 2px;
+		min-width: 1em;
+	}
+	.deleteParent::after {
+		content: '🗑';
+	}
+	.seenParent::after {
+		content: '✉';
+	}
+	.deleteParent:not(:hover)::after,
+	&:not(.unseen) .seenParent:not(:hover)::after {
+		opacity: 0.5;
+	}
 	.flagParent::after {
 		content: '☆'; /*⚐*/
 	}
@@ -335,6 +361,11 @@
 	}
 	&:not(.msgflag-\\flagged):not(.hasFlaggedSubMessage) .flagParent:not(:hover)::after {
 		opacity: 0.5;
+	}
+	.deleteParent:hover,
+	.seenParent:hover,
+	.flagParent:hover {
+		background-color: rgba(128, 128, 128, 0.15);
 	}
 
 	.senderParent::before {
@@ -445,6 +476,8 @@ html:not(.sm-msgView-bottom):not(.sm-msgView-side) .message-selected #V-MailMess
 			width: calc(100% - 120px);
 		}
 
+		.deleteParent,
+		.seenParent,
 		.flagParent {
 			order: 1;
 		}
@@ -456,5 +489,18 @@ html:not(.sm-msgView-bottom):not(.sm-msgView-side) .message-selected #V-MailMess
 		.attachmentParent {
 			order: 3;
 		}
+	}
+}
+
+@media (hover: hover) {
+	.messageListItem:hover {
+		.deleteParent,
+		.seenParent {
+			display: block;
+		}
+	}
+
+	.sm-msgView-side .messageListItem:hover time {
+		display: none;
 	}
 }
