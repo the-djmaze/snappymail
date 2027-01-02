@@ -98,7 +98,7 @@ class ServiceActions
 			if ('Logout' !== $sAction) {
 				$token = Utils::GetCsrfToken();
 				if (isset($_SERVER['HTTP_X_SM_TOKEN'])) {
-					if ($_SERVER['HTTP_X_SM_TOKEN'] !== $token) {
+					if (!\is_string($_SERVER['HTTP_X_SM_TOKEN']) || !\hash_equals($token, $_SERVER['HTTP_X_SM_TOKEN'])) {
 						$oAccount = $this->oActions->getAccountFromToken(false);
 						$sEmail = $oAccount ? $oAccount->Email() : 'guest';
 						$this->oActions->logWrite("{$_SERVER['HTTP_X_SM_TOKEN']} !== {$token} for {$sEmail}", \LOG_ERR, 'Token');
@@ -111,7 +111,7 @@ class ServiceActions
 					// query parameter. The first-party UI always sends the header,
 					// so this only affects headerless callers.
 					$xToken = $this->oHttp->IsPost() ? ($_POST['XToken'] ?? '') : ($_GET['XToken'] ?? '');
-					if (empty($xToken) || $xToken !== $token) {
+					if (!\is_string($xToken) || empty($xToken) || !\hash_equals($token, $xToken)) {
 						$oAccount = $this->oActions->getAccountFromToken(false);
 						$sEmail = $oAccount ? $oAccount->Email() : 'guest';
 						$this->oActions->logWrite("{$xToken} !== {$token} for {$sEmail}", \LOG_ERR, 'XToken');
