@@ -281,9 +281,23 @@ export class MailMessageList extends AbstractViewRight {
 			e => this.selector.newSelectPosition('ArrowUp', false, e.detail)
 		);
 
-		MessagelistUserStore.endHash.subscribe((() =>
-			this.selector.scrollToFocused()
-		).throttle(50));
+		this.pendingScrollEdge = 0;
+		this.scrollPageLockUntil = 0;
+
+		MessagelistUserStore.endHash.subscribe((() => {
+			this.selector.scrollToFocused();
+			if (this.pendingScrollEdge) {
+				const bContent = this.selector.oContentScrollable;
+				if (bContent) {
+					bContent.scrollTo({
+						top: 0 > this.pendingScrollEdge ? bContent.scrollHeight : 0,
+						behavior: 'instant'
+					});
+				}
+				this.pendingScrollEdge = 0;
+				this.scrollPageLockUntil = Date.now() + 400;
+			}
+		}).throttle(50));
 
 		decorateKoCommands(this, {
 			downloadAttachCommand: canBeMovedHelper,
@@ -520,7 +534,8 @@ export class MailMessageList extends AbstractViewRight {
 		}
 	}
 
-	gotoPage(page) {
+	gotoPage(page, scrollEdge = 0) {
+		this.pendingScrollEdge = scrollEdge;
 		page && hasher.setHash(
 			mailBox(
 				FolderUserStore.currentFolderFullNameHash(),
@@ -571,6 +586,75 @@ export class MailMessageList extends AbstractViewRight {
 		}, 1);
 
 		this.selector.init(b_content, ScopeMessageList);
+
+		let edgeDelta = 0,
+			edgeTimer = 0,
+			touchStartY = 0;
+
+		const
+			atEdge = dir => (0 < dir
+				? b_content.scrollTop + b_content.clientHeight >= b_content.scrollHeight - 2
+				: 2 >= b_content.scrollTop),
+
+			resetEdgeScroll = () => {
+				edgeDelta = 0;
+				clearTimeout(edgeTimer);
+				edgeTimer = 0;
+			},
+
+			tryScrollPage = dir => {
+				const now = Date.now();
+				if (now < this.scrollPageLockUntil
+				 || MessagelistUserStore.isLoading()
+				 || !MessagelistUserStore().length
+				 || !atEdge(dir)) {
+					return false;
+				}
+				const targetPage = MessagelistUserStore.page() + dir;
+				if (1 > targetPage || targetPage > MessagelistUserStore.pageCount()) {
+					return false;
+				}
+				resetEdgeScroll();
+				this.scrollPageLockUntil = now + 1000;
+				this.gotoPage(targetPage, dir);
+				return true;
+			};
+
+		b_content.addEventListener('wheel', event => {
+			if (event.ctrlKey || !MessagelistUserStore().length || MessagelistUserStore.isLoading()) {
+				return;
+			}
+			let delta = event.deltaY;
+			if (1 === event.deltaMode) {
+				delta *= 32;
+			} else if (2 === event.deltaMode) {
+				delta *= b_content.clientHeight;
+			}
+			if (delta && atEdge(delta)) {
+				if ((0 < delta && 0 > edgeDelta) || (0 > delta && 0 < edgeDelta)) {
+					edgeDelta = 0;
+				}
+				edgeDelta += delta;
+				clearTimeout(edgeTimer);
+				edgeTimer = setTimeout(() => edgeDelta = 0, 250);
+				50 <= Math.abs(edgeDelta) && tryScrollPage(0 < delta ? 1 : -1);
+			} else {
+				resetEdgeScroll();
+			}
+		}, { passive: true });
+
+		b_content.addEventListener('touchstart', event => {
+			touchStartY = 1 === event.touches.length ? event.touches[0].clientY : 0;
+		}, { passive: true });
+
+		b_content.addEventListener('touchend', event => {
+			if (!touchStartY || 1 !== event.changedTouches.length) {
+				return;
+			}
+			const dy = touchStartY - event.changedTouches[0].clientY;
+			touchStartY = 0;
+			50 <= Math.abs(dy) && tryScrollPage(0 < dy ? 1 : -1);
+		}, { passive: true });
 
 		addEventsListeners(dom, {
 			click: event => {
