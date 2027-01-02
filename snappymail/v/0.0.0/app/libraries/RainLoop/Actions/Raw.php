@@ -238,7 +238,7 @@ trait Raw
 					$bSVG = ('image/svg+xml' === $sContentType) || ('.svg' === \substr($sFileName, -4));
 
 					$sLoadedData = null;
-					if ($bIsRangeRequest || !$bDownload || $bSVG) {
+					if ($bIsRangeRequest || $bSVG) {
 						$sLoadedData = \stream_get_contents($rResource);
 					}
 
