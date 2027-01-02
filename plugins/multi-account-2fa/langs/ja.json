@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "確認コード",
+		"CODE_OF_ACCOUNT": "確認コード",
+		"REMEMBER": "このブラウザーで記憶する",
+		"VERIFY": "確認",
+		"CANCEL": "キャンセル",
+		"INVALID": "コードが正しくありません。",
+		"LOCKED": "誤ったコードが多すぎます。しばらくしてからもう一度お試しください。",
+		"NOT_ENROLLED": "先に %EMAIL% に直接ログインして、2段階認証を設定してください。",
+		"UNAVAILABLE": "%EMAIL% を確認できませんでした。もう一度お試しください。"
+	}
+}

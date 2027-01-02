@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "인증 코드",
+		"CODE_OF_ACCOUNT": "인증 코드",
+		"REMEMBER": "이 브라우저에서 기억",
+		"VERIFY": "확인",
+		"CANCEL": "취소",
+		"INVALID": "코드가 올바르지 않습니다.",
+		"LOCKED": "잘못된 코드를 너무 많이 입력했습니다. 나중에 다시 시도하세요.",
+		"NOT_ENROLLED": "먼저 %EMAIL% 계정에 직접 로그인하여 2단계 인증을 설정하세요.",
+		"UNAVAILABLE": "%EMAIL% 계정을 확인할 수 없습니다. 다시 시도하세요."
+	}
+}

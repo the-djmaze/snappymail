@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Vahvistuskoodi",
+		"CODE_OF_ACCOUNT": "Vahvistuskoodi",
+		"REMEMBER": "Muista tämä selain",
+		"VERIFY": "Vahvista",
+		"CANCEL": "Peruuta",
+		"INVALID": "Väärä koodi.",
+		"LOCKED": "Liian monta väärää koodia. Yritä myöhemmin uudelleen.",
+		"NOT_ENROLLED": "Kirjaudu ensin suoraan tiliin %EMAIL% ja ota kaksivaiheinen vahvistus käyttöön.",
+		"UNAVAILABLE": "Tilin %EMAIL% tarkistus epäonnistui. Yritä uudelleen."
+	}
+}

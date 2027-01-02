@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Código de verificación",
+		"CODE_OF_ACCOUNT": "Código de verificación",
+		"REMEMBER": "Recordar en este navegador",
+		"VERIFY": "Verificar",
+		"CANCEL": "Cancelar",
+		"INVALID": "Código incorrecto.",
+		"LOCKED": "Demasiados códigos incorrectos. Inténtelo de nuevo más tarde.",
+		"NOT_ENROLLED": "Inicie sesión directamente en %EMAIL% y configure primero la verificación en dos pasos.",
+		"UNAVAILABLE": "No se pudo comprobar %EMAIL%. Inténtelo de nuevo."
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Verifikācijas kods",
+		"CODE_OF_ACCOUNT": "Verifikācijas kods",
+		"REMEMBER": "Atcerēties šajā pārlūkā",
+		"VERIFY": "Verificēt",
+		"CANCEL": "Atcelt",
+		"INVALID": "Nepareizs kods.",
+		"LOCKED": "Pārāk daudz nepareizu kodu. Mēģiniet vēlāk.",
+		"NOT_ENROLLED": "Vispirms pieslēdzieties tieši kontam %EMAIL% un iestatiet divpakāpju verifikāciju.",
+		"UNAVAILABLE": "Neizdevās pārbaudīt %EMAIL%. Mēģiniet vēlreiz."
+	}
+}

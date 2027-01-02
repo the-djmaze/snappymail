@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Mã xác minh",
+		"CODE_OF_ACCOUNT": "Mã xác minh",
+		"REMEMBER": "Ghi nhớ trên trình duyệt này",
+		"VERIFY": "Xác minh",
+		"CANCEL": "Hủy",
+		"INVALID": "Mã không đúng.",
+		"LOCKED": "Nhập sai mã quá nhiều lần. Vui lòng thử lại sau.",
+		"NOT_ENROLLED": "Hãy đăng nhập trực tiếp vào %EMAIL% và thiết lập xác minh 2 bước trước.",
+		"UNAVAILABLE": "Không thể kiểm tra %EMAIL%. Vui lòng thử lại."
+	}
+}

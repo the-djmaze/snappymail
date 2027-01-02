@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Potrditvena koda",
+		"CODE_OF_ACCOUNT": "Potrditvena koda",
+		"REMEMBER": "Zapomni si v tem brskalniku",
+		"VERIFY": "Potrdi",
+		"CANCEL": "Prekliči",
+		"INVALID": "Napačna koda.",
+		"LOCKED": "Preveč napačnih kod. Poskusite znova pozneje.",
+		"NOT_ENROLLED": "Najprej se neposredno prijavite v %EMAIL% in nastavite dvostopenjsko preverjanje.",
+		"UNAVAILABLE": "Računa %EMAIL% ni bilo mogoče preveriti. Poskusite znova."
+	}
+}

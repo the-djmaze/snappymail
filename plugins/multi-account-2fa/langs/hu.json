@@ -1,0 +1,13 @@
+{
+	"PLUGIN_MULTI_ACCOUNT_2FA": {
+		"TITLE": "Ellenőrző kód",
+		"CODE_OF_ACCOUNT": "Ellenőrző kód",
+		"REMEMBER": "Megjegyzés ezen a böngészőn",
+		"VERIFY": "Ellenőrzés",
+		"CANCEL": "Mégse",
+		"INVALID": "Hibás kód.",
+		"LOCKED": "Túl sok hibás kód. Próbálja újra később.",
+		"NOT_ENROLLED": "Először jelentkezzen be közvetlenül a(z) %EMAIL% fiókba, és állítsa be a kétlépcsős azonosítást.",
+		"UNAVAILABLE": "A(z) %EMAIL% ellenőrzése sikertelen. Próbálja újra."
+	}
+}
